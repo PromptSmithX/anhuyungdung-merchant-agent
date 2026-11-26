@@ -11,6 +11,8 @@ export interface TextFieldProps
   currencyUnit?: string;
   onChangeValue?: (val: string) => void;
   rawNumericValue?: number;
+  /** Luôn nổi nhãn lên viền (kiểu MoMo: nhãn xám 14pt, placeholder 0đ hiện sẵn). */
+  floatLabel?: boolean;
 }
 
 export function TextField({
@@ -25,6 +27,7 @@ export function TextField({
   disabled,
   onChangeValue,
   placeholder,
+  floatLabel = false,
   ...props
 }: TextFieldProps) {
   const [isFocused, setIsFocused] = useState(false);
@@ -37,7 +40,7 @@ export function TextField({
   );
 
   const currentVal = value !== undefined ? String(value) : internalVal;
-  const isFilled = currentVal.length > 0;
+  const isFilled = currentVal.length > 0 || floatLabel;
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     let input = e.target.value;
@@ -70,7 +73,9 @@ export function TextField({
           error
             ? 'border-danger focus-within:border-danger focus-within:ring-1 focus-within:ring-danger'
             : isFocused
-            ? 'border-brand ring-1 ring-brand/30'
+            ? floatLabel
+              ? 'border-brand'
+              : 'border-brand ring-1 ring-brand/30'
             : 'border-border hover:border-text-muted/60',
           disabled && 'opacity-60 cursor-not-allowed bg-bg'
         )}
@@ -80,13 +85,15 @@ export function TextField({
           className={cn(
             'absolute left-3 transition-all pointer-events-none select-none px-1 bg-surface font-medium',
             isFocused || isFilled
-              ? '-top-2.5 text-caption'
+              ? floatLabel
+                ? '-top-3 text-body'
+                : '-top-2.5 text-caption'
               : variant === 'money'
               ? 'top-4 text-body'
               : 'top-3.5 text-body',
             error
               ? 'text-danger'
-              : isFocused
+              : isFocused && !floatLabel
               ? 'text-brand'
               : 'text-text-subtle'
           )}
@@ -105,7 +112,8 @@ export function TextField({
             onFocus={() => setIsFocused(true)}
             onBlur={() => setIsFocused(false)}
             className={cn(
-              'w-full bg-transparent text-text focus:outline-none placeholder:text-text-subtle caret-brand',
+              'w-full bg-transparent text-text focus:outline-none caret-brand',
+              floatLabel ? 'placeholder:text-text-subtle/60' : 'placeholder:text-text-subtle',
               variant === 'money'
                 ? 'text-heading font-semibold tabular-nums tracking-tight'
                 : 'text-body font-medium'

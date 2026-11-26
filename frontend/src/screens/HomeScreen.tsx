@@ -45,10 +45,14 @@ export function HomeScreen() {
   }, [searchParams]);
 
   const handleActionClick = useCallback(
-    (_id: string, label: string) => {
+    (id: string, label: string) => {
+      if (id === 'topup') {
+        navigate('/nap-rut');
+        return;
+      }
       comingSoon(label);
     },
-    [comingSoon]
+    [comingSoon, navigate]
   );
 
   const handleNavAssistant = useCallback(() => {

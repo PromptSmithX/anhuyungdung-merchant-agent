@@ -5,6 +5,8 @@ import { FrameContainerContext } from './frameContext';
 export interface MobileFrameProps {
   children: React.ReactNode;
   className?: string;
+  /** Style inline cho khung (vd nền gradient đỉnh theo biến CSS token). */
+  style?: React.CSSProperties;
   contentClassName?: string;
   /** Thanh đáy (TabBar / StickyBottomAction / Composer) nằm trong khung, dưới vùng cuộn. */
   bottomBar?: React.ReactNode;
@@ -126,6 +128,7 @@ function CompanionQrCard({
 export function MobileFrame({
   children,
   className,
+  style,
   contentClassName,
   bottomBar,
   overlay,
@@ -145,6 +148,7 @@ export function MobileFrame({
             'bg-bg text-text shadow-sheet md:rounded-lg overflow-hidden flex flex-col relative',
             className
           )}
+          style={style}
         >
           {showStatusBar && (
             <SimulatedStatusBar className="text-text bg-transparent" />
