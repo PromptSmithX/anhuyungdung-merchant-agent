@@ -1,0 +1,24 @@
+/* theme/themes/momo.css */
+[data-theme="momo"] {
+  /* Giá trị ƯỚC LƯỢNG từ screenshot — dùng color picker trên ảnh gốc để chốt */
+  --t-brand: #EB2F8B;        /* hồng tươi: nút "Vào xem", tab active, progress */
+  --t-brand-fg: #FFFFFF;
+  --t-brand-soft: #FDEAF4;   /* nền thẻ "Ví MoMo" được chọn, chip lọc active */
+  --t-brand-strong: #A50064; /* thẻ "Ngân hàng nhận" */
+  --t-accent: #FF6A13;
+  --t-link: #1F6FEB;
+  --t-bg: #F2F2F7;           /* xám-tím nhạt */
+  --t-bg-brand-tint: #FDF4F9;
+  --t-surface: #FFFFFF;
+  --t-text: #1C1C1E;
+  --t-text-muted: #8E8E93;
+  --t-border: #E5E5EA;
+  --t-success: #34C759;      /* lời, tăng */
+  --t-danger: #FF3B30;       /* lỗ, giảm, rủi ro */
+  --t-warning: #FF9500;
+  --t-info: #007AFF;
+  --t-shadow-card: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --t-shadow-sheet: 0 -4px 16px rgba(0, 0, 0, 0.12);
+  --t-header-home: linear-gradient(180deg, #DDF29A 0%, #EEF7C9 100%);
+  --t-header-sub: linear-gradient(180deg, #F9CFE3 0%, #FDF4F9 100%);
+}

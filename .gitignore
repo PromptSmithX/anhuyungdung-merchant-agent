@@ -6,3 +6,5 @@ dist/
 .DS_Store
 # ảnh tham chiếu chứa thông tin cá nhân — không đưa vào git
 screenshot/
+*.tsbuildinfo
+.pnpm-store/
