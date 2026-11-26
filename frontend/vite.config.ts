@@ -35,9 +35,8 @@ export default defineConfig({
             if (id.includes('lucide-react')) {
               return 'vendor-lucide';
             }
-            if (id.includes('recharts')) {
-              return 'vendor-recharts';
-            }
+            // recharts KHÔNG gom vào manual chunk: để Rollup tách theo dynamic import
+            // (chỉ ForecastAreaChart lazy dùng) — nếu gom, chunk chính sẽ modulepreload nó.
           }
         },
       },

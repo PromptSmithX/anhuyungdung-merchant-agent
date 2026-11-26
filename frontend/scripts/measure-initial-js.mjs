@@ -1,0 +1,14 @@
+import path from 'node:path'; import http from 'node:http'; import fs from 'node:fs'; import zlib from 'node:zlib';
+import { createRequire } from 'node:module'; import { pathToFileURL } from 'node:url';
+const [fe, route] = process.argv.slice(2); const dist = path.join(fe, 'dist');
+const require = createRequire(path.join(fe, 'package.json'));
+const pm = await import(pathToFileURL(require.resolve('puppeteer-core')).href); const puppeteer = pm.default ?? pm;
+const srv = http.createServer((q, r) => { let f = path.join(dist, decodeURIComponent(q.url.split('?')[0])); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(dist, 'index.html'); const t={'.js':'text/javascript','.css':'text/css','.html':'text/html','.svg':'image/svg+xml','.woff2':'font/woff2','.woff':'font/woff','.json':'application/json'}[path.extname(f)]; if (t) r.setHeader('Content-Type', t); r.end(fs.readFileSync(f)); }).listen(0);
+const port = srv.address().port;
+const b = await puppeteer.launch({ executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', headless: true });
+const p = await b.newPage(); const js = new Set();
+p.on('request', (q) => { if (q.url().endsWith('.js')) js.add(q.url().split('/').pop()); });
+await p.goto(`http://localhost:${port}${route}`, { waitUntil: 'networkidle0' });
+let gz = 0; for (const f of js) gz += zlib.gzipSync(fs.readFileSync(path.join(dist, 'assets', f))).length;
+console.log(route, 'js files:', js.size, 'gzip KB:', (gz / 1024).toFixed(1), [...js].filter((f) => /recharts|gallery/i.test(f)));
+await b.close(); srv.close();
