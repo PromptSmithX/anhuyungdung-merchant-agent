@@ -24,7 +24,10 @@ export function CustomersScreen({
   const [activeTab, setActiveTab] = useState<CustomerFilterTab>('all');
 
   return (
-    <MobileFrame contentClassName="p-0 flex flex-col bg-bg">
+    <MobileFrame
+      contentClassName="p-0 overflow-hidden flex flex-col bg-bg"
+      bottomBar={<MiniappTabBar activePath="/customers" />}
+    >
       {/* 1. Header chuẩn MoMo (sub variant) */}
       <AppHeader
         variant="sub"
@@ -93,8 +96,6 @@ export function CustomersScreen({
         )}
       </div>
 
-      {/* 5. Miniapp TabBar 3 mục ở chân màn hình */}
-      <MiniappTabBar activePath="/customers" />
     </MobileFrame>
   );
 }

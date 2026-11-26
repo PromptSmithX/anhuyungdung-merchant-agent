@@ -7,6 +7,7 @@ export interface AmountChipsProps {
   onChange?: (amount: number) => void;
   disabled?: boolean;
   className?: string;
+  chipClassName?: string;
   currencySuffix?: string;
 }
 
@@ -16,6 +17,7 @@ export function AmountChips({
   onChange,
   disabled = false,
   className,
+  chipClassName,
   currencySuffix = '',
 }: AmountChipsProps) {
   return (
@@ -34,7 +36,8 @@ export function AmountChips({
               isSelected
                 ? 'bg-brand-soft border-brand text-brand shadow-xs'
                 : 'bg-bg border-transparent text-text hover:bg-border/40 active:bg-border/60',
-              disabled && 'opacity-50 cursor-not-allowed pointer-events-none'
+              disabled && 'opacity-50 cursor-not-allowed pointer-events-none',
+              chipClassName
             )}
             onClick={() => !disabled && onChange?.(amt)}
             disabled={disabled}

@@ -24,13 +24,12 @@ import {
 } from '@/features/momo-shell';
 import { BriefCardContainer } from '@/features/brief';
 import { usePromoStore } from '@/features/promo';
-import { Toast, ToastProvider, ToastViewport, ToastTitle } from '@/ui/Toast';
+import { useFrameToast } from '@/patterns/useFrameToast';
 
 export function HomeScreen() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [toastOpen, setToOpen] = useState(false);
+  const { show: showToast, comingSoon, host: toastHost } = useFrameToast();
   const [isScrolled, setIsScrolled] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
@@ -45,22 +44,19 @@ export function HomeScreen() {
     }
   }, [searchParams]);
 
-  const showToast = useCallback((msg: string = 'Tính năng minh hoạ') => {
-    setToastMessage(msg);
-    setToOpen(false);
-    // Re-open on next tick
-    setTimeout(() => setToOpen(true), 10);
-  }, []);
-
   const handleActionClick = useCallback(
     (id: string, label: string) => {
+      if (id === 'topup') {
+        navigate('/nap-rut');
+        return;
+      }
       if (id === 'receive') {
         navigate('/nhan-tien');
         return;
       }
-      showToast(`${label}: Tính năng minh hoạ`);
+      comingSoon(label);
     },
-    [showToast, navigate]
+    [comingSoon, navigate]
   );
 
   const handleNavAssistant = useCallback(() => {
@@ -70,13 +66,13 @@ export function HomeScreen() {
   // Cuộn trang: đổi nhãn nút giữa từ "QR ngân hàng" sang "Quét mọi QR"
   useEffect(() => {
     const checkScroll = () => {
-      const el = scrollContainerRef.current;
+      const el = scrollContainerRef.current?.parentElement;
       const top = window.scrollY || el?.scrollTop || document.documentElement.scrollTop || 0;
       setIsScrolled(top > 50);
     };
 
     window.addEventListener('scroll', checkScroll, { passive: true });
-    const el = scrollContainerRef.current;
+    const el = scrollContainerRef.current?.parentElement;
     if (el) {
       el.addEventListener('scroll', checkScroll, { passive: true });
     }
@@ -124,14 +120,15 @@ export function HomeScreen() {
   );
 
   return (
-    <ToastProvider swipeDirection="up">
-      <MobileFrame
-        className="bg-header-home"
-        contentClassName="p-0 overflow-x-hidden relative"
-      >
+    <MobileFrame
+      className="bg-header-home"
+      contentClassName="p-0 overflow-x-hidden relative"
+      overlay={toastHost}
+      bottomBar={<TabBar variant="main" items={tabItems} activePath="/" />}
+    >
         <div
           ref={scrollContainerRef}
-          className="relative w-full min-h-full flex flex-col bg-bg text-text pb-28"
+          className="relative w-full min-h-full flex flex-col bg-bg text-text pb-4"
         >
           {/* 1. Header Home (Xanh lime + vân sóng, pb-3 để WalletStrip bắt đầu ngay dưới TopActions) */}
           <div className="w-full shrink-0">
@@ -157,13 +154,13 @@ export function HomeScreen() {
             <WalletStrip
               onActionClick={(sec) => {
                 if (sec === 'finance_center') {
-                  showToast('Trung Tâm Tài Chính: Tính năng minh hoạ');
+                  comingSoon('Trung Tâm Tài Chính');
                 } else if (sec === 'paylater') {
                   showToast('Ví Trả Sau: Dự phòng 3.000.000đ (Mô phỏng)');
                 } else if (sec === 'gold_pouch') {
                   showToast('Túi Thần Tài: Sinh lời 4%/năm (Mô phỏng)');
                 } else {
-                  showToast('Ví MoMo: Tính năng minh hoạ');
+                  comingSoon('Ví MoMo');
                 }
               }}
             />
@@ -182,12 +179,12 @@ export function HomeScreen() {
 
             {/* 5. MoMo đề xuất (RecommendedServices phẳng) */}
             <RecommendedServices
-              onItemClick={(_id, title) => showToast(`${title}: Tính năng minh hoạ`)}
+              onItemClick={(_id, title) => comingSoon(title)}
             />
 
             {/* 6. Có thể bạn quan tâm (PromoBanner dạng card dọc) */}
             <PromoBanner
-              onPromoClick={(id) => showToast(`Banner ${id}: Tính năng minh hoạ`)}
+              onPromoClick={(id) => comingSoon(`Banner ${id}`)}
             />
 
             {/* 7. Đáng xem tuần này 🔥 (MovieCarousel) */}
@@ -197,7 +194,7 @@ export function HomeScreen() {
 
             {/* 8. Bắt đầu với MoMo (OnboardingChecklist) */}
             <OnboardingChecklist
-              onItemClick={(_id, title) => showToast(`${title}: Tính năng minh hoạ`)}
+              onItemClick={(_id, title) => comingSoon(title)}
             />
 
             {/* 9. SecurityNotice: Nền xanh-xám rất nhạt + khiên 3D hồng to */}
@@ -216,21 +213,7 @@ export function HomeScreen() {
             </div>
           </div>
         </div>
-
-        {/* TabBar main cố định đáy viewport */}
-        <div className="fixed bottom-0 left-0 right-0 z-40 max-w-mobile mx-auto">
-          <TabBar variant="main" items={tabItems} activePath="/" />
-        </div>
-      </MobileFrame>
-
-      {/* Toast thông báo tương tác mô phỏng */}
-      {toastMessage && (
-        <Toast open={toastOpen} onOpenChange={setToOpen} variant="brand" duration={2500}>
-          <ToastTitle>{toastMessage}</ToastTitle>
-        </Toast>
-      )}
-      <ToastViewport />
-    </ToastProvider>
+    </MobileFrame>
   );
 }
 

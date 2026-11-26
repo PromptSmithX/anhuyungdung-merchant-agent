@@ -30,7 +30,15 @@ export function ChatScreen({
   const hasMessages = items.length > 0;
 
   return (
-    <MobileFrame contentClassName="p-0 overflow-hidden flex flex-col bg-bg">
+    <MobileFrame
+      contentClassName="p-0 overflow-hidden flex flex-col bg-bg"
+      bottomBar={
+        <>
+          <Composer onSend={send} onStop={stop} streaming={isStreaming} />
+          {showTabBar && <MiniappTabBar activePath="/chat" />}
+        </>
+      }
+    >
       {/* 1. Header chuẩn MoMo (sub variant) */}
       <AppHeader
         variant="sub"
@@ -68,11 +76,6 @@ export function ChatScreen({
         </div>
       )}
 
-      {/* 5. Khung nhập tin nhắn sticky đáy */}
-      <Composer onSend={send} onStop={stop} streaming={isStreaming} />
-
-      {/* 6. Miniapp TabBar 3 mục ở chân màn hình */}
-      {showTabBar && <MiniappTabBar activePath="/chat" />}
     </MobileFrame>
   );
 }
