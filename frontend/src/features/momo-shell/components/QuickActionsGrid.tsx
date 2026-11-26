@@ -31,7 +31,7 @@ export function QuickActionsGrid({ onActionClick, className }: QuickActionsGridP
               {item.icon}
             </div>
 
-            <span className="mt-1 text-body text-text font-normal leading-snug text-center whitespace-pre-line line-clamp-2 min-h-8 flex items-center justify-center">
+            <span className="mt-1 text-caption text-text font-normal leading-snug text-center whitespace-pre-line line-clamp-2 min-h-7 flex items-center justify-center">
               {item.label}
             </span>
           </button>

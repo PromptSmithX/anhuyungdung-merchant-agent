@@ -22,7 +22,7 @@ export function RecommendedServices({
       aria-label="MoMo đề xuất"
       className={cn('w-full select-none py-1', className)}
     >
-      <h2 className="text-subheading font-bold text-text mb-3 px-1">
+      <h2 className="text-title font-bold text-text mb-2.5 px-1">
         MoMo đề xuất
       </h2>
 
@@ -41,7 +41,7 @@ export function RecommendedServices({
                 {item.icon}
               </div>
 
-              <span className="mt-1.5 text-body font-normal text-text text-center leading-snug whitespace-pre-line line-clamp-2 min-h-8 flex items-center justify-center">
+              <span className="mt-1.5 text-caption font-normal text-text text-center leading-snug whitespace-pre-line line-clamp-2 min-h-7 flex items-center justify-center">
                 {item.title}
               </span>
             </div>

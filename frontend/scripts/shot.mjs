@@ -18,7 +18,9 @@ const opt = (name, def) => {
   return i >= 0 ? args[i + 1] ?? true : def;
 };
 const full = args.includes('--full');
+const width = Number(opt('width', 414));
 const height = Number(opt('height', 896));
+const scale = Number(opt('scale', width > 600 ? 1 : 2));
 const waitMs = Number(opt('wait', 800));
 const selector = opt('selector', null);
 
@@ -37,7 +39,7 @@ const port = server.httpServer.address().port;
 const browser = await puppeteer.launch({ executablePath, headless: true, args: ['--no-sandbox'] });
 try {
   const page = await browser.newPage();
-  await page.setViewport({ width: 414, height, deviceScaleFactor: 2 });
+  await page.setViewport({ width, height, deviceScaleFactor: scale });
   await page.goto(`http://localhost:${port}${route}`, { waitUntil: 'networkidle0', timeout: 60000 });
   await new Promise((r) => setTimeout(r, waitMs));
   fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
