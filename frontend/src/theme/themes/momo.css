@@ -16,6 +16,8 @@
   --t-text-muted: #6B6B70;   /* xám chữ phụ: subtitle checklist home/3 (x120-420,y860-890), mô tả */
   --t-text-subtle: #8E8E93;  /* xám mờ: tab inactive, placeholder input, timestamp, text disclaimer */
   --t-border: #E5E5EA;       /* viền xám ô nhập unfocused nap_rut_2 (100,690), divider */
+  --t-keypad-bg: #CFD2D7;    /* nền khối bàn phím số iOS nap_rut_1 (x6,y6) */
+  --t-switch-off: #CCCCCC;   /* track xám nút gạt tắt nhan_tien_5 (x80,y55) */
   --t-success: #34C759;      /* xanh lá chuẩn iOS: lời, tăng trưởng */
   --t-danger: #FF3B30;       /* đỏ chuẩn iOS: badge thông báo home_1 (715,120), lỗ, giảm, rủi ro */
   --t-warning: #FF9500;      /* vàng cam cảnh báo */

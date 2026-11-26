@@ -15,6 +15,8 @@
   --color-text-muted: var(--t-text-muted);       /* xám chữ phụ: subtitle checklist, mô tả (#6B6B70) */
   --color-text-subtle: var(--t-text-subtle);     /* xám mờ: tab inactive, placeholder input (#8E8E93) */
   --color-border: var(--t-border);               /* viền xám ô nhập unfocused, divider (#E5E5EA) */
+  --color-keypad-bg: var(--t-keypad-bg);         /* nền xám bàn phím số iOS (#CFD2D7) */
+  --color-switch-off: var(--t-switch-off);       /* nền xám nút gạt tắt (#CCCCCC) */
   --color-success: var(--t-success);             /* lời, tăng */
   --color-danger: var(--t-danger);               /* lỗ, giảm, rủi ro */
   --color-warning: var(--t-warning);

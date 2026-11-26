@@ -30,31 +30,34 @@ MEASUREMENTS = [
     {"token": "--t-brand", "file": "home_2", "x": 603, "y": 964, "desc": "Nền nút 'Vào xem' trên PromoBanner"},
     {"token": "--t-brand", "file": "loading", "x": 350, "y": 798, "desc": "Thanh tiến độ hồng trên splash"},
     {"token": "--t-brand-soft", "file": "nhan_tien_4", "x": 50, "y": 375, "desc": "Nền chip lọc 'Tất cả' đang active"},
-    {"token": "--t-brand-soft", "file": "nhan_tien_1", "x": 100, "y": 1000, "desc": "Nền khối nhận tiền sau thẻ QR"},
+    {"token": "--t-brand-surface", "file": "nhan_tien_1", "x": 100, "y": 1000, "desc": "Nền hồng nhạt khối nhận tiền sau thẻ QR"},
+    {"token": "--t-brand-border", "file": "nhan_tien_1", "x": 25, "y": 550, "desc": "Viền hồng thẻ AccountSelectCard/chip active"},
     {"token": "--t-brand-strong", "file": "nhan_tien_1", "x": 400, "y": 340, "desc": "Nền magenta đậm thẻ 'Ngân hàng nhận'"},
     {"token": "--t-accent", "file": "nhan_tien_1", "x": 636, "y": 267, "desc": "Badge cam 'Mới' cạnh dòng nhận tiền"},
     {"token": "--t-accent", "file": "nhan_tien_5", "x": 75, "y": 450, "desc": "Badge cam '0đ' mốc thưởng VIP"},
-    {"token": "--t-accent", "file": "home_1", "x": 700, "y": 450, "desc": "Chữ cam 'Mở Túi ngay' trong WalletStrip"},
+    {"token": "--t-accent", "file": "home_1", "x": 630, "y": 450, "desc": "Chữ cam 'Mở Túi ngay' trong WalletStrip"},
     {"token": "--t-link", "file": "nhan_tien_1", "x": 468, "y": 1602, "desc": "Link xanh dương '+ Thêm số tiền' dưới QR"},
-    {"token": "--t-link", "file": "home_1", "x": 200, "y": 550, "desc": "Chữ xanh 'Trung Tâm Tài Chính của bạn'"},
+    {"token": "--t-link", "file": "home_1", "x": 350, "y": 550, "desc": "Chữ xanh 'Trung Tâm Tài Chính của bạn'"},
     {"token": "--t-bg", "file": "nap_rut_1", "x": 20, "y": 320, "desc": "Nền app xám tím chuẩn iOS"},
     {"token": "--t-bg", "file": "home_1", "x": 20, "y": 1500, "desc": "Nền app xám tím phía dưới các card"},
-    {"token": "--t-bg-brand-tint", "file": "loading", "x": 414, "y": 1500, "desc": "Vân sóng hồng đáy màn loading"},
+    {"token": "--t-bg-brand-tint", "file": "loading", "x": 20, "y": 600, "desc": "Nền màn loading splash mở miniapp"},
     {"token": "--t-surface", "file": "home_1", "x": 414, "y": 500, "desc": "Mặt thẻ WalletStrip màu trắng"},
     {"token": "--t-text", "file": "nhan_tien_4", "x": 400, "y": 645, "desc": "Chữ tiêu đề 'Bạn không có giao dịch...'"},
-    {"token": "--t-text-muted", "file": "nhan_tien_5", "x": 200, "y": 680, "desc": "Chữ phụ 'Thứ hạng sẽ được cập nhật...'"},
+    {"token": "--t-text-muted", "file": "home_3", "x": 151, "y": 872, "desc": "Chữ phụ subtitle checklist '4 bước đơn giản...'"},
+    {"token": "--t-text-subtle", "file": "home_1", "x": 240, "y": 1729, "desc": "Chữ tab inactive 'Ưu đãi', placeholder input"},
     {"token": "--t-border", "file": "nap_rut_2", "x": 100, "y": 690, "desc": "Viền xám ô nhập số tiền chưa focus"},
-    {"token": "--t-danger", "file": "home_1", "x": 720, "y": 115, "desc": "Badge đỏ số 1 chuông thông báo"},
+    {"token": "--t-danger", "file": "home_1", "x": 715, "y": 120, "desc": "Badge đỏ số 1 chuông thông báo"},
     {"token": "--t-header-home (top)", "file": "home_1", "x": 20, "y": 40, "desc": "Gradient header home đỉnh xanh lime"},
     {"token": "--t-header-home (bottom)", "file": "home_1", "x": 20, "y": 480, "desc": "Gradient header home đáy chuyển xám"},
     {"token": "--t-header-sub (top)", "file": "nap_rut_1", "x": 20, "y": 20, "desc": "Gradient header sub đỉnh hồng nhạt"},
     {"token": "--t-header-sub (bottom)", "file": "nap_rut_1", "x": 20, "y": 270, "desc": "Gradient header sub chuyển sang nền"},
+    {"token": "--t-card-gold", "file": "nhan_tien_5", "x": 200, "y": 840, "desc": "Gradient vàng kim thẻ kích hoạt VIP Club"},
 ]
 
 def main():
     print("=== KẾT QUẢ ĐO TOKEN THỰC TẾ TỪ SCREENSHOT ===")
     print(f"{'Token':<26} | {'Ảnh':<12} | {'Toạ độ (px)':<14} | {'Hex':<9} | {'RGB':<16} | Mô tả")
-    print("-" * 110)
+    print("-" * 115)
     for m in MEASUREMENTS:
         img_path = IMAGES[m["file"]]
         im = Image.open(img_path)
