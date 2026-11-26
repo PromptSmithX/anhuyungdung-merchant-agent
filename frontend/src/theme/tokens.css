@@ -63,6 +63,33 @@
   background: var(--card-gold);
 }
 
+@utility bg-header-home {
+  background: var(--header-home);
+}
+
+@utility bg-header-sub {
+  background: var(--header-sub);
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 16px);
+}
+
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
 @utility tabular {
   font-variant-numeric: tabular-nums;
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility max-h-sheet {
+  max-height: 85vh;
 }
