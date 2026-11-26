@@ -4,6 +4,6 @@ export interface IconProps extends SVGProps<SVGSVGElement> {
   size?: number;
   className?: string;
   title?: string;
-  variant?: 'gold' | 'silver' | 'purple' | 'square' | 'round' | 'outline';
+  variant?: 'gold' | 'silver' | 'purple' | 'square' | 'round' | 'outline' | 'soft';
   active?: boolean;
 }

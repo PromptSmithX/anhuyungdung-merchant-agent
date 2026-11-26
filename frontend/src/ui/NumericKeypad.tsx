@@ -6,6 +6,10 @@ export interface NumericKeypadProps {
   onDelete: () => void;
   onClear?: () => void;
   className?: string;
+  /** Class thêm cho từng phím (vd chiều cao phím kiểu iOS). */
+  keyClassName?: string;
+  /** ios: chữ số 28pt nét mảnh như bàn phím iOS (nap_rut_1). */
+  variant?: 'default' | 'ios';
   disabled?: boolean;
 }
 
@@ -30,8 +34,15 @@ export function NumericKeypad({
   onKeyPress,
   onDelete,
   className,
+  keyClassName,
+  variant = 'default',
   disabled = false,
 }: NumericKeypadProps) {
+  const digitClass =
+    variant === 'ios'
+      ? 'text-heading font-light leading-none'
+      : 'text-heading font-normal leading-none';
+
   return (
     <div
       className={cn(
@@ -47,15 +58,17 @@ export function NumericKeypad({
           type="button"
           disabled={disabled}
           onClick={() => onKeyPress(key)}
-          className="h-12 rounded-sm bg-surface text-text shadow-xs border-b border-black/25 flex flex-col items-center justify-center transition-colors active:bg-neutral-200 cursor-pointer focus:outline-none"
+          className={cn('h-12 rounded-sm bg-surface text-text shadow-xs border-b border-black/25 flex flex-col items-center justify-center transition-colors active:bg-neutral-200 cursor-pointer focus:outline-none', keyClassName)}
         >
-          <span className="text-heading font-normal leading-none">{key}</span>
+          <span className={digitClass}>{key}</span>
           {sub ? (
             <span className="text-xs font-bold text-text tracking-widest mt-0.5 leading-none">
               {sub}
             </span>
           ) : (
-            <span className="h-2" />
+            <span className="text-xs mt-0.5 leading-none invisible" aria-hidden="true">
+              A
+            </span>
           )}
         </button>
       ))}
@@ -65,7 +78,7 @@ export function NumericKeypad({
         type="button"
         disabled={disabled}
         onClick={() => onKeyPress(',')}
-        className="h-12 bg-transparent text-text flex items-center justify-center font-normal text-heading active:opacity-60 cursor-pointer focus:outline-none"
+        className={cn('h-12 bg-transparent text-text flex items-center justify-center font-normal text-heading active:opacity-60 cursor-pointer focus:outline-none', keyClassName)}
         aria-label="Dấu phẩy"
       >
         ,
@@ -75,16 +88,16 @@ export function NumericKeypad({
         type="button"
         disabled={disabled}
         onClick={() => onKeyPress('0')}
-        className="h-12 rounded-sm bg-surface text-text shadow-xs border-b border-black/25 flex flex-col items-center justify-center transition-colors active:bg-neutral-200 cursor-pointer focus:outline-none"
+        className={cn('h-12 rounded-sm bg-surface text-text shadow-xs border-b border-black/25 flex flex-col items-center justify-center transition-colors active:bg-neutral-200 cursor-pointer focus:outline-none', keyClassName)}
       >
-        <span className="text-heading font-normal leading-none">0</span>
+        <span className={digitClass}>0</span>
       </button>
 
       <button
         type="button"
         disabled={disabled}
         onClick={onDelete}
-        className="h-12 bg-transparent text-text flex items-center justify-center active:opacity-60 cursor-pointer focus:outline-none"
+        className={cn('h-12 bg-transparent text-text flex items-center justify-center active:opacity-60 cursor-pointer focus:outline-none', keyClassName)}
         aria-label="Xoá ký tự"
       >
         <Delete className="w-6 h-6 text-text" />

@@ -26,7 +26,7 @@ export function ActionCapsule({
   return (
     <div
       className={cn(
-        'inline-flex items-center justify-center h-9 w-capsule px-2.5 rounded-full select-none shrink-0',
+        'inline-flex items-center justify-center h-7 px-2 rounded-full select-none shrink-0',
         tone === 'glass' && 'bg-surface/70',
         className
       )}
@@ -37,18 +37,18 @@ export function ActionCapsule({
         type="button"
         onClick={onSupportClick}
         aria-label={supportAriaLabel}
-        className="w-5 h-9 flex items-center justify-center text-text cursor-pointer"
+        className="w-5 h-7 flex items-center justify-center text-text cursor-pointer"
       >
         <IconHeadsetSupport size={20} />
       </button>
 
-      <span className="w-px h-4.5 bg-text-subtle/50 mx-2" aria-hidden="true" />
+      <span className="w-px h-4.5 bg-text-subtle/50 mx-1" aria-hidden="true" />
 
       <button
         type="button"
         onClick={onHomeClick}
         aria-label={homeAriaLabel}
-        className="w-5 h-9 flex items-center justify-center text-text cursor-pointer"
+        className="w-5 h-7 flex items-center justify-center text-text cursor-pointer"
       >
         <IconHeaderHome size={20} />
       </button>

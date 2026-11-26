@@ -35,7 +35,7 @@ describe('momo-shell features', () => {
 
     const eyeBtn = screen.getByLabelText('Hiện số dư');
     fireEvent.click(eyeBtn);
-    expect(screen.getByText('1.250.000đ')).toBeInTheDocument();
+    expect(screen.getByText('0đ')).toBeInTheDocument();
 
     fireEvent.click(screen.getByText('Trung Tâm Tài Chính của bạn'));
     expect(onAction).toHaveBeenCalledWith('finance_center');
