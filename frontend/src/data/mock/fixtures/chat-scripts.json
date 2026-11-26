@@ -1,0 +1,1080 @@
+{
+  "scripts": [
+    {
+      "id": "script-risk",
+      "keywords": [
+        "rời bỏ",
+        "roi bo",
+        "nguy cơ",
+        "khách bỏ",
+        "sắp mất",
+        "khách vip"
+      ],
+      "events": [
+        {
+          "type": "tool_call",
+          "id": "call_risk_01",
+          "name": "customers_at_risk",
+          "args": {}
+        },
+        {
+          "type": "tool_result",
+          "id": "call_risk_01",
+          "name": "customers_at_risk",
+          "data": {
+            "totalAtRisk": 12,
+            "customers": [
+              {
+                "id": "c-vip-01",
+                "name": "Trần Thị Thu Hà",
+                "phone": "090***5678",
+                "pAlive": 0.18,
+                "riskLevel": "critical",
+                "lastOrderDaysAgo": 45,
+                "totalSpent": 7850000,
+                "ordersCount": 28,
+                "suggestedAction": "Tặng voucher 15% kèm lời nhắn sinh nhật tháng này"
+              },
+              {
+                "id": "c-vip-02",
+                "name": "Nguyễn Minh Tuấn",
+                "phone": "091***1234",
+                "pAlive": 0.22,
+                "riskLevel": "critical",
+                "lastOrderDaysAgo": 42,
+                "totalSpent": 6420000,
+                "ordersCount": 24,
+                "suggestedAction": "Gợi ý bộ sưu tập bánh bơ tỏi mới"
+              },
+              {
+                "id": "c-vip-03",
+                "name": "Lê Hoàng Yến",
+                "phone": "098***9876",
+                "pAlive": 0.25,
+                "riskLevel": "critical",
+                "lastOrderDaysAgo": 38,
+                "totalSpent": 5900000,
+                "ordersCount": 21,
+                "suggestedAction": "Tặng voucher 15% hạn dùng 7 ngày"
+              },
+              {
+                "id": "c-vip-04",
+                "name": "Phạm Đức Trọng",
+                "phone": "093***4433",
+                "pAlive": 0.27,
+                "riskLevel": "high",
+                "lastOrderDaysAgo": 36,
+                "totalSpent": 5200000,
+                "ordersCount": 19,
+                "suggestedAction": "Gửi thiệp cảm ơn và ưu đãi cá nhân"
+              },
+              {
+                "id": "c-vip-05",
+                "name": "Võ Thanh Mai",
+                "phone": "097***8899",
+                "pAlive": 0.29,
+                "riskLevel": "high",
+                "lastOrderDaysAgo": 35,
+                "totalSpent": 4850000,
+                "ordersCount": 18,
+                "suggestedAction": "Tặng voucher giảm 15% tiệc gia đình"
+              },
+              {
+                "id": "c-vip-06",
+                "name": "Đặng Quốc Bảo",
+                "phone": "094***6611",
+                "pAlive": 0.31,
+                "riskLevel": "high",
+                "lastOrderDaysAgo": 34,
+                "totalSpent": 4500000,
+                "ordersCount": 17,
+                "suggestedAction": "Nhắc ưu đãi tích điểm MoMo Rewards"
+              },
+              {
+                "id": "c-vip-07",
+                "name": "Bùi Kim Ngân",
+                "phone": "096***2255",
+                "pAlive": 0.33,
+                "riskLevel": "high",
+                "lastOrderDaysAgo": 33,
+                "totalSpent": 4300000,
+                "ordersCount": 16,
+                "suggestedAction": "Gửi mã freeship đơn bánh sinh nhật"
+              },
+              {
+                "id": "c-vip-08",
+                "name": "Hoàng Văn Thắng",
+                "phone": "092***7744",
+                "pAlive": 0.35,
+                "riskLevel": "high",
+                "lastOrderDaysAgo": 32,
+                "totalSpent": 4100000,
+                "ordersCount": 15,
+                "suggestedAction": "Tặng voucher 15%"
+              },
+              {
+                "id": "c-vip-09",
+                "name": "Đỗ Thảo Vy",
+                "phone": "090***3388",
+                "pAlive": 0.38,
+                "riskLevel": "high",
+                "lastOrderDaysAgo": 31,
+                "totalSpent": 3900000,
+                "ordersCount": 15,
+                "suggestedAction": "Tặng voucher 15%"
+              },
+              {
+                "id": "c-vip-10",
+                "name": "Ngô Kiến Huy",
+                "phone": "093***9922",
+                "pAlive": 0.4,
+                "riskLevel": "high",
+                "lastOrderDaysAgo": 31,
+                "totalSpent": 3750000,
+                "ordersCount": 14,
+                "suggestedAction": "Mời nếm thử dòng bánh phô mai nướng mới"
+              },
+              {
+                "id": "c-vip-11",
+                "name": "Dương Cẩm Tú",
+                "phone": "091***4477",
+                "pAlive": 0.42,
+                "riskLevel": "high",
+                "lastOrderDaysAgo": 30,
+                "totalSpent": 3600000,
+                "ordersCount": 14,
+                "suggestedAction": "Tặng voucher 15%"
+              },
+              {
+                "id": "c-vip-12",
+                "name": "Lý Gia Hân",
+                "phone": "098***1166",
+                "pAlive": 0.44,
+                "riskLevel": "high",
+                "lastOrderDaysAgo": 30,
+                "totalSpent": 3500000,
+                "ordersCount": 13,
+                "suggestedAction": "Tặng voucher 15%"
+              }
+            ],
+            "isSimulated": true
+          }
+        },
+        {
+          "type": "text_delta",
+          "text": "Hệ thống đã rà soát và phát hiện **12 khách hàng VIP** đang có nguy cơ rời bỏ cao (xác suất còn hoạt động P(alive) dưới 45%).\n\n"
+        },
+        {
+          "type": "text_delta",
+          "text": "Nhóm khách này trước đây đóng góp **35% tổng doanh thu** của quán nhưng đã hơn 30 ngày chưa phát sinh đơn mới. Bạn nên kích hoạt ngay chương trình ưu đãi 15% để kéo khách quay lại!"
+        },
+        {
+          "type": "done"
+        }
+      ]
+    },
+    {
+      "id": "script-promo",
+      "keywords": [
+        "khuyến mãi",
+        "khuyen mai",
+        "ưu đãi",
+        "giảm giá",
+        "mô phỏng",
+        "promo",
+        "giảm %"
+      ],
+      "events": [
+        {
+          "type": "tool_call",
+          "id": "call_promo_01",
+          "name": "simulate_promo",
+          "args": {
+            "discountPct": 15
+          }
+        },
+        {
+          "type": "tool_result",
+          "id": "call_promo_01",
+          "name": "simulate_promo",
+          "data": {
+            "discountPct": 15,
+            "marginPct": 45,
+            "aov": 250000,
+            "expectedRedemptions": 9,
+            "expectedIncremental": 6,
+            "breakEvenRatio": 0.33,
+            "netProfit": 375000,
+            "verdict": "profit",
+            "assumptions": [
+              "Tỷ suất lợi nhuận gộp danh mục bánh tươi đạt 45%",
+              "Tỷ lệ đổi voucher dự kiến đạt 75% đối với 12 khách VIP nhận tin",
+              "Đóng góp 6 đơn hàng gia tăng trực tiếp (incremental orders)",
+              "Giá trị đơn hàng trung bình dự kiến giữ mức 250.000 ₫"
+            ],
+            "isSimulated": true
+          }
+        },
+        {
+          "type": "text_delta",
+          "text": "Mô phỏng tài chính cho mức giảm **15%**:\n"
+        },
+        {
+          "type": "text_delta",
+          "text": "- Điểm hoà vốn (d/m): 0,33 (rất an toàn so với biên lợi nhuận 45% của tiệm).\n- Lợi nhuận ròng dự kiến: **+375.000 ₫** từ 6 đơn hàng gia tăng.\n- Kết luận: **profit (Có lời)**. Bạn có thể tự tin áp dụng mức giảm này."
+        },
+        {
+          "type": "done"
+        }
+      ]
+    },
+    {
+      "id": "script-revenue",
+      "keywords": [
+        "doanh thu",
+        "doanh so",
+        "kpi",
+        "bán hàng",
+        "hôm qua",
+        "tổng kết"
+      ],
+      "events": [
+        {
+          "type": "tool_call",
+          "id": "call_kpi_01",
+          "name": "get_kpis",
+          "args": {
+            "period": "yesterday"
+          }
+        },
+        {
+          "type": "tool_result",
+          "id": "call_kpi_01",
+          "name": "get_kpis",
+          "data": {
+            "period": {
+              "from": "2026-11-23",
+              "to": "2026-11-23"
+            },
+            "revenue": 14500000,
+            "orders": 58,
+            "aov": 250000,
+            "vsPrevWeek": {
+              "revenuePct": 8.2,
+              "ordersPct": 5.4,
+              "aovPct": 2.6
+            },
+            "heatmap": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                2,
+                3,
+                3,
+                3,
+                5,
+                5,
+                2,
+                1,
+                1,
+                3,
+                5,
+                5,
+                5,
+                2,
+                3,
+                1,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                2,
+                3,
+                3,
+                3,
+                5,
+                5,
+                2,
+                1,
+                1,
+                3,
+                5,
+                5,
+                5,
+                2,
+                3,
+                1,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                2,
+                3,
+                3,
+                3,
+                5,
+                5,
+                2,
+                1,
+                1,
+                3,
+                5,
+                5,
+                5,
+                2,
+                3,
+                1,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                2,
+                3,
+                3,
+                3,
+                5,
+                5,
+                2,
+                1,
+                1,
+                3,
+                5,
+                5,
+                5,
+                2,
+                3,
+                1,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                2,
+                3,
+                3,
+                3,
+                5,
+                5,
+                2,
+                1,
+                1,
+                3,
+                5,
+                5,
+                5,
+                2,
+                3,
+                1,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                2,
+                3,
+                3,
+                3,
+                10,
+                10,
+                2,
+                1,
+                1,
+                3,
+                10,
+                10,
+                10,
+                2,
+                3,
+                1,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                2,
+                3,
+                3,
+                3,
+                10,
+                10,
+                2,
+                1,
+                1,
+                3,
+                10,
+                10,
+                10,
+                2,
+                3,
+                1,
+                1,
+                0
+              ]
+            ],
+            "peakHours": [
+              10,
+              11,
+              16,
+              17,
+              18
+            ],
+            "lowHours": [
+              13,
+              14,
+              21,
+              22
+            ],
+            "isSimulated": true
+          }
+        },
+        {
+          "type": "text_delta",
+          "text": "Tổng kết doanh thu hôm qua:\n"
+        },
+        {
+          "type": "text_delta",
+          "text": "- Doanh thu: **14.500.000 ₫** (+8,2% so với tuần trước).\n- Số lượng đơn: **58 đơn** (AOV: 250.000 ₫).\n- Tỷ lệ tăng trưởng đồng đều cả ở số lượng đơn và giá trị giỏ hàng."
+        },
+        {
+          "type": "done"
+        }
+      ]
+    },
+    {
+      "id": "script-forecast",
+      "keywords": [
+        "tuần sau",
+        "tuan sau",
+        "dự báo",
+        "du bao",
+        "tương lai",
+        "xu hướng"
+      ],
+      "events": [
+        {
+          "type": "tool_call",
+          "id": "call_forecast_01",
+          "name": "forecast",
+          "args": {
+            "horizonDays": 7
+          }
+        },
+        {
+          "type": "tool_result",
+          "id": "call_forecast_01",
+          "name": "forecast",
+          "data": {
+            "metric": "revenue",
+            "unit": "VND",
+            "confidenceLevel": 0.95,
+            "points": [
+              {
+                "date": "2026-11-20",
+                "actual": 13800000,
+                "predicted": 13800000,
+                "lowerBound": 12500000,
+                "upperBound": 15100000
+              },
+              {
+                "date": "2026-11-21",
+                "actual": 14200000,
+                "predicted": 14200000,
+                "lowerBound": 12900000,
+                "upperBound": 15500000
+              },
+              {
+                "date": "2026-11-22",
+                "actual": 16800000,
+                "predicted": 16800000,
+                "lowerBound": 15200000,
+                "upperBound": 18400000
+              },
+              {
+                "date": "2026-11-23",
+                "actual": 14500000,
+                "predicted": 14500000,
+                "lowerBound": 13100000,
+                "upperBound": 15900000
+              },
+              {
+                "date": "2026-11-24",
+                "actual": null,
+                "predicted": 14800000,
+                "lowerBound": 13300000,
+                "upperBound": 16300000
+              },
+              {
+                "date": "2026-11-25",
+                "actual": null,
+                "predicted": 15100000,
+                "lowerBound": 13500000,
+                "upperBound": 16700000
+              },
+              {
+                "date": "2026-11-26",
+                "actual": null,
+                "predicted": 15400000,
+                "lowerBound": 13800000,
+                "upperBound": 17000000
+              },
+              {
+                "date": "2026-11-27",
+                "actual": null,
+                "predicted": 16200000,
+                "lowerBound": 14500000,
+                "upperBound": 17900000
+              },
+              {
+                "date": "2026-11-28",
+                "actual": null,
+                "predicted": 18500000,
+                "lowerBound": 16600000,
+                "upperBound": 20400000
+              },
+              {
+                "date": "2026-11-29",
+                "actual": null,
+                "predicted": 19200000,
+                "lowerBound": 17200000,
+                "upperBound": 21200000
+              },
+              {
+                "date": "2026-11-30",
+                "actual": null,
+                "predicted": 15000000,
+                "lowerBound": 13400000,
+                "upperBound": 16600000
+              }
+            ],
+            "trend": "increasing",
+            "summary": "Dự báo doanh thu 7 ngày tới tăng 6,5% nhờ lượng đặt trước bánh sinh nhật cuối tuần.",
+            "isSimulated": true
+          }
+        },
+        {
+          "type": "text_delta",
+          "text": "Dự báo doanh thu 7 ngày tới:\n"
+        },
+        {
+          "type": "text_delta",
+          "text": "- Xu hướng: **Tăng trưởng (+6,5%)** với độ tin cậy mô hình 95%.\n- Doanh thu dự kiến tăng mạnh vào cuối tuần thứ 7 và CN (đạt 18,5 - 19,2 triệu ₫/ngày) nhờ tiệc gia đình."
+        },
+        {
+          "type": "done"
+        }
+      ]
+    },
+    {
+      "id": "script-peak-hours",
+      "keywords": [
+        "giờ cao điểm",
+        "gio cao diem",
+        "khung giờ",
+        "đông khách",
+        "nhiều khách"
+      ],
+      "events": [
+        {
+          "type": "tool_call",
+          "id": "call_peak_01",
+          "name": "get_kpis",
+          "args": {}
+        },
+        {
+          "type": "tool_result",
+          "id": "call_peak_01",
+          "name": "get_kpis",
+          "data": {
+            "period": {
+              "from": "2026-11-23",
+              "to": "2026-11-23"
+            },
+            "revenue": 14500000,
+            "orders": 58,
+            "aov": 250000,
+            "vsPrevWeek": {
+              "revenuePct": 8.2,
+              "ordersPct": 5.4,
+              "aovPct": 2.6
+            },
+            "heatmap": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                2,
+                3,
+                3,
+                3,
+                5,
+                5,
+                2,
+                1,
+                1,
+                3,
+                5,
+                5,
+                5,
+                2,
+                3,
+                1,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                2,
+                3,
+                3,
+                3,
+                5,
+                5,
+                2,
+                1,
+                1,
+                3,
+                5,
+                5,
+                5,
+                2,
+                3,
+                1,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                2,
+                3,
+                3,
+                3,
+                5,
+                5,
+                2,
+                1,
+                1,
+                3,
+                5,
+                5,
+                5,
+                2,
+                3,
+                1,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                2,
+                3,
+                3,
+                3,
+                5,
+                5,
+                2,
+                1,
+                1,
+                3,
+                5,
+                5,
+                5,
+                2,
+                3,
+                1,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                2,
+                3,
+                3,
+                3,
+                5,
+                5,
+                2,
+                1,
+                1,
+                3,
+                5,
+                5,
+                5,
+                2,
+                3,
+                1,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                2,
+                3,
+                3,
+                3,
+                10,
+                10,
+                2,
+                1,
+                1,
+                3,
+                10,
+                10,
+                10,
+                2,
+                3,
+                1,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                2,
+                3,
+                3,
+                3,
+                10,
+                10,
+                2,
+                1,
+                1,
+                3,
+                10,
+                10,
+                10,
+                2,
+                3,
+                1,
+                1,
+                0
+              ]
+            ],
+            "peakHours": [
+              10,
+              11,
+              16,
+              17,
+              18
+            ],
+            "lowHours": [
+              13,
+              14,
+              21,
+              22
+            ],
+            "isSimulated": true
+          }
+        },
+        {
+          "type": "text_delta",
+          "text": "Phân tích khung giờ bán hàng của tiệm:\n"
+        },
+        {
+          "type": "text_delta",
+          "text": "- **Khung giờ cao điểm**: 10:00 - 11:30 và 16:00 - 18:30 (chiếm 60% tổng đơn trong ngày).\n- **Khung giờ vắng**: 13:00 - 14:30. Bạn có thể cân nhắc chương trình Happy Hour giảm giá đồ uống giờ trưa để kích cầu."
+        },
+        {
+          "type": "done"
+        }
+      ]
+    },
+    {
+      "id": "script-campaign",
+      "keywords": [
+        "chiến dịch",
+        "chien dich",
+        "đo lường",
+        "kết quả",
+        "đối chứng",
+        "a/b"
+      ],
+      "events": [
+        {
+          "type": "tool_call",
+          "id": "call_campaign_01",
+          "name": "measure_campaign",
+          "args": {
+            "campaignId": "cmp-2026-10"
+          }
+        },
+        {
+          "type": "tool_result",
+          "id": "call_campaign_01",
+          "name": "measure_campaign",
+          "data": {
+            "id": "cmp-2026-10",
+            "name": "Chiến dịch Tri ân Thu Đông 2026",
+            "period": {
+              "from": "2026-10-10",
+              "to": "2026-10-24"
+            },
+            "treatmentGroup": {
+              "size": 100,
+              "converted": 38,
+              "conversionRate": 0.38,
+              "revenue": 9500000,
+              "aov": 250000
+            },
+            "controlGroup": {
+              "size": 100,
+              "converted": 16,
+              "conversionRate": 0.16,
+              "revenue": 4000000,
+              "aov": 250000
+            },
+            "uplift": {
+              "conversionRateDiffPct": 22,
+              "revenueIncremental": 5500000,
+              "roiPct": 185,
+              "pValue": 0.002
+            },
+            "cost": 1250000,
+            "roiPct": 185,
+            "isSimulated": true
+          }
+        },
+        {
+          "type": "text_delta",
+          "text": "Kết quả đo lường chiến dịch \"Tri ân Thu Đông 2026\" (có nhóm đối chứng):\n"
+        },
+        {
+          "type": "text_delta",
+          "text": "- Tỷ lệ mua lại nhóm nhận ưu đãi: **38%** vs Nhóm đối chứng: **16%** (Uplift +22,0%).\n- Doanh thu tăng thêm thực tế: **5.500.000 ₫**, tỷ suất sinh lời ROI đạt **185%**."
+        },
+        {
+          "type": "done"
+        }
+      ]
+    },
+    {
+      "id": "script-brief",
+      "keywords": [
+        "bản tin",
+        "ban tin",
+        "hôm nay",
+        "tin sáng",
+        "tình hình"
+      ],
+      "events": [
+        {
+          "type": "tool_call",
+          "id": "call_brief_01",
+          "name": "morning_brief",
+          "args": {}
+        },
+        {
+          "type": "tool_result",
+          "id": "call_brief_01",
+          "name": "morning_brief",
+          "data": {
+            "date": "T2, 24/11",
+            "summary": [
+              "Doanh thu hôm qua đạt 14.500.000 ₫ (+8,2% so với tuần trước).",
+              "Bản tin sáng: 12 khách VIP sắp rời bỏ cần chăm sóc khẩn cấp.",
+              "Đã tạo 1 đề xuất ưu đãi tặng voucher 15% tối ưu biên lợi nhuận."
+            ],
+            "insights": [
+              {
+                "id": "ins-vip-risk",
+                "title": "12 khách VIP sắp rời bỏ",
+                "description": "Nhóm khách quen đóng góp 35% doanh thu tháng trước chưa quay lại mua hàng hơn 30 ngày.",
+                "severity": "warning",
+                "actionLabel": "Xem đề xuất",
+                "actionTarget": "/recommendations/rec-vip-winback",
+                "type": "churn_risk"
+              },
+              {
+                "id": "ins-peak-hour",
+                "title": "Khung giờ cao điểm 16h - 18h",
+                "description": "Lượng đơn bánh sinh nhật và bánh tươi tăng mạnh vào khung giờ tan tầm, doanh số đạt 5.250.000 ₫.",
+                "severity": "info",
+                "actionLabel": "Xem biểu đồ",
+                "actionTarget": "/insights",
+                "type": "peak_hours"
+              },
+              {
+                "id": "ins-top-product",
+                "title": "Bánh sừng bò bơ Pháp bán chạy",
+                "description": "Bán ra 48 chiếc trong ngày, chiếm 28% tổng doanh thu dòng bánh ngọt.",
+                "severity": "success",
+                "type": "product_highlight"
+              }
+            ],
+            "recommendations": [
+              "rec-vip-winback"
+            ],
+            "isSimulated": true
+          }
+        },
+        {
+          "type": "text_delta",
+          "text": "Chào bạn, chúc bạn ngày mới buôn may bán đắt!\n"
+        },
+        {
+          "type": "text_delta",
+          "text": "Điểm đáng lưu ý nhất sáng nay là có 12 khách VIP lâu ngày chưa ghé tiệm. Tôi đã chuẩn bị sẵn đề xuất voucher 15% trong mục Đề xuất để bạn duyệt nhanh."
+        },
+        {
+          "type": "done"
+        }
+      ]
+    },
+    {
+      "id": "script-segments",
+      "keywords": [
+        "phân nhóm",
+        "phan nhom",
+        "phân khúc",
+        "khách quen",
+        "tập khách"
+      ],
+      "events": [
+        {
+          "type": "tool_call",
+          "id": "call_seg_01",
+          "name": "segment_customers",
+          "args": {}
+        },
+        {
+          "type": "tool_result",
+          "id": "call_seg_01",
+          "name": "segment_customers",
+          "data": {
+            "totalCustomers": 320,
+            "segments": [
+              {
+                "id": "vip",
+                "name": "Khách VIP",
+                "customerCount": 24,
+                "revenueSharePct": 35,
+                "aov": 380000,
+                "description": "Chi tiêu từ 3-8 triệu/tháng, mua bánh sinh nhật và tiệc gia đình"
+              },
+              {
+                "id": "loyal",
+                "name": "Khách thân thiết",
+                "customerCount": 86,
+                "revenueSharePct": 40,
+                "aov": 250000,
+                "description": "Ghé tiệm 2-3 lần/tuần mua bánh ăn sáng và trà chiều"
+              },
+              {
+                "id": "new",
+                "name": "Khách mới & Vãng lai",
+                "customerCount": 150,
+                "revenueSharePct": 15,
+                "aov": 180000,
+                "description": "Khách mới giao dịch trong 30 ngày qua"
+              },
+              {
+                "id": "at_risk",
+                "name": "Nguy cơ rời bỏ",
+                "customerCount": 60,
+                "revenueSharePct": 10,
+                "aov": 220000,
+                "description": "Hơn 30 ngày chưa có đơn hàng phát sinh"
+              }
+            ],
+            "isSimulated": true
+          }
+        },
+        {
+          "type": "text_delta",
+          "text": "Tổng quan 320 khách hàng của bạn:\n"
+        },
+        {
+          "type": "text_delta",
+          "text": "- 24 Khách VIP: Chiếm 35% doanh thu (AOV 380k).\n- 86 Khách thân thiết: Chiếm 40% doanh thu (AOV 250k).\n- 150 Khách mới: Chiếm 15% doanh thu.\n- 60 Khách nguy cơ rời bỏ: Chiếm 10% doanh thu."
+        },
+        {
+          "type": "done"
+        }
+      ]
+    }
+  ],
+  "defaultScript": {
+    "id": "script-default",
+    "events": [
+      {
+        "type": "text_delta",
+        "text": "Xin chào! Tôi là Trợ thủ kinh doanh MoMo dành riêng cho cửa hàng của bạn.\n\n"
+      },
+      {
+        "type": "text_delta",
+        "text": "Bạn có thể hỏi tôi về:\n- \"12 khách VIP sắp rời bỏ là ai?\"\n- \"Mô phỏng chương trình khuyến mãi 15%\"\n- \"Doanh thu hôm qua và giờ cao điểm\"\n- \"Dự báo doanh thu tuần sau\"\n- \"Hiệu quả chiến dịch vừa qua\""
+      },
+      {
+        "type": "done"
+      }
+    ]
+  }
+}

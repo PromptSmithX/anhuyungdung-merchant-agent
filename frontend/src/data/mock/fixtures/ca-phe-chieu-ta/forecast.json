@@ -1,0 +1,38 @@
+{
+  "metric": "revenue",
+  "unit": "VND",
+  "confidenceLevel": 0.95,
+  "points": [
+    {
+      "date": "2026-11-22",
+      "actual": 12500000,
+      "predicted": 12500000,
+      "lowerBound": 11200000,
+      "upperBound": 13800000
+    },
+    {
+      "date": "2026-11-23",
+      "actual": 11700000,
+      "predicted": 11700000,
+      "lowerBound": 10500000,
+      "upperBound": 12900000
+    },
+    {
+      "date": "2026-11-24",
+      "actual": null,
+      "predicted": 12000000,
+      "lowerBound": 10800000,
+      "upperBound": 13200000
+    },
+    {
+      "date": "2026-11-25",
+      "actual": null,
+      "predicted": 12100000,
+      "lowerBound": 10900000,
+      "upperBound": 13300000
+    }
+  ],
+  "trend": "stable",
+  "summary": "Dự báo doanh thu cà phê ổn định quanh mức 12 triệu/ngày trong tuần làm việc.",
+  "isSimulated": true
+}

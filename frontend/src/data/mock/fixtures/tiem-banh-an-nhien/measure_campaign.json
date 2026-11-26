@@ -1,0 +1,31 @@
+{
+  "id": "cmp-2026-10",
+  "name": "Chiến dịch Tri ân Thu Đông 2026",
+  "period": {
+    "from": "2026-10-10",
+    "to": "2026-10-24"
+  },
+  "treatmentGroup": {
+    "size": 100,
+    "converted": 38,
+    "conversionRate": 0.38,
+    "revenue": 9500000,
+    "aov": 250000
+  },
+  "controlGroup": {
+    "size": 100,
+    "converted": 16,
+    "conversionRate": 0.16,
+    "revenue": 4000000,
+    "aov": 250000
+  },
+  "uplift": {
+    "conversionRateDiffPct": 22,
+    "revenueIncremental": 5500000,
+    "roiPct": 185,
+    "pValue": 0.002
+  },
+  "cost": 1250000,
+  "roiPct": 185,
+  "isSimulated": true
+}

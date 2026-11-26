@@ -1,0 +1,17 @@
+{
+  "customers": [
+    {
+      "id": "spa-c-01",
+      "name": "Nguyễn Thị Bích Phương",
+      "segment": "Hội viên VIP Liệu trình",
+      "clvPredicted": 18500000,
+      "historicalSpend": 9200000,
+      "churnRiskPct": 79
+    }
+  ],
+  "distribution": {
+    "top10PctRevenueShare": 45,
+    "averageClv": 8200000
+  },
+  "isSimulated": true
+}

@@ -1,0 +1,87 @@
+{
+  "metric": "revenue",
+  "unit": "VND",
+  "confidenceLevel": 0.95,
+  "points": [
+    {
+      "date": "2026-11-20",
+      "actual": 13800000,
+      "predicted": 13800000,
+      "lowerBound": 12500000,
+      "upperBound": 15100000
+    },
+    {
+      "date": "2026-11-21",
+      "actual": 14200000,
+      "predicted": 14200000,
+      "lowerBound": 12900000,
+      "upperBound": 15500000
+    },
+    {
+      "date": "2026-11-22",
+      "actual": 16800000,
+      "predicted": 16800000,
+      "lowerBound": 15200000,
+      "upperBound": 18400000
+    },
+    {
+      "date": "2026-11-23",
+      "actual": 14500000,
+      "predicted": 14500000,
+      "lowerBound": 13100000,
+      "upperBound": 15900000
+    },
+    {
+      "date": "2026-11-24",
+      "actual": null,
+      "predicted": 14800000,
+      "lowerBound": 13300000,
+      "upperBound": 16300000
+    },
+    {
+      "date": "2026-11-25",
+      "actual": null,
+      "predicted": 15100000,
+      "lowerBound": 13500000,
+      "upperBound": 16700000
+    },
+    {
+      "date": "2026-11-26",
+      "actual": null,
+      "predicted": 15400000,
+      "lowerBound": 13800000,
+      "upperBound": 17000000
+    },
+    {
+      "date": "2026-11-27",
+      "actual": null,
+      "predicted": 16200000,
+      "lowerBound": 14500000,
+      "upperBound": 17900000
+    },
+    {
+      "date": "2026-11-28",
+      "actual": null,
+      "predicted": 18500000,
+      "lowerBound": 16600000,
+      "upperBound": 20400000
+    },
+    {
+      "date": "2026-11-29",
+      "actual": null,
+      "predicted": 19200000,
+      "lowerBound": 17200000,
+      "upperBound": 21200000
+    },
+    {
+      "date": "2026-11-30",
+      "actual": null,
+      "predicted": 15000000,
+      "lowerBound": 13400000,
+      "upperBound": 16600000
+    }
+  ],
+  "trend": "increasing",
+  "summary": "Dự báo doanh thu 7 ngày tới tăng 6,5% nhờ lượng đặt trước bánh sinh nhật cuối tuần.",
+  "isSimulated": true
+}

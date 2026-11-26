@@ -1,0 +1,39 @@
+{
+  "date": "T2, 24/11",
+  "summary": [
+    "Doanh thu hôm qua đạt 14.500.000 ₫ (+8,2% so với tuần trước).",
+    "Bản tin sáng: 12 khách VIP sắp rời bỏ cần chăm sóc khẩn cấp.",
+    "Đã tạo 1 đề xuất ưu đãi tặng voucher 15% tối ưu biên lợi nhuận."
+  ],
+  "insights": [
+    {
+      "id": "ins-vip-risk",
+      "title": "12 khách VIP sắp rời bỏ",
+      "description": "Nhóm khách quen đóng góp 35% doanh thu tháng trước chưa quay lại mua hàng hơn 30 ngày.",
+      "severity": "warning",
+      "actionLabel": "Xem đề xuất",
+      "actionTarget": "/recommendations/rec-vip-winback",
+      "type": "churn_risk"
+    },
+    {
+      "id": "ins-peak-hour",
+      "title": "Khung giờ cao điểm 16h - 18h",
+      "description": "Lượng đơn bánh sinh nhật và bánh tươi tăng mạnh vào khung giờ tan tầm, doanh số đạt 5.250.000 ₫.",
+      "severity": "info",
+      "actionLabel": "Xem biểu đồ",
+      "actionTarget": "/insights",
+      "type": "peak_hours"
+    },
+    {
+      "id": "ins-top-product",
+      "title": "Bánh sừng bò bơ Pháp bán chạy",
+      "description": "Bán ra 48 chiếc trong ngày, chiếm 28% tổng doanh thu dòng bánh ngọt.",
+      "severity": "success",
+      "type": "product_highlight"
+    }
+  ],
+  "recommendations": [
+    "rec-vip-winback"
+  ],
+  "isSimulated": true
+}

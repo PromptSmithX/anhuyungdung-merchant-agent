@@ -1,0 +1,26 @@
+[
+  {
+    "id": "tiem-banh-an-nhien",
+    "name": "Tiệm Bánh An Nhiên",
+    "type": "bakery",
+    "category": "Tiệm bánh ngọt & sinh nhật",
+    "address": "42 Nguyễn Gia Trí, P. 25, Bình Thạnh, TP.HCM",
+    "avatar": "🍰"
+  },
+  {
+    "id": "may-beauty-spa",
+    "name": "Mây Beauty & Spa",
+    "type": "spa",
+    "category": "Chăm sóc da & Trị liệu",
+    "address": "158 Lê Lợi, P. Bến Thành, Quận 1, TP.HCM",
+    "avatar": "🌿"
+  },
+  {
+    "id": "ca-phe-chieu-ta",
+    "name": "Chiều Tà Specialty Coffee",
+    "type": "coffee",
+    "category": "Cà phê & Đồ uống thủ công",
+    "address": "88 Đặng Dung, P. Tân Định, Quận 1, TP.HCM",
+    "avatar": "☕"
+  }
+]

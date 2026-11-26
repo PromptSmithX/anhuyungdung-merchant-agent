@@ -1,0 +1,17 @@
+{
+  "totalAtRisk": 15,
+  "customers": [
+    {
+      "id": "cf-c-01",
+      "name": "Lê Văn Khải",
+      "phone": "090***8765",
+      "pAlive": 0.25,
+      "riskLevel": "high",
+      "lastOrderDaysAgo": 21,
+      "totalSpent": 2850000,
+      "ordersCount": 45,
+      "suggestedAction": "Tặng mã upsize miễn phí ly cà phê sáng"
+    }
+  ],
+  "isSimulated": true
+}

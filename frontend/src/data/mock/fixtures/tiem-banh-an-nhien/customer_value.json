@@ -1,0 +1,49 @@
+{
+  "customers": [
+    {
+      "id": "c-vip-01",
+      "name": "Trần Thị Thu Hà",
+      "segment": "Khách VIP",
+      "clvPredicted": 14200000,
+      "historicalSpend": 7850000,
+      "churnRiskPct": 82
+    },
+    {
+      "id": "c-vip-02",
+      "name": "Nguyễn Minh Tuấn",
+      "segment": "Khách VIP",
+      "clvPredicted": 12500000,
+      "historicalSpend": 6420000,
+      "churnRiskPct": 78
+    },
+    {
+      "id": "c-vip-03",
+      "name": "Lê Hoàng Yến",
+      "segment": "Khách VIP",
+      "clvPredicted": 11000000,
+      "historicalSpend": 5900000,
+      "churnRiskPct": 75
+    },
+    {
+      "id": "c-loyal-01",
+      "name": "Phan Bảo Nam",
+      "segment": "Khách thân thiết",
+      "clvPredicted": 8500000,
+      "historicalSpend": 3800000,
+      "churnRiskPct": 15
+    },
+    {
+      "id": "c-loyal-02",
+      "name": "Trương Ngọc Ánh",
+      "segment": "Khách thân thiết",
+      "clvPredicted": 7800000,
+      "historicalSpend": 3200000,
+      "churnRiskPct": 18
+    }
+  ],
+  "distribution": {
+    "top10PctRevenueShare": 35,
+    "averageClv": 5800000
+  },
+  "isSimulated": true
+}

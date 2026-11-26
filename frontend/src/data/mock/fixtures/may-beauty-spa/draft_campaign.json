@@ -1,0 +1,14 @@
+{
+  "id": "rec-spa-reactivate",
+  "title": "Gói chăm sóc tái khám làn da",
+  "targetSegment": "8 khách hàng liệu trình lâu chưa quay lại",
+  "targetCount": 8,
+  "discountPct": 20,
+  "validDays": 14,
+  "messageTemplate": "Mây Beauty & Spa thân tặng bạn buổi soi da miễn phí và ưu đãi 20% cho buổi chăm sóc chuyên sâu tiếp theo.",
+  "channel": "momo_notification",
+  "expectedRoiPct": 65,
+  "status": "draft",
+  "createdAt": "2026-11-24T08:00:00Z",
+  "isSimulated": true
+}

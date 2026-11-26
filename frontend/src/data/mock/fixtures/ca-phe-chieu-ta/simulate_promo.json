@@ -1,0 +1,16 @@
+{
+  "discountPct": 15,
+  "marginPct": 60,
+  "aov": 65000,
+  "expectedRedemptions": 25,
+  "expectedIncremental": 15,
+  "breakEvenRatio": 0.25,
+  "netProfit": 341250,
+  "verdict": "profit",
+  "assumptions": [
+    "Biên lợi nhuận pha chế đạt 60%",
+    "Dự kiến 25 lượt đổi quà combo",
+    "Tạo thêm 15 đơn hàng mua kèm đồ ăn sáng"
+  ],
+  "isSimulated": true
+}

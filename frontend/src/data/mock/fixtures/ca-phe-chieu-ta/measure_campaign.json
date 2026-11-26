@@ -1,0 +1,31 @@
+{
+  "id": "cmp-cf-2026-08",
+  "name": "Chiến dịch Giải Nhiệt Mùa Hè",
+  "period": {
+    "from": "2026-08-01",
+    "to": "2026-08-15"
+  },
+  "treatmentGroup": {
+    "size": 150,
+    "converted": 62,
+    "conversionRate": 0.413,
+    "revenue": 4030000,
+    "aov": 65000
+  },
+  "controlGroup": {
+    "size": 150,
+    "converted": 35,
+    "conversionRate": 0.233,
+    "revenue": 2275000,
+    "aov": 65000
+  },
+  "uplift": {
+    "conversionRateDiffPct": 18,
+    "revenueIncremental": 1755000,
+    "roiPct": 145,
+    "pValue": 0.003
+  },
+  "cost": 550000,
+  "roiPct": 145,
+  "isSimulated": true
+}

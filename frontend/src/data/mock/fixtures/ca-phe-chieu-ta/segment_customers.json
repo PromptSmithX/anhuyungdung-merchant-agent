@@ -1,0 +1,30 @@
+{
+  "totalCustomers": 450,
+  "segments": [
+    {
+      "id": "cf-daily",
+      "name": "Khách uống hàng ngày",
+      "customerCount": 110,
+      "revenueSharePct": 48,
+      "aov": 62000,
+      "description": "Dân văn phòng xung quanh mua mỗi sáng trước giờ làm"
+    },
+    {
+      "id": "cf-weekend",
+      "name": "Khách cuối tuần & Trải nghiệm",
+      "customerCount": 160,
+      "revenueSharePct": 32,
+      "aov": 85000,
+      "description": "Thưởng thức cà phê hạt đặc sản và đồ uống sáng tạo"
+    },
+    {
+      "id": "cf-occasional",
+      "name": "Khách vãng lai",
+      "customerCount": 180,
+      "revenueSharePct": 20,
+      "aov": 55000,
+      "description": "Khách ghé qua hoặc đặt ship app"
+    }
+  ],
+  "isSimulated": true
+}

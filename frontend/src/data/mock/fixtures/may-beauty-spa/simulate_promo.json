@@ -1,0 +1,16 @@
+{
+  "discountPct": 20,
+  "marginPct": 55,
+  "aov": 450000,
+  "expectedRedemptions": 6,
+  "expectedIncremental": 4,
+  "breakEvenRatio": 0.36,
+  "netProfit": 540000,
+  "verdict": "profit",
+  "assumptions": [
+    "Biên lợi nhuận dịch vụ chăm sóc da đạt 55%",
+    "Tỷ lệ đổi voucher 75% cho nhóm 8 khách",
+    "Dự kiến tạo 4 lượt dịch vụ gia tăng"
+  ],
+  "isSimulated": true
+}

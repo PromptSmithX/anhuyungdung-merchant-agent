@@ -1,0 +1,14 @@
+{
+  "id": "rec-cf-breakfast-combo",
+  "title": "Combo Sáng Năng Lượng: Cà phê + Bánh",
+  "targetSegment": "Khách hàng mua cà phê sáng thường xuyên",
+  "targetCount": 110,
+  "discountPct": 15,
+  "validDays": 10,
+  "messageTemplate": "Chào buổi sáng! Chiều Tà tặng bạn ưu đãi 15% khi mua kèm bánh nướng ăn sáng hôm nay.",
+  "channel": "momo_notification",
+  "expectedRoiPct": 52,
+  "status": "draft",
+  "createdAt": "2026-11-24T06:30:00Z",
+  "isSimulated": true
+}
