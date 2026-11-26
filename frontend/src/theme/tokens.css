@@ -75,8 +75,8 @@
 }
 
 @utility h-mobile-screen {
-  min-height: 844px;
-  max-height: 932px;
+  /* Vừa viewport desktop (trừ padding 2x24px), tối đa cỡ iPhone Pro Max */
+  height: clamp(560px, calc(100dvh - 3rem), 932px);
 }
 
 @utility bg-card-gold {
