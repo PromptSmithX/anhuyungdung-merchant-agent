@@ -24,7 +24,26 @@ export function GalleryPage() {
     setTheme(next);
   };
 
-  const entries = Object.entries(galleryModules) as [string, GalleryModule][];
+  const params = new URLSearchParams(window.location.search);
+  const only = params.get('only');
+  const bare = params.get('bare') === '1';
+  const allEntries = Object.entries(galleryModules) as [string, GalleryModule][];
+  const entries = only
+    ? allEntries.filter(([p]) => p.replace('../../', '').replace('.gallery.tsx', '').endsWith(only))
+    : allEntries;
+
+  if (bare) {
+    // Chế độ chụp ảnh: render đúng gallery được chọn, không padding/khung, rộng bằng viewport.
+    return (
+      <div className="min-h-screen bg-bg" data-gallery-bare>
+        {entries.map(([filePath, mod]) => {
+          const Component = (mod.default ||
+            Object.values(mod).find((v) => typeof v === 'function')) as React.ComponentType | undefined;
+          return Component ? <Component key={filePath} /> : null;
+        })}
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-bg text-text p-6">
