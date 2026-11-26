@@ -16,6 +16,7 @@
   --t-danger: #DC2626;
   --t-warning: #D97706;
   --t-info: #0284C7;
+  --t-card-gold: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
   --t-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.1);
   --t-shadow-sheet: 0 -4px 12px rgba(0, 0, 0, 0.1);
   --t-header-home: linear-gradient(180deg, #E2E8F0 0%, #F8FAFC 100%);
