@@ -3,7 +3,19 @@ import { createBrowserRouter } from 'react-router-dom';
 
 const HomeScreen = lazy(() => import('@/screens/HomeScreen'));
 const AssistantSplashScreen = lazy(() => import('@/screens/AssistantSplashScreen'));
-const ChatScreen = lazy(() => import('@/screens/ChatScreen'));
+const ChatScreen = lazy(async () => {
+  const [{ ChatScreen: Component }, { toolRegistry }, { ToolRegistryProvider }] = await Promise.all([
+    import('@/screens/ChatScreen'),
+    import('@/app/toolRegistry'),
+    import('@/features/chat'),
+  ]);
+  const LazyChatScreen = (props: React.ComponentProps<typeof Component>) => (
+    <ToolRegistryProvider value={toolRegistry}>
+      <Component {...props} />
+    </ToolRegistryProvider>
+  );
+  return { default: LazyChatScreen };
+});
 const RecommendationDetailScreen = lazy(() => import('@/screens/RecommendationDetailScreen'));
 const CampaignDetailScreen = lazy(() => import('@/screens/CampaignDetailScreen'));
 const InsightsScreen = lazy(() => import('@/screens/InsightsScreen'));

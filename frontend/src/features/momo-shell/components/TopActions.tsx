@@ -32,7 +32,7 @@ export function TopActions({ onActionClick, className }: TopActionsProps) {
           <div className="w-10 h-10 rounded-tile bg-surface shadow-xs border border-white/60 flex items-center justify-center group-hover:shadow-card transition-shadow shrink-0">
             {item.icon}
           </div>
-          <span className="mt-1.5 text-body font-normal text-text text-center tracking-tight leading-none whitespace-nowrap">
+          <span className="mt-1.5 text-caption font-normal text-text text-center tracking-tight leading-none whitespace-nowrap">
             {item.label}
           </span>
         </button>

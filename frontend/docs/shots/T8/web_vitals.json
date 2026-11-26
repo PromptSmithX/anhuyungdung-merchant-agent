@@ -1,0 +1,12 @@
+{
+  "loadTime": 1203,
+  "ttfb": 8.799999999813735,
+  "domInteractive": 21.899999999441206,
+  "domComplete": 139.8999999994412,
+  "fcp": 184,
+  "fp": 68,
+  "jsCount": 38,
+  "totalJsTransferBytes": 364198,
+  "totalCssTransferBytes": 13366,
+  "totalFontTransferBytes": 154652
+}
