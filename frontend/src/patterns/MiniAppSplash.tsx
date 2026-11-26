@@ -6,6 +6,7 @@ import { AppHeader } from './AppHeader';
 
 export interface MiniAppSplashProps {
   appName?: string;
+  headerTitle?: string;
   appDescription?: string;
   icon?: React.ReactNode;
   progress?: number;
@@ -17,7 +18,7 @@ export interface MiniAppSplashProps {
 }
 
 /**
- * 2 lớp sóng đáy splash (loading_1): bắt đầu ~68% chiều cao, lớp sau nhạt, lớp trước hồng đặc
+ * 2 lớp sóng đáy splash (loading_1): bắt đầu ~70-75% chiều cao, lớp sau nhạt, lớp trước hồng đặc (#F9D7E8)
  * lấp kín tới đáy. Co giãn theo bề ngang (preserveAspectRatio none).
  */
 function SplashBottomWaves() {
@@ -41,12 +42,13 @@ function SplashBottomWaves() {
 
 /**
  * MiniAppSplash: màn chờ mở miniapp, mô phỏng loading_1.
- * - Nền bg-brand-tint, header splash (back + tiêu đề + home)
- * - Khối nội dung tâm ~37% chiều cao: icon tile 60pt, tên 18pt bold, mô tả 16pt muted, progress 119x8pt
- * - 2 lớp sóng hồng ở đáy
+ * - Nền bg-brand-tint, header splash (back tròn + tiêu đề + home tròn)
+ * - Khối nội dung tâm ~37% chiều cao: icon tile 60pt, tên 18pt bold, mô tả 16pt muted, progress 118×7pt
+ * - 2 lớp sóng hồng ở đáy bắt đầu ở ~70-75% chiều cao
  */
 export function MiniAppSplash({
   appName = 'Nhận tiền',
+  headerTitle,
   appDescription = 'Nhận tiền từ mọi Ví điện tử và Ngân hàng',
   icon,
   progress = 44,
@@ -55,6 +57,8 @@ export function MiniAppSplash({
   statusBar = false,
   className,
 }: MiniAppSplashProps) {
+  const displayHeaderTitle = headerTitle !== undefined ? headerTitle : appName;
+
   return (
     <div
       className={cn(
@@ -63,26 +67,32 @@ export function MiniAppSplash({
       )}
     >
       <div className="relative z-20 w-full">
-        <AppHeader variant="splash" title={appName} statusBar={statusBar} onBack={onBack} onHome={onHome} />
+        <AppHeader
+          variant="splash"
+          title={displayHeaderTitle}
+          statusBar={statusBar}
+          onBack={onBack}
+          onHome={onHome}
+        />
       </div>
 
-      <div className="flex-3" />
+      <div className="flex-4" />
 
       <div className="relative z-20 flex flex-col items-center px-14">
         <div className="w-15 h-15 rounded-lg bg-surface flex items-center justify-center text-brand shrink-0">
           {icon || <IconReceiveMoney size={40} />}
         </div>
 
-        <h1 className="mt-1 text-subheading font-bold text-text text-center leading-6">{appName}</h1>
+        <h1 className="mt-2.5 text-subheading font-bold text-text text-center leading-6">{appName}</h1>
 
-        <p className="text-title text-text-muted text-center leading-snug">{appDescription}</p>
+        <p className="mt-2 text-title text-text-muted text-center leading-snug">{appDescription}</p>
 
-        <div className="mt-3 w-30">
-          <ProgressBar value={progress} max={100} className="h-2" />
+        <div className="mt-3 w-splash-progress">
+          <ProgressBar value={progress} max={100} className="h-splash-progress" />
         </div>
       </div>
 
-      <div className="flex-10" />
+      <div className="flex-9" />
 
       <SplashBottomWaves />
     </div>

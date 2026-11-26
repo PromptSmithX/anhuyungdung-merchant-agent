@@ -128,7 +128,7 @@ export function AppHeader({
       <header
         className={cn(
           'relative w-full bg-header-home text-text select-none overflow-hidden',
-          statusBar ? 'pt-13' : 'pt-2',
+          statusBar ? 'pt-11' : 'pt-2',
           'pb-24',
           className
         )}
@@ -146,20 +146,20 @@ export function AppHeader({
                 value={searchValue}
                 onChange={onSearchChange}
                 readOnly={Boolean(onSearchClick)}
-                className="h-11 pl-2.5 shadow-none border-border/60 text-text"
+                className="h-11 pl-2.5 shadow-none border-border/60 text-text [&_input]:text-search [&_input]:placeholder:text-text-muted"
               />
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
               <div className="relative">
                 <IconButton
-                  variant="glass"
+                  variant="plain"
                   size="sm"
                   onClick={onBellClick}
                   aria-label="Thông báo"
-                  className="bg-header-action hover:bg-header-action active:bg-header-action backdrop-blur-none"
+                  className="w-8 h-8 rounded-full bg-header-action hover:bg-header-action active:bg-header-action text-white backdrop-blur-none"
                 >
-                  <IconBell size={20} />
+                  <IconBell size={20} className="text-white" />
                 </IconButton>
                 {bellBadge > 0 && (
                   <span
@@ -172,13 +172,13 @@ export function AppHeader({
               </div>
 
               <IconButton
-                variant="glass"
+                variant="plain"
                 size="sm"
                 onClick={onChatClick}
                 aria-label="Chat với trợ thủ"
-                className="bg-header-action hover:bg-header-action active:bg-header-action backdrop-blur-none"
+                className="w-8 h-8 rounded-full bg-header-action hover:bg-header-action active:bg-header-action text-white backdrop-blur-none"
               >
-                <IconChatDots size={20} />
+                <IconChatDots size={20} className="text-white" />
               </IconButton>
             </div>
           </div>
@@ -196,7 +196,7 @@ export function AppHeader({
       <header
         className={cn(
           'w-full px-3 pb-3 flex items-center gap-2 select-none bg-transparent',
-          statusBar ? 'pt-15' : 'pt-4',
+          statusBar ? 'pt-11' : 'pt-3',
           className
         )}
       >
@@ -204,13 +204,13 @@ export function AppHeader({
           type="button"
           onClick={onBack}
           aria-label="Quay lại"
-          className="w-7 h-7 rounded-full bg-surface/70 border border-border flex items-center justify-center text-text cursor-pointer shrink-0"
+          className="w-7 h-7 rounded-full bg-surface/80 border border-border flex items-center justify-center text-text cursor-pointer shrink-0"
         >
           <IconArrowBack size={16} />
         </button>
 
         {title ? (
-          <div className="flex-1 min-w-0 text-subheading font-semibold text-text truncate">{title}</div>
+          <div className="flex-1 min-w-0 text-subheading font-bold text-text truncate">{title}</div>
         ) : (
           <div className="flex-1" />
         )}
@@ -219,7 +219,7 @@ export function AppHeader({
           type="button"
           onClick={onHome}
           aria-label="Về trang chủ"
-          className="w-7 h-7 rounded-full bg-surface/70 border border-border flex items-center justify-center text-text cursor-pointer shrink-0"
+          className="w-7 h-7 rounded-full bg-surface/80 border border-border flex items-center justify-center text-text cursor-pointer shrink-0"
         >
           <IconHeaderHome size={16} />
         </button>
@@ -233,7 +233,7 @@ export function AppHeader({
     <header
       className={cn(
         'w-full px-4 pb-3 flex items-center gap-2 select-none',
-        statusBar ? 'pt-15' : 'pt-4',
+        statusBar ? 'pt-11' : 'pt-3',
         isPlain ? 'sticky top-0 z-40 bg-surface' : 'bg-header-sub',
         className
       )}
@@ -244,17 +244,17 @@ export function AppHeader({
           onClick={onBack}
           aria-label="Quay lại"
           className={cn(
-            'w-7 h-7 rounded-full flex items-center justify-center text-text cursor-pointer shrink-0',
+            'w-9 h-9 rounded-full flex items-center justify-center text-text cursor-pointer shrink-0',
             isPlain ? 'bg-transparent' : 'bg-surface/70'
           )}
         >
-          <IconArrowBack size={18} />
+          <IconArrowBack size={20} />
         </button>
       )}
 
       <div className="flex flex-col min-w-0 flex-1 text-left">
         {typeof title === 'string' ? (
-          <h1 className="text-subheading font-semibold text-text truncate leading-7">{title}</h1>
+          <h1 className="text-subheading font-bold text-text truncate leading-7">{title}</h1>
         ) : (
           title
         )}

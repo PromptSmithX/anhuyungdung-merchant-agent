@@ -30,13 +30,16 @@
 
   --radius-sm: 8px;
   --radius-md: 12px;
+  --radius-tile: 14px;  /* bo góc tile TopActions màn home */
   --radius-lg: 16px;
   --radius-full: 9999px;
 
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Be Vietnam Pro", system-ui, sans-serif;
   --text-micro: 10px;   /* nhãn pill QR ngân hàng ở TabBar main */
+  --text-pill: 11px;    /* nhãn pill nổi QR 11pt bold */
   --text-caption: 12px;
   --text-body: 14px;
+  --text-search: 15px;  /* placeholder search pill 15pt */
   --text-title: 16px;
   --text-subheading: 18px;
   --text-heading: 20px;
@@ -57,6 +60,18 @@
 
 @utility max-w-mobile {
   max-width: 430px;
+}
+
+@utility w-capsule {
+  min-width: 70px;
+}
+
+@utility w-splash-progress {
+  width: 118px;
+}
+
+@utility h-splash-progress {
+  height: 7px;
 }
 
 @utility h-mobile-screen {
