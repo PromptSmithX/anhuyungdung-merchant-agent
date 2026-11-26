@@ -1,0 +1,23 @@
+/* theme/themes/neutral.css */
+[data-theme="neutral"] {
+  --t-brand: #2563EB;
+  --t-brand-fg: #FFFFFF;
+  --t-brand-soft: #EFF6FF;
+  --t-brand-strong: #1E40AF;
+  --t-accent: #D97706;
+  --t-link: #2563EB;
+  --t-bg: #F8FAFC;
+  --t-bg-brand-tint: #F1F5F9;
+  --t-surface: #FFFFFF;
+  --t-text: #0F172A;
+  --t-text-muted: #64748B;
+  --t-border: #E2E8F0;
+  --t-success: #16A34A;
+  --t-danger: #DC2626;
+  --t-warning: #D97706;
+  --t-info: #0284C7;
+  --t-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.1);
+  --t-shadow-sheet: 0 -4px 12px rgba(0, 0, 0, 0.1);
+  --t-header-home: linear-gradient(180deg, #E2E8F0 0%, #F8FAFC 100%);
+  --t-header-sub: linear-gradient(180deg, #E2E8F0 0%, #F1F5F9 100%);
+}

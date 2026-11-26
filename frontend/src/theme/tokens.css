@@ -1,0 +1,54 @@
+/* theme/tokens.css — dùng với Tailwind v4 @theme */
+@theme {
+  --color-brand: var(--t-brand);
+  --color-brand-fg: var(--t-brand-fg);
+  --color-brand-soft: var(--t-brand-soft);
+  --color-brand-strong: var(--t-brand-strong); /* magenta đậm: thẻ "Ngân hàng nhận" */
+  --color-accent: var(--t-accent);             /* cam: badge "Mới", xu, "Mở Túi ngay" */
+  --color-link: var(--t-link);                 /* xanh dương: link/hành động phụ */
+  --color-bg: var(--t-bg);
+  --color-bg-brand-tint: var(--t-bg-brand-tint); /* nền hồng rất nhạt (splash) */
+  --color-surface: var(--t-surface);
+  --color-text: var(--t-text);
+  --color-text-muted: var(--t-text-muted);
+  --color-border: var(--t-border);
+  --color-success: var(--t-success);   /* lời, tăng */
+  --color-danger: var(--t-danger);     /* lỗ, giảm, rủi ro */
+  --color-warning: var(--t-warning);
+  --color-info: var(--t-info);
+
+  --spacing: 4px;   /* p-1=4, p-2=8, p-3=12, p-4=16, p-6=24, p-8=32 */
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+
+  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+  --text-caption: 12px;
+  --text-body: 14px;
+  --text-title: 16px;
+  --text-subheading: 18px;
+  --text-heading: 20px;
+  --text-display: 28px;
+
+  --shadow-card: var(--t-shadow-card);
+  --shadow-sheet: var(--t-shadow-sheet);
+
+  --width-mobile: 430px;
+}
+
+/* Gradient không đưa vào @theme màu; khai báo biến thường, dùng qua utility riêng trong tokens.css */
+:root {
+  --header-home: var(--t-header-home); /* xanh lime + vân sóng (trang chủ) */
+  --header-sub: var(--t-header-sub);   /* hồng nhạt → trong suốt (màn con) */
+}
+
+@utility max-w-mobile {
+  max-width: 430px;
+}
+
+@utility h-mobile-screen {
+  min-height: 844px;
+  max-height: 932px;
+}
