@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 
 const HomeScreen = lazy(() => import('@/screens/HomeScreen'));
+const AssistantSplashScreen = lazy(() => import('@/screens/AssistantSplashScreen'));
 const ChatScreen = lazy(() => import('@/screens/ChatScreen'));
 const RecommendationDetailScreen = lazy(() => import('@/screens/RecommendationDetailScreen'));
 const CampaignDetailScreen = lazy(() => import('@/screens/CampaignDetailScreen'));
@@ -27,6 +28,10 @@ export const router = createBrowserRouter([
   {
     path: '/',
     element: wrapSuspense(HomeScreen),
+  },
+  {
+    path: '/assistant',
+    element: wrapSuspense(AssistantSplashScreen),
   },
   {
     path: '/chat',
