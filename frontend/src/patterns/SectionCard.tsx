@@ -37,7 +37,7 @@ export function SectionCard({
       {...props}
     >
       {header && (
-        <div className="px-4 pt-4 pb-2 border-b border-border/30">
+        <div className="px-4 pt-4 pb-1">
           {header}
         </div>
       )}
