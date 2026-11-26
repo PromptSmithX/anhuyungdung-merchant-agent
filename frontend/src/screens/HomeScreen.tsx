@@ -53,10 +53,14 @@ export function HomeScreen() {
   }, []);
 
   const handleActionClick = useCallback(
-    (_id: string, label: string) => {
+    (id: string, label: string) => {
+      if (id === 'topup') {
+        navigate('/nap-rut');
+        return;
+      }
       showToast(`${label}: Tính năng minh hoạ`);
     },
-    [showToast]
+    [showToast, navigate]
   );
 
   const handleNavAssistant = useCallback(() => {

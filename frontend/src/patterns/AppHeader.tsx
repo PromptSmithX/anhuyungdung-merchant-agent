@@ -244,11 +244,11 @@ export function AppHeader({
           onClick={onBack}
           aria-label="Quay lại"
           className={cn(
-            'w-9 h-9 rounded-full flex items-center justify-center text-text cursor-pointer shrink-0',
+            'w-7 h-7 rounded-full flex items-center justify-center text-text cursor-pointer shrink-0',
             isPlain ? 'bg-transparent' : 'bg-surface/70'
           )}
         >
-          <IconArrowBack size={20} />
+          <IconArrowBack size={18} />
         </button>
       )}
 
