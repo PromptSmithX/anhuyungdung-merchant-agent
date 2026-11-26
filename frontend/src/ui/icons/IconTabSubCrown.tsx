@@ -9,7 +9,7 @@ export function IconTabSubCrown({ size = 24, className = '', title, ...rest }: I
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={2}
+      strokeWidth={1.9}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
@@ -17,13 +17,14 @@ export function IconTabSubCrown({ size = 24, className = '', title, ...rest }: I
       {...rest}
     >
       {title && <title>{title}</title>}
-      {/* 3-point crown outline */}
-      <path d="M4 17l2-9 4.5 4.5L12 6l1.5 6.5L18 8l2 9H4z" />
-      <circle cx={6} cy={8} r={1} fill="currentColor" stroke="none" />
-      <circle cx={12} cy={6} r={1} fill="currentColor" stroke="none" />
-      <circle cx={18} cy={8} r={1} fill="currentColor" stroke="none" />
-      {/* Base line */}
-      <line x1={4} y1={19} x2={20} y2={19} />
+      {/* Vương miện 3 đỉnh: thân uốn cong */}
+      <path d="M5.2 16.2 L3.4 8.6 L8.2 12 L12 6.2 L15.8 12 L20.6 8.6 L18.8 16.2 Z" />
+      {/* Hạt tròn ở 3 đỉnh */}
+      <circle cx={3.2} cy={7.6} r={1.2} fill="currentColor" />
+      <circle cx={12} cy={5} r={1.2} fill="currentColor" />
+      <circle cx={20.8} cy={7.6} r={1.2} fill="currentColor" />
+      {/* Đế */}
+      <path d="M5 20 H19" />
     </svg>
   );
 }

@@ -13,6 +13,14 @@ export interface ProgressBarProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: 'linear' | 'milestone';
   milestones?: MilestoneItem[];
   formatValue?: (val: number) => string;
+  /** milestone: class thêm cho thanh ray (độ dày, nền) */
+  trackClassName?: string;
+  /** milestone: class thêm cho nhãn mốc (vị trí dọc, cỡ chữ) */
+  labelClassName?: string;
+  /** milestone: bong bóng giá trị căn giữa theo vị trí (mặc định) hay bắt đầu từ vị trí */
+  bubbleAlign?: 'center' | 'start';
+  /** milestone: class thêm cho bong bóng giá trị (cỡ chữ, padding, bo góc) */
+  bubbleClassName?: string;
 }
 
 function DefaultHexagon({ className }: { className?: string }) {
@@ -30,6 +38,10 @@ export function ProgressBar({
   variant = 'linear',
   milestones = [],
   formatValue,
+  trackClassName,
+  labelClassName,
+  bubbleAlign = 'center',
+  bubbleClassName,
   ...props
 }: ProgressBarProps) {
   const pct = Math.min(Math.max((value / max) * 100, 0), 100);
@@ -38,7 +50,7 @@ export function ProgressBar({
     return (
       <div className={cn('w-full flex flex-col pt-8 pb-3 select-none', className)} {...props}>
         {/* Track container */}
-        <div className="relative w-full h-2 bg-border rounded-full flex items-center">
+        <div className={cn('relative w-full h-2 bg-border rounded-full flex items-center', trackClassName)}>
           {/* Active progress track */}
           <div
             className="absolute left-0 top-0 h-full bg-brand rounded-full transition-all duration-300"
@@ -47,13 +59,21 @@ export function ProgressBar({
 
           {/* Floating Bubble for current value pointing down (~6px radius) */}
           <div
-            className="absolute -top-7 -translate-x-1/2 flex flex-col items-center pointer-events-none transition-all duration-300 z-30"
+            className={cn(
+              'absolute -top-7 flex flex-col pointer-events-none transition-all duration-300 z-30',
+              bubbleAlign === 'center' ? '-translate-x-1/2 items-center' : 'items-start'
+            )}
             style={{ left: `${pct}%` }}
           >
-            <div className="px-2 py-0.5 rounded-md bg-accent text-white text-xs font-bold shadow-xs whitespace-nowrap">
+            <div className={cn("px-2 py-0.5 rounded-md bg-accent text-white text-xs font-bold shadow-xs whitespace-nowrap", bubbleClassName)}>
               {formatValue ? formatValue(value) : `${value}đ`}
             </div>
-            <div className="w-0 h-0 border-x-4 border-x-transparent border-t-4 border-t-accent -mt-0.5" />
+            <div
+              className={cn(
+                'w-0 h-0 border-x-4 border-x-transparent border-t-4 border-t-accent -mt-0.5',
+                bubbleAlign === 'start' && 'ml-2.5'
+              )}
+            />
           </div>
 
           {/* Milestones */}
@@ -81,7 +101,13 @@ export function ProgressBar({
                 )}
 
                 {/* Milestone label below (bold dark text, e.g. "0", "1tr", "7tr", "10tr") */}
-                <span className="absolute top-4 text-xs font-bold text-text whitespace-nowrap leading-tight">
+                <span
+                  className={cn(
+                    'absolute top-4 text-xs font-bold text-text whitespace-nowrap leading-tight',
+                    !isZero && '-translate-x-1/2',
+                    labelClassName
+                  )}
+                >
                   {m.label}
                 </span>
               </div>

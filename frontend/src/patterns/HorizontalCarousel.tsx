@@ -12,6 +12,8 @@ export interface HorizontalCarouselProps {
   activePageIndex?: number;
   onPageChange?: (index: number) => void;
   ariaLabel?: string;
+  /** Class thêm cho dải cuộn (vd đổi padding ngang) */
+  contentClassName?: string;
 }
 
 /**
@@ -32,6 +34,7 @@ export function HorizontalCarousel({
   activePageIndex,
   onPageChange,
   ariaLabel = 'Băng chuyền cuộn ngang',
+  contentClassName,
 }: HorizontalCarouselProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [currentIndex, setCurrentIndex] = useState(activePageIndex || 0);
@@ -84,7 +87,8 @@ export function HorizontalCarousel({
         aria-label={ariaLabel}
         className={cn(
           'w-full flex overflow-x-auto snap-x snap-mandatory scrollbar-none px-4 pr-10',
-          gaps[gap]
+          gaps[gap],
+          contentClassName
         )}
       >
         {childrenArray.map((child, idx) => (

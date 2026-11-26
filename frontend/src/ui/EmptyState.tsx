@@ -7,6 +7,7 @@ export interface EmptyStateProps extends React.HTMLAttributes<HTMLDivElement> {
   title: string;
   description?: string;
   action?: React.ReactNode;
+  titleClassName?: string;
 }
 
 export function EmptyState({
@@ -15,6 +16,7 @@ export function EmptyState({
   title,
   description,
   action,
+  titleClassName,
   ...props
 }: EmptyStateProps) {
   return (
@@ -33,7 +35,7 @@ export function EmptyState({
         )}
       </div>
 
-      <h3 className="text-title font-bold text-text max-w-xs">{title}</h3>
+      <h3 className={cn('text-title font-bold text-text max-w-xs', titleClassName)}>{title}</h3>
 
       {description && (
         <p className="text-caption text-text-muted mt-1.5 max-w-xs leading-relaxed">

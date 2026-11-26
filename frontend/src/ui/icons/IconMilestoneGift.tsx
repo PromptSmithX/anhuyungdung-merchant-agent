@@ -1,11 +1,41 @@
 import type { IconProps } from './types';
 
+const PALETTE = {
+  gold: {
+    rim: 'var(--icon-gold-light)',
+    face: 'var(--icon-gold-dark)',
+    faceLight: 'var(--icon-gold-mid)',
+    cube: 'var(--icon-white)',
+    cubeSide: 'var(--icon-gold-light)',
+    stroke: 'var(--icon-gold)',
+  },
+  silver: {
+    rim: 'var(--icon-blue-soft)',
+    face: 'var(--icon-silver)',
+    faceLight: 'var(--icon-blue-soft)',
+    cube: 'var(--icon-white)',
+    cubeSide: 'var(--icon-blue-light)',
+    stroke: 'var(--icon-silver)',
+  },
+  purple: {
+    rim: 'var(--icon-purple-light)',
+    face: 'var(--icon-purple)',
+    faceLight: 'var(--icon-purple-light)',
+    cube: 'var(--icon-white)',
+    cubeSide: 'var(--icon-pink-soft)',
+    stroke: 'var(--icon-purple-dark)',
+  },
+} as const;
+
+/**
+ * Mốc thưởng VIP (nhan_tien/4): huy hiệu lục giác vát cạnh 3 màu (vàng 1tr, bạc 7tr, tím 10tr)
+ * chứa khối lập phương nhỏ ở giữa.
+ */
 export function IconMilestoneGift({ size = 24, className = '', title, variant = 'gold', ...rest }: IconProps) {
   const ariaProps = title ? { role: 'img' as const } : { 'aria-hidden': true as const };
-
-  const topGradId = `ms-top-${variant}`;
-  const leftGradId = `ms-left-${variant}`;
-  const rightGradId = `ms-right-${variant}`;
+  const key = variant === 'silver' || variant === 'purple' ? variant : 'gold';
+  const p = PALETTE[key];
+  const gradId = `ms-face-${key}`;
 
   return (
     <svg
@@ -19,82 +49,16 @@ export function IconMilestoneGift({ size = 24, className = '', title, variant = 
     >
       {title && <title>{title}</title>}
       <defs>
-        {variant === 'purple' ? (
-          <>
-            <linearGradient id={topGradId} x1="6" y1="16" x2="42" y2="16" gradientUnits="userSpaceOnUse">
-              <stop stopColor="var(--icon-pink-soft)" />
-              <stop offset="1" stopColor="var(--icon-purple-light)" />
-            </linearGradient>
-            <linearGradient id={leftGradId} x1="6" y1="16" x2="24" y2="44" gradientUnits="userSpaceOnUse">
-              <stop stopColor="var(--icon-purple-light)" />
-              <stop offset="1" stopColor="var(--icon-purple)" />
-            </linearGradient>
-            <linearGradient id={rightGradId} x1="42" y1="16" x2="24" y2="44" gradientUnits="userSpaceOnUse">
-              <stop stopColor="var(--icon-purple)" />
-              <stop offset="1" stopColor="var(--icon-purple-dark)" />
-            </linearGradient>
-          </>
-        ) : variant === 'silver' ? (
-          <>
-            <linearGradient id={topGradId} x1="6" y1="16" x2="42" y2="16" gradientUnits="userSpaceOnUse">
-              <stop stopColor="var(--icon-white)" />
-              <stop offset="1" stopColor="var(--icon-silver-light)" />
-            </linearGradient>
-            <linearGradient id={leftGradId} x1="6" y1="16" x2="24" y2="44" gradientUnits="userSpaceOnUse">
-              <stop stopColor="var(--icon-silver-light)" />
-              <stop offset="1" stopColor="var(--icon-silver)" />
-            </linearGradient>
-            <linearGradient id={rightGradId} x1="42" y1="16" x2="24" y2="44" gradientUnits="userSpaceOnUse">
-              <stop stopColor="var(--icon-silver)" />
-              <stop offset="1" stopColor="var(--icon-silver-dark)" />
-            </linearGradient>
-          </>
-        ) : (
-          <>
-            <linearGradient id={topGradId} x1="6" y1="16" x2="42" y2="16" gradientUnits="userSpaceOnUse">
-              <stop stopColor="var(--icon-yellow-star)" />
-              <stop offset="1" stopColor="var(--icon-gold-light)" />
-            </linearGradient>
-            <linearGradient id={leftGradId} x1="6" y1="16" x2="24" y2="44" gradientUnits="userSpaceOnUse">
-              <stop stopColor="var(--icon-gold-light)" />
-              <stop offset="1" stopColor="var(--icon-gold)" />
-            </linearGradient>
-            <linearGradient id={rightGradId} x1="42" y1="16" x2="24" y2="44" gradientUnits="userSpaceOnUse">
-              <stop stopColor="var(--icon-gold)" />
-              <stop offset="1" stopColor="var(--icon-gold-dark)" />
-            </linearGradient>
-          </>
-        )}
+        <linearGradient id={gradId} x1="10" y1="8" x2="38" y2="42" gradientUnits="userSpaceOnUse">
+          <stop stopColor={p.faceLight} />
+          <stop offset="1" stopColor={p.face} />
+        </linearGradient>
       </defs>
-
-      {/* 3D Isometric Hexagon Outer Faces */}
-      {/* Top Face */}
-      <polygon points="24,6 42,16 24,26 6,16" fill={`url(#${topGradId})`} />
-      {/* Left Face */}
-      <polygon points="6,16 24,26 24,44 6,34" fill={`url(#${leftGradId})`} />
-      {/* Right Face */}
-      <polygon points="24,26 42,16 42,34 24,44" fill={`url(#${rightGradId})`} />
-
-      {/* Inner Gift / Diamond Emblem */}
-      {variant === 'purple' ? (
-        <>
-          <polygon points="24,13 31,17 24,21 17,17" fill="var(--icon-pink-soft)" />
-          <polygon points="17,17 24,21 24,27 17,23" fill="var(--icon-purple-violet)" />
-          <polygon points="24,21 31,17 31,23 24,27" fill="var(--icon-purple-dark)" />
-        </>
-      ) : variant === 'silver' ? (
-        <>
-          <polygon points="24,13 31,17 24,21 17,17" fill="var(--icon-white)" />
-          <polygon points="17,17 24,21 24,27 17,23" fill="var(--icon-blue-soft)" />
-          <polygon points="24,21 31,17 31,23 24,27" fill="var(--icon-silver-dark)" />
-        </>
-      ) : (
-        <>
-          <polygon points="24,13 31,17 24,21 17,17" fill="var(--icon-yellow-star)" />
-          <polygon points="17,17 24,21 24,27 17,23" fill="var(--icon-gold-mid)" />
-          <polygon points="24,21 31,17 31,23 24,27" fill="var(--icon-gold-dark)" />
-        </>
-      )}
+      <polygon points="24,2 44,13 44,35 24,46 4,35 4,13" fill={p.rim} stroke={p.stroke} strokeWidth={1.6} />
+      <polygon points="24,7 39.5,15.5 39.5,32.5 24,41 8.5,32.5 8.5,15.5" fill={`url(#${gradId})`} />
+      <polygon points="24,14 33.5,19.2 24,24.4 14.5,19.2" fill={p.cube} />
+      <polygon points="14.5,19.2 24,24.4 24,35 14.5,29.8" fill={p.cubeSide} />
+      <polygon points="24,24.4 33.5,19.2 33.5,29.8 24,35" fill={p.cube} fillOpacity={0.55} />
     </svg>
   );
 }

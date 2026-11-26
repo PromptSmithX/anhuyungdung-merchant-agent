@@ -1,5 +1,6 @@
 import type { IconProps } from './types';
 
+/** Hộp rỗng (nhan_tien/3): khay mở nắp màu lavender nhạt, vài hạt bụi xanh bay lên phía trên. */
 export function IconEmptyBox({ size = 100, className = '', title, ...rest }: IconProps) {
   const ariaProps = title ? { role: 'img' as const } : { 'aria-hidden': true as const };
   return (
@@ -14,57 +15,42 @@ export function IconEmptyBox({ size = 100, className = '', title, ...rest }: Ico
     >
       {title && <title>{title}</title>}
       <defs>
-        <linearGradient id="empty-box-front" x1="60" y1="60" x2="60" y2="105" gradientUnits="userSpaceOnUse">
-          <stop stopColor="var(--icon-box-gray-light)" />
-          <stop offset="1" stopColor="var(--icon-box-gray)" />
-        </linearGradient>
-        <linearGradient id="empty-box-side" x1="30" y1="60" x2="90" y2="105" gradientUnits="userSpaceOnUse">
-          <stop stopColor="var(--icon-box-gray)" />
-          <stop offset="1" stopColor="var(--icon-box-gray-mid)" />
+        <linearGradient id="empty-tray-front" x1="60" y1="62" x2="60" y2="104" gradientUnits="userSpaceOnUse">
+          <stop stopColor="var(--icon-white)" />
+          <stop offset="1" stopColor="var(--icon-gray-200)" />
         </linearGradient>
       </defs>
 
-      {/* Floating sparkles and stars emerging from open box */}
-      {/* Big center star */}
-      <path
-        d="M60 22c0 6-5 9-8 9 3 0 8 3 8 9 0-6 5-9 8-9-3 0-8-3-8-9z"
-        fill="var(--icon-box-star)"
-      />
-      {/* Top right star */}
-      <path
-        d="M86 32c0 4-3 6-5 6 2 0 5 2 5 6 0-4 3-6 5-6-2 0-5-2-5-6z"
-        fill="var(--icon-gold-mid)"
-      />
-      {/* Top left star */}
-      <path
-        d="M34 38c0 3-2.5 4.5-4 4.5 1.5 0 4 1.5 4 4.5 0-3 2.5-4.5 4-4.5-1.5 0-4-1.5-4-4.5z"
-        fill="var(--icon-yellow-star)"
-      />
-      {/* Glowing particles / dots */}
-      <circle cx={48} cy={34} r={2.5} fill="var(--icon-brand)" fillOpacity={0.6} />
-      <circle cx={74} cy={26} r={2} fill="var(--icon-blue-link)" fillOpacity={0.6} />
-      <circle cx={68} cy={44} r={3} fill="var(--icon-yellow-star)" />
-      <circle cx={44} cy={48} r={1.8} fill="var(--icon-gold)" />
+      {/* Hạt bụi bay lên: cung chấm + vài chấm xanh */}
+      <g fill="var(--icon-blue-soft)">
+        <circle cx={34} cy={34} r={1.4} />
+        <circle cx={42} cy={27} r={1.4} />
+        <circle cx={51} cy={24} r={1.4} />
+        <circle cx={61} cy={23.5} r={1.4} />
+        <circle cx={71} cy={25.5} r={1.4} />
+        <circle cx={80} cy={30} r={1.4} />
+      </g>
+      <g fill="var(--icon-gray-400)">
+        <circle cx={96} cy={26} r={2} />
+        <circle cx={90} cy={34} r={1.5} />
+        <circle cx={100} cy={20} r={1.5} />
+      </g>
 
-      {/* Silver-gray Box 3D Isometric View */}
-      {/* Left Front Face */}
-      <path d="M26 66l34 18v30l-34-18V66z" fill="url(#empty-box-side)" />
-      {/* Right Front Face */}
-      <path d="M60 84l34-18v30l-34 18V84z" fill="url(#empty-box-front)" />
-      {/* Inner Cavity */}
-      <path d="M60 84l-34-18 34-18 34 18-34 18z" fill="var(--icon-box-gray-dark)" />
+      {/* Lòng khay (hơi tối, lấm tấm) */}
+      <path d="M22 62 L98 62 L106 82 L14 82 Z" fill="var(--icon-gray-300)" fillOpacity={0.55} />
+      <g fill="var(--icon-blue-soft)" fillOpacity={0.9}>
+        <circle cx={44} cy={68} r={1.3} />
+        <circle cx={54} cy={72} r={1.3} />
+        <circle cx={64} cy={67} r={1.3} />
+        <circle cx={74} cy={72} r={1.3} />
+        <circle cx={82} cy={68} r={1.3} />
+        <circle cx={58} cy={77} r={1.3} />
+      </g>
+      <rect x={50} y={72} width={22} height={7} rx={2} fill="var(--icon-gray-300)" fillOpacity={0.8} />
 
-      {/* Left Flap (Folded Outward) */}
-      <path d="M26 66l-14-10 26-10 14 10-26 10z" fill="var(--icon-box-gray-light)" />
-      {/* Right Flap (Folded Outward) */}
-      <path d="M94 66l14-10-26-10-14 10 26 10z" fill="var(--icon-box-gray)" />
-      {/* Back Left Flap */}
-      <path d="M52 48l-10-12 18-8 10 12-18 8z" fill="var(--icon-box-gray-light)" fillOpacity={0.7} />
-      {/* Back Right Flap */}
-      <path d="M68 48l10-12-18-8-10 12 18 8z" fill="var(--icon-box-gray-light)" fillOpacity={0.5} />
-
-      {/* Front edge subtle highlight */}
-      <path d="M59 84v28h2V84h-2z" fill="var(--icon-white)" fillOpacity={0.4} />
+      {/* Mặt trước khay */}
+      <path d="M14 82 L106 82 L102 108 Q101.5 110 99.5 110 L20.5 110 Q18.5 110 18 108 Z" fill="url(#empty-tray-front)" stroke="var(--icon-gray-200)" strokeWidth={1.2} />
+      <path d="M14 82 H106" stroke="var(--icon-gray-300)" strokeWidth={1.4} />
     </svg>
   );
 }

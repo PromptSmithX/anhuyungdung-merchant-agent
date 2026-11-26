@@ -20,6 +20,10 @@ const RecommendationDetailScreen = lazy(() => import('@/screens/RecommendationDe
 const CampaignDetailScreen = lazy(() => import('@/screens/CampaignDetailScreen'));
 const InsightsScreen = lazy(() => import('@/screens/InsightsScreen'));
 const CustomersScreen = lazy(() => import('@/screens/CustomersScreen'));
+const ReceiveMoneySplashScreen = lazy(() => import('@/screens/ReceiveMoneySplashScreen'));
+const ReceiveMoneyHomeScreen = lazy(() => import('@/screens/ReceiveMoneyHomeScreen'));
+const ReceiveMoneyHistoryScreen = lazy(() => import('@/screens/ReceiveMoneyHistoryScreen'));
+const ReceiveMoneyVipScreen = lazy(() => import('@/screens/ReceiveMoneyVipScreen'));
 const GalleryPage = lazy(() => import('@/dev/gallery/GalleryPage'));
 
 function wrapSuspense(Component: React.ComponentType) {
@@ -64,6 +68,22 @@ export const router = createBrowserRouter([
   {
     path: '/customers',
     element: wrapSuspense(CustomersScreen),
+  },
+  {
+    path: '/nhan-tien',
+    element: wrapSuspense(ReceiveMoneySplashScreen),
+  },
+  {
+    path: '/nhan-tien/home',
+    element: wrapSuspense(ReceiveMoneyHomeScreen),
+  },
+  {
+    path: '/nhan-tien/lich-su',
+    element: wrapSuspense(ReceiveMoneyHistoryScreen),
+  },
+  {
+    path: '/nhan-tien/vip',
+    element: wrapSuspense(ReceiveMoneyVipScreen),
   },
   {
     path: '/dev/gallery',

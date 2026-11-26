@@ -38,6 +38,7 @@
   --text-micro: 10px;   /* nhãn pill QR ngân hàng ở TabBar main */
   --text-pill: 11px;    /* nhãn pill nổi QR 11pt bold */
   --text-caption: 12px;
+  --text-label: 13px;   /* nhãn phụ trong thẻ nhận tiền / hàng nút QR (nhan_tien) */
   --text-body: 14px;
   --text-search: 15px;  /* placeholder search pill 15pt */
   --text-title: 16px;
