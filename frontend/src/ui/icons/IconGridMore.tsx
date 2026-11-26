@@ -2,13 +2,15 @@ import type { IconProps } from './types';
 
 export function IconGridMore({ size = 36, className = '', title, ...rest }: IconProps) {
   const ariaProps = title ? { role: 'img' as const } : { 'aria-hidden': true as const };
+  const color = 'var(--icon-gray-500)';
+
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 36 36"
       fill="none"
-      stroke="var(--icon-gray-500)"
+      stroke={color}
       strokeWidth={2.4}
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -17,14 +19,11 @@ export function IconGridMore({ size = 36, className = '', title, ...rest }: Icon
       {...rest}
     >
       {title && <title>{title}</title>}
-      {/* Top Left: Circle */}
-      <circle cx={11} cy={11} r={4.5} />
-      {/* Top Right: Square */}
-      <rect x={20.5} y={6.5} width={9} height={9} rx={1.5} />
-      {/* Bottom Left: Triangle */}
-      <path d="M11 20l4.8 8.5H6.2L11 20z" />
-      {/* Bottom Right: Plus / Diamond */}
-      <path d="M25 20l4.5 4.5-4.5 4.5-4.5-4.5 4.5-4.5z" />
+      {/* 4 large geometric outline rounded squares (enlarged to 85%) */}
+      <rect x={4.5} y={4.5} width={11.5} height={11.5} rx={3} strokeWidth={2.4} />
+      <rect x={20} y={4.5} width={11.5} height={11.5} rx={3} strokeWidth={2.4} />
+      <rect x={4.5} y={20} width={11.5} height={11.5} rx={3} strokeWidth={2.4} />
+      <rect x={20} y={20} width={11.5} height={11.5} rx={3} strokeWidth={2.4} />
     </svg>
   );
 }

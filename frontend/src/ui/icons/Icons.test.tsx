@@ -65,4 +65,47 @@ describe('MoMo SVG Icon Set', () => {
     const { container: inactive } = render(<Icons.TabMomo active={false} />);
     expect(inactive.querySelector('svg')).toBeTruthy();
   });
+
+  it('renders IconTabDiscount, IconTabHistory, IconTabProfile visibly with non-empty paths in both active and inactive states', () => {
+    const tabIcons = [
+      { name: 'TabDiscount', Component: Icons.TabDiscount },
+      { name: 'TabHistory', Component: Icons.TabHistory },
+      { name: 'TabProfile', Component: Icons.TabProfile },
+    ];
+
+    for (const { name, Component } of tabIcons) {
+      // Inactive state (default)
+      const { container: inactiveBox } = render(<Component active={false} />);
+      const inactiveSvg = inactiveBox.querySelector('svg');
+      expect(inactiveSvg, `${name} inactive svg should exist`).toBeTruthy();
+      expect(inactiveSvg?.getAttribute('stroke')).toBe('var(--icon-tab-inactive)');
+
+      const inactiveElements = inactiveSvg?.querySelectorAll('path, rect, circle, line, polyline');
+      expect(inactiveElements?.length, `${name} should have visible paths`).toBeGreaterThan(0);
+
+      // Active state
+      const { container: activeBox } = render(<Component active={true} />);
+      const activeSvg = activeBox.querySelector('svg');
+      expect(activeSvg, `${name} active svg should exist`).toBeTruthy();
+      expect(activeSvg?.getAttribute('stroke')).toBe('var(--icon-brand)');
+    }
+  });
+
+  it('ensures all icons contain visible graphical elements (not blank)', () => {
+    iconList.forEach(([name, IconComponent]) => {
+      const { container } = render(<IconComponent />);
+      const svg = container.querySelector('svg');
+      const visualElements = svg?.querySelectorAll('path, rect, circle, line, polygon, polyline, text');
+      expect(
+        visualElements && visualElements.length > 0,
+        `Icon ${name} must contain at least 1 visual SVG element (not blank)`
+      ).toBe(true);
+
+      // Verify that svg has non-zero viewBox or width/height
+      const viewBox = svg?.getAttribute('viewBox');
+      const width = svg?.getAttribute('width');
+      const height = svg?.getAttribute('height');
+      expect(viewBox || (width && height), `Icon ${name} must specify viewBox or width/height`).toBeTruthy();
+    });
+  });
 });

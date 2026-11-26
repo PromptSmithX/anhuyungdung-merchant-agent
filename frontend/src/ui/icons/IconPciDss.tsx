@@ -16,19 +16,28 @@ export function IconPciDss({ size, className = '', title, ...rest }: IconProps) 
       {...rest}
     >
       {title && <title>{title}</title>}
-      {/* Background capsule */}
-      <rect x={1} y={1} width={76} height={28} rx={6} fill="var(--icon-white)" stroke="var(--icon-gray-300)" strokeWidth={1} />
-      {/* Green security shield with check */}
-      <path d="M12 6l6 2.5v5c0 4.5-2.5 7.5-6 8.5-3.5-1-6-4-6-8.5v-5L12 6z" fill="var(--icon-green-pci)" />
-      <path d="M9.5 13.5l1.8 1.8 3.5-3.5" stroke="var(--icon-white)" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" />
-      {/* "PCI" Text paths */}
-      <path d="M24 10h4a2.5 2.5 0 0 1 0 5h-4v5h-2V10h2zm0 3.5h3.8a1 1 0 0 0 0-2H24v2z" fill="var(--icon-gray-800)" />
-      <path d="M37 12a4.5 4.5 0 0 0-4-2c-2.5 0-4.5 2-4.5 5s2 5 4.5 5a4.5 4.5 0 0 0 4-2l-1.4-1.2a3 3 0 0 1-2.6 1.4c-1.6 0-2.8-1.3-2.8-3.2s1.2-3.2 2.8-3.2c1.2 0 2.1.6 2.6 1.4L37 12z" fill="var(--icon-gray-800)" />
-      <rect x={39} y={10} width={2} height={10} fill="var(--icon-gray-800)" />
+      {/* Green security shield with checkmark */}
+      <path
+        d="M11 5l8 3v6.5c0 5-3.5 8.5-8 9.5-4.5-1-8-4.5-8-9.5V8l8-3z"
+        fill="var(--icon-green-pci)"
+      />
+      <path
+        d="M8 14.5l2.2 2.2 4.8-4.8"
+        stroke="var(--icon-white)"
+        strokeWidth={1.8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      {/* "PCI" Text in bold green */}
+      <path d="M23 8h5a3.5 3.5 0 0 1 0 7h-5v5h-2.5V8h2.5zm0 4.8h4.8a1.2 1.2 0 0 0 0-2.4H23v2.4z" fill="var(--icon-green-pci)" />
+      <path d="M38 10a5 5 0 0 0-4.5-2.2c-2.8 0-5 2.2-5 5.5s2.2 5.5 5 5.5a5 5 0 0 0 4.5-2.2l-1.6-1.4a3.2 3.2 0 0 1-2.9 1.6c-1.8 0-3.2-1.5-3.2-3.5s1.4-3.5 3.2-3.5c1.4 0 2.4.7 2.9 1.6L38 10z" fill="var(--icon-green-pci)" />
+      <rect x={40.5} y={8} width={2.5} height={12} rx={0.5} fill="var(--icon-green-pci)" />
+
       {/* "DSS" Subtext paths */}
-      <path d="M44 11h2.5c1.6 0 2.8 1.2 2.8 3s-1.2 3-2.8 3H44v-6zm1.5 4.8h1c.8 0 1.5-.6 1.5-1.8s-.7-1.8-1.5-1.8h-1v3.6z" fill="var(--icon-green-pci)" />
-      <path d="M53.5 12.2c-.4-.4-.9-.6-1.5-.6-.8 0-1.2.4-1.2.8s.4.7 1.2.9c1.3.4 2 .8 2 1.8 0 1.2-1 2-2.3 2-1 0-1.8-.4-2.2-1l1-.8c.3.5.7.7 1.2.7.7 0 1.1-.3 1.1-.7s-.4-.6-1.1-.8c-1.4-.4-2.1-.9-2.1-1.9 0-1.1.9-1.9 2.2-1.9.8 0 1.5.3 2 .7l-.7.9z" fill="var(--icon-green-pci)" />
-      <path d="M58.5 12.2c-.4-.4-.9-.6-1.5-.6-.8 0-1.2.4-1.2.8s.4.7 1.2.9c1.3.4 2 .8 2 1.8 0 1.2-1 2-2.3 2-1 0-1.8-.4-2.2-1l1-.8c.3.5.7.7 1.2.7.7 0 1.1-.3 1.1-.7s-.4-.6-1.1-.8c-1.4-.4-2.1-.9-2.1-1.9 0-1.1.9-1.9 2.2-1.9.8 0 1.5.3 2 .7l-.7.9z" fill="var(--icon-green-pci)" />
+      <path d="M46 10h3c1.8 0 3.2 1.4 3.2 3.5s-1.4 3.5-3.2 3.5h-3V10zm1.8 5.2h1.2c1 0 1.8-.7 1.8-2s-.8-2-1.8-2h-1.2v4z" fill="var(--icon-green-pci)" />
+      <path d="M57 11.2c-.5-.4-1.1-.6-1.8-.6-1 0-1.4.5-1.4 1s.5.8 1.4 1c1.5.4 2.4.9 2.4 2s-1.2 2.4-2.8 2.4c-1.2 0-2.2-.5-2.6-1.2l1.2-.9c.4.6.9.8 1.5.8.8 0 1.3-.4 1.3-.9s-.5-.7-1.3-.9c-1.6-.5-2.5-1.1-2.5-2.2 0-1.3 1.1-2.2 2.6-2.2 1 0 1.8.3 2.4.8l-.9 1z" fill="var(--icon-green-pci)" />
+      <path d="M63 11.2c-.5-.4-1.1-.6-1.8-.6-1 0-1.4.5-1.4 1s.5.8 1.4 1c1.5.4 2.4.9 2.4 2s-1.2 2.4-2.8 2.4c-1.2 0-2.2-.5-2.6-1.2l1.2-.9c.4.6.9.8 1.5.8.8 0 1.3-.4 1.3-.9s-.5-.7-1.3-.9c-1.6-.5-2.5-1.1-2.5-2.2 0-1.3 1.1-2.2 2.6-2.2 1 0 1.8.3 2.4.8l-.9 1z" fill="var(--icon-green-pci)" />
     </svg>
   );
 }

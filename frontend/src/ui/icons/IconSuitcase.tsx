@@ -2,13 +2,15 @@ import type { IconProps } from './types';
 
 export function IconSuitcase({ size = 36, className = '', title, ...rest }: IconProps) {
   const ariaProps = title ? { role: 'img' as const } : { 'aria-hidden': true as const };
+  const color = 'var(--icon-blue-bank)';
+
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 36 36"
       fill="none"
-      stroke="var(--icon-blue-bank)"
+      stroke={color}
       strokeWidth={2.4}
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -17,17 +19,28 @@ export function IconSuitcase({ size = 36, className = '', title, ...rest }: Icon
       {...rest}
     >
       {title && <title>{title}</title>}
-      {/* Telescopic handle */}
-      <path d="M14 10V5.5a1.5 1.5 0 0 1 1.5-1.5h5a1.5 1.5 0 0 1 1.5 1.5V10" strokeWidth={2} />
-      {/* Main luggage body */}
-      <rect x={8} y={10} width={20} height={19} rx={3.5} />
-      {/* Vertical ridge lines */}
-      <line x1={13.5} y1={14} x2={13.5} y2={25} strokeWidth={1.8} />
-      <line x1={18} y1={14} x2={18} y2={25} strokeWidth={1.8} />
-      <line x1={22.5} y1={14} x2={22.5} y2={25} strokeWidth={1.8} />
-      {/* Wheels */}
-      <circle cx={12} cy={30.5} r={1.5} fill="var(--icon-blue-bank)" stroke="none" />
-      <circle cx={24} cy={30.5} r={1.5} fill="var(--icon-blue-bank)" stroke="none" />
+      {/* Top handle */}
+      <path d="M14 7V3.5h8V7" strokeWidth={2.4} />
+
+      {/* Suitcase body (enlarged to 85%) */}
+      <rect
+        x={4.5}
+        y={7}
+        width={27}
+        height={22.5}
+        rx={4}
+        strokeWidth={2.4}
+        fill="var(--icon-blue-fill)"
+      />
+
+      {/* 3 vertical stripes */}
+      <line x1={11.5} y1={11} x2={11.5} y2={25.5} strokeWidth={2.2} />
+      <line x1={18} y1={11} x2={18} y2={25.5} strokeWidth={2.2} />
+      <line x1={24.5} y1={11} x2={24.5} y2={25.5} strokeWidth={2.2} />
+
+      {/* 2 bottom wheels */}
+      <line x1={9.5} y1={29.5} x2={9.5} y2={32.5} strokeWidth={2.8} />
+      <line x1={26.5} y1={29.5} x2={26.5} y2={32.5} strokeWidth={2.8} />
     </svg>
   );
 }

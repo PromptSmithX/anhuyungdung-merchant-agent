@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>MoMo Icon Set - So Sánh với Coordinator Refs (T2c Vòng 2)</title>
+<title>MoMo Icon Set - So Sánh với Coordinator Refs (T2c Vòng 2 Sửa Đổi)</title>
 <style>
 /* src/ui/icons/icon-colors.css */
 /* CSS variables for MoMo SVG icon set */
@@ -55,6 +55,10 @@
   --icon-blue-light: #E1F0FF;
   --icon-blue-soft: #BBDEFB;
   --icon-blue-fill: rgba(39, 136, 253, 0.08);
+  --icon-blue-tint: rgba(0, 132, 255, 0.06);
+  --icon-cyan-tint: rgba(0, 200, 194, 0.12);
+  --icon-orange-tint: rgba(255, 122, 0, 0.08);
+  --icon-pink-tint: rgba(236, 47, 149, 0.08);
 
   /* Greens */
   --icon-green: #00875A;
@@ -125,9 +129,9 @@ body {
 .header h1 { font-size: 22px; color: #BC2479; }
 .header p { font-size: 13px; color: #8E8E93; margin-top: 4px; }
 .badge {
-  background: #FFF4FA;
-  color: #EC2F95;
-  border: 1px solid #E962A5;
+  background: #F2F1F7;
+  color: #3C3C43;
+  border: 1px solid #D1D1D6;
   font-weight: 600;
   font-size: 13px;
   padding: 6px 14px;
@@ -201,16 +205,6 @@ body {
 .bg-dark-green { background: #4D6B22; }
 .bg-header-sub { background: linear-gradient(180deg, #FCCDE1 0%, #F8DEEB 100%); }
 .bg-gold-card { background: linear-gradient(135deg, #FFE69B 0%, #FEECC8 100%); }
-
-.match-badge {
-  font-size: 10px;
-  font-weight: 600;
-  color: #00875A;
-  background: #E8F5E9;
-  padding: 3px 8px;
-  border-radius: 4px;
-  align-self: flex-start;
-}
 </style>
 </head>
 <body>
@@ -219,7 +213,7 @@ body {
     <h1>MoMo SVG Icon Set — Bảng Đối Chiếu So Sánh với Coordinator Refs (T2c)</h1>
     <p>Đối chiếu từng icon React SVG vẽ lại cạnh reference crop chuẩn từ frontend/docs/icon-refs/ (@2x iPhone Retina)</p>
   </div>
-  <div class="badge">59 / 50 Icons Đạt Chuẩn Ref</div>
+  <div class="badge">58 Icons Đối Chiếu Trực Tiếp</div>
 </div>
 
 <div class="grid">
@@ -244,7 +238,7 @@ body {
       height="48"
       viewBox="0 0 28 28"
       fill="none"
-      className={className}
+      
       
       
     >
@@ -281,7 +275,6 @@ body {
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-2" data-group="1">
@@ -304,24 +297,33 @@ body {
       height="48"
       viewBox="0 0 24 24"
       fill="none"
-      stroke="currentColor"
-      stroke-width="2.6"
+      stroke="var(--icon-white)"
+      stroke-width="2.4"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
       
       
-      <path d="M18 8.5c0-3.5-2.7-6-6-6s-6 2.5-6 6c0 6.5-2.5 8.5-2.5 8.5h17s-2.5-2-2.5-8.5z" />
+      <path d="M12 3a1.5 1.5 0 0 0-1.5 1.5V5h3v-.5A1.5 1.5 0 0 0 12 3z" stroke-width="1.8" />
+
       
-      <path d="M13.7 20.5a2 2 0 0 1-3.4 0" />
+      <path
+        d="M5.5 18h13c-1.5-2-2-4.5-2-7.5a4.5 4.5 0 0 0-9 0c0 3-.5 5.5-2 7.5z"
+        stroke-width="2.4"
+      />
+
+      
+      <path d="M10 19a2.2 2.2 0 0 0 4 0" stroke-width="2.2" />
+
+      
+      <circle cx="19.5" cy="4.5" r="3" fill="var(--icon-red-badge)" stroke="var(--icon-white)" stroke-width="1.2" />
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-3" data-group="1">
@@ -344,26 +346,30 @@ body {
       height="48"
       viewBox="0 0 24 24"
       fill="none"
-      stroke="currentColor"
+      stroke="var(--icon-white)"
       stroke-width="2.4"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
       
       
-      <path d="M4 4h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H8.5L4 22V6a2 2 0 0 1 2-2z" />
+      <path
+        d="M4 4.5h16a2.5 2.5 0 0 1 2.5 2.5v9a2.5 2.5 0 0 1-2.5 2.5H8.5L4 21.5v-3A2.5 2.5 0 0 1 1.5 16V7A2.5 2.5 0 0 1 4 4.5z"
+        stroke-width="2.4"
+        fill="none"
+      />
+
       
-      <circle cx="8.5" cy="11.5" r="1.3" fill="currentColor" stroke="none" />
-      <circle cx="12" cy="11.5" r="1.3" fill="currentColor" stroke="none" />
-      <circle cx="15.5" cy="11.5" r="1.3" fill="currentColor" stroke="none" />
+      <circle cx="7.5" cy="11.5" r="1.2" fill="var(--icon-white)" stroke="none" />
+      <circle cx="12" cy="11.5" r="1.2" fill="var(--icon-white)" stroke="none" />
+      <circle cx="16.5" cy="11.5" r="1.2" fill="var(--icon-white)" stroke="none" />
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-4" data-group="1">
@@ -384,26 +390,30 @@ body {
             <svg
       width="48"
       height="48"
-      viewBox="0 0 28 28"
+      viewBox="0 0 36 36"
       fill="none"
       stroke="var(--icon-brand)"
       stroke-width="2.4"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
       
       
-      <path d="M12 4h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V16" />
+      <path
+        d="M13 7H29a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H13"
+        stroke-width="2.4"
+      />
+
       
-      <path d="M3 10h9m-4-4l4 4-4 4" />
+      <line x1="3" y1="18" x2="19" y2="18" stroke-width="2.4" />
+      <path d="M15 14l4 4-4 4" stroke-width="2.4" />
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-5" data-group="1">
@@ -424,31 +434,36 @@ body {
             <svg
       width="48"
       height="48"
-      viewBox="0 0 28 28"
+      viewBox="0 0 36 36"
       fill="none"
       stroke="var(--icon-brand)"
       stroke-width="2.4"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
       
       
-      <rect x="5" y="5" width="20" height="18" rx="3" />
-      
       <path
-        d="M16 9v10m-2.2-7.5c.5-.8 1.4-1 2.2-.9.9.2 1.4.8 1.4 1.5 0 .9-.6 1.3-1.6 1.5-1 .3-1.7.7-1.7 1.5 0 .8.6 1.4 1.8 1.4 1 0 1.8-.4 1.8-.4"
-        stroke-width="2"
+        d="M23 7H7a4 4 0 0 0-4 4v14a4 4 0 0 0 4 4h16"
+        stroke-width="2.4"
       />
+
       
-      <path d="M2 14h5m-3-3l-3 3 3 3" />
+      <g transform="translate(13.0, 18.0) scale(1.15)" stroke="var(--icon-brand)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <line x1="0" y1="-7.2" x2="0" y2="7.2"/>
+          <path d="M2.8 -3.2C2.8 -5 1.6 -6 0 -6C-1.8 -6 -2.8 -4.8 -2.8 -3.2C-2.8 -1 -1.4 0 0 0.5C1.6 1 2.8 2 2.8 3.8C2.8 5.4 1.6 6.4 0 6.4C-1.8 6.4 -2.8 5.2 -2.8 3.6"/>
+        </g>
+
+      
+      <line x1="33" y1="18" x2="22" y2="18" stroke-width="2.4" />
+      <path d="M26 14l-4 4 4 4" stroke-width="2.4" />
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-6" data-group="1">
@@ -469,34 +484,39 @@ body {
             <svg
       width="48"
       height="48"
-      viewBox="0 0 28 28"
+      viewBox="0 0 36 36"
       fill="none"
       stroke="var(--icon-brand)"
-      stroke-width="2.2"
+      stroke-width="2.4"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
       
       
       
-      <rect x="4" y="4" width="7" height="7" rx="1.8" />
-      <rect x="6.5" y="6.5" width="2" height="2" rx="0.5" fill="var(--icon-brand)" stroke="none" />
+      <rect x="4" y="4" width="11" height="11" rx="3" stroke-width="2.4" />
+      <rect x="7.5" y="7.5" width="4" height="4" rx="1" fill="var(--icon-brand)" stroke="none" />
+
       
-      <rect x="17" y="4" width="7" height="7" rx="1.8" />
-      <rect x="19.5" y="6.5" width="2" height="2" rx="0.5" fill="var(--icon-brand)" stroke="none" />
+      <rect x="21" y="4" width="11" height="11" rx="3" stroke-width="2.4" />
+      <rect x="24.5" y="7.5" width="4" height="4" rx="1" fill="var(--icon-brand)" stroke="none" />
+
       
-      <rect x="4" y="17" width="7" height="7" rx="1.8" />
-      <rect x="6.5" y="19.5" width="2" height="2" rx="0.5" fill="var(--icon-brand)" stroke="none" />
+      <rect x="4" y="21" width="11" height="11" rx="3" stroke-width="2.4" />
+      <rect x="7.5" y="24.5" width="4" height="4" rx="1" fill="var(--icon-brand)" stroke="none" />
+
       
-      <path d="M17 17h3v3h-3z M23 17v7 M17 23h3" />
+      <line x1="21" y1="21" x2="21" y2="32" stroke-width="2.4" />
+      <line x1="25" y1="21" x2="25" y2="32" stroke-width="2.4" />
+      <line x1="28.5" y1="21" x2="28.5" y2="32" stroke-width="2.4" />
+      <line x1="32" y1="21" x2="32" y2="32" stroke-width="2.4" />
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-7" data-group="1">
@@ -523,7 +543,7 @@ body {
       stroke-width="2.4"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
@@ -537,7 +557,6 @@ body {
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-8" data-group="1">
@@ -556,20 +575,15 @@ body {
           <span class="side-label">SVG (Vẽ Lại T2c)</span>
           <div class="preview-box bg-white">
             <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-              <rect width="48" height="48" rx="12" fill="var(--icon-brand)"/>
-              <g transform="translate(6, 6) scale(0.75)">
-                <path d="M7 23V11c0-1.8 1.4-3.2 3.2-3.2s3.2 1.4 3.2 3.2v1.5c1-1.6 2.8-2.5 4.8-2.5 2 0 3.8.9 4.8 2.5 1-1.6 2.8-2.5 4.8-2.5 3.2 0 5.6 2.4 5.6 5.8V23h-4.8v-6.5c0-1.8-1.2-2.8-2.6-2.8s-2.6 1-2.6 2.8V23H19v-6.5c0-1.8-1.2-2.8-2.6-2.8s-2.6 1-2.6 2.8V23H7z" fill="var(--icon-white)"/>
-                <circle cx="34" cy="17" r="6" fill="var(--icon-white)"/>
-                <circle cx="34" cy="17" r="2.8" fill="var(--icon-brand)"/>
-                <path d="M7 41V29c0-1.8 1.4-3.2 3.2-3.2s3.2 1.4 3.2 3.2v1.5c1-1.6 2.8-2.5 4.8-2.5 2 0 3.8.9 4.8 2.5 1-1.6 2.8-2.5 4.8-2.5 3.2 0 5.6 2.4 5.6 5.8V41h-4.8v-6.5c0-1.8-1.2-2.8-2.6-2.8s-2.6 1-2.6 2.8V41H19v-6.5c0-1.8-1.2-2.8-2.6-2.8s-2.6 1-2.6 2.8V41H7z" fill="var(--icon-white)"/>
-                <circle cx="34" cy="35" r="6" fill="var(--icon-white)"/>
-                <circle cx="34" cy="35" r="2.8" fill="var(--icon-brand)"/>
-              </g>
+              <rect width="48" height="48" rx="12" fill="var(--icon-brand-strong)"/>
+              <path d="M7.5 22.5V13.5C7.5 9.5 9.5 7 11.5 7S15.5 9.5 15.5 13.5V22.5M15.5 13.5C15.5 9.5 17.5 7 19.5 7S23.5 9.5 23.5 13.5V22.5" stroke="var(--icon-white)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <circle cx="35.5" cy="14.8" r="5.8" stroke="var(--icon-white)" stroke-width="4.4" fill="none"/>
+              <path d="M7.5 41.5V32.5C7.5 28.5 9.5 26 11.5 26S15.5 28.5 15.5 32.5V41.5M15.5 32.5C15.5 28.5 17.5 26 19.5 26S23.5 28.5 23.5 32.5V41.5" stroke="var(--icon-white)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <circle cx="35.5" cy="33.8" r="5.8" stroke="var(--icon-white)" stroke-width="4.4" fill="none"/>
             </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-9" data-group="1">
@@ -588,20 +602,15 @@ body {
           <span class="side-label">SVG (Vẽ Lại T2c)</span>
           <div class="preview-box bg-white">
             <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-              <rect width="48" height="48" rx="24" fill="var(--icon-brand)"/>
-              <g transform="translate(6, 6) scale(0.75)">
-                <path d="M7 23V11c0-1.8 1.4-3.2 3.2-3.2s3.2 1.4 3.2 3.2v1.5c1-1.6 2.8-2.5 4.8-2.5 2 0 3.8.9 4.8 2.5 1-1.6 2.8-2.5 4.8-2.5 3.2 0 5.6 2.4 5.6 5.8V23h-4.8v-6.5c0-1.8-1.2-2.8-2.6-2.8s-2.6 1-2.6 2.8V23H19v-6.5c0-1.8-1.2-2.8-2.6-2.8s-2.6 1-2.6 2.8V23H7z" fill="var(--icon-white)"/>
-                <circle cx="34" cy="17" r="6" fill="var(--icon-white)"/>
-                <circle cx="34" cy="17" r="2.8" fill="var(--icon-brand)"/>
-                <path d="M7 41V29c0-1.8 1.4-3.2 3.2-3.2s3.2 1.4 3.2 3.2v1.5c1-1.6 2.8-2.5 4.8-2.5 2 0 3.8.9 4.8 2.5 1-1.6 2.8-2.5 4.8-2.5 3.2 0 5.6 2.4 5.6 5.8V41h-4.8v-6.5c0-1.8-1.2-2.8-2.6-2.8s-2.6 1-2.6 2.8V41H19v-6.5c0-1.8-1.2-2.8-2.6-2.8s-2.6 1-2.6 2.8V41H7z" fill="var(--icon-white)"/>
-                <circle cx="34" cy="35" r="6" fill="var(--icon-white)"/>
-                <circle cx="34" cy="35" r="2.8" fill="var(--icon-brand)"/>
-              </g>
+              <circle cx="24" cy="24" r="22.5" fill="var(--icon-brand-strong)" stroke="var(--icon-white)" stroke-width="2.5"/>
+              <path d="M7.5 22.5V13.5C7.5 9.5 9.5 7 11.5 7S15.5 9.5 15.5 13.5V22.5M15.5 13.5C15.5 9.5 17.5 7 19.5 7S23.5 9.5 23.5 13.5V22.5" stroke="var(--icon-white)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <circle cx="35.5" cy="14.8" r="5.8" stroke="var(--icon-white)" stroke-width="4.4" fill="none"/>
+              <path d="M7.5 41.5V32.5C7.5 28.5 9.5 26 11.5 26S15.5 28.5 15.5 32.5V41.5M15.5 32.5C15.5 28.5 17.5 26 19.5 26S23.5 28.5 23.5 32.5V41.5" stroke="var(--icon-white)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <circle cx="35.5" cy="33.8" r="5.8" stroke="var(--icon-white)" stroke-width="4.4" fill="none"/>
             </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-10" data-group="1">
@@ -628,7 +637,7 @@ body {
       stroke-width="2"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
@@ -639,7 +648,6 @@ body {
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-11" data-group="1">
@@ -662,44 +670,66 @@ body {
       height="48"
       viewBox="0 0 48 48"
       fill="none"
-      className={className}
+      
       
       
     >
       
       <defs>
-        <linearGradient id="pouch-box-bg" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-          <stop stop-color="var(--icon-gold-light)" />
-          <stop offset="1" stop-color="var(--icon-coin-edge)" stop-opacity="0.25" />
+        
+        <linearGradient id="pouch-bg-grad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+          <stop stop-color="var(--icon-orange)" />
+          <stop offset="1" stop-color="var(--icon-red)" />
         </linearGradient>
-        <linearGradient id="pouch-gold-grad" x1="24" y1="14" x2="24" y2="40" gradientUnits="userSpaceOnUse">
-          <stop stop-color="var(--icon-gold-light)" />
-          <stop offset="0.5" stop-color="var(--icon-gold)" />
-          <stop offset="1" stop-color="var(--icon-gold-dark)" />
+        
+        <linearGradient id="coin-gold-grad" x1="18" y1="6" x2="30" y2="18" gradientUnits="userSpaceOnUse">
+          <stop stop-color="var(--icon-yellow-star)" />
+          <stop offset="1" stop-color="var(--icon-gold-mid)" />
         </linearGradient>
       </defs>
+
       
-      <rect width="48" height="48" rx="12" fill="url(#pouch-box-bg)" />
+      <rect width="48" height="48" rx="12" fill="url(#pouch-bg-grad)" />
+
       
-      <circle cx="20" cy="14" r="4.5" fill="var(--icon-gold-mid)" />
-      <circle cx="28" cy="14" r="4.5" fill="var(--icon-gold)" />
+      <circle cx="20" cy="14" r="5" fill="url(#coin-gold-grad)" stroke="var(--icon-gold-dark)" stroke-width="1" />
+      <circle cx="28" cy="14" r="5" fill="url(#coin-gold-grad)" stroke="var(--icon-gold-dark)" stroke-width="1" />
+      <circle cx="24" cy="12" r="5.5" fill="url(#coin-gold-grad)" stroke="var(--icon-gold-dark)" stroke-width="1" />
+
       
       <path
-        d="M13 22c0-4 4-6 11-6s11 2 11 6c0 10-3 17-11 17S13 32 13 22z"
-        fill="url(#pouch-gold-grad)"
+        d="M17 19c-4 0-7 5-7 12 0 7 6 11 14 11s14-4 14-11c0-7-3-12-7-12H17z"
+        fill="var(--icon-red-badge)"
       />
       
-      <path d="M15 19c3 1 6 1.3 9 1.3s6-.3 9-1.3" stroke="var(--icon-red)" stroke-width="2.6" stroke-linecap="round" />
-      <circle cx="24" cy="19.5" r="2.2" fill="var(--icon-red)" />
-      <path d="M23 20.5l-3 5m5-5l3 5" stroke="var(--icon-red)" stroke-width="1.8" stroke-linecap="round" />
+      <path
+        d="M16 19c-1-2-1-4 1-5h14c2 1 2 3 1 5H16z"
+        fill="var(--icon-red)"
+      />
+
       
-      <circle cx="24" cy="29" r="4.2" fill="var(--icon-red)" />
-      <rect x="22.5" y="27.5" width="3" height="3" rx="0.5" fill="var(--icon-gold-light)" />
+      <path
+        d="M16 19h16"
+        stroke="var(--icon-gold)"
+        stroke-width="2.4"
+        stroke-linecap="round"
+      />
+      
+      <path
+        d="M21 19c-2-2-4-1-4 0s2 2 4 1M27 19c2-2 4-1 4 0s-2 2-4 1"
+        stroke="var(--icon-gold-light)"
+        stroke-width="1.8"
+        fill="none"
+      />
+      <circle cx="24" cy="19" r="1.6" fill="var(--icon-yellow-star)" />
+
+      
+      <circle cx="24" cy="30" r="4.5" fill="var(--icon-gold-mid)" stroke="var(--icon-yellow-star)" stroke-width="1" />
+      <path d="M22 32v-2.5c0-.8.5-1.5 1-1.5s1 .7 1 1.5v-1.5c0-.8.5-1.5 1-1.5s1 .7 1 1.5V32" stroke="var(--icon-white)" stroke-width="1" fill="none" stroke-linecap="round" />
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-12" data-group="1">
@@ -722,41 +752,52 @@ body {
       height="48"
       viewBox="0 0 48 48"
       fill="none"
-      className={className}
+      
       
       
     >
       
       <defs>
-        <linearGradient id="paylater-bg-grad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-          <stop stop-color="var(--icon-pink-soft)" />
-          <stop offset="1" stop-color="var(--icon-pink-pastel)" />
+        
+        <linearGradient id="paylater-soft-bg" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+          <stop stop-color="var(--icon-brand-soft)" />
+          <stop offset="1" stop-color="var(--icon-pink-soft)" />
         </linearGradient>
-        <linearGradient id="paylater-card-grad" x1="12" y1="14" x2="36" y2="34" gradientUnits="userSpaceOnUse">
+        
+        <linearGradient id="paylater-pink-card" x1="12" y1="14" x2="36" y2="34" gradientUnits="userSpaceOnUse">
           <stop stop-color="var(--icon-pink-vibrant)" />
           <stop offset="1" stop-color="var(--icon-brand-strong)" />
         </linearGradient>
       </defs>
+
       
-      <rect width="48" height="48" rx="12" fill="url(#paylater-bg-grad)" />
+      <rect
+        x="1"
+        y="1"
+        width="46"
+        height="46"
+        rx="12"
+        fill="url(#paylater-soft-bg)"
+        stroke="var(--icon-brand-border)"
+        stroke-width="1.5"
+      />
+
       
-      <path d="M10 20a3 3 0 0 1 3-3h22a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3V20z" fill="var(--icon-brand-strong)" fill-opacity="0.25" />
-      
-      <rect x="12" y="15" width="24" height="17" rx="3" fill="url(#paylater-card-grad)" />
-      
-      <circle cx="18" cy="22" r="3" fill="var(--icon-gold-light)" />
-      
-      <line x1="15" y1="27" x2="29" y2="27" stroke="var(--icon-white)" stroke-width="1.5" stroke-linecap="round" strokeOpacity="0.8" />
+      <rect x="12" y="15" width="24" height="18" rx="3.5" fill="url(#paylater-pink-card)" />
+
       
       <path
-        d="M32 9c0 2-1.5 3-3 3 1.5 0 3 1 3 3 0-2 1.5-3 3-3-1.5 0-3-1-3-3z"
-        fill="var(--icon-gold)"
+        d="M24 19c0 2-1.5 3-3 3 1.5 0 3 1 3 3 0-2 1.5-3 3-3-1.5 0-3-1-3-3z"
+        fill="var(--icon-yellow-star)"
       />
+      <circle cx="24" cy="22" r="1.5" fill="var(--icon-gold-mid)" />
+
+      
+      <line x1="15" y1="29" x2="30" y2="29" stroke="var(--icon-white)" stroke-width="1.4" stroke-linecap="round" strokeOpacity="0.8" />
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-13" data-group="1">
@@ -779,42 +820,53 @@ body {
       height="48"
       viewBox="0 0 48 48"
       fill="none"
-      className={className}
+      
       
       
     >
       
       <defs>
-        <linearGradient id="voucher-box-bg" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-          <stop stop-color="var(--icon-pink-soft)" />
-          <stop offset="1" stop-color="var(--icon-pink-light)" />
+        <linearGradient id="vt-soft-bg" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+          <stop stop-color="var(--icon-brand-soft)" />
+          <stop offset="1" stop-color="var(--icon-pink-soft)" />
         </linearGradient>
-        <linearGradient id="ticket-body-grad" x1="8" y1="12" x2="40" y2="36" gradientUnits="userSpaceOnUse">
-          <stop stop-color="var(--icon-orange-bright)" />
-          <stop offset="1" stop-color="var(--icon-brand)" />
+        <linearGradient id="vt-card-grad" x1="10" y1="12" x2="38" y2="36" gradientUnits="userSpaceOnUse">
+          <stop stop-color="var(--icon-pink-vibrant)" />
+          <stop offset="1" stop-color="var(--icon-brand-strong)" />
         </linearGradient>
       </defs>
+
       
-      <rect width="48" height="48" rx="12" fill="url(#voucher-box-bg)" />
+      <rect
+        x="1"
+        y="1"
+        width="46"
+        height="46"
+        rx="12"
+        fill="url(#vt-soft-bg)"
+        stroke="var(--icon-brand-border)"
+        stroke-width="1.5"
+      />
+
+      
+      <rect x="10" y="14" width="28" height="20" rx="4" fill="url(#vt-card-grad)" />
+
+      
+      <line x1="19" y1="14" x2="19" y2="34" stroke="var(--icon-white)" stroke-width="1.5" stroke-dasharray="2 2" strokeOpacity="0.8" />
+
+      
+      <circle cx="19" cy="14" r="2" fill="url(#vt-soft-bg)" />
+      <circle cx="19" cy="34" r="2" fill="url(#vt-soft-bg)" />
+
       
       <path
-        d="M9 16a3 3 0 0 1 3-3h24a3 3 0 0 1 3 3v4a3 3 0 0 0 0 6v4a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3v-4a3 3 0 0 0 0-6v-4z"
-        fill="url(#ticket-body-grad)"
+        d="M29 20c0 2-1.5 3-3 3 1.5 0 3 1 3 3 0-2 1.5-3 3-3-1.5 0-3-1-3-3z"
+        fill="var(--icon-yellow-star)"
       />
-      
-      <line x1="31" y1="14" x2="31" y2="32" stroke="var(--icon-white)" stroke-width="1.5" stroke-dasharray="2 2" strokeOpacity="0.8" />
-      
-      <path
-        d="M20 18c0 2.5-2 3.5-3.5 3.5 1.5 0 3.5 1 3.5 3.5 0-2.5 2-3.5 3.5-3.5-1.5 0-3.5-1-3.5-3.5z"
-        fill="var(--icon-white)"
-      />
-      
-      <rect x="34" y="18" width="2.5" height="10" rx="0.8" fill="var(--icon-white)" fill-opacity="0.7" />
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-14" data-group="1">
@@ -837,7 +889,7 @@ body {
       height="48"
       viewBox="0 0 48 48"
       fill="none"
-      className={className}
+      
       
       
     >
@@ -867,7 +919,6 @@ body {
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-15" data-group="1">
@@ -888,38 +939,39 @@ body {
             <svg
       width="48"
       height="48"
-      viewBox="0 0 32 32"
+      viewBox="0 0 36 36"
       fill="none"
-      className={className}
+      stroke="var(--icon-blue-link)"
+      stroke-width="2.4"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      
       
       
     >
       
-      <defs>
-        <linearGradient id="shield-blue-grad" x1="16" y1="2" x2="16" y2="30" gradientUnits="userSpaceOnUse">
-          <stop stop-color="var(--icon-blue-link)" />
-          <stop offset="1" stop-color="var(--icon-blue-navy)" />
-        </linearGradient>
-      </defs>
       
       <path
-        d="M16 2.5l11 4v9.5c0 8-5 13-11 14.5C10 29 5 24 5 16V6.5l11-4z"
-        fill="url(#shield-blue-grad)"
+        d="M5 28c4 0 7.5-2 10.5-4 3-2 6-3 10-2.2 2 .4 4.5 1.8 4.5 4.2 0 2.2-3 5-8 5H7"
+        stroke-width="2.4"
       />
+
       
+      <line x1="18" y1="24" x2="18" y2="15.5" stroke-width="2.4" />
       
-      <path d="M10 11l6-3.5 6 3.5v1.5H10V11z" fill="var(--icon-white)" />
+      <path d="M18 19c-3-2.5-4 0-4 0" stroke-width="2" />
+      <path d="M18 17c3-2.5 4 0 4 0" stroke-width="2" />
+
       
-      <rect x="11" y="13.5" width="2" height="6" rx="0.5" fill="var(--icon-white)" />
-      <rect x="15" y="13.5" width="2" height="6" rx="0.5" fill="var(--icon-white)" />
-      <rect x="19" y="13.5" width="2" height="6" rx="0.5" fill="var(--icon-white)" />
-      
-      <rect x="9.5" y="20.5" width="13" height="1.5" rx="0.5" fill="var(--icon-white)" />
+      <circle cx="18" cy="9.5" r="6" stroke-width="2.4" fill="var(--icon-blue-fill)" />
+      <g transform="translate(18.0, 9.5) scale(0.7)" stroke="var(--icon-blue-link)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <line x1="0" y1="-7.2" x2="0" y2="7.2"/>
+          <path d="M2.8 -3.2C2.8 -5 1.6 -6 0 -6C-1.8 -6 -2.8 -4.8 -2.8 -3.2C-2.8 -1 -1.4 0 0 0.5C1.6 1 2.8 2 2.8 3.8C2.8 5.4 1.6 6.4 0 6.4C-1.8 6.4 -2.8 5.2 -2.8 3.6"/>
+        </g>
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-16" data-group="2">
@@ -946,27 +998,33 @@ body {
       stroke-width="2.4"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
       
       
-      <path d="M11 11.5A13 13 0 1 1 11 24.5" />
-      
-      <line x1="3" y1="14" x2="8" y2="14" stroke-width="2.2" />
-      <line x1="1.5" y1="18" x2="7" y2="18" stroke-width="2.4" />
-      <line x1="3" y1="22" x2="8" y2="22" stroke-width="2.2" />
+      <line x1="3" y1="13" x2="9" y2="13" stroke-width="2.4" />
+      <line x1="1" y1="18" x2="10" y2="18" stroke-width="2.4" />
+      <line x1="3" y1="23" x2="9" y2="23" stroke-width="2.4" />
+
       
       <path
-        d="M18 12.5v11m-3-8.5c.8-1.2 2-1.5 3-1.3 1.2.3 2 1.1 2 2.1 0 1.2-.9 1.8-2.2 2.1-1.3.3-2.3.9-2.3 2.1 0 1.1.9 2 2.5 2 1.3 0 2.5-.5 2.5-.5"
-        stroke-width="2.2"
+        d="M11 10.5A13.5 13.5 0 1 1 11 25.5"
+        stroke-width="2.4"
       />
+      
+      <path d="M12 7l-2 3.5 4 1" stroke-width="2.2" fill="none" />
+
+      
+      <g transform="translate(20.0, 18.0) scale(1.15)" stroke="var(--icon-red)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <line x1="0" y1="-7.2" x2="0" y2="7.2"/>
+          <path d="M2.8 -3.2C2.8 -5 1.6 -6 0 -6C-1.8 -6 -2.8 -4.8 -2.8 -3.2C-2.8 -1 -1.4 0 0 0.5C1.6 1 2.8 2 2.8 3.8C2.8 5.4 1.6 6.4 0 6.4C-1.8 6.4 -2.8 5.2 -2.8 3.6"/>
+        </g>
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-17" data-group="2">
@@ -993,30 +1051,33 @@ body {
       stroke-width="2.4"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
       
       
-      <path d="M18 5L31 12H5L18 5z" fill="var(--icon-blue-fill)" />
+      <path d="M18 4L32 11H4L18 4z" stroke-width="2.4" fill="var(--icon-blue-fill)" />
       
-      <line x1="8" y1="15" x2="8" y2="26" stroke-width="3" />
+      <line x1="4" y1="13" x2="32" y2="13" stroke-width="2.2" />
+
       
-      <line x1="28" y1="15" x2="28" y2="26" stroke-width="3" />
+      <line x1="7" y1="14" x2="7" y2="28" stroke-width="2.6" />
+      <line x1="29" y1="14" x2="29" y2="28" stroke-width="2.6" />
+
       
-      <path
-        d="M18 15v11m-2.8-8.5c.7-1 1.8-1.3 2.8-1.1 1.1.3 1.8 1 1.8 1.9 0 1.1-.8 1.6-2 1.9-1.2.3-2.1.8-2.1 1.9 0 1 .8 1.8 2.3 1.8 1.2 0 2.2-.5 2.2-.5"
-        stroke-width="2.2"
-      />
+      <g transform="translate(18.0, 20.5) scale(1.25)" stroke="var(--icon-blue-bank)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <line x1="0" y1="-7.2" x2="0" y2="7.2"/>
+          <path d="M2.8 -3.2C2.8 -5 1.6 -6 0 -6C-1.8 -6 -2.8 -4.8 -2.8 -3.2C-2.8 -1 -1.4 0 0 0.5C1.6 1 2.8 2 2.8 3.8C2.8 5.4 1.6 6.4 0 6.4C-1.8 6.4 -2.8 5.2 -2.8 3.6"/>
+        </g>
+
       
-      <line x1="5" y1="28" x2="31" y2="28" stroke-width="2.4" />
-      <line x1="3" y1="31.5" x2="33" y2="31.5" stroke-width="2.4" />
+      <line x1="4" y1="28" x2="32" y2="28" stroke-width="2.4" />
+      <line x1="2" y1="31" x2="34" y2="31" stroke-width="2.4" />
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-18" data-group="2">
@@ -1043,24 +1104,26 @@ body {
       stroke-width="2.4"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
       
       
       <path
-        d="M8 5h20a1.5 1.5 0 0 1 1.5 1.5v22.5l-3.2-2.2-3.2 2.2-3.2-2.2-3.2 2.2-3.2-2.2-3.2 2.2-1.3-1V6.5A1.5 1.5 0 0 1 8 5z"
+        d="M6 4h24v24.5l-3-2-3 2-3-2-3 2-3-2-3 2-3-2-3 2V4z"
+        stroke-width="2.4"
+        fill="var(--icon-cyan-tint)"
       />
+
       
-      <line x1="13" y1="11" x2="23" y2="11" stroke-width="2.2" />
-      <line x1="13" y1="16" x2="23" y2="16" stroke-width="2.2" />
-      <line x1="13" y1="21" x2="19" y2="21" stroke-width="2.2" />
+      <line x1="10.5" y1="10" x2="18" y2="10" stroke-width="2.4" />
+      <line x1="10.5" y1="16" x2="25.5" y2="16" stroke-width="2.4" />
+      <line x1="10.5" y1="22" x2="25.5" y2="22" stroke-width="2.4" />
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-19" data-group="2">
@@ -1087,29 +1150,29 @@ body {
       stroke-width="2.4"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
       
       
-      <rect x="11" y="4" width="19" height="28" rx="3.5" />
+      <rect x="9" y="3" width="18" height="30" rx="4" stroke-width="2.4" fill="var(--icon-blue-tint)" />
       
-      <line x1="18" y1="7" x2="23" y2="7" stroke-width="1.8" />
+      <line x1="15" y1="6.5" x2="21" y2="6.5" stroke-width="2" />
+
       
-      <circle cx="20.5" cy="28.5" r="0.8" fill="var(--icon-blue-primary)" stroke="none" />
+      <g transform="translate(18.0, 17.5) scale(1.2)" stroke="var(--icon-blue-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <line x1="0" y1="-7.2" x2="0" y2="7.2"/>
+          <path d="M2.8 -3.2C2.8 -5 1.6 -6 0 -6C-1.8 -6 -2.8 -4.8 -2.8 -3.2C-2.8 -1 -1.4 0 0 0.5C1.6 1 2.8 2 2.8 3.8C2.8 5.4 1.6 6.4 0 6.4C-1.8 6.4 -2.8 5.2 -2.8 3.6"/>
+        </g>
+
       
-      <path
-        d="M20.5 12.5v9m-2.2-7c.5-.8 1.4-1 2.2-.9.9.2 1.4.8 1.4 1.5 0 .9-.6 1.3-1.6 1.5-1 .3-1.7.7-1.7 1.5 0 .8.6 1.4 1.8 1.4 1 0 1.8-.4 1.8-.4"
-        stroke-width="2"
-      />
-      
-      <path d="M2.5 17h7m-3.5-3.5l3.5 3.5-3.5 3.5" stroke-width="2.4" />
+      <line x1="2" y1="17.5" x2="8" y2="17.5" stroke-width="2.4" />
+      <path d="M5.5 14.5L8.5 17.5L5.5 20.5" stroke-width="2.2" />
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-20" data-group="2">
@@ -1132,26 +1195,33 @@ body {
       height="48"
       viewBox="0 0 36 36"
       fill="none"
-      stroke="var(--icon-sky)"
+      stroke="var(--icon-blue-primary)"
       stroke-width="2.4"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
       
       
-      <path d="M8 7a2 2 0 0 1 2-2h12l6 6v18a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V7z" />
+      <path
+        d="M6 32V6a2.5 2.5 0 0 1 2.5-2.5h14.5L30 10.5V32a2.5 2.5 0 0 1-2.5 2.5H8.5A2.5 2.5 0 0 1 6 32z"
+        stroke-width="2.4"
+        fill="var(--icon-blue-tint)"
+      />
+
       
-      <rect x="13" y="15" width="10" height="10" rx="2" stroke-width="2" />
-      <line x1="13" y1="20" x2="23" y2="20" stroke-width="1.8" />
-      <line x1="18" y1="15" x2="18" y2="25" stroke-width="1.8" />
+      
+      <path d="M12 18a8 8 0 0 1 12 0" stroke-width="2.2" />
+      
+      <path d="M14.5 21.5a4.5 4.5 0 0 1 7 0" stroke-width="2.2" />
+      
+      <circle cx="18" cy="25" r="1.5" fill="var(--icon-blue-primary)" stroke="none" />
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-21" data-group="2">
@@ -1178,25 +1248,32 @@ body {
       stroke-width="2.4"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
       
       
-      <rect x="5" y="6" width="26" height="18" rx="3" />
+      <rect
+        x="3.5"
+        y="5"
+        width="29"
+        height="21"
+        rx="3.5"
+        stroke-width="2.4"
+        fill="var(--icon-community-fill)"
+      />
+
       
-      <path d="M15 24v5m-4 0h14" />
+      <line x1="15" y1="5" x2="21" y2="5" stroke-width="3" />
+
       
-      <circle cx="14" cy="13" r="2.5" />
-      <path d="M9.5 19.5a4.5 4.5 0 0 1 9 0" />
-      <circle cx="22.5" cy="14" r="2" />
-      <path d="M19 19.5a3.5 3.5 0 0 1 7 0" />
+      <line x1="18" y1="26" x2="18" y2="30" stroke-width="2.6" />
+      <line x1="11" y1="30" x2="25" y2="30" stroke-width="2.6" />
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-22" data-group="2">
@@ -1223,23 +1300,25 @@ body {
       stroke-width="2.4"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
       
       
-      <path d="M18 5L32 16h-3.5v13a1.5 1.5 0 0 1-1.5 1.5H11a1.5 1.5 0 0 1-1.5-1.5V16H6l12-11z" />
+      <path d="M18 3.5L33 15H3L18 3.5z" stroke-width="2.4" fill="var(--icon-orange-tint)" />
       
-      <path
-        d="M18 16v9m-2.5-7c.6-.9 1.6-1.1 2.5-1 1 .2 1.6.8 1.6 1.7 0 1-.8 1.4-1.8 1.7-1 .3-1.8.7-1.8 1.7 0 .9.7 1.6 2 1.6 1.1 0 2-.4 2-.4"
-        stroke-width="2.2"
-      />
+      <path d="M6 15v16h24V15" stroke-width="2.4" />
+
+      
+      <g transform="translate(18.0, 23.0) scale(1.15)" stroke="var(--icon-orange)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <line x1="0" y1="-7.2" x2="0" y2="7.2"/>
+          <path d="M2.8 -3.2C2.8 -5 1.6 -6 0 -6C-1.8 -6 -2.8 -4.8 -2.8 -3.2C-2.8 -1 -1.4 0 0 0.5C1.6 1 2.8 2 2.8 3.8C2.8 5.4 1.6 6.4 0 6.4C-1.8 6.4 -2.8 5.2 -2.8 3.6"/>
+        </g>
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-23" data-group="2">
@@ -1266,27 +1345,37 @@ body {
       stroke-width="2.4"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
       
       
-      <path d="M14 10V5.5a1.5 1.5 0 0 1 1.5-1.5h5a1.5 1.5 0 0 1 1.5 1.5V10" stroke-width="2" />
+      <path d="M14 7V3.5h8V7" stroke-width="2.4" />
+
       
-      <rect x="8" y="10" width="20" height="19" rx="3.5" />
+      <rect
+        x="4.5"
+        y="7"
+        width="27"
+        height="22.5"
+        rx="4"
+        stroke-width="2.4"
+        fill="var(--icon-blue-fill)"
+      />
+
       
-      <line x1="13.5" y1="14" x2="13.5" y2="25" stroke-width="1.8" />
-      <line x1="18" y1="14" x2="18" y2="25" stroke-width="1.8" />
-      <line x1="22.5" y1="14" x2="22.5" y2="25" stroke-width="1.8" />
+      <line x1="11.5" y1="11" x2="11.5" y2="25.5" stroke-width="2.2" />
+      <line x1="18" y1="11" x2="18" y2="25.5" stroke-width="2.2" />
+      <line x1="24.5" y1="11" x2="24.5" y2="25.5" stroke-width="2.2" />
+
       
-      <circle cx="12" cy="30.5" r="1.5" fill="var(--icon-blue-bank)" stroke="none" />
-      <circle cx="24" cy="30.5" r="1.5" fill="var(--icon-blue-bank)" stroke="none" />
+      <line x1="9.5" y1="29.5" x2="9.5" y2="32.5" stroke-width="2.8" />
+      <line x1="26.5" y1="29.5" x2="26.5" y2="32.5" stroke-width="2.8" />
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-24" data-group="2">
@@ -1313,24 +1402,20 @@ body {
       stroke-width="2.4"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
       
       
-      <circle cx="11" cy="11" r="4.5" />
-      
-      <rect x="20.5" y="6.5" width="9" height="9" rx="1.5" />
-      
-      <path d="M11 20l4.8 8.5H6.2L11 20z" />
-      
-      <path d="M25 20l4.5 4.5-4.5 4.5-4.5-4.5 4.5-4.5z" />
+      <rect x="4.5" y="4.5" width="11.5" height="11.5" rx="3" stroke-width="2.4" />
+      <rect x="20" y="4.5" width="11.5" height="11.5" rx="3" stroke-width="2.4" />
+      <rect x="4.5" y="20" width="11.5" height="11.5" rx="3" stroke-width="2.4" />
+      <rect x="20" y="20" width="11.5" height="11.5" rx="3" stroke-width="2.4" />
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-25" data-group="2">
@@ -1348,19 +1433,67 @@ body {
         <div class="side">
           <span class="side-label">SVG (Vẽ Lại T2c)</span>
           <div class="preview-box bg-white">
-            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-          <rect x="5" y="5" width="38" height="38" rx="10" stroke="var(--icon-brand)" stroke-width="2.6" fill="none"/>
-          <g transform="translate(6, 6) scale(0.75)">
-            <path d="M8 21V12c0-1.4 1-2.5 2.5-2.5s2.5 1.1 2.5 2.5v1.2c.8-1.2 2.2-2 3.8-2 1.6 0 3 .8 3.8 2 .8-1.2 2.2-2 3.8-2 2.5 0 4.4 1.9 4.4 4.5V21h-3.8v-5.2c0-1.4-1-2.2-2.1-2.2s-2.1.8-2.1 2.2V21h-3.8v-5.2c0-1.4-1-2.2-2.1-2.2s-2.1.8-2.1 2.2V21H8z" fill="var(--icon-brand)"/>
-            <circle cx="32" cy="16.5" r="4.8" fill="none" stroke="var(--icon-brand)" stroke-width="2.6"/>
-            <path d="M8 35V26c0-1.4 1-2.5 2.5-2.5s2.5 1.1 2.5 2.5v1.2c.8-1.2 2.2-2 3.8-2 1.6 0 3 .8 3.8 2 .8-1.2 2.2-2 3.8-2 2.5 0 4.4 1.9 4.4 4.5V35h-3.8v-5.2c0-1.4-1-2.2-2.1-2.2s-2.1.8-2.1 2.2V35h-3.8v-5.2c0-1.4-1-2.2-2.1-2.2s-2.1.8-2.1 2.2V35H8z" fill="var(--icon-brand)"/>
-            <circle cx="32" cy="30.5" r="4.8" fill="none" stroke="var(--icon-brand)" stroke-width="2.6"/>
-          </g>
-        </svg>
+            <svg
+      width="48"
+      height="48"
+      viewBox="0 0 48 48"
+      fill="none"
+      
+      
+      
+    >
+      
+      
+      <rect
+        x="3.5"
+        y="3.5"
+        width="41"
+        height="41"
+        rx="11"
+        stroke="var(--icon-brand)"
+        stroke-width="3"
+        fill="none"
+      />
+
+      
+      <path
+        d="M9 21.5V14C9 10.5 11 8 12.8 8S16.5 10.5 16.5 14V21.5M16.5 14C16.5 10.5 18.5 8 20.3 8S24 10.5 24 14V21.5"
+        stroke="var(--icon-brand)"
+        stroke-width="3.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        fill="none"
+      />
+      <circle
+        cx="34.5"
+        cy="15"
+        r="5"
+        stroke="var(--icon-brand)"
+        stroke-width="3.6"
+        fill="none"
+      />
+
+      
+      <path
+        d="M9 39V31.5C9 28 11 25.5 12.8 25.5S16.5 28 16.5 31.5V39M16.5 31.5C16.5 28 18.5 25.5 20.3 25.5S24 28 24 31.5V39"
+        stroke="var(--icon-brand)"
+        stroke-width="3.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        fill="none"
+      />
+      <circle
+        cx="34.5"
+        cy="32.5"
+        r="5"
+        stroke="var(--icon-brand)"
+        stroke-width="3.6"
+        fill="none"
+      />
+    </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-26" data-group="2">
@@ -1383,32 +1516,34 @@ body {
       height="48"
       viewBox="0 0 24 24"
       fill="none"
-      stroke={color}
+      stroke="var(--icon-tab-inactive)"
       stroke-width="2"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
       
       
-      <rect x="3.5" y="8.5" width="17" height="12.5" rx="2" />
+      <path
+        d="M8.5 5.5C7 4 5 4.5 5 6s2 2 4 2M15.5 5.5C17 4 19 4.5 19 6s-2 2-4 2"
+        stroke-width="1.6"
+      />
       
-      <rect x="2" y="5" width="20" height="3.5" rx="1" />
+      <rect x="2.5" y="8" width="19" height="3.5" rx="1" stroke-width="1.8" />
+
       
-      <line x1="12" y1="5" x2="12" y2="21" />
+      <rect x="4" y="11.5" width="16" height="9.5" rx="1.5" stroke-width="1.8" />
+
       
-      <path d="M8.5 5c-1.5-1.5-3.5-1-3.5.5s1.5 2 3.5 2M15.5 5c1.5-1.5 3.5-1 3.5.5s-1.5 2-3.5 2" stroke-width="1.5" />
-      
-      <circle cx="7.5" cy="13" r="0.8" fill={color} stroke="none" />
-      <line x1="9.5" y1="12.5" x2="6.5" y2="17.5" stroke-width="1.2" />
-      <circle cx="8.5" cy="17" r="0.8" fill={color} stroke="none" />
+      <circle cx="9" cy="14.5" r="1" fill="var(--icon-tab-inactive)" stroke="none" />
+      <line x1="15" y1="13.5" x2="9" y2="19" stroke-width="1.4" />
+      <circle cx="15" cy="18" r="1" fill="var(--icon-tab-inactive)" stroke="none" />
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-27" data-group="2">
@@ -1431,7 +1566,7 @@ body {
       height="48"
       viewBox="0 0 48 48"
       fill="none"
-      className={className}
+      
       
       
     >
@@ -1452,7 +1587,6 @@ body {
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-28" data-group="2">
@@ -1475,28 +1609,29 @@ body {
       height="48"
       viewBox="0 0 24 24"
       fill="none"
-      stroke={color}
+      stroke="var(--icon-tab-inactive)"
       stroke-width="2"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
       
       
-      <path d="M14 2.5H6a2 2 0 0 0-2 2v15.5l2.5-1.5L9 20l2.5-1.5L14 20V11" />
+      <path d="M14 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6" stroke-width="1.8" />
       
-      <line x1="8" y1="6.5" x2="12" y2="6.5" stroke-width="1.8" />
-      <line x1="8" y1="10.5" x2="11" y2="10.5" stroke-width="1.8" />
+      <line x1="6.5" y1="7" x2="14" y2="7" stroke-width="1.8" />
+      <line x1="6.5" y1="10.5" x2="12" y2="10.5" stroke-width="1.8" />
+      <line x1="6.5" y1="14" x2="10" y2="14" stroke-width="1.8" />
+
       
-      <circle cx="16.5" cy="16.5" r="5" stroke-width="2" />
-      <polyline points="16.5 14 16.5 16.5 18 17.5" stroke-width="1.8" />
+      <circle cx="17" cy="17" r="4.5" stroke-width="1.8" />
+      <polyline points="17 14.5 17 17 19 18" stroke-width="1.6" />
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-29" data-group="2">
@@ -1519,26 +1654,27 @@ body {
       height="48"
       viewBox="0 0 24 24"
       fill="none"
-      stroke={color}
+      stroke="var(--icon-tab-inactive)"
       stroke-width="2"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
       
       
-      <circle cx="12" cy="12" r="9.5" />
+      <circle cx="12" cy="12" r="9.5" stroke-width="2" />
+
       
-      <circle cx="12" cy="9.5" r="3" />
+      <circle cx="12" cy="9.5" r="3" stroke-width="1.8" />
+
       
-      <path d="M6.8 18.2a5.5 5.5 0 0 1 10.4 0" />
+      <path d="M6.8 18.2a5.5 5.5 0 0 1 10.4 0" stroke-width="1.8" />
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-30" data-group="3">
@@ -1559,32 +1695,36 @@ body {
             <svg
       width="48"
       height="48"
-      viewBox="0 0 32 32"
+      viewBox="0 0 36 36"
       fill="none"
       stroke="var(--icon-blue-bank)"
-      stroke-width="2.2"
+      stroke-width="2.4"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
       
       
-      <path d="M16 4L28 10H4L16 4z" />
+      <path d="M18 4L33 11.5H3L18 4z" stroke-width="2.4" fill="var(--icon-blue-fill)" />
       
-      <line x1="7" y1="13" x2="7" y2="23" stroke-width="2.4" />
-      <line x1="25" y1="13" x2="25" y2="23" stroke-width="2.4" />
+      <line x1="3" y1="13.5" x2="33" y2="13.5" stroke-width="2.2" />
+
       
-      <path d="M16 14v8m-4-4h8" stroke-width="2.6" />
+      <line x1="6.5" y1="14.5" x2="6.5" y2="28.5" stroke-width="2.6" />
+      <line x1="29.5" y1="14.5" x2="29.5" y2="28.5" stroke-width="2.6" />
+
       
-      <line x1="4" y1="25" x2="28" y2="25" stroke-width="2.2" />
-      <line x1="2" y1="28" x2="30" y2="28" stroke-width="2.2" />
+      <path d="M18 16.5v9M13.5 21h9" stroke-width="2.8" />
+
+      
+      <line x1="3" y1="28.5" x2="33" y2="28.5" stroke-width="2.4" />
+      <line x1="1" y1="31.5" x2="35" y2="31.5" stroke-width="2.4" />
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-31" data-group="3">
@@ -1605,30 +1745,41 @@ body {
             <svg
       width="48"
       height="48"
-      viewBox="0 0 32 32"
+      viewBox="0 0 36 36"
       fill="none"
       stroke="var(--icon-brand)"
-      stroke-width="2.2"
+      stroke-width="2.4"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
       
       
-      <path d="M11 4L20 9H2L11 4z" />
-      <line x1="4" y1="12" x2="4" y2="23" stroke-width="2" />
-      <line x1="18" y1="12" x2="18" y2="18" stroke-width="2" />
-      <line x1="2" y1="25" x2="18" y2="25" stroke-width="2" />
+      <path d="M14 4L26 10H2L14 4z" stroke-width="2.4" fill="var(--icon-pink-tint)" />
+      <line x1="2" y1="12" x2="26" y2="12" stroke-width="2" />
+
       
-      <circle cx="22" cy="20" r="4.5" stroke-width="2.2" />
-      <circle cx="25" cy="16" r="4.5" stroke-width="2.2" />
+      <line x1="5" y1="13" x2="5" y2="27" stroke-width="2.4" />
+      <line x1="23" y1="13" x2="23" y2="18" stroke-width="2.4" />
+
+      
+      <g transform="translate(14.0, 19.0) scale(1.0)" stroke="var(--icon-brand)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <line x1="0" y1="-7.2" x2="0" y2="7.2"/>
+          <path d="M2.8 -3.2C2.8 -5 1.6 -6 0 -6C-1.8 -6 -2.8 -4.8 -2.8 -3.2C-2.8 -1 -1.4 0 0 0.5C1.6 1 2.8 2 2.8 3.8C2.8 5.4 1.6 6.4 0 6.4C-1.8 6.4 -2.8 5.2 -2.8 3.6"/>
+        </g>
+
+      
+      <line x1="2" y1="27" x2="18" y2="27" stroke-width="2.4" />
+
+      
+      <circle cx="25" cy="25" r="5.5" stroke-width="2.4" />
+      <circle cx="29" cy="20" r="5.5" stroke-width="2.4" />
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-32" data-group="3">
@@ -1652,26 +1803,26 @@ body {
       viewBox="0 0 32 32"
       fill="none"
       stroke="var(--icon-brand)"
-      stroke-width="2.2"
+      stroke-width="2.4"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
       
       
-      <path d="M16 3L5 7.5v9c0 7.5 4.8 13 11 14.5 6.2-1.5 11-7 11-14.5v-9L16 3z" />
+      <path d="M16 2.5L4 7v10.5c0 8.5 5.5 13.5 12 15 6.5-1.5 12-6.5 12-15V7L16 2.5z" stroke-width="2.4" />
+
       
-      <path
-        d="M16 9.5v11m-2.5-8.5c.6-.9 1.6-1.1 2.5-1 1 .2 1.6.8 1.6 1.7 0 1-.8 1.4-1.8 1.7-1 .3-1.8.7-1.8 1.7 0 .9.7 1.6 2 1.6 1.1 0 2-.4 2-.4"
-        stroke-width="2.2"
-      />
+      <g transform="translate(16.0, 16.0) scale(1.2)" stroke="var(--icon-brand)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <line x1="0" y1="-7.2" x2="0" y2="7.2"/>
+          <path d="M2.8 -3.2C2.8 -5 1.6 -6 0 -6C-1.8 -6 -2.8 -4.8 -2.8 -3.2C-2.8 -1 -1.4 0 0 0.5C1.6 1 2.8 2 2.8 3.8C2.8 5.4 1.6 6.4 0 6.4C-1.8 6.4 -2.8 5.2 -2.8 3.6"/>
+        </g>
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-33" data-group="3">
@@ -1692,30 +1843,33 @@ body {
             <svg
       width="48"
       height="48"
-      viewBox="0 0 32 32"
+      viewBox="0 0 36 36"
       fill="none"
       stroke="var(--icon-brand)"
-      stroke-width="2.2"
+      stroke-width="2.4"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
       
       
-      <circle cx="10" cy="10" r="4" />
       
-      <rect x="18" y="6" width="8" height="8" rx="1.5" />
+      <rect x="4.5" y="4.5" width="11.5" height="11.5" rx="3" stroke-width="2.4" />
+
       
-      <path d="M10 18l4 7H6l4-7z" />
+      <circle cx="25.5" cy="10.2" r="5.8" stroke-width="2.4" />
+
       
-      <path d="M22 18l4 4-4 4-4-4 4-4z" />
+      <path d="M10.2 20.5l5.8 10.5H4.4L10.2 20.5z" stroke-width="2.4" />
+
+      
+      <path d="M25.5 20.5l5.5 5.5-5.5 5.5-5.5-5.5 5.5-5.5z" stroke-width="2.4" />
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-34" data-group="3">
@@ -1739,20 +1893,21 @@ body {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      stroke-width="2.5"
+      stroke-width="2.4"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
       
-      <path d="M15 19l-7-7 7-7" />
+      
+      <line x1="19" y1="12" x2="5" y2="12" stroke-width="2.4" />
+      <path d="M11 6l-6 6 6 6" stroke-width="2.4" />
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-35" data-group="3">
@@ -1779,24 +1934,30 @@ body {
       stroke-width="2"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
       
       
-      <path d="M4 14v-3a8 8 0 0 1 16 0v3" />
+      <path d="M4 13V9a8 8 0 0 1 16 0v4" stroke-width="2" />
       
-      <rect x="2" y="13" width="4" height="7" rx="2" />
-      <rect x="18" y="13" width="4" height="7" rx="2" />
+      <rect x="2.5" y="11.5" width="3" height="5.5" rx="1.5" fill="currentColor" stroke="none" />
+      <rect x="18.5" y="11.5" width="3" height="5.5" rx="1.5" fill="currentColor" stroke="none" />
+
       
-      <path d="M20 17v2a3 3 0 0 1-3 3h-4" />
-      <circle cx="12" cy="22" r="1.2" fill="currentColor" stroke="none" />
+      <rect x="7.5" y="8.5" width="9" height="6.5" rx="1.8" stroke-width="1.4" fill="none" />
+      <circle cx="9.5" cy="11.8" r="0.6" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="11.8" r="0.6" fill="currentColor" stroke="none" />
+      <circle cx="14.5" cy="11.8" r="0.6" fill="currentColor" stroke="none" />
+
+      
+      <path d="M19 16c0 2.5-2 3.8-4.5 3.8h-1.5" stroke-width="1.8" />
+      <circle cx="12.5" cy="19.8" r="0.8" fill="currentColor" stroke="none" />
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-36" data-group="3">
@@ -1823,19 +1984,23 @@ body {
       stroke-width="2"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
       
-      <path d="M3 10.5L12 3l9 7.5" />
-      <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
-      <path d="M9 21v-6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6" />
+      
+      <path d="M3 10.5L12 3l9 7.5" stroke-width="2.2" />
+      
+      <path d="M17 7V4.5h2.5V9" stroke-width="1.8" />
+      
+      <path d="M5 10v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10" stroke-width="2" />
+      
+      <path d="M9.5 21v-6a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6" stroke-width="1.8" />
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-37" data-group="3">
@@ -1858,7 +2023,7 @@ body {
       height="48"
       viewBox="0 0 48 48"
       fill="none"
-      className={className}
+      
       
       
     >
@@ -1899,7 +2064,6 @@ body {
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-38" data-group="3">
@@ -1922,29 +2086,37 @@ body {
       height="64"
       viewBox="0 0 78 30"
       fill="none"
-      className={className}
+      
       
       
     >
       
       
-      <rect x="1" y="1" width="76" height="28" rx="6" fill="var(--icon-white)" stroke="var(--icon-gray-300)" stroke-width="1" />
+      <path
+        d="M11 5l8 3v6.5c0 5-3.5 8.5-8 9.5-4.5-1-8-4.5-8-9.5V8l8-3z"
+        fill="var(--icon-green-pci)"
+      />
+      <path
+        d="M8 14.5l2.2 2.2 4.8-4.8"
+        stroke="var(--icon-white)"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+
       
-      <path d="M12 6l6 2.5v5c0 4.5-2.5 7.5-6 8.5-3.5-1-6-4-6-8.5v-5L12 6z" fill="var(--icon-green-pci)" />
-      <path d="M9.5 13.5l1.8 1.8 3.5-3.5" stroke="var(--icon-white)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M23 8h5a3.5 3.5 0 0 1 0 7h-5v5h-2.5V8h2.5zm0 4.8h4.8a1.2 1.2 0 0 0 0-2.4H23v2.4z" fill="var(--icon-green-pci)" />
+      <path d="M38 10a5 5 0 0 0-4.5-2.2c-2.8 0-5 2.2-5 5.5s2.2 5.5 5 5.5a5 5 0 0 0 4.5-2.2l-1.6-1.4a3.2 3.2 0 0 1-2.9 1.6c-1.8 0-3.2-1.5-3.2-3.5s1.4-3.5 3.2-3.5c1.4 0 2.4.7 2.9 1.6L38 10z" fill="var(--icon-green-pci)" />
+      <rect x="40.5" y="8" width="2.5" height="12" rx="0.5" fill="var(--icon-green-pci)" />
+
       
-      <path d="M24 10h4a2.5 2.5 0 0 1 0 5h-4v5h-2V10h2zm0 3.5h3.8a1 1 0 0 0 0-2H24v2z" fill="var(--icon-gray-800)" />
-      <path d="M37 12a4.5 4.5 0 0 0-4-2c-2.5 0-4.5 2-4.5 5s2 5 4.5 5a4.5 4.5 0 0 0 4-2l-1.4-1.2a3 3 0 0 1-2.6 1.4c-1.6 0-2.8-1.3-2.8-3.2s1.2-3.2 2.8-3.2c1.2 0 2.1.6 2.6 1.4L37 12z" fill="var(--icon-gray-800)" />
-      <rect x="39" y="10" width="2" height="10" fill="var(--icon-gray-800)" />
-      
-      <path d="M44 11h2.5c1.6 0 2.8 1.2 2.8 3s-1.2 3-2.8 3H44v-6zm1.5 4.8h1c.8 0 1.5-.6 1.5-1.8s-.7-1.8-1.5-1.8h-1v3.6z" fill="var(--icon-green-pci)" />
-      <path d="M53.5 12.2c-.4-.4-.9-.6-1.5-.6-.8 0-1.2.4-1.2.8s.4.7 1.2.9c1.3.4 2 .8 2 1.8 0 1.2-1 2-2.3 2-1 0-1.8-.4-2.2-1l1-.8c.3.5.7.7 1.2.7.7 0 1.1-.3 1.1-.7s-.4-.6-1.1-.8c-1.4-.4-2.1-.9-2.1-1.9 0-1.1.9-1.9 2.2-1.9.8 0 1.5.3 2 .7l-.7.9z" fill="var(--icon-green-pci)" />
-      <path d="M58.5 12.2c-.4-.4-.9-.6-1.5-.6-.8 0-1.2.4-1.2.8s.4.7 1.2.9c1.3.4 2 .8 2 1.8 0 1.2-1 2-2.3 2-1 0-1.8-.4-2.2-1l1-.8c.3.5.7.7 1.2.7.7 0 1.1-.3 1.1-.7s-.4-.6-1.1-.8c-1.4-.4-2.1-.9-2.1-1.9 0-1.1.9-1.9 2.2-1.9.8 0 1.5.3 2 .7l-.7.9z" fill="var(--icon-green-pci)" />
+      <path d="M46 10h3c1.8 0 3.2 1.4 3.2 3.5s-1.4 3.5-3.2 3.5h-3V10zm1.8 5.2h1.2c1 0 1.8-.7 1.8-2s-.8-2-1.8-2h-1.2v4z" fill="var(--icon-green-pci)" />
+      <path d="M57 11.2c-.5-.4-1.1-.6-1.8-.6-1 0-1.4.5-1.4 1s.5.8 1.4 1c1.5.4 2.4.9 2.4 2s-1.2 2.4-2.8 2.4c-1.2 0-2.2-.5-2.6-1.2l1.2-.9c.4.6.9.8 1.5.8.8 0 1.3-.4 1.3-.9s-.5-.7-1.3-.9c-1.6-.5-2.5-1.1-2.5-2.2 0-1.3 1.1-2.2 2.6-2.2 1 0 1.8.3 2.4.8l-.9 1z" fill="var(--icon-green-pci)" />
+      <path d="M63 11.2c-.5-.4-1.1-.6-1.8-.6-1 0-1.4.5-1.4 1s.5.8 1.4 1c1.5.4 2.4.9 2.4 2s-1.2 2.4-2.8 2.4c-1.2 0-2.2-.5-2.6-1.2l1.2-.9c.4.6.9.8 1.5.8.8 0 1.3-.4 1.3-.9s-.5-.7-1.3-.9c-1.6-.5-2.5-1.1-2.5-2.2 0-1.3 1.1-2.2 2.6-2.2 1 0 1.8.3 2.4.8l-.9 1z" fill="var(--icon-green-pci)" />
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-39" data-group="3">
@@ -1967,34 +2139,34 @@ body {
       height="64"
       viewBox="0 0 100 30"
       fill="none"
-      className={className}
+      
       
       
     >
       
       
-      <rect x="1" y="1" width="98" height="28" rx="6" fill="var(--icon-white)" stroke="var(--icon-gray-300)" stroke-width="1" />
+      <circle cx="14" cy="15" r="10" fill="var(--icon-blue-ssl)" />
+      <rect x="10" y="13.5" width="8" height="6.5" rx="1.5" fill="var(--icon-white)" />
+      <path d="M12 13.5v-2a2 2 0 0 1 4 0v2" stroke="var(--icon-white)" stroke-width="1.4" fill="none" />
+      <circle cx="14" cy="16.5" r="0.9" fill="var(--icon-blue-ssl)" />
+
       
-      <rect x="8" y="13" width="11" height="9" rx="2" fill="var(--icon-gold)" />
-      <path d="M10.5 13v-3a3 3 0 0 1 6 0v3" stroke="var(--icon-gold-dark)" stroke-width="1.8" fill="none" />
-      <circle cx="13.5" cy="17.5" r="1.2" fill="var(--icon-dark)" />
+      <text x="28" y="11" fill="var(--icon-blue-ssl)" font-size="6" font-weight="600" font-family="system-ui, sans-serif">
+        secure
+      </text>
+
       
-      <path d="M28 11.5a4.2 4.2 0 0 0-3.8-2.5c-2.4 0-4.2 2-4.2 5s1.8 5 4.2 5c2.2 0 3.6-1.5 3.8-3.5h-4v-1.8h5.8v5.2h-1.5v-1a5 5 0 0 1-4.1 1.7c-3.4 0-5.8-2.5-5.8-5.6s2.4-5.6 5.8-5.6c2.2 0 3.8.9 4.8 2.3l-1.2.8z" fill="var(--icon-blue-ssl)" />
-      <rect x="31" y="9" width="1.4" height="10" fill="var(--icon-blue-ssl)" />
-      <path d="M36 12a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zm0 1.4a2.1 2.1 0 1 0 0 4.2 2.1 2.1 0 0 0 0-4.2z" fill="var(--icon-blue-ssl)" />
-      <path d="M41 9h1.4v4a3.3 3.3 0 0 1 2.7-1.4c2.2 0 3.8 1.8 3.8 3.8s-1.6 3.8-3.8 3.8a3.3 3.3 0 0 1-2.7-1.4v1.2H41V9zm3.8 3.8c-1.4 0-2.4 1.1-2.4 2.5s1 2.5 2.4 2.5 2.4-1.1 2.4-2.5-1-2.5-2.4-2.5z" fill="var(--icon-blue-ssl)" />
-      <path d="M54 14.5v4.5h-1.3v-1a2.8 2.8 0 0 1-2.4 1.2c-1.6 0-2.8-1-2.8-2.4s1.2-2.3 3-2.3h2.1v-.3c0-1-.7-1.6-1.8-1.6-.9 0-1.6.4-2 1l-1-.8c.7-.9 1.8-1.4 3.1-1.4 2 0 3.1 1.1 3.1 2.9zm-1.4 1.2h-1.8c-1.1 0-1.8.5-1.8 1.3s.6 1.3 1.5 1.3a2.2 2.2 0 0 0 2.1-1.8v-.8z" fill="var(--icon-blue-ssl)" />
-      <rect x="56" y="9" width="1.4" height="10" fill="var(--icon-blue-ssl)" />
-      <path d="M63 10.5c-.6-.5-1.4-.8-2.2-.8-1.5 0-2.4.8-2.4 2s.9 1.6 2.3 2c1.6.4 2.5 1 2.5 2.2 0 1.5-1.3 2.5-3 2.5-1.2 0-2.2-.4-2.9-1.2l1-.9c.5.6 1.2.9 1.9.9 1.1 0 1.8-.6 1.8-1.4s-.7-1.1-1.9-1.4c-1.7-.5-2.8-1.1-2.8-2.7 0-1.5 1.2-2.7 3-2.7 1 0 1.9.4 2.6 1l-1 .9z" fill="var(--icon-blue-ssl)" />
-      <path d="M65.5 12h1.4v7h-1.4v-7zm0-2.4h1.4V11h-1.4V9.6zm3 2.4h1.3v1a2.8 2.8 0 0 1 2.5-1.2c2.2 0 3.6 1.6 3.6 3.6s-1.4 3.6-3.6 3.6a2.8 2.8 0 0 1-2.5-1.2v3.6h-1.3v-9.4zm3.5 1.2c-1.3 0-2.3 1.1-2.3 2.5s1 2.5 2.3 2.5 2.3-1.1 2.3-2.5-1-2.5-2.3-2.5z" fill="var(--icon-blue-ssl)" />
-      <text x="78" y="16.5" fill="var(--icon-gray-600)" font-size="7.5" font-weight="600" font-family="system-ui, sans-serif">
-        SSL
+      <path d="M33 16a3.5 3.5 0 0 0-3.2-2c-2 0-3.5 1.6-3.5 3.8s1.5 3.8 3.5 3.8c1.8 0 3-1.2 3.2-2.8h-3.2v-1.4h4.6v4h-1.2v-.8a4 4 0 0 1-3.4 1.4c-2.8 0-4.8-2-4.8-4.5s2-4.5 4.8-4.5c1.8 0 3 .7 3.8 1.8l-1 .7z" fill="var(--icon-blue-navy)" />
+      <rect x="35" y="13.5" width="1.2" height="8.5" fill="var(--icon-blue-navy)" />
+      <path d="M39 16a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm0 1.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z" fill="var(--icon-blue-navy)" />
+      <path d="M43.5 13.5h1.2v3.2a2.8 2.8 0 0 1 2.3-1.2c1.8 0 3.2 1.5 3.2 3.2s-1.4 3.2-3.2 3.2a2.8 2.8 0 0 1-2.3-1.2v1h-1.2V13.5zm3.2 3.2c-1.2 0-2 1-2 2.2s.8 2.2 2 2.2 2-1 2-2.2-.8-2.2-2-2.2z" fill="var(--icon-blue-navy)" />
+      <text x="53" y="20" fill="var(--icon-blue-navy)" font-size="8.5" font-weight="700" font-family="system-ui, sans-serif">
+        Sign
       </text>
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-40" data-group="3">
@@ -2017,44 +2189,40 @@ body {
       height="64"
       viewBox="0 0 84 30"
       fill="none"
-      className={className}
+      
       
       
     >
       
       
       <path
-        d="M7 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10c0 5.5-4 9.5-8 11.5-4-2-8-6-8-11.5V6z"
+        d="M6 7h4l4.5 13.5L19 7h4L15.5 23h-3.5L6 7z"
         fill="var(--icon-red-vietnam)"
       />
       
       <polygon
-        points="15,7.5 16.5,12 21,12 17.5,14.5 19,19 15,16 11,19 12.5,14.5 9,12 13.5,12"
+        points="14.5,9.5 15.5,12.5 18.5,12.5 16,14.5 17,17.5 14.5,15.5 12,17.5 13,14.5 10.5,12.5 13.5,12.5"
         fill="var(--icon-yellow-star)"
       />
+
       
-      <path d="M28 8l3.2 12h2.2L36.6 8h-2.3l-2.1 8.5-2-8.5H28z" fill="var(--icon-blue-vietqr)" />
-      <rect x="38" y="11" width="2" height="9" rx="0.5" fill="var(--icon-blue-vietqr)" />
-      <circle cx="39" cy="8.5" r="1.2" fill="var(--icon-blue-vietqr)" />
-      <path
-        d="M42 15.5c0-2.8 2-4.8 4.5-4.8s4.2 1.8 4.2 4.5v.8H44c.2 1.5 1.3 2.2 2.6 2.2 1 0 1.8-.4 2.2-1.2l1.6.8c-.8 1.4-2.2 2.2-3.8 2.2-2.8 0-4.6-2-4.6-4.5zm6.8-.8c-.1-1.3-.9-2.1-2.3-2.1s-2.2.8-2.4 2.1h4.7z"
-        fill="var(--icon-blue-vietqr)"
-      />
-      <path d="M53 10v2h2v1.8h-2v4.2c0 .8.3 1.2 1 1.2.4 0 .8-.1 1-.2l.3 1.6c-.5.3-1.2.4-1.8.4-1.8 0-2.5-1-2.5-2.6v-4.6h-1.5v-1.8h1.5V10H53z" fill="var(--icon-blue-vietqr)" />
+      <rect x="24" y="9" width="2.5" height="14" rx="0.5" fill="var(--icon-blue-vietqr)" />
+      <path d="M29 9h7v2.5h-4.5v3.2h4v2.5h-4v3.3h4.8V23H29V9z" fill="var(--icon-blue-vietqr)" />
+      <path d="M40 9h7v2.5h-2.2V23h-2.6V11.5H40V9z" fill="var(--icon-blue-vietqr)" />
+
       
       <path
-        d="M64 15.5c0 3-2 5-4.8 5-1.5 0-2.8-.6-3.6-1.6l-1 1.2-1.3-1.1 1.1-1.3c-.6-.7-1-1.4-1-2.2 0-3 2-5 4.8-5 2.8 0 4.8 2 4.8 5zm-4.8-3.2c-1.7 0-2.8 1.4-2.8 3.2 0 .8.3 1.6.8 2.2l3.4-4c-.4-.9-.9-1.4-1.4-1.4zm2.8 3.2c0-.9-.3-1.6-.8-2.2l-3.4 4c.4.9.9 1.4 1.4 1.4 1.7 0 2.8-1.4 2.8-3.2z"
+        d="M58 16c0 4-2.6 6.8-6.2 6.8-1.8 0-3.4-.7-4.4-2l-1.2 1.4-1.8-1.4 1.4-1.6c-.8-.9-1.2-1.9-1.2-3.2 0-4 2.8-6.8 6.6-6.8 3.8 0 6.8 2.8 6.8 6.8zm-6.4-4c-2.2 0-3.6 1.8-3.6 4s1.4 4 3.6 4c.8 0 1.6-.3 2.2-.8l-4.4-5.2c.6-1.2 1.4-2 2.2-2zm3.6 4c0-1.2-.4-2.2-1.2-2.8l-4.4 5.2c.6 1 1.4 1.6 2.4 1.6 2 0 3.2-1.8 3.2-4z"
         fill="var(--icon-red-vietnam)"
       />
       <path
-        d="M66 11h3.6c2.2 0 3.5 1.1 3.5 2.8 0 1.2-.7 2-1.8 2.4l2.2 3.8h-2.4l-1.8-3.4h-1.3V20H66V11zm2 3.8h1.5c.9 0 1.5-.4 1.5-1.1s-.6-1.1-1.5-1.1H68v2.2z"
+        d="M60 9h4.8c3 0 4.8 1.5 4.8 3.8 0 1.6-.9 2.8-2.4 3.3L70.5 23H67l-2.6-4.5h-1.9V23H60V9zm2.5 5.2h2c1.2 0 2-.6 2-1.5s-.8-1.5-2-1.5h-2v3z"
         fill="var(--icon-red-vietnam)"
       />
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-41" data-group="3">
@@ -2077,36 +2245,37 @@ body {
       height="64"
       viewBox="0 0 84 30"
       fill="none"
-      className={className}
+      
       
       
     >
       
       
       <path
-        d="M8 7c4-3 9-3 12 0l-3 4c-2-1.8-5-1.8-7 0L8 7z"
+        d="M7 6c4-3 9-3 12 0l-3 4c-2-1.8-5-1.8-7 0L7 6z"
         fill="var(--icon-blue-navy)"
       />
       <path
-        d="M17 23c-4 3-9 3-12 0l3-4c2 1.8 5 1.8 7 0l2 4z"
+        d="M16 24c-4 3-9 3-12 0l3-4c2 1.8 5 1.8 7 0l2 4z"
         fill="var(--icon-green-napas)"
       />
+
       
-      <path d="M24 13h2.2v1.2c.6-.9 1.6-1.4 2.8-1.4 2 0 3 1.2 3 3.2V22h-2.3v-5.4c0-1.2-.6-1.8-1.7-1.8-1 0-1.8.7-1.8 1.8V22H24V13z" fill="var(--icon-blue-navy)" />
-      <path d="M36 17v5h-2.2v-.9c-.6.7-1.5 1-2.4 1-1.8 0-3-1-3-2.6 0-1.8 1.4-2.6 3.4-2.6h2v-.3c0-.9-.6-1.4-1.6-1.4-.8 0-1.5.3-2 .8l-1.1-1.2c.9-.9 2-1.4 3.4-1.4 2.2 0 3.5 1.1 3.5 3.4zm-2.2 1.2h-1.6c-1 0-1.6.4-1.6 1.2 0 .7.6 1.1 1.4 1.1.9 0 1.8-.6 1.8-1.5v-.8z" fill="var(--icon-blue-navy)" />
-      <path d="M38 13h2.2v1c.6-.8 1.6-1.2 2.7-1.2 2.2 0 3.6 1.6 3.6 3.8s-1.4 3.8-3.6 3.8c-1 0-2-.4-2.6-1.1V26H38V13zm4.2 2c-1.3 0-2.1.9-2.1 2.2s.8 2.2 2.1 2.2 2.1-.9 2.1-2.2-.8-2.2-2.1-2.2z" fill="var(--icon-blue-navy)" />
-      <path d="M52 17v5h-2.2v-.9c-.6.7-1.5 1-2.4 1-1.8 0-3-1-3-2.6 0-1.8 1.4-2.6 3.4-2.6h2v-.3c0-.9-.6-1.4-1.6-1.4-.8 0-1.5.3-2 .8l-1.1-1.2c.9-.9 2-1.4 3.4-1.4 2.2 0 3.5 1.1 3.5 3.4zm-2.2 1.2h-1.6c-1 0-1.6.4-1.6 1.2 0 .7.6 1.1 1.4 1.1.9 0 1.8-.6 1.8-1.5v-.8z" fill="var(--icon-blue-navy)" />
-      <path d="M58 14.5c-.5-.4-1.1-.6-1.8-.6-1 0-1.6.5-1.6 1.2 0 .6.4 1 1.6 1.3 1.8.4 2.8.9 2.8 2.4 0 1.6-1.3 2.6-3.2 2.6-1.2 0-2.3-.4-3-1.2l1.2-1.3c.5.5 1.2.9 2 .9 1 0 1.6-.4 1.6-1s-.4-.9-1.5-1.2c-1.8-.4-2.9-1-2.9-2.4 0-1.6 1.3-2.6 3.1-2.6.9 0 2 .3 2.7.9l-1 1z" fill="var(--icon-blue-navy)" />
+      <path d="M23 12h2.5v1.4c.7-1 1.8-1.6 3.2-1.6 2.2 0 3.4 1.4 3.4 3.6V23h-2.6v-6c0-1.4-.7-2-2-2s-2 .8-2 2V23H23V12z" fill="var(--icon-blue-navy)" />
+      <path d="M37 16.5v6.5h-2.5v-1c-.7.8-1.7 1.2-2.8 1.2-2 0-3.4-1.2-3.4-3 0-2 1.6-3 3.8-3h2.2v-.4c0-1-.7-1.6-1.8-1.6-.9 0-1.7.3-2.3 1l-1.2-1.4c1-1 2.3-1.6 3.8-1.6 2.5 0 4 1.3 4 3.9zm-2.5 1.4h-1.8c-1.2 0-1.8.5-1.8 1.4s.7 1.3 1.6 1.3 2-.7 2-1.8v-.9z" fill="var(--icon-blue-navy)" />
+      <path d="M39 12h2.5v1.2c.7-.9 1.8-1.4 3-1.4 2.5 0 4 1.8 4 4.2s-1.6 4.2-4 4.2c-1.2 0-2.2-.5-3-1.2V27H39V12zm4.8 2.2c-1.5 0-2.4 1-2.4 2.5s.9 2.5 2.4 2.5 2.4-1 2.4-2.5-.9-2.5-2.4-2.5z" fill="var(--icon-blue-navy)" />
+      <path d="M55 16.5v6.5h-2.5v-1c-.7.8-1.7 1.2-2.8 1.2-2 0-3.4-1.2-3.4-3 0-2 1.6-3 3.8-3h2.2v-.4c0-1-.7-1.6-1.8-1.6-.9 0-1.7.3-2.3 1l-1.2-1.4c1-1 2.3-1.6 3.8-1.6 2.5 0 4 1.3 4 3.9zm-2.5 1.4h-1.8c-1.2 0-1.8.5-1.8 1.4s.7 1.3 1.6 1.3 2-.7 2-1.8v-.9z" fill="var(--icon-blue-navy)" />
+      <path d="M62 13.8c-.6-.5-1.3-.7-2.1-.7-1.2 0-1.8.6-1.8 1.4 0 .7.5 1.1 1.8 1.5 2 .5 3.2 1 3.2 2.7 0 1.8-1.5 3-3.6 3-1.4 0-2.6-.5-3.4-1.4l1.4-1.5c.6.6 1.4 1 2.2 1 1.1 0 1.8-.5 1.8-1.1s-.5-1-1.7-1.4c-2-.5-3.3-1.1-3.3-2.7 0-1.8 1.5-3 3.5-3 1.1 0 2.3.4 3.1 1l-1.4 1.2z" fill="var(--icon-blue-navy)" />
+
       
-      <rect x="62" y="11" width="20" height="11" rx="3" fill="var(--icon-green-napas)" />
-      <text x="72" y="19" fill="var(--icon-white)" font-size="8.5" font-weight="800" text-anchor="middle" font-family="system-ui, sans-serif">
+      <rect x="66" y="10.5" width="17" height="12" rx="3" fill="var(--icon-green-napas)" />
+      <text x="74.5" y="19.2" fill="var(--icon-white)" font-size="8.5" font-weight="800" text-anchor="middle" font-family="system-ui, sans-serif">
         247
       </text>
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-42" data-group="3">
@@ -2129,24 +2298,29 @@ body {
       height="48"
       viewBox="0 0 24 24"
       fill="none"
-      stroke="currentColor"
-      stroke-width="2"
+      stroke="var(--icon-brand)"
+      stroke-width="2.2"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
       
       
-      <rect x="8" y="8" width="12" height="12" rx="2.5" />
+      <path d="M8 4h8a2 2 0 0 1 2 2v10" stroke-width="2" />
+
       
-      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+      <path
+        d="M5 8h6l5 5v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z"
+        stroke-width="2.2"
+      />
+      
+      <path d="M11 8v5h5" stroke-width="1.8" />
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-43" data-group="3">
@@ -2173,7 +2347,7 @@ body {
       stroke-width="2"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
@@ -2186,7 +2360,6 @@ body {
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-44" data-group="3">
@@ -2213,7 +2386,7 @@ body {
       stroke-width="2"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
@@ -2225,7 +2398,6 @@ body {
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-45" data-group="3">
@@ -2249,24 +2421,25 @@ body {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      stroke-width="2"
+      stroke-width="2.4"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
       
       
-      <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" />
+      <path
+        d="M4 19c0-5 3.5-8.5 9-8.5h5"
+        stroke-width="2.4"
+      />
       
-      <path d="M16 6l-4-4-4 4" />
-      <line x1="12" y1="2" x2="12" y2="15" />
+      <path d="M14 6l5 4.5-5 4.5" stroke-width="2.4" />
     </svg>
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-46" data-group="4">
@@ -2302,7 +2475,6 @@ body {
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-47" data-group="4">
@@ -2338,7 +2510,6 @@ body {
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-48" data-group="4">
@@ -2374,7 +2545,6 @@ body {
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-49" data-group="4">
@@ -2397,7 +2567,7 @@ body {
       height="48"
       viewBox="0 0 48 48"
       fill="none"
-      className={className}
+      
       
       
     >
@@ -2440,7 +2610,6 @@ body {
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-50" data-group="4">
@@ -2463,7 +2632,7 @@ body {
       height="48"
       viewBox="0 0 48 48"
       fill="none"
-      className={className}
+      
       
       
     >
@@ -2500,7 +2669,6 @@ body {
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-51" data-group="4">
@@ -2523,7 +2691,7 @@ body {
       height="48"
       viewBox="0 0 32 32"
       fill="none"
-      className={className}
+      
       
       
     >
@@ -2550,7 +2718,6 @@ body {
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-52" data-group="4">
@@ -2573,7 +2740,7 @@ body {
       height="48"
       viewBox="0 0 32 32"
       fill="none"
-      className={className}
+      
       
       
     >
@@ -2608,7 +2775,6 @@ body {
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-53" data-group="4">
@@ -2631,7 +2797,7 @@ body {
       height="48"
       viewBox="0 0 32 32"
       fill="none"
-      className={className}
+      
       
       
     >
@@ -2657,7 +2823,6 @@ body {
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-54" data-group="4">
@@ -2680,7 +2845,7 @@ body {
       height="48"
       viewBox="0 0 120 120"
       fill="none"
-      className={className}
+      
       
       
     >
@@ -2741,7 +2906,6 @@ body {
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-55" data-group="4">
@@ -2768,7 +2932,7 @@ body {
       stroke-width="2"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
@@ -2779,7 +2943,6 @@ body {
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-56" data-group="4">
@@ -2806,7 +2969,7 @@ body {
       stroke-width="2"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
@@ -2822,7 +2985,6 @@ body {
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-57" data-group="4">
@@ -2849,7 +3011,7 @@ body {
       stroke-width="2"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
@@ -2865,7 +3027,6 @@ body {
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
     <div class="card" id="item-58" data-group="4">
@@ -2892,7 +3053,7 @@ body {
       stroke-width="2"
       stroke-linecap="round"
       stroke-linejoin="round"
-      className={className}
+      
       
       
     >
@@ -2906,7 +3067,6 @@ body {
           </div>
         </div>
       </div>
-      <div class="match-badge">✓ Đạt chuẩn theo Ref (100% SVG Token)</div>
     </div>
     
 </div>
