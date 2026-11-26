@@ -12,7 +12,9 @@ import os
 from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SHOTS = os.path.normpath(os.path.join(HERE, '..', '..', 'screenshot'))
+SHOTS = os.environ.get('SHOTS_DIR') or os.path.normpath(os.path.join(HERE, '..', '..', 'screenshot'))
+if not os.path.isdir(SHOTS):  # worktree không có screenshot/ (gitignore) -> dùng bản gốc
+    SHOTS = r'D:\momo_contest_tech\screenshot'
 
 
 def load_ref(spec):
