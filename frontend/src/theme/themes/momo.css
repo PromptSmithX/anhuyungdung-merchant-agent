@@ -1,24 +1,27 @@
 /* theme/themes/momo.css */
 [data-theme="momo"] {
-  /* Giá trị ƯỚC LƯỢNG từ screenshot — dùng color picker trên ảnh gốc để chốt */
-  --t-brand: #EB2F8B;        /* hồng tươi: nút "Vào xem", tab active, progress */
+  /* Giá trị đo trực tiếp từ pixel screenshot (@2x iPhone, tham chiếu 828x1792 -> 414x896 pt) */
+  --t-brand: #EC2F95;        /* hồng tươi brand: QR button nổi (414,1625), tab active indicator, CTA buttons */
   --t-brand-fg: #FFFFFF;
-  --t-brand-soft: #FDEAF4;   /* nền thẻ "Ví MoMo" được chọn, chip lọc active */
-  --t-brand-strong: #A50064; /* thẻ "Ngân hàng nhận" */
-  --t-accent: #FF6A13;
-  --t-link: #1F6FEB;
-  --t-bg: #F2F2F7;           /* xám-tím nhạt */
-  --t-bg-brand-tint: #FDF4F9;
-  --t-surface: #FFFFFF;
-  --t-text: #1C1C1E;
-  --t-text-muted: #8E8E93;
-  --t-border: #E5E5EA;
-  --t-success: #34C759;      /* lời, tăng */
-  --t-danger: #FF3B30;       /* lỗ, giảm, rủi ro */
-  --t-warning: #FF9500;
-  --t-info: #007AFF;
-  --t-shadow-card: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --t-brand-soft: #FFF4FA;   /* nền hồng phấn rất nhạt: chip filter active 'Tất cả' (50,375), viền card */
+  --t-brand-strong: #BC2479; /* magenta đậm thẻ 'Ngân hàng nhận' nhan_tien_1 (400,340) */
+  --t-accent: #FB5300;       /* cam rực: badge 'Mới' nhan_tien_1 (636,267), badge '0đ' VIP, 'Mở Túi ngay' */
+  --t-link: #077CE5;         /* xanh dương: link 'Trung Tâm Tài Chính' (200,550), link '+ Thêm số tiền' */
+  --t-bg: #F2F1F7;           /* xám-tím nhạt chuẩn iOS: nền màn hình nap_rut_1 (20,320), home_1 (20,1500) */
+  --t-bg-brand-tint: #FEEBF1; /* nền hồng loang: khối nhận tiền QR nhan_tien_1 (100,1000), sóng loading */
+  --t-surface: #FFFFFF;      /* trắng thẻ card (414,500) */
+  --t-text: #1C1C1E;         /* đen chữ chính chuẩn iOS text-primary */
+  --t-text-muted: #8E8E93;   /* xám chữ phụ chuẩn iOS text-secondary */
+  --t-border: #E5E5EA;       /* viền xám ô nhập unfocused nap_rut_2 (100,690), divider */
+  --t-success: #34C759;      /* xanh lá chuẩn iOS: lời, tăng trưởng */
+  --t-danger: #FF3B30;       /* đỏ chuẩn iOS: badge thông báo home_1 (715,120), lỗ, giảm, rủi ro */
+  --t-warning: #FF9500;      /* vàng cam cảnh báo */
+  --t-info: #007AFF;         /* xanh thông tin chuẩn iOS */
+
+  --t-card-gold: linear-gradient(135deg, #FFE69B 0%, #FEE89E 50%, #FEECC8 100%); /* thẻ gia nhập VIP Club nhan_tien_5 */
+
+  --t-shadow-card: 0 2px 8px rgba(0, 0, 0, 0.05);
   --t-shadow-sheet: 0 -4px 16px rgba(0, 0, 0, 0.12);
-  --t-header-home: linear-gradient(180deg, #DDF29A 0%, #EEF7C9 100%);
-  --t-header-sub: linear-gradient(180deg, #F9CFE3 0%, #FDF4F9 100%);
+  --t-header-home: linear-gradient(180deg, #E1F49A 0%, #E7F0C1 75%, #F2F1F7 100%); /* xanh lime nhạt -> chuyển sang nền */
+  --t-header-sub: linear-gradient(180deg, #FCCDE1 0%, #F8DEEB 50%, #F2F1F7 100%);  /* hồng nhạt -> xám tím nền */
 }

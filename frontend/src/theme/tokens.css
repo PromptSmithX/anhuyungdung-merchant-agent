@@ -7,7 +7,7 @@
   --color-accent: var(--t-accent);             /* cam: badge "Mới", xu, "Mở Túi ngay" */
   --color-link: var(--t-link);                 /* xanh dương: link/hành động phụ */
   --color-bg: var(--t-bg);
-  --color-bg-brand-tint: var(--t-bg-brand-tint); /* nền hồng rất nhạt (splash) */
+  --color-bg-brand-tint: var(--t-bg-brand-tint); /* nền hồng rất nhạt (splash, QR container) */
   --color-surface: var(--t-surface);
   --color-text: var(--t-text);
   --color-text-muted: var(--t-text-muted);
@@ -42,6 +42,7 @@
 :root {
   --header-home: var(--t-header-home); /* xanh lime + vân sóng (trang chủ) */
   --header-sub: var(--t-header-sub);   /* hồng nhạt → trong suốt (màn con) */
+  --card-gold: var(--t-card-gold);     /* gradient vàng thẻ VIP Club (nhan_tien_5) */
 }
 
 @utility max-w-mobile {
@@ -51,4 +52,8 @@
 @utility h-mobile-screen {
   min-height: 844px;
   max-height: 932px;
+}
+
+@utility bg-card-gold {
+  background: var(--card-gold);
 }
