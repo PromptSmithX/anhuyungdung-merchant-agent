@@ -15,14 +15,14 @@ export function parseDate(date: Date | string): Date {
 }
 
 /**
- * Định dạng tiền tệ VND: 1.250.000 ₫, 0 ₫, -500.000 ₫
+ * Định dạng tiền tệ VND: 1.250.000đ, 0đ, -500.000đ (kiểu MoMo: "đ" liền số)
  */
 export function formatCurrency(amount: number): string {
-  if (isNaN(amount)) return '0 ₫';
+  if (isNaN(amount)) return '0đ';
   const rounded = Math.round(amount);
   const sign = rounded < 0 ? '-' : '';
   const absFormatted = Math.abs(rounded).toLocaleString('vi-VN');
-  return `${sign}${absFormatted} ₫`;
+  return `${sign}${absFormatted}đ`;
 }
 
 /**
@@ -33,7 +33,7 @@ export function formatCompactCurrency(
   amount: number,
   thousandUnit: 'N' | 'k' = 'N'
 ): string {
-  if (isNaN(amount) || amount === 0) return '0 ₫';
+  if (isNaN(amount) || amount === 0) return '0đ';
 
   const sign = amount < 0 ? '-' : '';
   const abs = Math.abs(amount);

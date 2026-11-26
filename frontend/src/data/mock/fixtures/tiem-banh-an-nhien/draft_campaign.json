@@ -5,7 +5,7 @@
   "targetCount": 12,
   "discountPct": 15,
   "validDays": 7,
-  "messageTemplate": "Tiệm Bánh An Nhiên gửi tặng bạn voucher 15% cho đơn từ 200.000 ₫. Ưu đãi riêng cho thành viên VIP, áp dụng 7 ngày!",
+  "messageTemplate": "Tiệm Bánh An Nhiên gửi tặng bạn voucher 15% cho đơn từ 200.000đ. Ưu đãi riêng cho thành viên VIP, áp dụng 7 ngày!",
   "channel": "momo_notification",
   "expectedRoiPct": 42.5,
   "simulation": {

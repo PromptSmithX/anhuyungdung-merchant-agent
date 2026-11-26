@@ -13,27 +13,27 @@ import {
 describe('lib/format', () => {
   describe('formatCurrency', () => {
     it('định dạng đúng tiền VND dương', () => {
-      expect(formatCurrency(1250000)).toBe('1.250.000 ₫');
-      expect(formatCurrency(50000)).toBe('50.000 ₫');
+      expect(formatCurrency(1250000)).toBe('1.250.000đ');
+      expect(formatCurrency(50000)).toBe('50.000đ');
     });
 
     it('xử lý số 0', () => {
-      expect(formatCurrency(0)).toBe('0 ₫');
-      expect(formatCurrency(-0)).toBe('0 ₫');
+      expect(formatCurrency(0)).toBe('0đ');
+      expect(formatCurrency(-0)).toBe('0đ');
     });
 
     it('xử lý số âm', () => {
-      expect(formatCurrency(-1250000)).toBe('-1.250.000 ₫');
-      expect(formatCurrency(-500)).toBe('-500 ₫');
+      expect(formatCurrency(-1250000)).toBe('-1.250.000đ');
+      expect(formatCurrency(-500)).toBe('-500đ');
     });
 
     it('làm tròn số thập phân về số nguyên', () => {
-      expect(formatCurrency(1250000.4)).toBe('1.250.000 ₫');
-      expect(formatCurrency(1250000.6)).toBe('1.250.001 ₫');
+      expect(formatCurrency(1250000.4)).toBe('1.250.000đ');
+      expect(formatCurrency(1250000.6)).toBe('1.250.001đ');
     });
 
     it('xử lý NaN an toàn', () => {
-      expect(formatCurrency(NaN)).toBe('0 ₫');
+      expect(formatCurrency(NaN)).toBe('0đ');
     });
   });
 
@@ -68,9 +68,9 @@ describe('lib/format', () => {
     });
 
     it('xử lý số 0 và nhỏ hơn 1.000', () => {
-      expect(formatCompactCurrency(0)).toBe('0 ₫');
-      expect(formatCompactCurrency(500)).toBe('500 ₫');
-      expect(formatCompactCurrency(-500)).toBe('-500 ₫');
+      expect(formatCompactCurrency(0)).toBe('0đ');
+      expect(formatCompactCurrency(500)).toBe('500đ');
+      expect(formatCompactCurrency(-500)).toBe('-500đ');
     });
   });
 

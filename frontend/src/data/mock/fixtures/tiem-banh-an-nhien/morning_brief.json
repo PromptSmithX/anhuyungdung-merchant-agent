@@ -1,7 +1,7 @@
 {
   "date": "2026-11-24",
   "summary": [
-    "Doanh thu hôm qua đạt 14.500.000 ₫ (+8,2% so với tuần trước).",
+    "Doanh thu hôm qua đạt 14.500.000đ (+8,2% so với tuần trước).",
     "Bản tin sáng: 12 khách VIP sắp rời bỏ cần chăm sóc khẩn cấp.",
     "Đã tạo 1 đề xuất ưu đãi tặng voucher 15% tối ưu biên lợi nhuận."
   ],
@@ -18,7 +18,7 @@
     {
       "id": "ins-peak-hour",
       "title": "Khung giờ cao điểm 16h - 18h",
-      "description": "Lượng đơn bánh sinh nhật và bánh tươi tăng mạnh vào khung giờ tan tầm, doanh số đạt 5.250.000 ₫.",
+      "description": "Lượng đơn bánh sinh nhật và bánh tươi tăng mạnh vào khung giờ tan tầm, doanh số đạt 5.250.000đ.",
       "severity": "info",
       "actionLabel": "Xem biểu đồ",
       "actionTarget": "/insights",
