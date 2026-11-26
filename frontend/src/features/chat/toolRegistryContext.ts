@@ -11,16 +11,6 @@ export type ToolRendererMap = Record<string, ToolRenderer | undefined>;
 
 export const ToolRegistryContext = createContext<ToolRendererMap>({});
 
-export function ToolRegistryProvider({
-  value,
-  children,
-}: {
-  value: ToolRendererMap;
-  children: ReactNode;
-}) {
-  return <ToolRegistryContext.Provider value={value}>{children}</ToolRegistryContext.Provider>;
-}
-
 export function useToolRegistry(): ToolRendererMap {
   return useContext(ToolRegistryContext);
 }
