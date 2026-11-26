@@ -10,89 +10,75 @@ export interface PromoBannerProps {
 }
 
 /**
- * Minh hoạ Vector SVG tự vẽ cho thẻ PromoBanner: hình quà, tia sáng và thẻ chi tiêu
+ * Minh họa Vector SVG tự vẽ cho phần trên của thẻ Promo:
+ * Chữ lớn đậm 2 dòng, minh họa smartphone, quà tặng và ánh sao
  */
-function PromoIllustration({ tone = 'pink' }: { tone?: 'pink' | 'gold' }) {
-  const isPink = tone === 'pink';
-  const accentClass = isPink ? 'text-brand' : 'text-accent';
-
+function PromoGraphic({
+  title,
+  subtitle,
+}: {
+  title: string;
+  subtitle: string;
+}) {
   return (
-    <svg
-      viewBox="0 0 140 120"
-      className={cn('w-32 h-28 pointer-events-none select-none drop-shadow-sm', accentClass)}
-      fill="none"
-      aria-hidden="true"
-    >
-      {/* Background soft glow bubble */}
-      <circle cx="80" cy="65" r="45" fill="currentColor" opacity="0.12" />
+    <div className="w-full h-44 bg-gradient-to-br from-brand-soft via-brand-surface to-brand-soft/70 p-4 flex items-center justify-between relative overflow-hidden select-none">
+      {/* Background ambient decorative shapes */}
+      <div className="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-brand/10 pointer-events-none" />
+      <div className="absolute right-12 top-2 w-16 h-16 rounded-full bg-brand/5 pointer-events-none" />
 
-      {/* Credit card floating */}
-      <rect
-        x="25"
-        y="25"
-        width="80"
-        height="50"
-        rx="8"
-        transform="rotate(-12 65 50)"
-        fill="currentColor"
-        opacity="0.85"
-      />
-      <rect
-        x="30"
-        y="42"
-        width="16"
-        height="12"
-        rx="2"
-        transform="rotate(-12 65 50)"
-        fill="var(--color-surface)"
-        opacity="0.9"
-      />
-      <line
-        x1="30"
-        y1="60"
-        x2="95"
-        y2="46"
-        stroke="var(--color-surface)"
-        strokeWidth="3"
-        strokeLinecap="round"
-        opacity="0.4"
-      />
+      {/* Left text banner */}
+      <div className="flex-1 min-w-0 pr-3 z-10">
+        <span className="inline-block px-2 py-0.5 rounded-xs bg-brand text-white text-micro font-bold uppercase tracking-wider mb-1.5">
+          HOT
+        </span>
+        <h4 className="text-title font-extrabold text-brand leading-tight whitespace-pre-line">
+          {title}
+        </h4>
+        <p className="mt-1 text-caption text-text-muted leading-tight truncate">
+          {subtitle}
+        </p>
+      </div>
 
-      {/* Gift box in front */}
-      <rect x="65" y="55" width="45" height="42" rx="6" fill="var(--color-surface)" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M65 72 H110" stroke="currentColor" strokeWidth="3" />
-      <path d="M87 55 V97" stroke="currentColor" strokeWidth="3" />
-
-      {/* Bow */}
-      <path
-        d="M75 52 C70 44, 80 42, 87 52 C94 42, 104 44, 99 52"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-      />
-
-      {/* Sparkles */}
-      <path d="M22 18 L25 10 L28 18 L36 21 L28 24 L25 32 L22 24 L14 21 Z" fill="currentColor" opacity="0.85" />
-      <circle cx="118" cy="30" r="3" fill="currentColor" opacity="0.6" />
-      <circle cx="15" cy="65" r="2.5" fill="currentColor" opacity="0.6" />
-    </svg>
+      {/* Right Smartphone Vector SVG Artwork */}
+      <div className="w-24 h-36 shrink-0 relative flex items-center justify-center z-10">
+        <svg viewBox="0 0 90 140" className="w-full h-full text-brand drop-shadow-sm" fill="none" aria-hidden="true">
+          {/* Phone body */}
+          <rect x="10" y="8" width="70" height="124" rx="14" fill="var(--color-surface)" stroke="currentColor" strokeWidth="2.5" />
+          {/* Screen notch & screen area */}
+          <rect x="16" y="18" width="58" height="104" rx="8" fill="var(--color-brand-surface)" />
+          {/* Camera notch */}
+          <rect x="36" y="11" width="18" height="4" rx="2" fill="currentColor" opacity="0.4" />
+          {/* Inner card illustration */}
+          <rect x="22" y="32" width="46" height="28" rx="4" fill="currentColor" opacity="0.85" />
+          <line x1="28" y1="44" x2="52" y2="44" stroke="var(--color-surface)" strokeWidth="2.5" strokeLinecap="round" />
+          <circle cx="58" cy="50" r="3" fill="var(--color-accent)" />
+          {/* Sparkles */}
+          <path d="M45 74 L48 66 L51 74 L59 77 L51 80 L48 88 L45 80 L37 77 Z" fill="currentColor" />
+          <circle cx="28" cy="98" r="4" fill="var(--color-accent)" opacity="0.9" />
+          <circle cx="62" cy="95" r="3" fill="currentColor" opacity="0.5" />
+        </svg>
+      </div>
+    </div>
   );
 }
 
 /**
  * PromoBanner: Khối "Có thể bạn quan tâm"
- * Card nền hồng nhạt, minh hoạ SVG tự vẽ, nút pill "Vào xem" hồng, card kế bên bị cắt kích thích cuộn.
+ * SectionCard trắng, tiêu đề KHÔNG có chevron.
+ * Card khuyến mãi dọc:
+ * - Trên: ảnh minh họa hồng (~180pt) chữ lớn đậm + smartphone SVG
+ * - Dưới: dải trắng tiêu đề 17pt + phụ đề, nút pill hồng "Vào xem" bên phải
+ * - Card thứ 2 bị cắt và mờ
  */
 export function PromoBanner({ onPromoClick, className }: PromoBannerProps) {
   return (
     <SectionCard
       className={cn('select-none', className)}
-      header={<SectionHeader title="Có thể bạn quan tâm" action="chevron" />}
+      header={<SectionHeader title="Có thể bạn quan tâm" action="none" />}
     >
       <div className="-mx-4 -mb-2">
         <HorizontalCarousel gap="md" itemClassName="shrink-0" className="px-4 py-1">
-          {DEFAULT_PROMOS.map((promo) => (
+          {DEFAULT_PROMOS.map((promo, idx) => (
             <div
               key={promo.id}
               role="button"
@@ -100,45 +86,36 @@ export function PromoBanner({ onPromoClick, className }: PromoBannerProps) {
               onClick={() => onPromoClick?.(promo.id)}
               onKeyDown={(e) => e.key === 'Enter' && onPromoClick?.(promo.id)}
               className={cn(
-                'w-72 h-32 rounded-lg p-3.5 flex items-center justify-between cursor-pointer border relative overflow-hidden transition-all hover:shadow-card outline-none shrink-0',
-                promo.tone === 'pink'
-                  ? 'bg-gradient-to-br from-brand-soft to-surface border-brand-border/40'
-                  : 'bg-gradient-to-br from-warning/10 to-surface border-warning/40'
+                'w-72 rounded-lg border border-border/80 overflow-hidden cursor-pointer shadow-xs hover:shadow-card transition-all outline-none shrink-0 bg-surface',
+                idx > 0 && 'opacity-70'
               )}
             >
-              {/* Left content */}
-              <div className="flex flex-col justify-between h-full z-10 max-w-44">
-                <div>
-                  <span
-                    className={cn(
-                      'text-micro font-bold uppercase tracking-wider',
-                      promo.tone === 'pink' ? 'text-brand' : 'text-accent'
-                    )}
-                  >
-                    {promo.tag}
-                  </span>
-                  <h4 className="mt-0.5 text-body font-bold text-text leading-snug whitespace-pre-line">
+              {/* Phần ảnh minh hoạ hồng phía trên (~180pt) */}
+              <PromoGraphic
+                title={promo.bannerTitle}
+                subtitle={promo.bannerSubtitle}
+              />
+
+              {/* Phía dưới dải TRẮNG: tiêu đề 17pt + phụ đề, nút pill hồng "Vào xem" */}
+              <div className="p-3 bg-surface flex items-center justify-between gap-2 border-t border-border/40">
+                <div className="flex-1 min-w-0">
+                  <h4 className="text-subheading font-bold text-text leading-snug truncate">
                     {promo.title}
                   </h4>
                   <p className="mt-0.5 text-caption text-text-muted truncate">
-                    {promo.description}
+                    {promo.subtitle}
                   </p>
                 </div>
 
-                <div>
+                <div className="shrink-0">
                   <button
                     type="button"
                     tabIndex={-1}
-                    className="h-7 px-3.5 rounded-full bg-brand text-white text-caption font-bold flex items-center justify-center shadow-xs hover:bg-brand/90 transition-colors pointer-events-none"
+                    className="h-8 px-4 rounded-full bg-brand text-white text-caption font-bold flex items-center justify-center shadow-xs hover:bg-brand/90 transition-colors pointer-events-none"
                   >
                     {promo.ctaText ?? 'Vào xem'}
                   </button>
                 </div>
-              </div>
-
-              {/* Right illustration */}
-              <div className="absolute right-0 bottom-0 top-0 flex items-center justify-center pointer-events-none">
-                <PromoIllustration tone={promo.tone} />
               </div>
             </div>
           ))}

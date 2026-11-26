@@ -1,6 +1,4 @@
 import { cn } from '@/lib/utils';
-import { SectionCard } from '@/patterns/SectionCard';
-import { SectionHeader } from '@/patterns/SectionHeader';
 import { HorizontalCarousel } from '@/patterns/HorizontalCarousel';
 import { DEFAULT_RECOMMENDED } from '../types';
 
@@ -11,26 +9,25 @@ export interface RecommendedServicesProps {
 }
 
 /**
- * RecommendedServices: Khối "MoMo đề xuất" dạng cuộn ngang
+ * RecommendedServices: Khối "MoMo đề xuất" phẳng trên nền trắng
+ * - Tiêu đề: 20pt bold (không chevron, không "Xem tất cả")
+ * - 1 hàng cuộn ngang 5 mục icon nét màu ~36pt + nhãn 2 dòng
  */
 export function RecommendedServices({
   onItemClick,
-  onAllClick,
   className,
 }: RecommendedServicesProps) {
   return (
-    <SectionCard
-      className={cn('select-none', className)}
-      header={
-        <SectionHeader
-          title="MoMo đề xuất"
-          action="all"
-          onActionClick={onAllClick}
-        />
-      }
+    <section
+      aria-label="MoMo đề xuất"
+      className={cn('w-full select-none py-1', className)}
     >
-      <div className="-mx-4 -mb-2">
-        <HorizontalCarousel gap="sm" itemClassName="shrink-0" className="px-4 py-1">
+      <h2 className="text-heading font-bold text-text mb-3 px-1">
+        MoMo đề xuất
+      </h2>
+
+      <div className="-mx-1">
+        <HorizontalCarousel gap="md" itemClassName="shrink-0" className="px-1 py-1">
           {DEFAULT_RECOMMENDED.map((item) => (
             <div
               key={item.id}
@@ -38,36 +35,20 @@ export function RecommendedServices({
               tabIndex={0}
               onClick={() => onItemClick?.(item.id, item.title)}
               onKeyDown={(e) => e.key === 'Enter' && onItemClick?.(item.id, item.title)}
-              className="w-28 p-2.5 rounded-md border border-border/80 bg-surface flex flex-col items-center text-center cursor-pointer hover:border-brand-border/60 hover:shadow-xs transition-all relative group shrink-0 outline-none"
+              className="w-18 flex flex-col items-center text-center cursor-pointer group outline-none shrink-0"
             >
-              {item.badge && (
-                <span
-                  className={cn(
-                    'absolute top-1 right-1 px-1.5 py-0.5 rounded-full text-micro font-bold leading-none text-white',
-                    item.badgeColor === 'accent' && 'bg-accent',
-                    item.badgeColor === 'success' && 'bg-success',
-                    item.badgeColor === 'brand' && 'bg-brand'
-                  )}
-                >
-                  {item.badge}
-                </span>
-              )}
-
-              <div className="w-10 h-10 mt-1 flex items-center justify-center transition-transform group-hover:scale-105">
+              <div className="w-9 h-9 flex items-center justify-center transition-transform group-hover:scale-105 shrink-0">
                 {item.icon}
               </div>
 
-              <h4 className="mt-2 text-caption font-bold text-text truncate w-full">
+              <span className="mt-1.5 text-caption font-medium text-text text-center leading-tight whitespace-pre-line line-clamp-2 min-h-7 flex items-center justify-center">
                 {item.title}
-              </h4>
-              <p className="mt-0.5 text-micro text-text-muted truncate w-full">
-                {item.subtitle}
-              </p>
+              </span>
             </div>
           ))}
         </HorizontalCarousel>
       </div>
-    </SectionCard>
+    </section>
   );
 }
 

@@ -7,6 +7,7 @@ export interface FeedbackBannerProps {
 
 /**
  * FeedbackBanner: Dòng "Giúp MoMo cải thiện… Góp ý ngay." ở cuối trang chủ
+ * "Giúp MoMo cải thiện nội dung phù hợp với bạn. Góp ý ngay." — "Góp ý ngay." màu LINK XANH (token link), chữ xám.
  */
 export function FeedbackBanner({ onFeedbackClick, className }: FeedbackBannerProps) {
   return (
@@ -16,11 +17,11 @@ export function FeedbackBanner({ onFeedbackClick, className }: FeedbackBannerPro
         className
       )}
     >
-      <span>Giúp MoMo cải thiện trải nghiệm tốt hơn.</span>
+      <span>Giúp MoMo cải thiện nội dung phù hợp với bạn.</span>
       <button
         type="button"
         onClick={onFeedbackClick}
-        className="font-bold text-brand hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand rounded-xs"
+        className="font-semibold text-link hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-link rounded-xs"
       >
         Góp ý ngay.
       </button>
