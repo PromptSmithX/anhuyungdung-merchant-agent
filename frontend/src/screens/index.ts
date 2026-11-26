@@ -6,3 +6,7 @@ export * from './CampaignDetailScreen';
 export * from './InsightsScreen';
 export * from './CustomersScreen';
 export * from './MiniappTabBar';
+export * from './ReceiveMoneySplashScreen';
+export * from './ReceiveMoneyHomeScreen';
+export * from './ReceiveMoneyHistoryScreen';
+export * from './ReceiveMoneyVipScreen';

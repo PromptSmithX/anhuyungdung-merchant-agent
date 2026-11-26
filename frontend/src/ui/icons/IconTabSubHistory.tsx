@@ -9,7 +9,7 @@ export function IconTabSubHistory({ size = 24, className = '', title, ...rest }:
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={2}
+      strokeWidth={1.9}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
@@ -17,13 +17,12 @@ export function IconTabSubHistory({ size = 24, className = '', title, ...rest }:
       {...rest}
     >
       {title && <title>{title}</title>}
-      {/* Clock body */}
-      <circle cx={12} cy={12} r={7.5} />
-      {/* Clock hands */}
-      <polyline points="12 8.5 12 12 14.5 13.5" />
-      {/* Circular rewind arrow arc */}
-      <path d="M4.5 8A9.5 9.5 0 0 1 12 2.5" />
-      <polyline points="2.5 8 5 8 5 5.5" />
+      {/* Vòng tròn quay ngược, hở ở góc trên trái */}
+      <path d="M3.4 12.2 A8.6 8.6 0 1 0 6 5.9" />
+      {/* Mũi tên ở đầu cung */}
+      <path d="M2.6 3.6 L6.2 5.6 L4.2 9.2" />
+      {/* Kim đồng hồ chữ L */}
+      <path d="M12 7.6 V12.4 H15.4" />
     </svg>
   );
 }
