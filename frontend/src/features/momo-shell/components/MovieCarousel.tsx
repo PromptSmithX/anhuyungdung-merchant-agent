@@ -44,7 +44,7 @@ const DEFAULT_MOVIES: MovieItem[] = [
   },
   {
     id: 'movie_family',
-    title: 'Kỳ Án Đêm Trăng\nVùng Đất Thần Thoại',
+    title: 'Kỳ Án Đêm Trăng\nThần Thoại',
     ratingText: '★ 9.5/10 (8.1K)',
     ageBadge: 'P',
     gradient: 'from-yellow-950 via-amber-900 to-yellow-600 text-yellow-200',
@@ -58,7 +58,7 @@ const DEFAULT_MOVIES: MovieItem[] = [
   },
   {
     id: 'movie_secret',
-    title: 'Biệt Đội Siêu Nhiên\nGiải Cứu Trái Đất',
+    title: 'Biệt Đội Siêu Nhiên\nGiải Cứu',
     ratingText: '★ 9.1/10 (4.4K)',
     ageBadge: '16+',
     gradient: 'from-amber-950 via-stone-900 to-stone-700 text-amber-200',
@@ -75,9 +75,9 @@ const DEFAULT_MOVIES: MovieItem[] = [
 
 /**
  * MovieCarousel: Khối "Đáng xem tuần này 🔥"
- * - Header = icon máy quay cam + tiêu đề + nút ">" tròn xám + "•••" bên phải (KHÔNG "Xem tất cả")
+ * - Header: icon máy quay nét cam + tiêu đề + nút ">" đặt NGAY SAU tiêu đề, "•••" ở mép phải
  * - Poster 112×158pt bo 12, badge tuổi góc trên trái nền hồng nhạt chữ hồng
- * - Dưới poster: "★ 9.6/10 (5.9K)" rồi tên phim 2 dòng 17pt (Bỏ dòng thể loại)
+ * - Dưới poster: "★ 9.6/10 (5.9K)" (13pt regular) rồi tên phim 2 dòng 15pt REGULAR
  */
 export function MovieCarousel({
   onMovieClick,
@@ -87,34 +87,39 @@ export function MovieCarousel({
     <SectionCard
       className={cn('select-none', className)}
       header={
-        <div className="flex items-center justify-between w-full">
-          {/* Trái: Icon máy quay cam + tiêu đề */}
-          <div className="flex items-center gap-1.5">
-            <span className="w-5 h-5 flex items-center justify-center text-accent" aria-hidden="true">
-              <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current" aria-hidden="true">
-                <path d="M4 6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2.5l4 2.5a1 1 0 0 0 1.5-.86v-7.28a1 1 0 0 0-1.5-.86l-4 2.5V8a2 2 0 0 0-2-2H4z" />
+        <div className="flex items-center w-full">
+          {/* Trái: Icon máy quay nét cam + tiêu đề + nút ">" đặt ngay sau tiêu đề */}
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span className="w-5 h-5 flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                className="w-5 h-5 text-accent stroke-current fill-none stroke-2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m22 8-6 4 6 4V8Z" />
+                <rect width="14" height="12" x="2" y="6" rx="2" />
               </svg>
             </span>
-            <h3 className="text-subheading font-bold text-text">
+            <h3 className="text-subheading font-bold text-text truncate">
               Đáng xem tuần này 🔥
             </h3>
-          </div>
-
-          {/* Phải: nút ">" tròn xám + nút "•••" */}
-          <div className="flex items-center gap-2">
             <span
-              className="w-6 h-6 rounded-full bg-border/60 text-text text-caption font-bold flex items-center justify-center cursor-pointer hover:bg-border transition-colors"
+              className="w-5 h-5 rounded-full bg-border/60 text-text text-caption font-bold flex items-center justify-center cursor-pointer hover:bg-border transition-colors ml-0.5 shrink-0"
               aria-label="Xem thêm phim"
             >
               ›
             </span>
-            <span
-              className="w-6 h-6 text-text-muted text-caption font-bold flex items-center justify-center cursor-pointer tracking-widest hover:text-text transition-colors"
-              aria-label="Tùy chọn phim"
-            >
-              •••
-            </span>
           </div>
+
+          {/* Phải: nút "•••" ở mép phải */}
+          <span
+            className="w-6 h-6 text-text-muted text-caption font-bold flex items-center justify-center cursor-pointer tracking-widest hover:text-text transition-colors ml-auto shrink-0"
+            aria-label="Tùy chọn phim"
+          >
+            •••
+          </span>
         </div>
       }
     >
@@ -149,7 +154,7 @@ export function MovieCarousel({
                 </div>
               </div>
 
-              {/* Dưới poster: ★ 9.6/10 (5.9K) (sao vàng, số xám) */}
+              {/* Dưới poster: ★ 9.6/10 (5.9K) (13pt regular) */}
               <div className="mt-1.5 flex items-center gap-1">
                 <span className="text-warning text-caption font-bold leading-none">★</span>
                 <span className="text-text-muted text-caption font-normal leading-none tabular">
@@ -157,8 +162,8 @@ export function MovieCarousel({
                 </span>
               </div>
 
-              {/* Tên phim 2 dòng 17pt (text-subheading font-bold) */}
-              <h4 className="mt-1 text-subheading font-bold text-text leading-snug line-clamp-2 w-full group-hover:text-brand transition-colors whitespace-pre-line">
+              {/* Tên phim 2 dòng 15pt REGULAR (không đậm, tự xuống dòng không bị cắt) */}
+              <h4 className="mt-1 text-search font-normal text-text leading-snug line-clamp-2 w-full group-hover:text-brand transition-colors whitespace-pre-line">
                 {movie.title}
               </h4>
             </div>

@@ -11,48 +11,61 @@ export interface PromoBannerProps {
 
 /**
  * Minh họa Vector SVG tự vẽ cho phần trên của thẻ Promo:
- * Chữ lớn đậm 2 dòng, minh họa smartphone, quà tặng và ánh sao
+ * - Tiêu đề chữ đen đậm lớn 2 dòng, dải nền hồng sau dòng 2
+ * - Dòng phụ đen thường
+ * - Nhãn nhỏ viền xám góc dưới trái
+ * - Minh họa smartphone bên phải (bỏ tag "HOT" và chữ hoa hồng)
  */
 function PromoGraphic({
-  title,
+  line1,
+  line2,
   subtitle,
+  tag,
 }: {
-  title: string;
+  line1: string;
+  line2: string;
   subtitle: string;
+  tag: string;
 }) {
   return (
     <div className="w-full h-44 bg-gradient-to-br from-brand-soft via-brand-surface to-brand-soft/70 p-4 flex items-center justify-between relative overflow-hidden select-none">
       {/* Background ambient decorative shapes */}
       <div className="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-brand/10 pointer-events-none" />
-      <div className="absolute right-12 top-2 w-16 h-16 rounded-full bg-brand/5 pointer-events-none" />
 
-      {/* Left text banner */}
-      <div className="flex-1 min-w-0 pr-3 z-10">
-        <span className="inline-block px-2 py-0.5 rounded-xs bg-brand text-white text-micro font-bold uppercase tracking-wider mb-1.5">
-          HOT
-        </span>
-        <h4 className="text-title font-extrabold text-brand leading-tight whitespace-pre-line">
-          {title}
-        </h4>
-        <p className="mt-1 text-caption text-text-muted leading-tight truncate">
-          {subtitle}
-        </p>
+      {/* Left text content */}
+      <div className="flex-1 min-w-0 pr-2 z-10 flex flex-col justify-between h-full py-0.5">
+        <div>
+          {/* Tiêu đề CHỮ ĐEN đậm lớn 2 dòng với dải nền hồng sau dòng 2 */}
+          <h4 className="text-title font-extrabold text-text leading-tight">
+            <span>{line1}</span>
+            <br />
+            <span className="bg-brand-soft text-brand font-extrabold px-1 py-0.5 rounded-xs inline-block mt-0.5">
+              {line2}
+            </span>
+          </h4>
+          {/* Dòng phụ đen thường */}
+          <p className="mt-1.5 text-caption font-normal text-text leading-tight line-clamp-2">
+            {subtitle}
+          </p>
+        </div>
+
+        {/* Nhãn nhỏ viền xám góc dưới trái */}
+        <div className="mt-auto">
+          <span className="inline-block px-1.5 py-0.5 rounded-xs border border-border text-micro text-text-muted bg-surface/80">
+            {tag}
+          </span>
+        </div>
       </div>
 
       {/* Right Smartphone Vector SVG Artwork */}
       <div className="w-24 h-36 shrink-0 relative flex items-center justify-center z-10">
         <svg viewBox="0 0 90 140" className="w-full h-full text-brand drop-shadow-sm" fill="none" aria-hidden="true">
-          {/* Phone body */}
           <rect x="10" y="8" width="70" height="124" rx="14" fill="var(--color-surface)" stroke="currentColor" strokeWidth="2.5" />
-          {/* Screen notch & screen area */}
           <rect x="16" y="18" width="58" height="104" rx="8" fill="var(--color-brand-surface)" />
-          {/* Camera notch */}
           <rect x="36" y="11" width="18" height="4" rx="2" fill="currentColor" opacity="0.4" />
-          {/* Inner card illustration */}
           <rect x="22" y="32" width="46" height="28" rx="4" fill="currentColor" opacity="0.85" />
           <line x1="28" y1="44" x2="52" y2="44" stroke="var(--color-surface)" strokeWidth="2.5" strokeLinecap="round" />
           <circle cx="58" cy="50" r="3" fill="var(--color-accent)" />
-          {/* Sparkles */}
           <path d="M45 74 L48 66 L51 74 L59 77 L51 80 L48 88 L45 80 L37 77 Z" fill="currentColor" />
           <circle cx="28" cy="98" r="4" fill="var(--color-accent)" opacity="0.9" />
           <circle cx="62" cy="95" r="3" fill="currentColor" opacity="0.5" />
@@ -64,10 +77,10 @@ function PromoGraphic({
 
 /**
  * PromoBanner: Khối "Có thể bạn quan tâm"
- * SectionCard trắng, tiêu đề KHÔNG có chevron.
+ * SectionCard trắng, tiêu đề KHÔNG có chevron / nút ">".
  * Card khuyến mãi dọc:
- * - Trên: ảnh minh họa hồng (~180pt) chữ lớn đậm + smartphone SVG
- * - Dưới: dải trắng tiêu đề 17pt + phụ đề, nút pill hồng "Vào xem" bên phải
+ * - Trên: ảnh minh họa (tiêu đề đen đậm + dải hồng + smartphone)
+ * - Dưới: dải trắng tiêu đề 17pt không bị cắt + phụ đề, nút pill hồng "Vào xem" bên phải
  * - Card thứ 2 bị cắt và mờ
  */
 export function PromoBanner({ onPromoClick, className }: PromoBannerProps) {
@@ -90,16 +103,18 @@ export function PromoBanner({ onPromoClick, className }: PromoBannerProps) {
                 idx > 0 && 'opacity-70'
               )}
             >
-              {/* Phần ảnh minh hoạ hồng phía trên (~180pt) */}
+              {/* Phần ảnh minh hoạ phía trên */}
               <PromoGraphic
-                title={promo.bannerTitle}
+                line1={promo.bannerLine1}
+                line2={promo.bannerLine2}
                 subtitle={promo.bannerSubtitle}
+                tag={promo.bannerTag}
               />
 
-              {/* Phía dưới dải TRẮNG: tiêu đề 17pt + phụ đề, nút pill hồng "Vào xem" */}
+              {/* Phía dưới dải TRẮNG: tiêu đề 17pt đầy đủ + phụ đề, nút pill hồng "Vào xem" */}
               <div className="p-3 bg-surface flex items-center justify-between gap-2 border-t border-border/40">
                 <div className="flex-1 min-w-0">
-                  <h4 className="text-subheading font-bold text-text leading-snug truncate">
+                  <h4 className="text-subheading font-bold text-text leading-snug line-clamp-2">
                     {promo.title}
                   </h4>
                   <p className="mt-0.5 text-caption text-text-muted truncate">

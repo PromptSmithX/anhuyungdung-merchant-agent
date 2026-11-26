@@ -18,9 +18,9 @@ export interface WalletStripProps {
  * WalletStrip: Thẻ tóm tắt ví tài chính trên trang chủ theo ảnh screenshot MoMo gốc (home_1)
  * Bố cục:
  * - Cột 1 (trái): Icon mắt gạch to (toggle ẩn/hiện số dư)
- * - Cột 2: "Ví MoMo" + logo MoMo nhỏ ĐỨNG SAU chữ, dòng dưới "********" (hoặc số tiền)
- * - Cột 3: "Ví Trả Sau" + icon nhỏ đứng sau chữ, dòng dưới "Dự phòng 3Tr" (màu hồng)
- * - Cột 4: "Túi Thần Tài" + icon nhỏ đứng sau chữ, dòng dưới "Mở Túi ngay" (màu cam)
+ * - Cột 2: "Ví MoMo" + logo MoMo nhỏ ĐỨNG SAU chữ, dòng dưới "********" đầy đủ không bị cắt
+ * - Cột 3: "Ví Trả Sau" + icon nhỏ sau chữ, dòng dưới "Dự phòng 3Tr" (màu hồng) đầy đủ
+ * - Cột 4: "Túi Thần Tài" + icon nhỏ sau chữ, dòng dưới "Mở Túi ngay" (màu cam) đầy đủ
  * - Vạch dọc mảnh giữa các cột
  * - Hàng dưới: "Trung Tâm Tài Chính của bạn ›" nền xanh rất nhạt bo góc, icon bàn tay-đồng xu xanh
  */
@@ -42,7 +42,7 @@ export function WalletStrip({ onActionClick, className }: WalletStripProps) {
           type="button"
           aria-label={showBalance ? 'Ẩn số dư' : 'Hiện số dư'}
           onClick={() => setShowBalance(!showBalance)}
-          className="pr-2.5 pl-0.5 text-text-subtle hover:text-text cursor-pointer flex items-center justify-center shrink-0 transition-colors"
+          className="pr-2 pl-0.5 text-text-subtle hover:text-text cursor-pointer flex items-center justify-center shrink-0 transition-colors"
         >
           {showBalance ? <IconEye size={22} /> : <IconEyeOff size={22} />}
         </button>
@@ -53,16 +53,16 @@ export function WalletStrip({ onActionClick, className }: WalletStripProps) {
           tabIndex={0}
           onClick={() => onActionClick?.('momo_wallet')}
           onKeyDown={(e) => e.key === 'Enter' && onActionClick?.('momo_wallet')}
-          className="flex-1 px-2.5 text-left cursor-pointer group outline-none min-w-0"
+          className="flex-1 px-1.5 text-left cursor-pointer group outline-none min-w-0"
         >
           <div className="flex items-center gap-1">
-            <span className="text-caption text-text-muted truncate">Ví MoMo</span>
+            <span className="text-caption text-text-muted whitespace-nowrap">Ví MoMo</span>
             <span className="w-3.5 h-3.5 shrink-0 flex items-center justify-center">
               <IconMomoLogo size={12} className="text-brand" />
             </span>
           </div>
 
-          <div className="mt-1 text-body font-bold text-text tabular leading-tight truncate">
+          <div className="mt-1 text-body font-bold text-text tabular leading-tight whitespace-nowrap">
             {showBalance ? '1.250.000đ' : '********'}
           </div>
         </div>
@@ -73,16 +73,16 @@ export function WalletStrip({ onActionClick, className }: WalletStripProps) {
           tabIndex={0}
           onClick={() => onActionClick?.('paylater')}
           onKeyDown={(e) => e.key === 'Enter' && onActionClick?.('paylater')}
-          className="flex-1 px-2.5 text-left cursor-pointer group outline-none min-w-0"
+          className="flex-1 px-1.5 text-left cursor-pointer group outline-none min-w-0"
         >
           <div className="flex items-center gap-1">
-            <span className="text-caption text-text-muted truncate">Ví Trả Sau</span>
+            <span className="text-caption text-text-muted whitespace-nowrap">Ví Trả Sau</span>
             <span className="w-3.5 h-3.5 shrink-0 flex items-center justify-center">
               <IconPaylater size={12} className="text-brand" />
             </span>
           </div>
 
-          <div className="mt-1 text-body font-bold text-brand leading-tight truncate">
+          <div className="mt-1 text-body font-bold text-brand leading-tight whitespace-nowrap">
             Dự phòng 3Tr
           </div>
         </div>
@@ -93,16 +93,16 @@ export function WalletStrip({ onActionClick, className }: WalletStripProps) {
           tabIndex={0}
           onClick={() => onActionClick?.('gold_pouch')}
           onKeyDown={(e) => e.key === 'Enter' && onActionClick?.('gold_pouch')}
-          className="flex-1 px-2.5 text-left cursor-pointer group outline-none min-w-0"
+          className="flex-1 px-1.5 text-left cursor-pointer group outline-none min-w-0"
         >
           <div className="flex items-center gap-1">
-            <span className="text-caption text-text-muted truncate">Túi Thần Tài</span>
+            <span className="text-caption text-text-muted whitespace-nowrap">Túi Thần Tài</span>
             <span className="w-3.5 h-3.5 shrink-0 flex items-center justify-center">
               <IconGoldPouch size={12} className="text-accent" />
             </span>
           </div>
 
-          <div className="mt-1 text-body font-bold text-accent leading-tight truncate">
+          <div className="mt-1 text-body font-bold text-accent leading-tight whitespace-nowrap">
             Mở Túi ngay
           </div>
         </div>
