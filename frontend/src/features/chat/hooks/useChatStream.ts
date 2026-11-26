@@ -31,7 +31,7 @@ function settle(items: ChatItem[]): ChatItem[] {
   return closeStreaming(items).filter((it) => !(it.kind === 'tool' && it.status === 'running'));
 }
 
-export function useChatStream(storeId: string) {
+export function useChatStream(storeId: string = 'tiem-banh-an-nhien') {
   const [items, setItems] = useState<ChatItem[]>([]);
   const [status, setStatus] = useState<ChatStatus>('idle');
   const itemsRef = useRef<ChatItem[]>([]);
@@ -82,6 +82,7 @@ export function useChatStream(storeId: string) {
               commit((prev) => [...closeStreaming(prev), { kind: 'error', id: nextId('e'), message: ev.message }]);
               break;
             case 'done':
+              commit(closeStreaming);
               break;
           }
         }

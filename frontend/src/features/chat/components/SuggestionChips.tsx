@@ -1,16 +1,11 @@
 import { Chip } from '@/ui/Chip';
 import { cn } from '@/lib/utils';
+import { DEFAULT_SUGGESTIONS } from '../constants';
 
-export const DEFAULT_SUGGESTIONS = [
-  'Khách nào sắp rời bỏ?',
-  'Có nên giảm giá 15%?',
-  'Doanh thu tuần này?',
-  'Dự báo tuần sau?',
-  'Có gì bất thường không?',
-];
+export { DEFAULT_SUGGESTIONS };
 
 export interface SuggestionChipsProps {
-  suggestions?: string[];
+  suggestions?: readonly string[] | string[];
   onSelect?: (text: string) => void;
   disabled?: boolean;
   className?: string;
@@ -34,7 +29,7 @@ export function SuggestionChips({
             variant="neutral"
             disabled={disabled}
             onClick={() => onSelect?.(s)}
-            className="bg-surface border-brand-border/60 text-text whitespace-nowrap"
+            className="bg-surface border-brand-border/60 hover:border-brand text-text whitespace-nowrap shadow-xs active:bg-brand-soft"
           >
             {s}
           </Chip>
