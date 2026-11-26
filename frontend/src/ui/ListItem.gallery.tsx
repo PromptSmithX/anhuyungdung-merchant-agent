@@ -15,8 +15,8 @@ export function ListItemGallery() {
               </div>
             }
             title="Ví MoMo"
-            subtitle="Số dư: 500.000 ₫"
-            trailing="0 ₫"
+            subtitle="Số dư: 500.000đ"
+            trailing="0đ"
             chevron
             onClick={() => alert('Chọn ví')}
           />

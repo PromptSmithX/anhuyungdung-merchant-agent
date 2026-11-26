@@ -35,12 +35,12 @@ export function ToastGallery() {
 
           <Toast open={openSuccess} onOpenChange={setOpenSuccess} variant="success">
             <ToastTitle>Nạp tiền thành công</ToastTitle>
-            <ToastDescription>Đã nạp 500.000 ₫ vào Ví MoMo.</ToastDescription>
+            <ToastDescription>Đã nạp 500.000đ vào Ví MoMo.</ToastDescription>
           </Toast>
 
           <Toast open={openBrand} onOpenChange={setOpenBrand} variant="brand">
             <ToastTitle>Đã áp dụng ưu đãi</ToastTitle>
-            <ToastDescription>Mã giảm 20.000 ₫ đã được lưu vào ví.</ToastDescription>
+            <ToastDescription>Mã giảm 20.000đ đã được lưu vào ví.</ToastDescription>
           </Toast>
 
           <ToastViewport />

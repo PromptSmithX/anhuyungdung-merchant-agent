@@ -210,7 +210,7 @@
               "Tỷ suất lợi nhuận gộp danh mục bánh tươi đạt 45%",
               "Tỷ lệ đổi voucher dự kiến đạt 75% đối với 12 khách VIP nhận tin",
               "Đóng góp 6 đơn hàng gia tăng trực tiếp (incremental orders)",
-              "Giá trị đơn hàng trung bình dự kiến giữ mức 250.000 ₫"
+              "Giá trị đơn hàng trung bình dự kiến giữ mức 250.000đ"
             ],
             "isSimulated": true
           }
@@ -221,7 +221,7 @@
         },
         {
           "type": "text_delta",
-          "text": "- Điểm hoà vốn (d/m): 0,33 (rất an toàn so với biên lợi nhuận 45% của tiệm).\n- Lợi nhuận ròng dự kiến: **+375.000 ₫** từ 6 đơn hàng gia tăng.\n- Kết luận: **profit (Có lời)**. Bạn có thể tự tin áp dụng mức giảm này."
+          "text": "- Điểm hoà vốn (d/m): 0,33 (rất an toàn so với biên lợi nhuận 45% của tiệm).\n- Lợi nhuận ròng dự kiến: **+375.000đ** từ 6 đơn hàng gia tăng.\n- Kết luận: **profit (Có lời)**. Bạn có thể tự tin áp dụng mức giảm này."
         },
         {
           "type": "done"
@@ -470,7 +470,7 @@
         },
         {
           "type": "text_delta",
-          "text": "- Doanh thu: **14.500.000 ₫** (+8,2% so với tuần trước).\n- Số lượng đơn: **58 đơn** (AOV: 250.000 ₫).\n- Tỷ lệ tăng trưởng đồng đều cả ở số lượng đơn và giá trị giỏ hàng."
+          "text": "- Doanh thu: **14.500.000đ** (+8,2% so với tuần trước).\n- Số lượng đơn: **58 đơn** (AOV: 250.000đ).\n- Tỷ lệ tăng trưởng đồng đều cả ở số lượng đơn và giá trị giỏ hàng."
         },
         {
           "type": "done"
@@ -594,7 +594,7 @@
         },
         {
           "type": "text_delta",
-          "text": "- Xu hướng: **Tăng trưởng (+6,5%)** với độ tin cậy mô hình 95%.\n- Doanh thu dự kiến tăng mạnh vào cuối tuần thứ 7 và CN (đạt 18,5 - 19,2 triệu ₫/ngày) nhờ tiệc gia đình."
+          "text": "- Xu hướng: **Tăng trưởng (+6,5%)** với độ tin cậy mô hình 95%.\n- Doanh thu dự kiến tăng mạnh vào cuối tuần thứ 7 và CN (đạt 18,5 - 19,2 triệuđ/ngày) nhờ tiệc gia đình."
         },
         {
           "type": "done"
@@ -908,7 +908,7 @@
         },
         {
           "type": "text_delta",
-          "text": "- Tỷ lệ mua lại nhóm nhận ưu đãi: **38%** vs Nhóm đối chứng: **16%** (Uplift +22,0%).\n- Doanh thu tăng thêm thực tế: **5.500.000 ₫**, tỷ suất sinh lời ROI đạt **185%**."
+          "text": "- Tỷ lệ mua lại nhóm nhận ưu đãi: **38%** vs Nhóm đối chứng: **16%** (Uplift +22,0%).\n- Doanh thu tăng thêm thực tế: **5.500.000đ**, tỷ suất sinh lời ROI đạt **185%**."
         },
         {
           "type": "done"
@@ -938,7 +938,7 @@
           "data": {
             "date": "2026-11-24",
             "summary": [
-              "Doanh thu hôm qua đạt 14.500.000 ₫ (+8,2% so với tuần trước).",
+              "Doanh thu hôm qua đạt 14.500.000đ (+8,2% so với tuần trước).",
               "Bản tin sáng: 12 khách VIP sắp rời bỏ cần chăm sóc khẩn cấp.",
               "Đã tạo 1 đề xuất ưu đãi tặng voucher 15% tối ưu biên lợi nhuận."
             ],
@@ -955,7 +955,7 @@
               {
                 "id": "ins-peak-hour",
                 "title": "Khung giờ cao điểm 16h - 18h",
-                "description": "Lượng đơn bánh sinh nhật và bánh tươi tăng mạnh vào khung giờ tan tầm, doanh số đạt 5.250.000 ₫.",
+                "description": "Lượng đơn bánh sinh nhật và bánh tươi tăng mạnh vào khung giờ tan tầm, doanh số đạt 5.250.000đ.",
                 "severity": "info",
                 "actionLabel": "Xem biểu đồ",
                 "actionTarget": "/insights",
