@@ -35,7 +35,7 @@ export function StickyBottomAction({
   return (
     <footer
       className={cn(
-        'sticky bottom-0 left-0 right-0 z-40 w-full',
+        'relative w-full',
         'bg-surface border-t border-border px-3 pt-2 pb-safe select-none',
         className
       )}

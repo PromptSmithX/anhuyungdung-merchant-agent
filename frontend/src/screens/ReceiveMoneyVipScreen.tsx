@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppHeader } from '@/patterns/AppHeader';
+import { useFrameToast } from '@/patterns';
 import {
   RECEIVE_PROFILE,
   VipClubCard,
   VipLevelBanner,
   VipProgressCard,
-  useInlineToast,
 } from '@/features/momo-shell';
 import { ReceiveMoneyLayout } from './ReceiveMoneyLayout';
 
@@ -39,11 +39,11 @@ function VipWaves() {
 /** /nhan-tien/vip (nhan_tien/4): Nhận tiền VIP Club. */
 export function ReceiveMoneyVipScreen() {
   const navigate = useNavigate();
-  const { toast, comingSoon, node: toastNode } = useInlineToast();
+  const { show: toast, comingSoon, host: toastHost } = useFrameToast();
   const [activated, setActivated] = useState(false);
 
   return (
-    <ReceiveMoneyLayout activePath="/nhan-tien/vip" overlay={toastNode}>
+    <ReceiveMoneyLayout activePath="/nhan-tien/vip" frameOverlay={toastHost}>
       <div className="relative bg-brand-soft shrink-0 pb-3">
         <VipWaves />
         <AppHeader
@@ -60,7 +60,7 @@ export function ReceiveMoneyVipScreen() {
           name={RECEIVE_PROFILE.displayName}
           onViewBenefits={() => comingSoon('Ưu đãi mỗi hạng')}
         />
-        <div className="relative px-3 mt-4">
+        <div className="relative px-3 mt-3">
           <VipProgressCard received={0} remaining={1_000_000} />
           <p className="mt-2 text-caption text-text/80 leading-5">
             Thứ hạng sẽ được cập nhật lại sau 30/11/2026.

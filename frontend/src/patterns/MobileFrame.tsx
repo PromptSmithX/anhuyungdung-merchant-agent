@@ -1,10 +1,17 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { cn } from '@/lib/utils';
+import { FrameContainerContext } from './frameContext';
 
 export interface MobileFrameProps {
   children: React.ReactNode;
   className?: string;
+  /** Style inline cho khung (vd nền gradient đỉnh theo biến CSS token). */
+  style?: React.CSSProperties;
   contentClassName?: string;
+  /** Thanh đáy (TabBar / StickyBottomAction / Composer) nằm trong khung, dưới vùng cuộn. */
+  bottomBar?: React.ReactNode;
+  /** Lớp phủ trong khung (toast…), định vị absolute theo khung. */
+  overlay?: React.ReactNode;
   showStatusBar?: boolean;
   showCompanionQr?: boolean;
   companionQrTitle?: string;
@@ -121,21 +128,27 @@ function CompanionQrCard({
 export function MobileFrame({
   children,
   className,
+  style,
   contentClassName,
+  bottomBar,
+  overlay,
   showStatusBar = true,
   showCompanionQr = true,
   companionQrTitle,
   companionQrSubtitle,
 }: MobileFrameProps) {
+  const [frameEl, setFrameEl] = useState<HTMLElement | null>(null);
   return (
     <div className="min-h-screen w-full bg-neutral-200 flex justify-center items-stretch py-0 md:py-6">
       <div className="flex items-center justify-center w-full max-w-5xl">
         <main
+          ref={setFrameEl}
           className={cn(
-            'w-full max-w-mobile min-h-screen md:h-mobile-screen',
+            'w-full max-w-mobile h-dvh md:h-mobile-screen',
             'bg-bg text-text shadow-sheet md:rounded-lg overflow-hidden flex flex-col relative',
             className
           )}
+          style={style}
         >
           {showStatusBar && (
             <SimulatedStatusBar className="text-text bg-transparent" />
@@ -143,12 +156,20 @@ export function MobileFrame({
 
           <div
             className={cn(
-              'flex-1 flex flex-col overflow-y-auto relative w-full pt-safe',
+              'flex-1 min-h-0 flex flex-col overflow-y-auto scrollbar-none relative w-full pt-safe',
               contentClassName
             )}
           >
-            {children}
+            <FrameContainerContext.Provider value={frameEl}>{children}</FrameContainerContext.Provider>
           </div>
+
+          {bottomBar && <div className="shrink-0 relative z-40 w-full">{bottomBar}</div>}
+
+          {overlay && (
+            <div className="absolute inset-x-0 top-12 z-50 pointer-events-none flex justify-center">
+              {overlay}
+            </div>
+          )}
         </main>
 
         {showCompanionQr && (

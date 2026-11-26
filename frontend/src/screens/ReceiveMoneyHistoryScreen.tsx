@@ -3,22 +3,23 @@ import { useNavigate } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AppHeader } from '@/patterns/AppHeader';
+import { useFrameToast } from '@/patterns';
 import { Chip } from '@/ui/Chip';
 import { EmptyState } from '@/ui/EmptyState';
 import { SearchPill } from '@/ui/SearchPill';
 import { IconEmptyBox } from '@/ui/icons';
-import { RECEIVE_HISTORY_FILTERS, useInlineToast } from '@/features/momo-shell';
+import { RECEIVE_HISTORY_FILTERS } from '@/features/momo-shell';
 import { ReceiveMoneyLayout } from './ReceiveMoneyLayout';
 
 /** /nhan-tien/lich-su (nhan_tien/3): Lịch sử nhận tiền: trạng thái rỗng. */
 export function ReceiveMoneyHistoryScreen() {
   const navigate = useNavigate();
-  const { comingSoon, node: toastNode } = useInlineToast();
+  const { comingSoon, host: toastHost } = useFrameToast();
   const [filter, setFilter] = useState<string>('all');
   const [query, setQuery] = useState('');
 
   return (
-    <ReceiveMoneyLayout activePath="/nhan-tien/lich-su" overlay={toastNode}>
+    <ReceiveMoneyLayout activePath="/nhan-tien/lich-su" frameOverlay={toastHost}>
       <AppHeader
         variant="sub"
         title="Lịch sử nhận tiền"

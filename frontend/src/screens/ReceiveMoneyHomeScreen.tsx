@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppHeader } from '@/patterns/AppHeader';
+import { useFrameToast } from '@/patterns';
 import { HorizontalCarousel } from '@/patterns/HorizontalCarousel';
 import { Badge } from '@/ui/Badge';
 import { IconCoinMomo } from '@/ui/icons';
@@ -16,7 +17,6 @@ import {
   RewardSticker,
   QrThemeSelector,
   VoucherCard,
-  useInlineToast,
 } from '@/features/momo-shell';
 import { ReceiveMoneyLayout } from './ReceiveMoneyLayout';
 
@@ -37,7 +37,7 @@ function ChevronCircle() {
 export function ReceiveMoneyHomeScreen() {
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement | null>(null);
-  const { toast, comingSoon, node: toastNode } = useInlineToast();
+  const { show: toast, comingSoon, host: toastHost } = useFrameToast();
 
   const [showAccount, setShowAccount] = useState(false);
   const [theme, setTheme] = useState('default');
@@ -67,6 +67,7 @@ export function ReceiveMoneyHomeScreen() {
   return (
     <ReceiveMoneyLayout
       activePath="/nhan-tien/home"
+      frameOverlay={toastHost}
       scrollRef={scrollRef}
       overlay={
         <>
@@ -87,7 +88,7 @@ export function ReceiveMoneyHomeScreen() {
               toast('Đã thêm số tiền vào mã QR');
             }}
           />
-          {toastNode}
+
         </>
       }
     >
@@ -156,7 +157,7 @@ export function ReceiveMoneyHomeScreen() {
       </section>
 
       {/* 3. Đủ xu đổi liền */}
-      <section className="pt-2.5 pb-1 shrink-0">
+      <section className="pt-1 pb-1 shrink-0">
         <button
           type="button"
           onClick={() => comingSoon('Đổi xu')}
@@ -177,7 +178,7 @@ export function ReceiveMoneyHomeScreen() {
       </section>
 
       {/* 4. Dành riêng cho bạn */}
-      <section className="pt-6 px-3 pb-3 shrink-0">
+      <section className="pt-5 px-3 pb-3 shrink-0">
         <h2 className="h-7 flex items-center text-subheading font-bold text-text">Dành riêng cho bạn</h2>
         <ReceiveVideoCard
           className="mt-1.5"
@@ -189,9 +190,9 @@ export function ReceiveMoneyHomeScreen() {
       </section>
 
       {/* 5. Tiện ích khác */}
-      <section className="bg-surface px-3 pt-3 pb-28 shrink-0">
+      <section className="bg-surface px-3 pt-1 pb-28 shrink-0">
         <h2 className="leading-6 text-title font-medium text-text">Tiện ích khác</h2>
-        <ReceiveUtilities className="mt-4.5" onSelect={(_id, label) => comingSoon(label)} />
+        <ReceiveUtilities className="mt-0.5" onSelect={(_id, label) => comingSoon(label)} />
       </section>
     </ReceiveMoneyLayout>
   );

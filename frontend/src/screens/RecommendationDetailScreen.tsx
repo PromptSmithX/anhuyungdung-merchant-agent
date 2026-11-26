@@ -64,8 +64,79 @@ export function RecommendationDetailScreen({
     setTimeout(() => setShowToast(false), 4000);
   };
 
+  const bottomBar = (
+    <>
+      {data && state.status === 'draft' && (
+        <StickyBottomAction>
+          <div className="flex items-center gap-2.5 w-full">
+            <Button
+              variant="ghost"
+              shape="pill"
+              onClick={() => setStatus(id, 'dismissed')}
+              className="px-4 text-text-muted hover:text-danger"
+            >
+              Bỏ
+            </Button>
+            <Button
+              variant="outline-brand"
+              shape="pill"
+              onClick={() => setEditOpen(true)}
+              className="flex-1 font-semibold"
+            >
+              Sửa %
+            </Button>
+            <Button
+              variant="primary"
+              shape="pill"
+              size="lg"
+              onClick={() => setConfirmOpen(true)}
+              className="flex-2 font-bold shadow-card h-12 text-body"
+            >
+              Duyệt
+            </Button>
+          </div>
+        </StickyBottomAction>
+      )}
+
+      {/* StickyBottomAction sau khi đã duyệt */}
+      {data && state.status === 'approved' && (
+        <StickyBottomAction>
+          <div className="flex flex-col gap-2 w-full">
+            <Button
+              variant="primary"
+              shape="pill"
+              size="lg"
+              onClick={() => navigate('/campaigns/cmp-2026-10')}
+              className="w-full font-bold shadow-card h-12"
+            >
+              Xem kết quả chiến dịch trước
+            </Button>
+            <Button
+              variant="outline-brand"
+              shape="pill"
+              onClick={() =>
+                navigate(
+                  `/chat?q=${encodeURIComponent(
+                    `Chiến dịch ${data.title} vừa duyệt thì khi nào bắt đầu đo lường hiệu quả?`
+                  )}`
+                )
+              }
+              className="w-full font-semibold"
+            >
+              Hỏi trợ lý về chiến dịch
+            </Button>
+          </div>
+        </StickyBottomAction>
+      )}
+
+    </>
+  );
+
   return (
-    <MobileFrame contentClassName="p-0 flex flex-col bg-bg">
+    <MobileFrame
+      contentClassName="p-0 overflow-hidden flex flex-col bg-bg"
+      bottomBar={bottomBar}
+    >
       {/* 1. Header chuẩn MoMo (sub variant) */}
       <AppHeader
         variant="sub"
@@ -186,70 +257,6 @@ export function RecommendationDetailScreen({
           </>
         )}
       </div>
-
-      {/* 5. StickyBottomAction ở chân màn hình */}
-      {data && state.status === 'draft' && (
-        <StickyBottomAction>
-          <div className="flex items-center gap-2.5 w-full">
-            <Button
-              variant="ghost"
-              shape="pill"
-              onClick={() => setStatus(id, 'dismissed')}
-              className="px-4 text-text-muted hover:text-danger"
-            >
-              Bỏ
-            </Button>
-            <Button
-              variant="outline-brand"
-              shape="pill"
-              onClick={() => setEditOpen(true)}
-              className="flex-1 font-semibold"
-            >
-              Sửa %
-            </Button>
-            <Button
-              variant="primary"
-              shape="pill"
-              size="lg"
-              onClick={() => setConfirmOpen(true)}
-              className="flex-2 font-bold shadow-card h-12 text-body"
-            >
-              Duyệt
-            </Button>
-          </div>
-        </StickyBottomAction>
-      )}
-
-      {/* StickyBottomAction sau khi đã duyệt */}
-      {data && state.status === 'approved' && (
-        <StickyBottomAction>
-          <div className="flex flex-col gap-2 w-full">
-            <Button
-              variant="primary"
-              shape="pill"
-              size="lg"
-              onClick={() => navigate('/campaigns/cmp-2026-10')}
-              className="w-full font-bold shadow-card h-12"
-            >
-              Xem kết quả chiến dịch trước
-            </Button>
-            <Button
-              variant="outline-brand"
-              shape="pill"
-              onClick={() =>
-                navigate(
-                  `/chat?q=${encodeURIComponent(
-                    `Chiến dịch ${data.title} vừa duyệt thì khi nào bắt đầu đo lường hiệu quả?`
-                  )}`
-                )
-              }
-              className="w-full font-semibold"
-            >
-              Hỏi trợ lý về chiến dịch
-            </Button>
-          </div>
-        </StickyBottomAction>
-      )}
 
       {/* 6. Sheets tương tác: Sửa % giảm & Xác nhận duyệt */}
       {data && (
