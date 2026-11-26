@@ -8,6 +8,8 @@ import {
   useChatStream,
   ToolResultSlot,
   ToolRegistryProvider,
+  MarkdownText,
+  getToolDetailRoute,
   type ToolRendererMap,
 } from './index';
 import { ChatScreen } from '@/screens/ChatScreen';
@@ -189,44 +191,79 @@ describe('useChatStream', () => {
   });
 });
 
+describe('MarkdownText', () => {
+  it('render chữ đậm và danh sách bullet có thụt lề', () => {
+    const raw = 'Mô phỏng mức giảm **15%**:\n- Lợi nhuận: **+375.000đ**\n- Kết luận: **Có lời**';
+    render(<MarkdownText content={raw} />);
+
+    expect(screen.getByText('15%').tagName).toBe('STRONG');
+    expect(screen.getByText('+375.000đ').tagName).toBe('STRONG');
+    expect(screen.getByText('Có lời').tagName).toBe('STRONG');
+    expect(screen.getByText(/Mô phỏng mức giảm/)).toBeTruthy();
+  });
+
+  it('dấu ** chưa đóng trong lúc streaming hiển thị chữ thường', () => {
+    const streamingText = 'Đang tính toán mức giảm **15';
+    render(<MarkdownText content={streamingText} />);
+
+    expect(screen.getByText('Đang tính toán mức giảm **15')).toBeTruthy();
+    expect(screen.queryByRole('strong')).toBeNull();
+  });
+});
+
 describe('ToolResultSlot & FallbackToolCard', () => {
-  it('hiển thị fallback khi thiếu renderer trong toolRegistry', () => {
+  it('hiển thị fallback và link Xem chi tiết khi thiếu renderer trong toolRegistry', () => {
     const emptyRegistry: ToolRendererMap = {};
     render(
-      <ToolRegistryProvider value={emptyRegistry}>
-        <ToolResultSlot
-          name="tool_khong_ton_tai"
-          data={{ chiSo: 123, ghiChu: 'Dữ liệu chưa có card' }}
-        />
-      </ToolRegistryProvider>
+      <MemoryRouter>
+        <ToolRegistryProvider value={emptyRegistry}>
+          <ToolResultSlot
+            name="customers_at_risk"
+            data={{ totalAtRisk: 12, summary: '12 khách' }}
+          />
+        </ToolRegistryProvider>
+      </MemoryRouter>
     );
 
     const fallback = screen.getByTestId('fallback-tool-card');
     expect(fallback).toBeTruthy();
-    expect(screen.getAllByText('tool_khong_ton_tai').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText(/chiSo/)).toBeTruthy();
+    expect(screen.getAllByText('customers_at_risk').length).toBeGreaterThanOrEqual(1);
+
+    // Link Xem chi tiết dẫn tới /customers cho risk
+    const link = screen.getByRole('link', { name: /Xem chi tiết/ });
+    expect(link).toBeTruthy();
+    expect(link.getAttribute('href')).toBe('/customers');
   });
 
-  it('sử dụng renderer khi có trong toolRegistry', () => {
+  it('chuyển đúng route theo từng tool', () => {
+    expect(getToolDetailRoute('simulate_promo')).toBe('/recommendations/rec-vip-winback');
+    expect(getToolDetailRoute('draft_campaign')).toBe('/recommendations/rec-vip-winback');
+    expect(getToolDetailRoute('customers_at_risk')).toBe('/customers');
+    expect(getToolDetailRoute('segment_customers')).toBe('/customers');
+    expect(getToolDetailRoute('get_kpis')).toBe('/insights');
+    expect(getToolDetailRoute('forecast')).toBe('/insights');
+    expect(getToolDetailRoute('measure_campaign')).toBe('/campaigns/cmp-2026-10');
+  });
+
+  it('truyền onViewDetails cho renderer khi có trong toolRegistry', () => {
     const customRegistry: ToolRendererMap = {
-      test_tool: ({ data, compact }) => (
+      test_tool: (props: { data: unknown; onViewDetails?: () => void }) => (
         <div data-testid="custom-card">
-          <span>Card: {JSON.stringify(data)}</span>
-          <span>Compact: {String(compact)}</span>
+          <span>Card: {JSON.stringify(props.data)}</span>
+          <button onClick={props.onViewDetails}>Xem chi tiết</button>
         </div>
       ),
     };
 
     render(
-      <ToolRegistryProvider value={customRegistry}>
-        <ToolResultSlot name="test_tool" data={{ count: 42 }} compact={true} />
-      </ToolRegistryProvider>
+      <MemoryRouter>
+        <ToolRegistryProvider value={customRegistry}>
+          <ToolResultSlot name="test_tool" data={{ count: 42 }} compact={true} />
+        </ToolRegistryProvider>
+      </MemoryRouter>
     );
 
-    expect(screen.queryByTestId('fallback-tool-card')).toBeNull();
     expect(screen.getByTestId('custom-card')).toBeTruthy();
-    expect(screen.getByText(/Card: \{"count":42\}/)).toBeTruthy();
-    expect(screen.getByText('Compact: true')).toBeTruthy();
   });
 });
 

@@ -5,6 +5,7 @@ import type { ChatItem } from '../hooks/useChatStream';
 import { ChatBubble } from './ChatBubble';
 import { ToolCallIndicator } from './ToolCallIndicator';
 import { ToolResultSlot } from './ToolResultSlot';
+import { MarkdownText } from './MarkdownText';
 
 export interface MessageListProps {
   items: ChatItem[];
@@ -32,7 +33,7 @@ export function MessageList({ items, onRetry, thinking, className }: MessageList
           case 'agent':
             return (
               <ChatBubble key={it.id} role="agent" streaming={it.streaming}>
-                {it.text}
+                <MarkdownText content={it.text} />
               </ChatBubble>
             );
           case 'tool':
