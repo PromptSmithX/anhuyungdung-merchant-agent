@@ -1,3 +1,4 @@
+import React from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, cleanup, waitFor, act } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -131,6 +132,61 @@ describe('useChatStream', () => {
     });
     expect(aborted).toBe(true);
   });
+
+  it('lỗi stream hiển thị bong bóng lỗi và thử lại thành công', async () => {
+    let attempts = 0;
+    async function* errorThenSuccessStream(): AsyncIterable<ChatEvent> {
+      attempts++;
+      if (attempts === 1) {
+        throw new Error('Lỗi kết nối mạng');
+      }
+      yield { type: 'text_delta', text: 'Đã kết nối lại thành công!' };
+      yield { type: 'done' };
+    }
+
+    vi.spyOn(dataSource, 'streamChat').mockImplementation(errorThenSuccessStream as never);
+
+    function TestErrorRetry() {
+      const { items, send, retry } = useChatStream('tiem-banh-an-nhien');
+      return (
+        <div>
+          <button onClick={() => send('Thử lỗi')}>Bắt đầu</button>
+          {items.map((it) => (
+            <div key={it.id}>
+              {it.kind === 'error' && (
+                <div>
+                  <span data-testid="error-msg">{it.message}</span>
+                  <button onClick={retry}>Thử lại ngay</button>
+                </div>
+              )}
+              {it.kind === 'agent' && <span data-testid="agent-msg">{it.text}</span>}
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    render(<TestErrorRetry />);
+
+    await act(async () => {
+      screen.getByText('Bắt đầu').click();
+    });
+
+    // Chờ thông báo lỗi xuất hiện
+    await waitFor(() => {
+      expect(screen.getByTestId('error-msg').textContent).toBe('Lỗi kết nối mạng');
+    });
+
+    // Bấm Thử lại ngay
+    await act(async () => {
+      screen.getByText('Thử lại ngay').click();
+    });
+
+    // Chờ phản hồi thành công sau khi retry
+    await waitFor(() => {
+      expect(screen.getByTestId('agent-msg').textContent).toBe('Đã kết nối lại thành công!');
+    });
+  });
 });
 
 describe('ToolResultSlot & FallbackToolCard', () => {
@@ -176,7 +232,6 @@ describe('ToolResultSlot & FallbackToolCard', () => {
 
 describe('ChatScreen', () => {
   it('gửi câu mẫu từ query ?q=... ra card renderer', async () => {
-    // Đăng ký custom renderer cho customers_at_risk để kiểm tra
     const registry: ToolRendererMap = {
       customers_at_risk: ({ data, compact }) => (
         <div data-testid="rendered-risk-card">
@@ -214,5 +269,55 @@ describe('ChatScreen', () => {
 
     expect(screen.getByText(/Khách rủi ro: 12/)).toBeTruthy();
     expect(screen.getByText('Dạng: compact')).toBeTruthy();
+  });
+
+  it('tích hợp ChatScreen bọc <StrictMode> với ?q=... hiển thị đầy đủ renderer card và text agent', async () => {
+    const registry: ToolRendererMap = {
+      customers_at_risk: ({ data, compact }) => (
+        <div data-testid="strict-rendered-risk-card">
+          <span>Khách rủi ro: {(data as { totalAtRisk?: number })?.totalAtRisk}</span>
+          <span>Dạng: {compact ? 'compact' : 'full'}</span>
+        </div>
+      ),
+    };
+
+    render(
+      <React.StrictMode>
+        <ToolRegistryProvider value={registry}>
+          <MemoryRouter initialEntries={['/chat?q=Kh%C3%A1ch%20n%C3%A0o%20s%E1%BA%AFp%20r%E1%BB%9Di%20b%E1%BB%8F%3F']}>
+            <Routes>
+              <Route path="/chat" element={<ChatScreen />} />
+            </Routes>
+          </MemoryRouter>
+        </ToolRegistryProvider>
+      </React.StrictMode>
+    );
+
+    // Chờ user message
+    await waitFor(() => {
+      expect(screen.getAllByText('Khách nào sắp rời bỏ?').length).toBeGreaterThanOrEqual(1);
+    });
+
+    // Chờ indicator xuất hiện
+    await waitFor(() => {
+      expect(screen.getByText(/Khách sắp rời bỏ/)).toBeTruthy();
+    });
+
+    // Chờ renderer card xuất hiện
+    await waitFor(
+      () => {
+        expect(screen.getByTestId('strict-rendered-risk-card')).toBeTruthy();
+      },
+      { timeout: 8000 }
+    );
+    expect(screen.getByText(/Khách rủi ro: 12/)).toBeTruthy();
+
+    // Chờ agent text stream hoàn tất
+    await waitFor(
+      () => {
+        expect(screen.getByText(/Hệ thống đã rà soát và phát hiện/)).toBeTruthy();
+      },
+      { timeout: 8000 }
+    );
   });
 });

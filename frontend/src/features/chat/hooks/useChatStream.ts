@@ -31,11 +31,21 @@ function settle(items: ChatItem[]): ChatItem[] {
   return closeStreaming(items).filter((it) => !(it.kind === 'tool' && it.status === 'running'));
 }
 
-export function useChatStream(storeId: string = 'tiem-banh-an-nhien') {
-  const [items, setItems] = useState<ChatItem[]>([]);
+export function useChatStream(storeId: string = 'tiem-banh-an-nhien', initialQuery?: string) {
+  const [items, setItems] = useState<ChatItem[]>(() => {
+    const q = initialQuery?.trim();
+    if (q) {
+      return [{ kind: 'user', id: nextId('u'), text: q }];
+    }
+    return [];
+  });
   const [status, setStatus] = useState<ChatStatus>('idle');
-  const itemsRef = useRef<ChatItem[]>([]);
+  const itemsRef = useRef<ChatItem[]>(items);
   const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    itemsRef.current = items;
+  }, [items]);
 
   const commit = useCallback((updater: (prev: ChatItem[]) => ChatItem[]) => {
     itemsRef.current = updater(itemsRef.current);
@@ -49,7 +59,8 @@ export function useChatStream(storeId: string = 'tiem-banh-an-nhien') {
       abortRef.current = controller;
       setStatus('streaming');
       try {
-        for await (const ev of dataSource.streamChat(storeId, toMessages(history), controller.signal)) {
+        const messages = toMessages(history);
+        for await (const ev of dataSource.streamChat(storeId, messages, controller.signal)) {
           if (controller.signal.aborted) break;
           switch (ev.type) {
             case 'text_delta':
@@ -89,7 +100,7 @@ export function useChatStream(storeId: string = 'tiem-banh-an-nhien') {
       } catch (err) {
         if (!controller.signal.aborted) {
           const message = err instanceof Error ? err.message : 'Không thể kết nối tới trợ lý.';
-          commit((prev) => [...closeStreaming(prev), { kind: 'error', id: nextId('e'), message }]);
+          commit((prev) => [...settle(prev), { kind: 'error', id: nextId('e'), message }]);
         }
       } finally {
         if (abortRef.current === controller) {
@@ -121,7 +132,9 @@ export function useChatStream(storeId: string = 'tiem-banh-an-nhien') {
   }, [commit]);
 
   const retry = useCallback(() => {
-    commit((prev) => prev.filter((it) => it.kind !== 'error'));
+    commit((prev) =>
+      prev.filter((it) => it.kind !== 'error' && !(it.kind === 'tool' && it.status === 'running'))
+    );
     void run(itemsRef.current);
   }, [commit, run]);
 
@@ -132,7 +145,31 @@ export function useChatStream(storeId: string = 'tiem-banh-an-nhien') {
     setStatus('idle');
   }, [commit]);
 
-  useEffect(() => () => abortRef.current?.abort(), []);
+  // Tự động stream cho initialQuery và chống StrictMode unmount/remount
+  const initialQueryRef = useRef<string | null>(null);
+  useEffect(() => {
+    const q = initialQuery?.trim();
+    if (!q) return;
+
+    if (initialQueryRef.current !== q) {
+      initialQueryRef.current = q;
+      void run(itemsRef.current);
+    } else {
+      // Trong React StrictMode (dev): effect mount 1 bị cleanup (abort) rồi remount lần 2.
+      // Khi đó initialQueryRef.current đã bằng q nhưng stream bị abort và chưa có kết quả nào.
+      // Khởi động lại stream cho history hiện có!
+      const hasResult = itemsRef.current.some(
+        (it) => it.kind === 'agent' || it.kind === 'tool' || it.kind === 'error'
+      );
+      if (!hasResult) {
+        void run(itemsRef.current);
+      }
+    }
+
+    return () => {
+      abortRef.current?.abort();
+    };
+  }, [initialQuery, run]);
 
   return { items, status, isStreaming: status === 'streaming', send, stop, retry, reset };
 }
