@@ -120,19 +120,19 @@ function TabBarItemLink({
   onTabClick?: (item: TabBarItem, index: number) => void;
 }) {
   const content = (active: boolean) => {
-    // 1. FLOATING QR BUTTON (chỉ ở main tabbar): vòng hồng 42pt viền trắng 3pt, nhãn pill hồng chồng mép dưới
+    // 1. FLOATING QR BUTTON (chỉ ở main tabbar): vòng hồng 44pt viền trắng 4pt tâm mép trên bar, nhãn pill hồng 16pt chồng mép dưới
     if (item.isFloating) {
       return (
         <div className="absolute inset-0 select-none group">
           <div
             className={cn(
-              'absolute left-1/2 -translate-x-1/2 -top-2 w-10.5 h-10.5 rounded-full bg-brand text-white',
-              'flex items-center justify-center ring-3 ring-surface transition-transform duration-200 active:scale-95'
+              'absolute left-1/2 -translate-x-1/2 top-0 -translate-y-1/2 w-11 h-11 rounded-full bg-brand text-white',
+              'flex items-center justify-center ring-4 ring-surface transition-transform duration-200 active:scale-95'
             )}
           >
             {item.icon}
           </div>
-          <div className="absolute left-1/2 -translate-x-1/2 top-9 h-3.5 px-1.5 rounded-full bg-brand text-white text-micro font-semibold leading-none tracking-tight whitespace-nowrap flex items-center">
+          <div className="absolute left-1/2 -translate-x-1/2 top-3.5 h-4 px-1.5 rounded-full bg-brand text-white text-pill font-bold leading-none tracking-tight whitespace-nowrap flex items-center justify-center shadow-xs">
             {item.label}
           </div>
         </div>

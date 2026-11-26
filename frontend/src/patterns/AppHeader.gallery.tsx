@@ -15,8 +15,8 @@ function TopActionsDemo() {
   return (
     <div className="grid grid-cols-4">
       {TOP_ACTIONS.map((a) => (
-        <button key={a.label} type="button" className="flex flex-col items-center gap-1.5 cursor-pointer">
-          <span className="w-10 h-10 rounded-lg bg-surface flex items-center justify-center text-brand">
+        <button key={a.label} type="button" className="flex flex-col items-center gap-2.5 cursor-pointer">
+          <span className="w-10 h-10 rounded-tile bg-surface flex items-center justify-center text-brand shadow-xs">
             {a.icon}
           </span>
           <span className="text-body font-medium text-text whitespace-nowrap leading-5">{a.label}</span>

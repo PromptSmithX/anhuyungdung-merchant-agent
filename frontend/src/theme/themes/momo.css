@@ -29,7 +29,7 @@
   --t-shadow-sheet: 0 -4px 16px rgba(0, 0, 0, 0.12);
   --t-header-home: linear-gradient(180deg, #E1F49A 0%, #E1F49A 62%, #F2F1F7 100%); /* lime đặc đo tại home_1 (10,300) -> mờ dần vào nền quanh y=270pt */
   --t-header-sub: linear-gradient(180deg, #FEC9DD 0%, #F9DBE7 60%, #F5E5EE 100%);  /* đo nap_rut_1 x=10: y0 #FEC9DD, y120 #F9DBE7, y200 #F5E5EE */
-  --t-header-action: #6E7A32;  /* nền nút tròn chuông/chat trên header home (đo home_1 (668,165)) */
+  --t-header-action: rgba(93, 106, 46, 0.85); /* nền nút tròn chuông/chat trên header home (đo home_1 ~#5D6A2E 85%) */
   --t-tab-inactive: #B0B0B0;   /* icon + nhãn tab inactive của TabBar main (home_1 (240,1723)) */
   --t-splash-wave: #F9D7E8;    /* lớp sóng hồng đặc phía trước ở đáy splash (loading_1 (10,1500)) */
   --t-splash-wave-back: #FEE6F3; /* lớp sóng hồng nhạt phía sau (loading_1 (300,1260)) */
