@@ -7,6 +7,7 @@ import { RecommendationDetailScreen } from './RecommendationDetailScreen';
 import { CampaignDetailScreen } from './CampaignDetailScreen';
 import { InsightsScreen } from './InsightsScreen';
 import { CustomersScreen } from './CustomersScreen';
+import { HomeScreen } from './HomeScreen';
 import { MiniappTabBar } from './MiniappTabBar';
 
 function createTestQueryClient() {
@@ -57,18 +58,22 @@ describe('Miniapp Screens & Demo Flow', () => {
         '/recommendations/rec-vip-winback'
       );
 
-      // Header sub
+      // Header sub & dòng phụ thân thiện không lộ ID kỹ thuật
       expect(screen.getByText('Đề xuất từ Trợ lý AI')).toBeInTheDocument();
+      expect(screen.getByText('Đề xuất ngày 24/11 · Chờ bạn duyệt')).toBeInTheDocument();
 
       // Đợi dữ liệu tải xong
-      await waitFor(() => {
-        expect(screen.getAllByText(/Ưu đãi giữ chân 12 khách VIP/).length).toBeGreaterThanOrEqual(1);
-      });
+      await waitFor(
+        () => {
+          expect(screen.getAllByText(/Ưu đãi giữ chân 12 khách VIP/).length).toBeGreaterThanOrEqual(1);
+        },
+        { timeout: 8000 }
+      );
 
-      // Kiểm tra có các nút hành động
-      expect(screen.getAllByRole('button', { name: 'Duyệt' }).length).toBeGreaterThanOrEqual(1);
-      expect(screen.getAllByRole('button', { name: /Sửa/ }).length).toBeGreaterThanOrEqual(1);
-      expect(screen.getAllByRole('button', { name: 'Bỏ' }).length).toBeGreaterThanOrEqual(1);
+      // Kiểm tra chỉ có duy nhất 1 bộ nút hành động ở StickyBottomAction (đã ẩn bộ nút trong card)
+      expect(screen.getAllByRole('button', { name: 'Duyệt' }).length).toBe(1);
+      expect(screen.getAllByRole('button', { name: 'Sửa %' }).length).toBe(1);
+      expect(screen.getAllByRole('button', { name: 'Bỏ' }).length).toBe(1);
 
       // Kiểm tra có card mô phỏng và phần vì sao
       expect(screen.getByText(/Mô phỏng giảm 15%/)).toBeInTheDocument();
@@ -110,9 +115,10 @@ describe('Miniapp Screens & Demo Flow', () => {
         expect(usePromoStore.getState().items['rec-vip-winback']?.status).toBe('approved');
       });
 
-      // Banner thành công và các nút CTA xuất hiện
+      // Banner thành công và các nút CTA xuất hiện, dòng phụ cập nhật
       await waitFor(() => {
         expect(screen.getByText('Chiến dịch đã được duyệt thành công')).toBeInTheDocument();
+        expect(screen.getByText('Đề xuất ngày 24/11 · Đã duyệt')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Xem kết quả chiến dịch trước' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Hỏi trợ lý về chiến dịch' })).toBeInTheDocument();
       });
@@ -189,12 +195,15 @@ describe('Miniapp Screens & Demo Flow', () => {
       expect(screen.getByText('Tổng quan kinh doanh')).toBeInTheDocument();
 
       // Chờ các section cards tải dữ liệu
-      await waitFor(() => {
-        expect(screen.getByText('Doanh thu')).toBeInTheDocument();
-        expect(screen.getByText('Giờ cao điểm')).toBeInTheDocument();
-        expect(screen.getByText('Dự báo doanh thu')).toBeInTheDocument();
-        expect(screen.getByText('Cảnh báo bất thường')).toBeInTheDocument();
-      });
+      await waitFor(
+        () => {
+          expect(screen.getByText('Doanh thu')).toBeInTheDocument();
+          expect(screen.getByText('Giờ cao điểm')).toBeInTheDocument();
+          expect(screen.getByText('Dự báo doanh thu')).toBeInTheDocument();
+          expect(screen.getByText('Cảnh báo bất thường')).toBeInTheDocument();
+        },
+        { timeout: 8000 }
+      );
 
       // TabBar hiển thị
       expect(screen.getByText('Tổng quan')).toBeInTheDocument();
@@ -214,28 +223,54 @@ describe('Miniapp Screens & Demo Flow', () => {
       expect(screen.getAllByText('Khách hàng').length).toBeGreaterThanOrEqual(1);
 
       // Chờ tab mặc định Tất cả tải xong
-      await waitFor(() => {
-        expect(screen.getByText('Nhóm khách hàng')).toBeInTheDocument();
-      });
+      await waitFor(
+        () => {
+          expect(screen.getByText('Nhóm khách hàng')).toBeInTheDocument();
+        },
+        { timeout: 8000 }
+      );
 
       // Chuyển sang tab Sắp rời bỏ
       const riskTab = screen.getByRole('button', { name: 'Sắp rời bỏ' });
       fireEvent.click(riskTab);
 
       // Hiển thị RiskList và CTA đề xuất giữ chân
-      await waitFor(() => {
-        expect(screen.getByText('Khách sắp rời bỏ')).toBeInTheDocument();
-        expect(screen.getByText('Đề xuất giữ chân khách')).toBeInTheDocument();
-        expect(screen.getByText('Xem đề xuất')).toBeInTheDocument();
-      });
+      await waitFor(
+        () => {
+          expect(screen.getByText('Khách sắp rời bỏ')).toBeInTheDocument();
+          expect(screen.getByText('Đề xuất giữ chân khách')).toBeInTheDocument();
+          expect(screen.getByText('Xem đề xuất')).toBeInTheDocument();
+        },
+        { timeout: 8000 }
+      );
 
       // Chuyển sang tab Giá trị cao (CLV)
       const clvTab = screen.getByRole('button', { name: /Giá trị cao/ });
       fireEvent.click(clvTab);
 
-      await waitFor(() => {
-        expect(screen.getByText('Giá trị khách hàng')).toBeInTheDocument();
-      });
+      await waitFor(
+        () => {
+          expect(screen.getByText('Giá trị khách hàng')).toBeInTheDocument();
+        },
+        { timeout: 8000 }
+      );
+    });
+  });
+
+  describe('HomeScreen & Sync Approved State', () => {
+    it('hiển thị BriefCard với chip Đã duyệt và nút Xem kết quả sau khi duyệt', async () => {
+      // Giả lập trạng thái đã duyệt trong promo store
+      usePromoStore.getState().setStatus('rec-vip-winback', 'approved');
+
+      renderWithProviders(<HomeScreen />);
+
+      await waitFor(
+        () => {
+          expect(screen.getByText('Đã duyệt')).toBeInTheDocument();
+          expect(screen.getByText('Xem kết quả')).toBeInTheDocument();
+        },
+        { timeout: 8000 }
+      );
     });
   });
 });

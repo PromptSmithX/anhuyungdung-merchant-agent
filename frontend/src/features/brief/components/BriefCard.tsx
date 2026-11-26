@@ -1,6 +1,6 @@
 import { AlertTriangle, CheckCircle2, Info, Sparkles } from 'lucide-react';
 import { SectionCard } from '@/patterns';
-import { Divider, EmptyState, ErrorState, IconSearchSparkle, Skeleton } from '@/ui';
+import { Divider, EmptyState, ErrorState, IconSearchSparkle, Skeleton, Badge } from '@/ui';
 import { formatDate, formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { ToolName, ToolOutput } from '@/contracts';
@@ -17,6 +17,7 @@ export interface BriefCardProps {
   /** Gọi khi bấm nút hành động của insight (mặc định: điều hướng bằng router nếu có). */
   onNavigate?: (target: string) => void;
   className?: string;
+  recommendationStatus?: 'draft' | 'approved' | 'dismissed';
 }
 
 const SEVERITY = {
@@ -59,24 +60,44 @@ function Why({ insight }: { insight: Insight }) {
 function FeaturedInsight({
   insight,
   onNavigate,
+  recommendationStatus = 'draft',
 }: {
   insight: Insight;
   onNavigate?: (target: string) => void;
+  recommendationStatus?: 'draft' | 'approved' | 'dismissed';
 }) {
+  const isApproved = recommendationStatus === 'approved';
+
   return (
-    <div className="rounded-lg bg-brand-soft border border-brand-border/60 p-4">
+    <div
+      className={cn(
+        'rounded-lg border p-4 transition-colors',
+        isApproved
+          ? 'bg-success/5 border-success/30'
+          : 'bg-brand-soft border-brand-border/60'
+      )}
+    >
       <div className="flex items-start gap-3">
-        <SeverityIcon severity={insight.severity} />
+        <SeverityIcon severity={isApproved ? 'success' : insight.severity} />
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold text-brand uppercase tracking-wide">Đề xuất cho bạn</p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-semibold text-brand uppercase tracking-wide">
+              Đề xuất cho bạn
+            </p>
+            {isApproved && <Badge variant="success">Đã duyệt</Badge>}
+          </div>
           <h3 className="mt-0.5 text-title font-bold text-text">{insight.title}</h3>
-          <p className="mt-1 text-caption text-text-muted leading-relaxed">{insight.description}</p>
+          <p className="mt-1 text-caption text-text-muted leading-relaxed">
+            {isApproved
+              ? 'Chiến dịch đã được duyệt. Đang gửi voucher ưu đãi tới 12 khách VIP.'
+              : insight.description}
+          </p>
         </div>
       </div>
       {insight.actionTarget && (
         <ActionButton
-          label={insight.actionLabel ?? 'Xem đề xuất'}
-          target={insight.actionTarget}
+          label={isApproved ? 'Xem kết quả' : (insight.actionLabel ?? 'Xem đề xuất')}
+          target={isApproved ? '/campaigns/cmp-2026-10' : insight.actionTarget}
           onNavigate={onNavigate}
         />
       )}
@@ -142,7 +163,13 @@ function InsightRow({ insight, onNavigate }: { insight: Insight; onNavigate?: (t
   );
 }
 
-export function BriefCard({ data, compact = false, onNavigate, className }: BriefCardProps) {
+export function BriefCard({
+  data,
+  compact = false,
+  onNavigate,
+  className,
+  recommendationStatus = 'draft',
+}: BriefCardProps) {
   const featured = data.insights.find(isFeatured);
   const others = data.insights.filter((i) => i !== featured);
   const shownOthers = compact ? [] : others;
@@ -179,7 +206,11 @@ export function BriefCard({ data, compact = false, onNavigate, className }: Brie
 
       {featured && (
         <div className="mt-4">
-          <FeaturedInsight insight={featured} onNavigate={onNavigate} />
+          <FeaturedInsight
+            insight={featured}
+            onNavigate={onNavigate}
+            recommendationStatus={recommendationStatus}
+          />
         </div>
       )}
 
@@ -252,14 +283,27 @@ export function BriefCardError({ onRetry }: { onRetry?: () => void }) {
 export interface BriefCardContainerProps extends UseMorningBriefOptions {
   compact?: boolean;
   onNavigate?: (target: string) => void;
+  recommendationStatus?: 'draft' | 'approved' | 'dismissed';
 }
 
 /** Tự lấy dữ liệu, xử lý loading / empty / error. Dùng trên trang chủ. */
-export function BriefCardContainer({ compact, onNavigate, ...options }: BriefCardContainerProps) {
+export function BriefCardContainer({
+  compact,
+  onNavigate,
+  recommendationStatus,
+  ...options
+}: BriefCardContainerProps) {
   const q = useMorningBrief(options);
   if (q.isPending) return <BriefCardSkeleton />;
   if (q.isError) return <BriefCardError onRetry={() => void q.refetch()} />;
   if (q.data.summary.length === 0 && q.data.insights.length === 0) return <BriefCardEmpty />;
-  return <BriefCard data={q.data} compact={compact} onNavigate={onNavigate} />;
+  return (
+    <BriefCard
+      data={q.data}
+      compact={compact}
+      onNavigate={onNavigate}
+      recommendationStatus={recommendationStatus}
+    />
+  );
 }
 

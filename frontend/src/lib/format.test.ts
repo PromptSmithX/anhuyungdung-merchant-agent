@@ -44,13 +44,16 @@ describe('lib/format', () => {
       expect(formatCompactCurrency(1200000)).toBe('1,2 tr');
     });
 
-    it('rút gọn tiền nghìn với đơn vị N mặc định', () => {
-      expect(formatCompactCurrency(850000)).toBe('850 N');
-      expect(formatCompactCurrency(15000)).toBe('15 N');
-      expect(formatCompactCurrency(15500)).toBe('15,5 N');
+    it('dưới 1 triệu mặc định hiển thị đầy đủ (250.000đ, 800.000đ)', () => {
+      expect(formatCompactCurrency(800000)).toBe('800.000đ');
+      expect(formatCompactCurrency(250000)).toBe('250.000đ');
+      expect(formatCompactCurrency(15000)).toBe('15.000đ');
     });
 
-    it('hỗ trợ tuỳ chọn đơn vị k cho nghìn', () => {
+    it('rút gọn tiền nghìn khi truyền đơn vị N hoặc k cụ thể', () => {
+      expect(formatCompactCurrency(850000, 'N')).toBe('850 N');
+      expect(formatCompactCurrency(15000, 'N')).toBe('15 N');
+      expect(formatCompactCurrency(15500, 'N')).toBe('15,5 N');
       expect(formatCompactCurrency(500000, 'k')).toBe('500 k');
       expect(formatCompactCurrency(850000, 'k')).toBe('850 k');
     });
@@ -62,7 +65,8 @@ describe('lib/format', () => {
 
     it('xử lý số âm rút gọn', () => {
       expect(formatCompactCurrency(-1250000)).toBe('-1,25 tr');
-      expect(formatCompactCurrency(-850000)).toBe('-850 N');
+      expect(formatCompactCurrency(-850000)).toBe('-850.000đ');
+      expect(formatCompactCurrency(-850000, 'N')).toBe('-850 N');
       expect(formatCompactCurrency(-500000, 'k')).toBe('-500 k');
       expect(formatCompactCurrency(-2500000000)).toBe('-2,5 tỷ');
     });
