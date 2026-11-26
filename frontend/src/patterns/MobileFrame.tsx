@@ -4,6 +4,8 @@ import { cn } from '@/lib/utils';
 export interface MobileFrameProps {
   children: React.ReactNode;
   className?: string;
+  /** Style inline cho khung (vd nền gradient đỉnh theo biến CSS token). */
+  style?: React.CSSProperties;
   contentClassName?: string;
   showStatusBar?: boolean;
   showCompanionQr?: boolean;
@@ -121,6 +123,7 @@ function CompanionQrCard({
 export function MobileFrame({
   children,
   className,
+  style,
   contentClassName,
   showStatusBar = true,
   showCompanionQr = true,
@@ -136,6 +139,7 @@ export function MobileFrame({
             'bg-bg text-text shadow-sheet md:rounded-lg overflow-hidden flex flex-col relative',
             className
           )}
+          style={style}
         >
           {showStatusBar && (
             <SimulatedStatusBar className="text-text bg-transparent" />

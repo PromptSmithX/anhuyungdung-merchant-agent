@@ -20,6 +20,7 @@ const RecommendationDetailScreen = lazy(() => import('@/screens/RecommendationDe
 const CampaignDetailScreen = lazy(() => import('@/screens/CampaignDetailScreen'));
 const InsightsScreen = lazy(() => import('@/screens/InsightsScreen'));
 const CustomersScreen = lazy(() => import('@/screens/CustomersScreen'));
+const NapRutScreen = lazy(() => import('@/screens/NapRutScreen'));
 const GalleryPage = lazy(() => import('@/dev/gallery/GalleryPage'));
 
 function wrapSuspense(Component: React.ComponentType) {
@@ -64,6 +65,10 @@ export const router = createBrowserRouter([
   {
     path: '/customers',
     element: wrapSuspense(CustomersScreen),
+  },
+  {
+    path: '/nap-rut',
+    element: wrapSuspense(NapRutScreen),
   },
   {
     path: '/dev/gallery',

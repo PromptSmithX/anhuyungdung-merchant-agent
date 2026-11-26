@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
+import { formatCurrency } from '@/lib/format';
+import { useWalletStore } from '../walletStore';
 import {
   IconMomoLogo,
   IconPaylater,
@@ -26,6 +28,7 @@ export interface WalletStripProps {
  */
 export function WalletStrip({ onActionClick, className }: WalletStripProps) {
   const [showBalance, setShowBalance] = useState(false);
+  const balance = useWalletStore((s) => s.balance);
 
   return (
     <section
@@ -63,7 +66,7 @@ export function WalletStrip({ onActionClick, className }: WalletStripProps) {
           </div>
 
           <div className="mt-1 text-body font-bold text-text tabular leading-tight whitespace-nowrap">
-            {showBalance ? '1.250.000đ' : '********'}
+            {showBalance ? formatCurrency(balance) : '********'}
           </div>
         </div>
 
