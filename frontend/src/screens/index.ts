@@ -1,4 +1,5 @@
 export * from './HomeScreen';
+export * from './AssistantSplashScreen';
 export * from './ChatScreen';
 export * from './RecommendationDetailScreen';
 export * from './CampaignDetailScreen';
