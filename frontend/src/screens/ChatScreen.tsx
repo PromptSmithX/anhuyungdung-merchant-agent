@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { MobileFrame } from '@/patterns/MobileFrame';
 import { AppHeader } from '@/patterns/AppHeader';
@@ -21,17 +20,9 @@ export function ChatScreen({
   storeName = 'Tiệm Bánh An Nhiên',
 }: ChatScreenProps) {
   const [searchParams] = useSearchParams();
+  const q = searchParams.get('q') || undefined;
   const navigate = useNavigate();
-  const { items, isStreaming, send, stop, retry } = useChatStream(storeId);
-  const autoSentRef = useRef(false);
-
-  useEffect(() => {
-    const q = searchParams.get('q');
-    if (q && !autoSentRef.current) {
-      autoSentRef.current = true;
-      send(q);
-    }
-  }, [searchParams, send]);
+  const { items, isStreaming, send, stop, retry } = useChatStream(storeId, q);
 
   const hasMessages = items.length > 0;
 
@@ -55,13 +46,13 @@ export function ChatScreen({
       </div>
 
       {/* 3. Nội dung tin nhắn hoặc màn chào */}
-      <div className="flex-1 overflow-y-auto flex flex-col min-h-0 bg-bg">
+      <div className="flex-1 overflow-y-auto flex flex-col min-h-0 bg-bg scroll-smooth">
         {!hasMessages ? (
           <div className="flex-1 flex flex-col justify-center py-4">
             <ChatWelcome storeName={storeName} onSelect={send} disabled={isStreaming} />
           </div>
         ) : (
-          <div className="flex-1 flex flex-col justify-end">
+          <div className="flex-1 flex flex-col justify-start">
             <MessageList items={items} onRetry={retry} />
           </div>
         )}
