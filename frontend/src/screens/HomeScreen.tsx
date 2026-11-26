@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AppHeader } from '@/patterns/AppHeader';
 import { TabBar } from '@/patterns/TabBar';
 import { MobileFrame } from '@/patterns/MobileFrame';
@@ -23,14 +23,27 @@ import {
   FeedbackBanner,
 } from '@/features/momo-shell';
 import { BriefCardContainer } from '@/features/brief';
+import { usePromoStore } from '@/features/promo';
 import { Toast, ToastProvider, ToastViewport, ToastTitle } from '@/ui/Toast';
 
 export function HomeScreen() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [toastOpen, setToOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+
+  const promoStatus = usePromoStore(
+    (s) => s.items['rec-vip-winback']?.status ?? 'draft'
+  );
+
+  // Hỗ trợ tham số ?approved=1 để xem/chụp ảnh trạng thái sau duyệt trên trang chủ
+  useEffect(() => {
+    if (searchParams.get('approved') === '1') {
+      usePromoStore.getState().setStatus('rec-vip-winback', 'approved');
+    }
+  }, [searchParams]);
 
   const showToast = useCallback((msg: string = 'Tính năng minh hoạ') => {
     setToastMessage(msg);
@@ -156,7 +169,11 @@ export function HomeScreen() {
 
             {/* 4. Khối Trợ lý AI (BriefCard compact): 3 dòng tóm tắt + 1 insight nổi bật + nút */}
             <div className="w-full">
-              <BriefCardContainer compact onNavigate={(target) => navigate(target)} />
+              <BriefCardContainer
+                compact
+                onNavigate={(target) => navigate(target)}
+                recommendationStatus={promoStatus}
+              />
             </div>
 
             {/* 5. MoMo đề xuất (RecommendedServices phẳng) */}

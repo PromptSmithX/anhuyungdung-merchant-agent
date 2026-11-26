@@ -21,6 +21,7 @@ export interface RecommendationCardProps {
   discountPct?: number;
   status?: RecommendationStatus;
   compact?: boolean;
+  hideActions?: boolean;
   loading?: boolean;
   error?: Error | null;
   onRetry?: () => void;
@@ -60,6 +61,7 @@ export function RecommendationCard({
   discountPct,
   status = 'draft',
   compact = false,
+  hideActions = false,
   loading = false,
   error = null,
   onRetry,
@@ -126,7 +128,7 @@ export function RecommendationCard({
     </div>
   );
 
-  const actions = isDraft ? (
+  const actions = isDraft && !hideActions ? (
     <div className="flex items-center gap-2">
       <Button size={compact ? 'sm' : 'md'} shape="pill" className="flex-1" onClick={onApprove}>
         Duyệt

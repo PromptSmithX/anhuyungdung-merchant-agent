@@ -15,6 +15,7 @@ export interface RecommendationFlowProps {
   compact?: boolean;
   /** Màn chi tiết: hiện thêm PromoSimCard đầy đủ bên dưới */
   showSimulation?: boolean;
+  hideActions?: boolean;
   onViewDetails?: () => void;
 }
 
@@ -24,6 +25,7 @@ export function RecommendationFlow({
   storeId = DEFAULT_STORE_ID,
   compact = false,
   showSimulation = false,
+  hideActions = false,
   onViewDetails,
 }: RecommendationFlowProps) {
   const state = useRecommendationState(data.id);
@@ -45,6 +47,7 @@ export function RecommendationFlow({
         discountPct={pct}
         status={state.status}
         compact={compact}
+        hideActions={hideActions}
         onApprove={() => setConfirmOpen(true)}
         onEdit={() => setEditOpen(true)}
         onDismiss={() => setStatus(data.id, 'dismissed')}

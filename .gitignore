@@ -8,3 +8,4 @@ dist/
 screenshot/
 *.tsbuildinfo
 .pnpm-store/
+0.26.0

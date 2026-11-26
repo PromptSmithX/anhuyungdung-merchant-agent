@@ -26,12 +26,12 @@ export function formatCurrency(amount: number): string {
 }
 
 /**
- * Định dạng số rút gọn: 1,25 tr / 850 N / 2,5 tỷ
- * Hỗ trợ đơn vị nghìn 'N' (mặc định) hoặc 'k'
+ * Định dạng số rút gọn: 1,25 tr / 2,5 tỷ; dưới 1 triệu hiển thị đầy đủ 250.000đ.
+ * Tuỳ chọn thousandUnit ('N' hoặc 'k') nếu muốn ép rút gọn hàng nghìn (vd: 850 N).
  */
 export function formatCompactCurrency(
   amount: number,
-  thousandUnit: 'N' | 'k' = 'N'
+  thousandUnit?: 'N' | 'k'
 ): string {
   if (isNaN(amount) || amount === 0) return '0đ';
 
@@ -50,7 +50,7 @@ export function formatCompactCurrency(
     return `${sign}${formatted} tr`;
   }
 
-  if (abs >= 1_000) {
+  if (thousandUnit && abs >= 1_000) {
     const val = Number((abs / 1_000).toFixed(1));
     const formatted = val.toLocaleString('vi-VN', { maximumFractionDigits: 1 });
     return `${sign}${formatted} ${thousandUnit}`;

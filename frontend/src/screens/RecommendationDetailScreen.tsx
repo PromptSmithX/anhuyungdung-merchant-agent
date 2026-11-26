@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, RotateCcw } from 'lucide-react';
 import { MobileFrame } from '@/patterns/MobileFrame';
@@ -44,6 +44,13 @@ export function RecommendationDetailScreen({
   const [confirmOpen, setConfirmOpen] = useState(sheetParam === 'confirm');
   const [showToast, setShowToast] = useState(false);
 
+  // Hỗ trợ tham số ?approved=1 để xem/chụp ảnh trạng thái sau duyệt
+  useEffect(() => {
+    if (searchParams.get('approved') === '1') {
+      setStatus(id, 'approved');
+    }
+  }, [id, searchParams, setStatus]);
+
   const query = useDraftCampaign(storeId, id);
   const data = query.data;
 
@@ -71,7 +78,11 @@ export function RecommendationDetailScreen({
       {/* 2. Dải định danh Dữ liệu mô phỏng */}
       <div className="px-4 py-1.5 flex items-center justify-between bg-bg-brand-tint/70 border-b border-border/40 shrink-0">
         <span className="text-caption text-text-muted truncate">
-          Chi tiết đề xuất · #{id}
+          {state.status === 'approved'
+            ? 'Đề xuất ngày 24/11 · Đã duyệt'
+            : state.status === 'dismissed'
+            ? 'Đề xuất ngày 24/11 · Đã bỏ'
+            : 'Đề xuất ngày 24/11 · Chờ bạn duyệt'}
         </span>
         <SimulatedDataBadge label="Dữ liệu mô phỏng" />
       </div>
@@ -149,13 +160,14 @@ export function RecommendationDetailScreen({
         {/* Hiển thị chi tiết khi có dữ liệu */}
         {data && (
           <>
-            {/* RecommendationCard đầy đủ (kèm Vì sao?) */}
+            {/* RecommendationCard đầy đủ (kèm Vì sao?, ẩn nút trong card để dùng StickyBottomAction) */}
             <RecommendationCard
               data={data}
               simulation={simulation}
               discountPct={currentDiscount}
               status={state.status}
               compact={false}
+              hideActions={true}
               onApprove={() => setConfirmOpen(true)}
               onEdit={() => setEditOpen(true)}
               onDismiss={() => setStatus(id, 'dismissed')}
