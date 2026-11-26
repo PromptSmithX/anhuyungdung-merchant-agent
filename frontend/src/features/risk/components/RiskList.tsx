@@ -13,6 +13,8 @@ export interface RiskListProps {
   data: Data;
   compact?: boolean;
   onNavigate?: (to: string) => void;
+  recommendationLink?: string;
+  recommendationLabel?: string;
 }
 
 const LEVEL: Record<Customer['riskLevel'], { label: string; chip: 'danger' | 'warning' | 'neutral' }> = {
@@ -70,7 +72,13 @@ function RiskRow({ c, compact }: { c: Customer; compact: boolean }) {
   );
 }
 
-export function RiskList({ data, compact = false, onNavigate }: RiskListProps) {
+export function RiskList({
+  data,
+  compact = false,
+  onNavigate,
+  recommendationLink,
+  recommendationLabel,
+}: RiskListProps) {
   const customers = compact ? data.customers.slice(0, 3) : data.customers;
   return (
     <SectionCard aria-label="Khách sắp rời bỏ">
@@ -84,6 +92,23 @@ export function RiskList({ data, compact = false, onNavigate }: RiskListProps) {
           </Chip>
         }
       />
+      {!compact && data.totalAtRisk > 0 && (
+        <div className="mt-2 p-3.5 rounded-lg bg-brand-soft border border-brand/20 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-body font-semibold text-brand">Đề xuất giữ chân khách</p>
+            <p className="text-caption text-text-muted mt-0.5">
+              Ưu đãi tặng voucher 15% cho {formatNumber(data.totalAtRisk)} khách VIP để kích hoạt quay lại
+            </p>
+          </div>
+          <DetailLink
+            to={recommendationLink ?? '/recommendations/rec-vip-winback'}
+            onNavigate={onNavigate}
+            className="shrink-0 text-brand font-bold text-body"
+          >
+            {recommendationLabel ?? 'Xem đề xuất'}
+          </DetailLink>
+        </div>
+      )}
       {customers.length === 0 ? (
         <RiskListEmpty inline />
       ) : (
@@ -146,12 +171,28 @@ export function RiskListError({ onRetry }: { onRetry?: () => void }) {
 export interface RiskListContainerProps extends UseCustomersAtRiskOptions {
   compact?: boolean;
   onNavigate?: (to: string) => void;
+  recommendationLink?: string;
+  recommendationLabel?: string;
 }
 
-export function RiskListContainer({ compact, onNavigate, ...options }: RiskListContainerProps) {
+export function RiskListContainer({
+  compact,
+  onNavigate,
+  recommendationLink,
+  recommendationLabel,
+  ...options
+}: RiskListContainerProps) {
   const q = useCustomersAtRisk(options);
   if (q.isPending) return <RiskListSkeleton />;
   if (q.isError) return <RiskListError onRetry={() => void q.refetch()} />;
   if (q.data.customers.length === 0) return <RiskListEmpty />;
-  return <RiskList data={q.data} compact={compact} onNavigate={onNavigate} />;
+  return (
+    <RiskList
+      data={q.data}
+      compact={compact}
+      onNavigate={onNavigate}
+      recommendationLink={recommendationLink}
+      recommendationLabel={recommendationLabel}
+    />
+  );
 }

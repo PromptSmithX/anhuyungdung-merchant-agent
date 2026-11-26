@@ -9,15 +9,18 @@ import {
   SuggestionChips,
   ChatWelcome,
 } from '@/features/chat';
+import { MiniappTabBar } from './MiniappTabBar';
 
 export interface ChatScreenProps {
   storeId?: string;
   storeName?: string;
+  showTabBar?: boolean;
 }
 
 export function ChatScreen({
   storeId = 'tiem-banh-an-nhien',
   storeName = 'Tiệm Bánh An Nhiên',
+  showTabBar = true,
 }: ChatScreenProps) {
   const [searchParams] = useSearchParams();
   const q = searchParams.get('q') || undefined;
@@ -67,6 +70,9 @@ export function ChatScreen({
 
       {/* 5. Khung nhập tin nhắn sticky đáy */}
       <Composer onSend={send} onStop={stop} streaming={isStreaming} />
+
+      {/* 6. Miniapp TabBar 3 mục ở chân màn hình */}
+      {showTabBar && <MiniappTabBar activePath="/chat" />}
     </MobileFrame>
   );
 }

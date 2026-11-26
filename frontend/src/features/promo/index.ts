@@ -7,5 +7,5 @@ export { EditDiscountSheet } from './components/EditDiscountSheet';
 export { ApproveConfirm } from './components/ApproveConfirm';
 export { usePromoSimulation } from './hooks/usePromoSimulation';
 export { useDraftCampaign, useApproveCampaign } from './hooks/useDraftCampaign';
-export { usePromoStore } from './store';
+export { usePromoStore, useRecommendationState } from './store';
 export type { RecommendationStatus } from './store';
