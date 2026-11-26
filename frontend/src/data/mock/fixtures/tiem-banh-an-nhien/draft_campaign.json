@@ -1,0 +1,30 @@
+{
+  "id": "rec-vip-winback",
+  "title": "Ưu đãi giữ chân 12 khách VIP",
+  "targetSegment": "12 khách VIP sắp rời bỏ",
+  "targetCount": 12,
+  "discountPct": 15,
+  "validDays": 7,
+  "messageTemplate": "Tiệm Bánh An Nhiên gửi tặng bạn voucher 15% cho đơn từ 200.000 ₫. Ưu đãi riêng cho thành viên VIP, áp dụng 7 ngày!",
+  "channel": "momo_notification",
+  "expectedRoiPct": 42.5,
+  "simulation": {
+    "discountPct": 15,
+    "marginPct": 45,
+    "aov": 250000,
+    "expectedRedemptions": 9,
+    "expectedIncremental": 6,
+    "breakEvenRatio": 0.33,
+    "netProfit": 375000,
+    "verdict": "profit",
+    "assumptions": [
+      "Tỷ suất lợi nhuận gộp danh mục bánh tươi đạt 45%",
+      "Tỷ lệ đổi voucher dự kiến 75% trên 12 khách nhận",
+      "Tạo ra 6 đơn mua gia tăng"
+    ],
+    "isSimulated": true
+  },
+  "status": "draft",
+  "createdAt": "2026-11-24T07:30:00Z",
+  "isSimulated": true
+}

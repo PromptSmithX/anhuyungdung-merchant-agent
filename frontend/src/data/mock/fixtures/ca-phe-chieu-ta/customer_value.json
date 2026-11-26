@@ -1,0 +1,17 @@
+{
+  "customers": [
+    {
+      "id": "cf-c-01",
+      "name": "Lê Văn Khải",
+      "segment": "Khách uống hàng ngày",
+      "clvPredicted": 5600000,
+      "historicalSpend": 2850000,
+      "churnRiskPct": 75
+    }
+  ],
+  "distribution": {
+    "top10PctRevenueShare": 38,
+    "averageClv": 3200000
+  },
+  "isSimulated": true
+}

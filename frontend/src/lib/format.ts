@@ -1,40 +1,116 @@
-// lib/format.ts
-export function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat('vi-VN', {
-    style: 'currency',
-    currency: 'VND',
-    maximumFractionDigits: 0,
-  }).format(amount).replace('₫', '₫');
+// lib/format.ts - Vietnamese locale formatting
+
+/**
+ * Parses Date or string safely to avoid timezone shift on YYYY-MM-DD
+ */
+export function parseDate(date: Date | string): Date {
+  if (typeof date === 'string') {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      const [y, m, d] = date.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+    return new Date(date);
+  }
+  return date;
 }
 
-export function formatCompactCurrency(amount: number): string {
-  if (Math.abs(amount) >= 1_000_000_000) {
-    const val = (amount / 1_000_000_000).toLocaleString('vi-VN', { maximumFractionDigits: 2 });
-    return `${val} tỷ`;
+/**
+ * Định dạng tiền tệ VND: 1.250.000 ₫, 0 ₫, -500.000 ₫
+ */
+export function formatCurrency(amount: number): string {
+  if (isNaN(amount)) return '0 ₫';
+  const rounded = Math.round(amount);
+  const sign = rounded < 0 ? '-' : '';
+  const absFormatted = Math.abs(rounded).toLocaleString('vi-VN');
+  return `${sign}${absFormatted} ₫`;
+}
+
+/**
+ * Định dạng số rút gọn: 1,25 tr / 850 N / 2,5 tỷ
+ * Hỗ trợ đơn vị nghìn 'N' (mặc định) hoặc 'k'
+ */
+export function formatCompactCurrency(
+  amount: number,
+  thousandUnit: 'N' | 'k' = 'N'
+): string {
+  if (isNaN(amount) || amount === 0) return '0 ₫';
+
+  const sign = amount < 0 ? '-' : '';
+  const abs = Math.abs(amount);
+
+  if (abs >= 1_000_000_000) {
+    const val = Number((abs / 1_000_000_000).toFixed(2));
+    const formatted = val.toLocaleString('vi-VN', { maximumFractionDigits: 2 });
+    return `${sign}${formatted} tỷ`;
   }
-  if (Math.abs(amount) >= 1_000_000) {
-    const val = (amount / 1_000_000).toLocaleString('vi-VN', { maximumFractionDigits: 2 });
-    return `${val} tr`;
+
+  if (abs >= 1_000_000) {
+    const val = Number((abs / 1_000_000).toFixed(2));
+    const formatted = val.toLocaleString('vi-VN', { maximumFractionDigits: 2 });
+    return `${sign}${formatted} tr`;
   }
-  if (Math.abs(amount) >= 1_000) {
-    const val = (amount / 1_000).toLocaleString('vi-VN', { maximumFractionDigits: 1 });
-    return `${val} k`;
+
+  if (abs >= 1_000) {
+    const val = Number((abs / 1_000).toFixed(1));
+    const formatted = val.toLocaleString('vi-VN', { maximumFractionDigits: 1 });
+    return `${sign}${formatted} ${thousandUnit}`;
   }
+
   return formatCurrency(amount);
 }
 
+/**
+ * Định dạng phần trăm: +12,5%, -5,2%, 0%
+ */
 export function formatPercent(value: number, includeSign = false): string {
-  const formatted = value.toLocaleString('vi-VN', { maximumFractionDigits: 1 });
-  if (includeSign && value > 0) {
+  if (isNaN(value)) return '0%';
+  const rounded = Number(value.toFixed(1));
+  const formatted = Math.abs(rounded).toLocaleString('vi-VN', { maximumFractionDigits: 1 });
+  if (rounded < 0) {
+    return `-${formatted}%`;
+  }
+  if (includeSign && rounded > 0) {
     return `+${formatted}%`;
   }
   return `${formatted}%`;
 }
 
+/**
+ * Định dạng số nguyên hoặc số thập phân chuẩn vi-VN: 1.234, -5.678
+ */
+export function formatNumber(value: number, maximumFractionDigits = 0): string {
+  if (isNaN(value)) return '0';
+  return value.toLocaleString('vi-VN', { maximumFractionDigits });
+}
+
+/**
+ * Định dạng ngày: T2, 24/11
+ */
 export function formatDate(date: Date | string): string {
-  const d = typeof date === 'string' ? new Date(date) : date;
+  const d = parseDate(date);
+  if (isNaN(d.getTime())) return '';
   const day = d.getDate();
   const month = d.getMonth() + 1;
   const dayOfWeek = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][d.getDay()];
   return `${dayOfWeek}, ${day.toString().padStart(2, '0')}/${month.toString().padStart(2, '0')}`;
+}
+
+/**
+ * Định dạng giờ: 14:30
+ */
+export function formatTime(date: Date | string): string {
+  const d = parseDate(date);
+  if (isNaN(d.getTime())) return '';
+  const hours = d.getHours().toString().padStart(2, '0');
+  const minutes = d.getMinutes().toString().padStart(2, '0');
+  return `${hours}:${minutes}`;
+}
+
+/**
+ * Định dạng ngày giờ kết hợp: 14:30 T2, 24/11
+ */
+export function formatDateTime(date: Date | string): string {
+  const d = parseDate(date);
+  if (isNaN(d.getTime())) return '';
+  return `${formatTime(d)} ${formatDate(d)}`;
 }

@@ -1,0 +1,28 @@
+{
+  "totalAtRisk": 8,
+  "customers": [
+    {
+      "id": "spa-c-01",
+      "name": "Nguyễn Thị Bích Phương",
+      "phone": "091***4455",
+      "pAlive": 0.21,
+      "riskLevel": "critical",
+      "lastOrderDaysAgo": 50,
+      "totalSpent": 9200000,
+      "ordersCount": 12,
+      "suggestedAction": "Tặng buổi soi da miễn phí và voucher 20%"
+    },
+    {
+      "id": "spa-c-02",
+      "name": "Lê Thu Trang",
+      "phone": "097***8822",
+      "pAlive": 0.28,
+      "riskLevel": "critical",
+      "lastOrderDaysAgo": 46,
+      "totalSpent": 7500000,
+      "ordersCount": 10,
+      "suggestedAction": "Gửi tin nhắn thăm hỏi tình trạng da"
+    }
+  ],
+  "isSimulated": true
+}

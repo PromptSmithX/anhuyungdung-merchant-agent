@@ -1,0 +1,138 @@
+{
+  "totalAtRisk": 12,
+  "customers": [
+    {
+      "id": "c-vip-01",
+      "name": "Trần Thị Thu Hà",
+      "phone": "090***5678",
+      "pAlive": 0.18,
+      "riskLevel": "critical",
+      "lastOrderDaysAgo": 45,
+      "totalSpent": 7850000,
+      "ordersCount": 28,
+      "suggestedAction": "Tặng voucher 15% kèm lời nhắn sinh nhật tháng này"
+    },
+    {
+      "id": "c-vip-02",
+      "name": "Nguyễn Minh Tuấn",
+      "phone": "091***1234",
+      "pAlive": 0.22,
+      "riskLevel": "critical",
+      "lastOrderDaysAgo": 42,
+      "totalSpent": 6420000,
+      "ordersCount": 24,
+      "suggestedAction": "Gợi ý bộ sưu tập bánh bơ tỏi mới"
+    },
+    {
+      "id": "c-vip-03",
+      "name": "Lê Hoàng Yến",
+      "phone": "098***9876",
+      "pAlive": 0.25,
+      "riskLevel": "critical",
+      "lastOrderDaysAgo": 38,
+      "totalSpent": 5900000,
+      "ordersCount": 21,
+      "suggestedAction": "Tặng voucher 15% hạn dùng 7 ngày"
+    },
+    {
+      "id": "c-vip-04",
+      "name": "Phạm Đức Trọng",
+      "phone": "093***4433",
+      "pAlive": 0.27,
+      "riskLevel": "high",
+      "lastOrderDaysAgo": 36,
+      "totalSpent": 5200000,
+      "ordersCount": 19,
+      "suggestedAction": "Gửi thiệp cảm ơn và ưu đãi cá nhân"
+    },
+    {
+      "id": "c-vip-05",
+      "name": "Võ Thanh Mai",
+      "phone": "097***8899",
+      "pAlive": 0.29,
+      "riskLevel": "high",
+      "lastOrderDaysAgo": 35,
+      "totalSpent": 4850000,
+      "ordersCount": 18,
+      "suggestedAction": "Tặng voucher giảm 15% tiệc gia đình"
+    },
+    {
+      "id": "c-vip-06",
+      "name": "Đặng Quốc Bảo",
+      "phone": "094***6611",
+      "pAlive": 0.31,
+      "riskLevel": "high",
+      "lastOrderDaysAgo": 34,
+      "totalSpent": 4500000,
+      "ordersCount": 17,
+      "suggestedAction": "Nhắc ưu đãi tích điểm MoMo Rewards"
+    },
+    {
+      "id": "c-vip-07",
+      "name": "Bùi Kim Ngân",
+      "phone": "096***2255",
+      "pAlive": 0.33,
+      "riskLevel": "high",
+      "lastOrderDaysAgo": 33,
+      "totalSpent": 4300000,
+      "ordersCount": 16,
+      "suggestedAction": "Gửi mã freeship đơn bánh sinh nhật"
+    },
+    {
+      "id": "c-vip-08",
+      "name": "Hoàng Văn Thắng",
+      "phone": "092***7744",
+      "pAlive": 0.35,
+      "riskLevel": "high",
+      "lastOrderDaysAgo": 32,
+      "totalSpent": 4100000,
+      "ordersCount": 15,
+      "suggestedAction": "Tặng voucher 15%"
+    },
+    {
+      "id": "c-vip-09",
+      "name": "Đỗ Thảo Vy",
+      "phone": "090***3388",
+      "pAlive": 0.38,
+      "riskLevel": "high",
+      "lastOrderDaysAgo": 31,
+      "totalSpent": 3900000,
+      "ordersCount": 15,
+      "suggestedAction": "Tặng voucher 15%"
+    },
+    {
+      "id": "c-vip-10",
+      "name": "Ngô Kiến Huy",
+      "phone": "093***9922",
+      "pAlive": 0.4,
+      "riskLevel": "high",
+      "lastOrderDaysAgo": 31,
+      "totalSpent": 3750000,
+      "ordersCount": 14,
+      "suggestedAction": "Mời nếm thử dòng bánh phô mai nướng mới"
+    },
+    {
+      "id": "c-vip-11",
+      "name": "Dương Cẩm Tú",
+      "phone": "091***4477",
+      "pAlive": 0.42,
+      "riskLevel": "high",
+      "lastOrderDaysAgo": 30,
+      "totalSpent": 3600000,
+      "ordersCount": 14,
+      "suggestedAction": "Tặng voucher 15%"
+    },
+    {
+      "id": "c-vip-12",
+      "name": "Lý Gia Hân",
+      "phone": "098***1166",
+      "pAlive": 0.44,
+      "riskLevel": "high",
+      "lastOrderDaysAgo": 30,
+      "totalSpent": 3500000,
+      "ordersCount": 13,
+      "suggestedAction": "Tặng voucher 15%"
+    }
+  ],
+  "isSimulated": true
+}

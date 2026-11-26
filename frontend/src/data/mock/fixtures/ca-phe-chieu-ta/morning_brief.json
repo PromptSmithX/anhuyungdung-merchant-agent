@@ -1,0 +1,30 @@
+{
+  "date": "T2, 24/11",
+  "summary": [
+    "Doanh thu hôm qua đạt 11.700.000 ₫ với 180 ly (AOV: 65.000 ₫).",
+    "Khung giờ 7h30 - 9h00 sáng đóng góp 42% tổng lượng đơn hàng.",
+    "Đề xuất combo Cà phê + Croissant ăn sáng để nâng AOV lên 85.000 ₫."
+  ],
+  "insights": [
+    {
+      "id": "ins-cf-01",
+      "title": "Giờ cao điểm sáng 7h30 - 9h00",
+      "description": "Lượng khách văn phòng tăng cao vào đầu tuần, đạt 76 đơn trong 90 phút.",
+      "severity": "info",
+      "actionLabel": "Xem chỉ số",
+      "actionTarget": "/insights",
+      "type": "peak_hours"
+    },
+    {
+      "id": "ins-cf-02",
+      "title": "Cold Brew Mơ Rừng được đón nhận tốt",
+      "description": "Dòng sản phẩm mới bán được 35 ly hôm qua, đóng góp 18% doanh thu ca chiều.",
+      "severity": "success",
+      "type": "product_highlight"
+    }
+  ],
+  "recommendations": [
+    "rec-cf-breakfast-combo"
+  ],
+  "isSimulated": true
+}

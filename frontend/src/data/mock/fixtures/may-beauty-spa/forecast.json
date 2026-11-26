@@ -1,0 +1,38 @@
+{
+  "metric": "revenue",
+  "unit": "VND",
+  "confidenceLevel": 0.95,
+  "points": [
+    {
+      "date": "2026-11-22",
+      "actual": 15000000,
+      "predicted": 15000000,
+      "lowerBound": 13500000,
+      "upperBound": 16500000
+    },
+    {
+      "date": "2026-11-23",
+      "actual": 13500000,
+      "predicted": 13500000,
+      "lowerBound": 12100000,
+      "upperBound": 14900000
+    },
+    {
+      "date": "2026-11-24",
+      "actual": null,
+      "predicted": 14000000,
+      "lowerBound": 12500000,
+      "upperBound": 15500000
+    },
+    {
+      "date": "2026-11-25",
+      "actual": null,
+      "predicted": 14200000,
+      "lowerBound": 12700000,
+      "upperBound": 15700000
+    }
+  ],
+  "trend": "stable",
+  "summary": "Dự báo doanh thu tuần tới ổn định, kín lịch vào chiều thứ 7 và chủ nhật.",
+  "isSimulated": true
+}

@@ -1,0 +1,30 @@
+{
+  "totalCustomers": 210,
+  "segments": [
+    {
+      "id": "spa-vip",
+      "name": "Hội viên VIP Liệu trình",
+      "customerCount": 35,
+      "revenueSharePct": 52,
+      "aov": 850000,
+      "description": "Khách mua gói 10 buổi trị liệu chuyên sâu"
+    },
+    {
+      "id": "spa-regular",
+      "name": "Khách chăm sóc định kỳ",
+      "customerCount": 75,
+      "revenueSharePct": 33,
+      "aov": 450000,
+      "description": "Ghé spa 1-2 lần mỗi tháng massage thư giãn"
+    },
+    {
+      "id": "spa-trial",
+      "name": "Khách trải nghiệm lần đầu",
+      "customerCount": 100,
+      "revenueSharePct": 15,
+      "aov": 250000,
+      "description": "Khách dùng voucher thử dịch vụ"
+    }
+  ],
+  "isSimulated": true
+}

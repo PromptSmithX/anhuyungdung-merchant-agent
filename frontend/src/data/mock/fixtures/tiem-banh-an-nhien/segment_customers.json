@@ -1,0 +1,38 @@
+{
+  "totalCustomers": 320,
+  "segments": [
+    {
+      "id": "vip",
+      "name": "Khách VIP",
+      "customerCount": 24,
+      "revenueSharePct": 35,
+      "aov": 380000,
+      "description": "Chi tiêu từ 3-8 triệu/tháng, mua bánh sinh nhật và tiệc gia đình"
+    },
+    {
+      "id": "loyal",
+      "name": "Khách thân thiết",
+      "customerCount": 86,
+      "revenueSharePct": 40,
+      "aov": 250000,
+      "description": "Ghé tiệm 2-3 lần/tuần mua bánh ăn sáng và trà chiều"
+    },
+    {
+      "id": "new",
+      "name": "Khách mới & Vãng lai",
+      "customerCount": 150,
+      "revenueSharePct": 15,
+      "aov": 180000,
+      "description": "Khách mới giao dịch trong 30 ngày qua"
+    },
+    {
+      "id": "at_risk",
+      "name": "Nguy cơ rời bỏ",
+      "customerCount": 60,
+      "revenueSharePct": 10,
+      "aov": 220000,
+      "description": "Hơn 30 ngày chưa có đơn hàng phát sinh"
+    }
+  ],
+  "isSimulated": true
+}

@@ -1,0 +1,31 @@
+{
+  "id": "cmp-spa-2026-09",
+  "name": "Chiến dịch Mùa Thu Thư Giãn",
+  "period": {
+    "from": "2026-09-15",
+    "to": "2026-09-30"
+  },
+  "treatmentGroup": {
+    "size": 50,
+    "converted": 22,
+    "conversionRate": 0.44,
+    "revenue": 9900000,
+    "aov": 450000
+  },
+  "controlGroup": {
+    "size": 50,
+    "converted": 10,
+    "conversionRate": 0.2,
+    "revenue": 4500000,
+    "aov": 450000
+  },
+  "uplift": {
+    "conversionRateDiffPct": 24,
+    "revenueIncremental": 5400000,
+    "roiPct": 210,
+    "pValue": 0.005
+  },
+  "cost": 1100000,
+  "roiPct": 210,
+  "isSimulated": true
+}

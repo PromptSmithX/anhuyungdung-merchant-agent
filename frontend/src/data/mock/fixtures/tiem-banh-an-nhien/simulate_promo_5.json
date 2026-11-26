@@ -1,0 +1,16 @@
+{
+  "discountPct": 5,
+  "marginPct": 45,
+  "aov": 250000,
+  "expectedRedemptions": 5,
+  "expectedIncremental": 3,
+  "breakEvenRatio": 0.11,
+  "netProfit": 180000,
+  "verdict": "profit",
+  "assumptions": [
+    "Mức giảm 5% an toàn về biên lợi nhuận",
+    "Đổi voucher dự kiến: 5/12 khách",
+    "Đơn gia tăng dự kiến: 3 đơn"
+  ],
+  "isSimulated": true
+}

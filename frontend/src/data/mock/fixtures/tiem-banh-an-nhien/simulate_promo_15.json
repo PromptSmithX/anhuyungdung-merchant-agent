@@ -1,0 +1,17 @@
+{
+  "discountPct": 15,
+  "marginPct": 45,
+  "aov": 250000,
+  "expectedRedemptions": 9,
+  "expectedIncremental": 6,
+  "breakEvenRatio": 0.33,
+  "netProfit": 375000,
+  "verdict": "profit",
+  "assumptions": [
+    "Tỷ suất lợi nhuận gộp danh mục bánh tươi đạt 45%",
+    "Tỷ lệ đổi voucher dự kiến đạt 75% đối với 12 khách VIP nhận tin",
+    "Đóng góp 6 đơn hàng gia tăng trực tiếp (incremental orders)",
+    "Giá trị đơn hàng trung bình dự kiến giữ mức 250.000 ₫"
+  ],
+  "isSimulated": true
+}

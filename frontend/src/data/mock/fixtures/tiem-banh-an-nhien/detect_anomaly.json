@@ -1,0 +1,23 @@
+{
+  "hasAnomaly": true,
+  "anomalies": [
+    {
+      "id": "anom-bakery-01",
+      "metric": "revenue_noon_drop",
+      "timestamp": "2026-11-23T13:30:00Z",
+      "severity": "medium",
+      "expectedRange": {
+        "min": 800000,
+        "max": 1500000
+      },
+      "actualValue": 250000,
+      "deviationPct": -75,
+      "description": "Doanh thu ca trưa (12h-14h) hôm qua giảm 75% so với mức trung bình tuần",
+      "possibleCauses": [
+        "Mưa lớn bất ngờ kéo dài 2 tiếng tại khu vực",
+        "Tạm hết nguyên liệu dòng bánh mặn ăn trưa"
+      ]
+    }
+  ],
+  "isSimulated": true
+}
