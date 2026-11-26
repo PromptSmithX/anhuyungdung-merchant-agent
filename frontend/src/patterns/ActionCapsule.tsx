@@ -3,6 +3,8 @@ import { IconHeadsetSupport, IconHeaderHome } from '@/ui/icons';
 
 export interface ActionCapsuleProps {
   className?: string;
+  /** glass: pill trắng mờ (header sub trên nền hồng); plain: không nền (header trắng khi cuộn). */
+  tone?: 'glass' | 'plain';
   onSupportClick?: () => void;
   onHomeClick?: () => void;
   supportAriaLabel?: string;
@@ -10,12 +12,12 @@ export interface ActionCapsuleProps {
 }
 
 /**
- * ActionCapsule: Hộp con nhộng hành động nhanh bên phải của AppHeader (sub)
- * Kích thước chuẩn: ~65 × 28 pt, bo góc rounded-full, nền trắng bán trong suốt, viền subtle
- * Bên trong chia 2 nút: Tai nghe hỗ trợ CSKH | Divider dọc | Nút Home
+ * ActionCapsule: pill hành động nhanh bên phải AppHeader (sub/plain).
+ * Đo từ nap_rut_1: ~70 × 36pt, nền trắng mờ ~70%, không viền: headset | vạch dọc mảnh | home.
  */
 export function ActionCapsule({
   className,
+  tone = 'glass',
   onSupportClick,
   onHomeClick,
   supportAriaLabel = 'Hỗ trợ khách hàng',
@@ -24,34 +26,31 @@ export function ActionCapsule({
   return (
     <div
       className={cn(
-        'inline-flex items-center justify-between h-7 px-1.5 rounded-full',
-        'bg-surface/90 backdrop-blur-xs border border-border shadow-xs select-none shrink-0',
+        'inline-flex items-center justify-center h-9 w-capsule px-2.5 rounded-full select-none shrink-0',
+        tone === 'glass' && 'bg-surface/70',
         className
       )}
       role="group"
       aria-label="Thao tác nhanh ứng dụng"
     >
-      {/* Support button */}
       <button
         type="button"
         onClick={onSupportClick}
         aria-label={supportAriaLabel}
-        className="w-6 h-6 flex items-center justify-center rounded-full text-text hover:bg-black/5 active:bg-black/10 transition-colors cursor-pointer"
+        className="w-5 h-9 flex items-center justify-center text-text cursor-pointer"
       >
-        <IconHeadsetSupport size={15} />
+        <IconHeadsetSupport size={20} />
       </button>
 
-      {/* Vertical divider */}
-      <span className="w-px h-3.5 bg-border mx-0.5" aria-hidden="true" />
+      <span className="w-px h-4.5 bg-text-subtle/50 mx-2" aria-hidden="true" />
 
-      {/* Home button */}
       <button
         type="button"
         onClick={onHomeClick}
         aria-label={homeAriaLabel}
-        className="w-6 h-6 flex items-center justify-center rounded-full text-text hover:bg-black/5 active:bg-black/10 transition-colors cursor-pointer"
+        className="w-5 h-9 flex items-center justify-center text-text cursor-pointer"
       >
-        <IconHeaderHome size={15} />
+        <IconHeaderHome size={20} />
       </button>
     </div>
   );

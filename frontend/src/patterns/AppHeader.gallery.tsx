@@ -1,94 +1,72 @@
 import { useState } from 'react';
 import { AppHeader } from './AppHeader';
 import { ActionCapsule } from './ActionCapsule';
+import { IconWalletTopup, IconReceiveMoney, IconQrScan, IconUtilityWallet } from '@/ui/icons';
+
+const TOP_ACTIONS = [
+  { label: 'Nạp/Rút', icon: <IconWalletTopup size={24} /> },
+  { label: 'Nhận tiền', icon: <IconReceiveMoney size={24} /> },
+  { label: 'QR Thanh toán', icon: <IconQrScan size={24} /> },
+  { label: 'Ví tiện ích', icon: <IconUtilityWallet size={24} /> },
+];
+
+/** Mô phỏng TopActions của màn home (tile trắng 40pt bo 14, nhãn 14pt medium 1 dòng). */
+function TopActionsDemo() {
+  return (
+    <div className="grid grid-cols-4">
+      {TOP_ACTIONS.map((a) => (
+        <button key={a.label} type="button" className="flex flex-col items-center gap-2.5 cursor-pointer">
+          <span className="w-10 h-10 rounded-tile bg-surface flex items-center justify-center text-brand shadow-xs">
+            {a.icon}
+          </span>
+          <span className="text-body font-medium text-text whitespace-nowrap leading-5">{a.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export function AppHeaderGallery() {
   const [searchValue, setSearchValue] = useState('');
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h3 className="text-subheading font-bold text-text mb-1">AppHeader & ActionCapsule</h3>
-        <p className="text-caption text-text-muted">
-          Các biến thể header của ứng dụng: home (xanh lime + vân sóng), sub (hồng loang + ActionCapsule), plain (trắng khi cuộn), splash (nút riêng).
-        </p>
+    <div className="flex flex-col gap-4 w-full max-w-mobile">
+      <span className="px-3 pt-3 text-caption font-semibold text-text">ActionCapsule (65 x 28pt)</span>
+      <div className="px-3">
+        <ActionCapsule className="bg-header-action/10" />
       </div>
 
-      {/* ActionCapsule standalone */}
-      <div className="p-4 bg-surface rounded-lg border border-border shadow-xs flex flex-col gap-2">
-        <span className="text-caption font-semibold text-text">ActionCapsule (65 × 28 pt):</span>
-        <div className="flex items-center gap-4">
-          <ActionCapsule
-            onSupportClick={() => alert('Support clicked')}
-            onHomeClick={() => alert('Home clicked')}
-          />
-        </div>
+      <span className="px-3 text-caption font-semibold text-text">1. home</span>
+      <div id="gal-header-home">
+        <AppHeader
+          variant="home"
+          statusBar
+          bellBadge={1}
+          searchValue={searchValue}
+          onSearchChange={(e) => setSearchValue(e.target.value)}
+        >
+          <TopActionsDemo />
+        </AppHeader>
       </div>
 
-      {/* 1. Variant Home */}
-      <div className="flex flex-col gap-2">
-        <span className="text-caption font-semibold text-text">1. Variant: home</span>
-        <div className="border border-border rounded-lg overflow-hidden max-w-mobile shadow-card">
-          <AppHeader
-            variant="home"
-            searchPlaceholder="MoMo mới - Trợ thủ Tài chính"
-            searchValue={searchValue}
-            onSearchChange={(e) => setSearchValue(e.target.value)}
-            bellBadge={3}
-            onBellClick={() => alert('Bell clicked')}
-            onChatClick={() => alert('Chat clicked')}
-          >
-            {/* Slot TopActions simulation */}
-            <div className="grid grid-cols-4 gap-2 pt-1 pb-1 text-center">
-              {['Nạp/Rút', 'Nhận tiền', 'Quét QR', 'Ví tiện ích'].map((act, i) => (
-                <div key={i} className="flex flex-col items-center gap-1">
-                  <div className="w-10 h-10 rounded-md bg-surface border border-brand-border/60 shadow-xs flex items-center justify-center text-brand font-bold text-caption">
-                    #{i + 1}
-                  </div>
-                  <span className="text-caption font-semibold text-text">{act}</span>
-                </div>
-              ))}
-            </div>
-          </AppHeader>
-        </div>
+      <span className="px-3 text-caption font-semibold text-text">2. sub (có back)</span>
+      <div id="gal-header-sub">
+        <AppHeader variant="sub" statusBar title="Nạp/Rút" onBack={() => undefined} />
       </div>
 
-      {/* 2. Variant Sub */}
-      <div className="flex flex-col gap-2">
-        <span className="text-caption font-semibold text-text">2. Variant: sub (màn con)</span>
-        <div className="border border-border rounded-lg overflow-hidden max-w-mobile shadow-card">
-          <AppHeader
-            variant="sub"
-            title="Nhận tiền"
-            onBack={() => alert('Back')}
-            onSupport={() => alert('Support')}
-            onHome={() => alert('Home')}
-          />
-        </div>
+      <span className="px-3 text-caption font-semibold text-text">2b. sub (không back, tab gốc)</span>
+      <div id="gal-header-sub-noback">
+        <AppHeader variant="sub" statusBar showBack={false} title="Lịch sử nhận tiền" />
       </div>
 
-      {/* 3. Variant Plain */}
-      <div className="flex flex-col gap-2">
-        <span className="text-caption font-semibold text-text">3. Variant: plain (nền trắng khi cuộn)</span>
-        <div className="border border-border rounded-lg overflow-hidden max-w-mobile shadow-card">
-          <AppHeader
-            variant="plain"
-            title="Lịch sử giao dịch"
-            onBack={() => alert('Back')}
-          />
-        </div>
+      <span className="px-3 text-caption font-semibold text-text">3. plain (nền trắng khi cuộn)</span>
+      <div id="gal-header-plain">
+        <AppHeader variant="plain" statusBar title="Nhận tiền" onBack={() => undefined} />
       </div>
 
-      {/* 4. Variant Splash */}
-      <div className="flex flex-col gap-2">
-        <span className="text-caption font-semibold text-text">4. Variant: splash (màn chờ miniapp)</span>
-        <div className="border border-border rounded-lg overflow-hidden max-w-mobile shadow-card bg-bg-brand-tint">
-          <AppHeader
-            variant="splash"
-            onBack={() => alert('Back')}
-            onHome={() => alert('Home')}
-          />
-        </div>
+      <span className="px-3 text-caption font-semibold text-text">4. splash</span>
+      <div id="gal-header-splash" className="bg-bg-brand-tint">
+        <AppHeader variant="splash" statusBar title="Nhận tiền" onBack={() => undefined} onHome={() => undefined} />
       </div>
     </div>
   );
