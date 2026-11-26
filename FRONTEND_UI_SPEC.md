@@ -41,8 +41,8 @@
     được VẼ LẠI bằng SVG trong `src/ui/icons/` theo screenshot (không crop ảnh chụp). Không dùng tên cửa hàng thật.
     Màn nào có dữ liệu thì có nhãn "Dữ liệu mô phỏng" (đã gắn sẵn trong AppShell).
 10b. Screenshot chứa dữ liệu thật (họ tên, SĐT, mã QR, poster phim, logo MoMo/VietQR/napas/PCI).
-    TUYỆT ĐỐI không chép các thứ này vào code, fixture hay ảnh asset. Tên/SĐT dùng giá trị giả,
-    QR dùng ảnh giả lập, logo đối tác thay bằng placeholder trung tính.
+    TUYỆT ĐỐI không chép tên/SĐT/QR/poster thật vào code, fixture hay asset: tên/SĐT dùng giá trị giả,
+    QR dùng ảnh giả lập, poster dùng ảnh minh hoạ tự tạo. Logo (MoMo, VietQR, napas…) vẽ lại SVG theo luật 10.
 11. Không chứa API key nào trong code frontend.
 12. Xong mỗi task: `pnpm lint && pnpm typecheck && pnpm test` phải xanh.
 ```
