@@ -11,7 +11,7 @@ export interface QuickActionsGridProps {
  * Đặt trực tiếp trên nền trang (không nằm trong card trắng bo góc).
  * - 4 cột chia đều, hàng cao ~83pt (khớp y 640/805/965 trong ảnh 0 @2x)
  * - Icon: ~36pt vector SVG màu đặc trưng
- * - Nhãn: 14pt (text-body), căn giữa, tối đa 2 dòng, text-text (#1C1C1E)
+ * - Nhãn: 14pt regular (text-body font-normal), căn giữa, tối đa 2 dòng, text-text (#1C1C1E)
  */
 export function QuickActionsGrid({ onActionClick, className }: QuickActionsGridProps) {
   return (

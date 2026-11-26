@@ -10,8 +10,8 @@ export interface RecommendedServicesProps {
 
 /**
  * RecommendedServices: Khối "MoMo đề xuất" phẳng trên nền trắng
- * - Tiêu đề: 20pt bold (không chevron, không "Xem tất cả")
- * - 1 hàng cuộn ngang 5 mục icon nét màu ~36pt + nhãn 2 dòng
+ * - Tiêu đề: 18-20pt bold (không chevron, không "Xem tất cả")
+ * - 1 hàng cuộn ngang 5 mục icon nét màu ~36pt + nhãn 14pt regular
  */
 export function RecommendedServices({
   onItemClick,
@@ -22,7 +22,7 @@ export function RecommendedServices({
       aria-label="MoMo đề xuất"
       className={cn('w-full select-none py-1', className)}
     >
-      <h2 className="text-heading font-bold text-text mb-3 px-1">
+      <h2 className="text-subheading font-bold text-text mb-3 px-1">
         MoMo đề xuất
       </h2>
 
@@ -41,7 +41,7 @@ export function RecommendedServices({
                 {item.icon}
               </div>
 
-              <span className="mt-1.5 text-caption font-medium text-text text-center leading-tight whitespace-pre-line line-clamp-2 min-h-7 flex items-center justify-center">
+              <span className="mt-1.5 text-body font-normal text-text text-center leading-snug whitespace-pre-line line-clamp-2 min-h-8 flex items-center justify-center">
                 {item.title}
               </span>
             </div>
