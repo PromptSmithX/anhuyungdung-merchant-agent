@@ -3,17 +3,20 @@
   --color-brand: var(--t-brand);
   --color-brand-fg: var(--t-brand-fg);
   --color-brand-soft: var(--t-brand-soft);
-  --color-brand-strong: var(--t-brand-strong); /* magenta đậm: thẻ "Ngân hàng nhận" */
-  --color-accent: var(--t-accent);             /* cam: badge "Mới", xu, "Mở Túi ngay" */
-  --color-link: var(--t-link);                 /* xanh dương: link/hành động phụ */
+  --color-brand-surface: var(--t-brand-surface); /* nền hồng nhạt khối QR nhận tiền (#FEEBF1) */
+  --color-brand-border: var(--t-brand-border);   /* viền hồng AccountSelectCard/chip active (#E962A5) */
+  --color-brand-strong: var(--t-brand-strong);   /* magenta đậm: thẻ "Ngân hàng nhận" */
+  --color-accent: var(--t-accent);               /* cam: badge "Mới", xu, "Mở Túi ngay" */
+  --color-link: var(--t-link);                   /* xanh dương: link/hành động phụ */
   --color-bg: var(--t-bg);
-  --color-bg-brand-tint: var(--t-bg-brand-tint); /* nền hồng rất nhạt (splash, QR container) */
+  --color-bg-brand-tint: var(--t-bg-brand-tint); /* nền splash mở miniapp (#FDF8FE) */
   --color-surface: var(--t-surface);
   --color-text: var(--t-text);
-  --color-text-muted: var(--t-text-muted);
-  --color-border: var(--t-border);
-  --color-success: var(--t-success);   /* lời, tăng */
-  --color-danger: var(--t-danger);     /* lỗ, giảm, rủi ro */
+  --color-text-muted: var(--t-text-muted);       /* xám chữ phụ: subtitle checklist, mô tả (#6B6B70) */
+  --color-text-subtle: var(--t-text-subtle);     /* xám mờ: tab inactive, placeholder input (#8E8E93) */
+  --color-border: var(--t-border);               /* viền xám ô nhập unfocused, divider (#E5E5EA) */
+  --color-success: var(--t-success);             /* lời, tăng */
+  --color-danger: var(--t-danger);               /* lỗ, giảm, rủi ro */
   --color-warning: var(--t-warning);
   --color-info: var(--t-info);
 
@@ -24,7 +27,7 @@
   --radius-lg: 16px;
   --radius-full: 9999px;
 
-  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Be Vietnam Pro", system-ui, sans-serif;
   --text-caption: 12px;
   --text-body: 14px;
   --text-title: 16px;
@@ -56,4 +59,8 @@
 
 @utility bg-card-gold {
   background: var(--card-gold);
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
 }

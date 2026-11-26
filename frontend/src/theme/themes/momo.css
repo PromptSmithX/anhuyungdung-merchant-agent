@@ -3,15 +3,18 @@
   /* Giá trị đo trực tiếp từ pixel screenshot (@2x iPhone, tham chiếu 828x1792 -> 414x896 pt) */
   --t-brand: #EC2F95;        /* hồng tươi brand: QR button nổi (414,1625), tab active indicator, CTA buttons */
   --t-brand-fg: #FFFFFF;
-  --t-brand-soft: #FFF4FA;   /* nền hồng phấn rất nhạt: chip filter active 'Tất cả' (50,375), viền card */
+  --t-brand-soft: #FFF4FA;   /* nền hồng phấn rất nhạt: chip filter active 'Tất cả' (50,375) */
+  --t-brand-surface: #FEEBF1; /* nền hồng nhạt khối QR nhận tiền nhan_tien_1 (100,1000) */
+  --t-brand-border: #E962A5; /* viền hồng thẻ AccountSelectCard/BankAccountCard/chip active (25,550) */
   --t-brand-strong: #BC2479; /* magenta đậm thẻ 'Ngân hàng nhận' nhan_tien_1 (400,340) */
   --t-accent: #FB5300;       /* cam rực: badge 'Mới' nhan_tien_1 (636,267), badge '0đ' VIP, 'Mở Túi ngay' */
   --t-link: #077CE5;         /* xanh dương: link 'Trung Tâm Tài Chính' (200,550), link '+ Thêm số tiền' */
   --t-bg: #F2F1F7;           /* xám-tím nhạt chuẩn iOS: nền màn hình nap_rut_1 (20,320), home_1 (20,1500) */
-  --t-bg-brand-tint: #FEEBF1; /* nền hồng loang: khối nhận tiền QR nhan_tien_1 (100,1000), sóng loading */
+  --t-bg-brand-tint: #FDF8FE; /* nền splash mở miniapp loading (20,600) */
   --t-surface: #FFFFFF;      /* trắng thẻ card (414,500) */
   --t-text: #1C1C1E;         /* đen chữ chính chuẩn iOS text-primary */
-  --t-text-muted: #8E8E93;   /* xám chữ phụ chuẩn iOS text-secondary */
+  --t-text-muted: #6B6B70;   /* xám chữ phụ: subtitle checklist home/3 (x120-420,y860-890), mô tả */
+  --t-text-subtle: #8E8E93;  /* xám mờ: tab inactive, placeholder input, timestamp, text disclaimer */
   --t-border: #E5E5EA;       /* viền xám ô nhập unfocused nap_rut_2 (100,690), divider */
   --t-success: #34C759;      /* xanh lá chuẩn iOS: lời, tăng trưởng */
   --t-danger: #FF3B30;       /* đỏ chuẩn iOS: badge thông báo home_1 (715,120), lỗ, giảm, rủi ro */

@@ -3,14 +3,17 @@
   --t-brand: #2563EB;
   --t-brand-fg: #FFFFFF;
   --t-brand-soft: #EFF6FF;
+  --t-brand-surface: #F1F5F9;
+  --t-brand-border: #93C5FD;
   --t-brand-strong: #1E40AF;
   --t-accent: #D97706;
   --t-link: #2563EB;
   --t-bg: #F8FAFC;
-  --t-bg-brand-tint: #F1F5F9;
+  --t-bg-brand-tint: #F8FAFC;
   --t-surface: #FFFFFF;
   --t-text: #0F172A;
   --t-text-muted: #64748B;
+  --t-text-subtle: #94A3B8;
   --t-border: #E2E8F0;
   --t-success: #16A34A;
   --t-danger: #DC2626;
