@@ -58,6 +58,7 @@ export * from './IconChecklistBank';
 export * from './IconChecklistLink';
 export * from './IconChecklistTopup';
 export * from './IconChecklistExplore';
+export * from './DollarGlyph';
 
 import { IconSearchSparkle } from './IconSearchSparkle';
 import { IconBell } from './IconBell';

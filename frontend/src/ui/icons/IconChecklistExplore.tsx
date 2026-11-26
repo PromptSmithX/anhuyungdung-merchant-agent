@@ -2,14 +2,16 @@ import type { IconProps } from './types';
 
 export function IconChecklistExplore({ size = 32, className = '', title, ...rest }: IconProps) {
   const ariaProps = title ? { role: 'img' as const } : { 'aria-hidden': true as const };
+  const color = 'var(--icon-brand)';
+
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 32 32"
+      viewBox="0 0 36 36"
       fill="none"
-      stroke="var(--icon-brand)"
-      strokeWidth={2.2}
+      stroke={color}
+      strokeWidth={2.4}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
@@ -17,14 +19,18 @@ export function IconChecklistExplore({ size = 32, className = '', title, ...rest
       {...rest}
     >
       {title && <title>{title}</title>}
-      {/* Top Left: Circle */}
-      <circle cx={10} cy={10} r={4} />
-      {/* Top Right: Square */}
-      <rect x={18} y={6} width={8} height={8} rx={1.5} />
+      {/* 4 large geometric outline shapes (enlarged to 85%) */}
+      {/* Top Left: Rounded square */}
+      <rect x={4.5} y={4.5} width={11.5} height={11.5} rx={3} strokeWidth={2.4} />
+
+      {/* Top Right: Circle */}
+      <circle cx={25.5} cy={10.2} r={5.8} strokeWidth={2.4} />
+
       {/* Bottom Left: Triangle */}
-      <path d="M10 18l4 7H6l4-7z" />
+      <path d="M10.2 20.5l5.8 10.5H4.4L10.2 20.5z" strokeWidth={2.4} />
+
       {/* Bottom Right: Diamond */}
-      <path d="M22 18l4 4-4 4-4-4 4-4z" />
+      <path d="M25.5 20.5l5.5 5.5-5.5 5.5-5.5-5.5 5.5-5.5z" strokeWidth={2.4} />
     </svg>
   );
 }

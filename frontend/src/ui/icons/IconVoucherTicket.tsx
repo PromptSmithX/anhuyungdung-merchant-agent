@@ -1,7 +1,8 @@
 import type { IconProps } from './types';
 
-export function IconVoucherTicket({ size = 36, className = '', title, ...rest }: IconProps) {
+export function IconVoucherTicket({ size = 32, className = '', title, ...rest }: IconProps) {
   const ariaProps = title ? { role: 'img' as const } : { 'aria-hidden': true as const };
+
   return (
     <svg
       width={size}
@@ -14,31 +15,43 @@ export function IconVoucherTicket({ size = 36, className = '', title, ...rest }:
     >
       {title && <title>{title}</title>}
       <defs>
-        <linearGradient id="voucher-box-bg" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-          <stop stopColor="var(--icon-pink-soft)" />
-          <stop offset="1" stopColor="var(--icon-pink-light)" />
+        <linearGradient id="vt-soft-bg" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+          <stop stopColor="var(--icon-brand-soft)" />
+          <stop offset="1" stopColor="var(--icon-pink-soft)" />
         </linearGradient>
-        <linearGradient id="ticket-body-grad" x1="8" y1="12" x2="40" y2="36" gradientUnits="userSpaceOnUse">
-          <stop stopColor="var(--icon-orange-bright)" />
-          <stop offset="1" stopColor="var(--icon-brand)" />
+        <linearGradient id="vt-card-grad" x1="10" y1="12" x2="38" y2="36" gradientUnits="userSpaceOnUse">
+          <stop stopColor="var(--icon-pink-vibrant)" />
+          <stop offset="1" stopColor="var(--icon-brand-strong)" />
         </linearGradient>
       </defs>
-      {/* Rounded container */}
-      <rect width={48} height={48} rx={12} fill="url(#voucher-box-bg)" />
-      {/* Ticket with scalloped notches */}
-      <path
-        d="M9 16a3 3 0 0 1 3-3h24a3 3 0 0 1 3 3v4a3 3 0 0 0 0 6v4a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3v-4a3 3 0 0 0 0-6v-4z"
-        fill="url(#ticket-body-grad)"
+
+      {/* Rounded container with pink border & soft pink background */}
+      <rect
+        x={1}
+        y={1}
+        width={46}
+        height={46}
+        rx={12}
+        fill="url(#vt-soft-bg)"
+        stroke="var(--icon-brand-border)"
+        strokeWidth={1.5}
       />
-      {/* Perforated divider */}
-      <line x1={31} y1={14} x2={31} y2={32} stroke="var(--icon-white)" strokeWidth={1.5} strokeDasharray="2 2" strokeOpacity={0.8} />
-      {/* Star symbol on left */}
+
+      {/* Angled voucher card */}
+      <rect x={10} y={14} width={28} height={20} rx={4} fill="url(#vt-card-grad)" />
+
+      {/* Perforated dashed line */}
+      <line x1={19} y1={14} x2={19} y2={34} stroke="var(--icon-white)" strokeWidth={1.5} strokeDasharray="2 2" strokeOpacity={0.8} />
+
+      {/* Semicircle notches */}
+      <circle cx={19} cy={14} r={2} fill="url(#vt-soft-bg)" />
+      <circle cx={19} cy={34} r={2} fill="url(#vt-soft-bg)" />
+
+      {/* Golden star / spark icon on right side */}
       <path
-        d="M20 18c0 2.5-2 3.5-3.5 3.5 1.5 0 3.5 1 3.5 3.5 0-2.5 2-3.5 3.5-3.5-1.5 0-3.5-1-3.5-3.5z"
-        fill="var(--icon-white)"
+        d="M29 20c0 2-1.5 3-3 3 1.5 0 3 1 3 3 0-2 1.5-3 3-3-1.5 0-3-1-3-3z"
+        fill="var(--icon-yellow-star)"
       />
-      {/* Ticket barcode lines on right */}
-      <rect x={34} y={18} width={2.5} height={10} rx={0.8} fill="var(--icon-white)" fillOpacity={0.7} />
     </svg>
   );
 }

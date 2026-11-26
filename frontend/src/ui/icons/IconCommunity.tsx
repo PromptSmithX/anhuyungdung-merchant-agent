@@ -2,13 +2,15 @@ import type { IconProps } from './types';
 
 export function IconCommunity({ size = 36, className = '', title, ...rest }: IconProps) {
   const ariaProps = title ? { role: 'img' as const } : { 'aria-hidden': true as const };
+  const color = 'var(--icon-community-pink)';
+
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 36 36"
       fill="none"
-      stroke="var(--icon-community-pink)"
+      stroke={color}
       strokeWidth={2.4}
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -17,15 +19,23 @@ export function IconCommunity({ size = 36, className = '', title, ...rest }: Ico
       {...rest}
     >
       {title && <title>{title}</title>}
-      {/* Screen monitor */}
-      <rect x={5} y={6} width={26} height={18} rx={3} />
-      {/* Stand */}
-      <path d="M15 24v5m-4 0h14" />
-      {/* 2 User silhouette heads */}
-      <circle cx={14} cy={13} r={2.5} />
-      <path d="M9.5 19.5a4.5 4.5 0 0 1 9 0" />
-      <circle cx={22.5} cy={14} r={2} />
-      <path d="M19 19.5a3.5 3.5 0 0 1 7 0" />
+      {/* Computer monitor screen (enlarged to 85%) */}
+      <rect
+        x={3.5}
+        y={5}
+        width={29}
+        height={21}
+        rx={3.5}
+        strokeWidth={2.4}
+        fill="var(--icon-community-fill)"
+      />
+
+      {/* Short horizontal bar on top edge */}
+      <line x1={15} y1={5} x2={21} y2={5} strokeWidth={3} />
+
+      {/* Stand base with 2 horizontal/diagonal feet */}
+      <line x1={18} y1={26} x2={18} y2={30} strokeWidth={2.6} />
+      <line x1={11} y1={30} x2={25} y2={30} strokeWidth={2.6} />
     </svg>
   );
 }

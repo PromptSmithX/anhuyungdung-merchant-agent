@@ -2,14 +2,16 @@ import type { IconProps } from './types';
 
 export function IconCopy({ size = 20, className = '', title, ...rest }: IconProps) {
   const ariaProps = title ? { role: 'img' as const } : { 'aria-hidden': true as const };
+  const color = 'var(--icon-brand)';
+
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 24 24"
       fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
+      stroke={color}
+      strokeWidth={2.2}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
@@ -17,10 +19,16 @@ export function IconCopy({ size = 20, className = '', title, ...rest }: IconProp
       {...rest}
     >
       {title && <title>{title}</title>}
-      {/* Front card */}
-      <rect x={8} y={8} width={12} height={12} rx={2.5} />
-      {/* Back card */}
-      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+      {/* Back paper sheet */}
+      <path d="M8 4h8a2 2 0 0 1 2 2v10" strokeWidth={2} />
+
+      {/* Front paper sheet with folded top-right corner */}
+      <path
+        d="M5 8h6l5 5v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z"
+        strokeWidth={2.2}
+      />
+      {/* Folded corner triangle */}
+      <path d="M11 8v5h5" strokeWidth={1.8} />
     </svg>
   );
 }

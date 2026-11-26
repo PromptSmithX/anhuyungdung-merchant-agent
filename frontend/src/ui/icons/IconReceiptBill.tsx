@@ -2,13 +2,15 @@ import type { IconProps } from './types';
 
 export function IconReceiptBill({ size = 36, className = '', title, ...rest }: IconProps) {
   const ariaProps = title ? { role: 'img' as const } : { 'aria-hidden': true as const };
+  const color = 'var(--icon-cyan)';
+
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 36 36"
       fill="none"
-      stroke="var(--icon-cyan)"
+      stroke={color}
       strokeWidth={2.4}
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -17,14 +19,17 @@ export function IconReceiptBill({ size = 36, className = '', title, ...rest }: I
       {...rest}
     >
       {title && <title>{title}</title>}
-      {/* Receipt body with zigzag bottom */}
+      {/* Paper receipt with zigzag bottom edge & pale teal tint fill (enlarged to 85%) */}
       <path
-        d="M8 5h20a1.5 1.5 0 0 1 1.5 1.5v22.5l-3.2-2.2-3.2 2.2-3.2-2.2-3.2 2.2-3.2-2.2-3.2 2.2-1.3-1V6.5A1.5 1.5 0 0 1 8 5z"
+        d="M6 4h24v24.5l-3-2-3 2-3-2-3 2-3-2-3 2-3-2-3 2V4z"
+        strokeWidth={2.4}
+        fill="var(--icon-cyan-tint)"
       />
-      {/* Text lines */}
-      <line x1={13} y1={11} x2={23} y2={11} strokeWidth={2.2} />
-      <line x1={13} y1={16} x2={23} y2={16} strokeWidth={2.2} />
-      <line x1={13} y1={21} x2={19} y2={21} strokeWidth={2.2} />
+
+      {/* 3 horizontal lines */}
+      <line x1={10.5} y1={10} x2={18} y2={10} strokeWidth={2.4} />
+      <line x1={10.5} y1={16} x2={25.5} y2={16} strokeWidth={2.4} />
+      <line x1={10.5} y1={22} x2={25.5} y2={22} strokeWidth={2.4} />
     </svg>
   );
 }

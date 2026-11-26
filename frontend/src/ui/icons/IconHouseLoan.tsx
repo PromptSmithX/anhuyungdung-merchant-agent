@@ -1,14 +1,17 @@
 import type { IconProps } from './types';
+import { DollarGlyph } from './DollarGlyph';
 
 export function IconHouseLoan({ size = 36, className = '', title, ...rest }: IconProps) {
   const ariaProps = title ? { role: 'img' as const } : { 'aria-hidden': true as const };
+  const color = 'var(--icon-orange)';
+
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 36 36"
       fill="none"
-      stroke="var(--icon-orange)"
+      stroke={color}
       strokeWidth={2.4}
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -17,13 +20,13 @@ export function IconHouseLoan({ size = 36, className = '', title, ...rest }: Ico
       {...rest}
     >
       {title && <title>{title}</title>}
-      {/* House roof and walls */}
-      <path d="M18 5L32 16h-3.5v13a1.5 1.5 0 0 1-1.5 1.5H11a1.5 1.5 0 0 1-1.5-1.5V16H6l12-11z" />
-      {/* Central prominent $ symbol */}
-      <path
-        d="M18 16v9m-2.5-7c.6-.9 1.6-1.1 2.5-1 1 .2 1.6.8 1.6 1.7 0 1-.8 1.4-1.8 1.7-1 .3-1.8.7-1.8 1.7 0 .9.7 1.6 2 1.6 1.1 0 2-.4 2-.4"
-        strokeWidth={2.2}
-      />
+      {/* Roof triangle (enlarged to 85%) */}
+      <path d="M18 3.5L33 15H3L18 3.5z" strokeWidth={2.4} fill="var(--icon-orange-tint)" />
+      {/* Walls */}
+      <path d="M6 15v16h24V15" strokeWidth={2.4} />
+
+      {/* Central standard Dollar Sign */}
+      <DollarGlyph cx={18} cy={23} scale={1.15} strokeWidth={2.2} color={color} />
     </svg>
   );
 }

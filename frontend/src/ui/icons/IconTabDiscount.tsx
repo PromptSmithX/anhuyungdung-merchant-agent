@@ -2,7 +2,7 @@ import type { IconProps } from './types';
 
 export function IconTabDiscount({ size = 24, className = '', title, active = false, ...rest }: IconProps) {
   const ariaProps = title ? { role: 'img' as const } : { 'aria-hidden': true as const };
-  const color = active ? 'var(--icon-brand)' : 'currentColor';
+  const strokeColor = active ? 'var(--icon-brand)' : 'var(--icon-tab-inactive)';
 
   return (
     <svg
@@ -10,7 +10,7 @@ export function IconTabDiscount({ size = 24, className = '', title, active = fal
       height={size}
       viewBox="0 0 24 24"
       fill="none"
-      stroke={color}
+      stroke={strokeColor}
       strokeWidth={2}
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -19,18 +19,21 @@ export function IconTabDiscount({ size = 24, className = '', title, active = fal
       {...rest}
     >
       {title && <title>{title}</title>}
-      {/* Gift box */}
-      <rect x={3.5} y={8.5} width={17} height={12.5} rx={2} />
-      {/* Lid */}
-      <rect x={2} y={5} width={20} height={3.5} rx={1} />
-      {/* Center ribbon */}
-      <line x1={12} y1={5} x2={12} y2={21} />
-      {/* Bow loops */}
-      <path d="M8.5 5c-1.5-1.5-3.5-1-3.5.5s1.5 2 3.5 2M15.5 5c1.5-1.5 3.5-1 3.5.5s-1.5 2-3.5 2" strokeWidth={1.5} />
-      {/* % percent symbol */}
-      <circle cx={7.5} cy={13} r={0.8} fill={color} stroke="none" />
-      <line x1={9.5} y1={12.5} x2={6.5} y2={17.5} strokeWidth={1.2} />
-      <circle cx={8.5} cy={17} r={0.8} fill={color} stroke="none" />
+      {/* 2 bow loops on top */}
+      <path
+        d="M8.5 5.5C7 4 5 4.5 5 6s2 2 4 2M15.5 5.5C17 4 19 4.5 19 6s-2 2-4 2"
+        strokeWidth={1.6}
+      />
+      {/* Lid bar */}
+      <rect x={2.5} y={8} width={19} height={3.5} rx={1} strokeWidth={1.8} />
+
+      {/* Box body */}
+      <rect x={4} y={11.5} width={16} height={9.5} rx={1.5} strokeWidth={1.8} />
+
+      {/* Center discount '%' glyph */}
+      <circle cx={9} cy={14.5} r={1} fill={strokeColor} stroke="none" />
+      <line x1={15} y1={13.5} x2={9} y2={19} strokeWidth={1.4} />
+      <circle cx={15} cy={18} r={1} fill={strokeColor} stroke="none" />
     </svg>
   );
 }

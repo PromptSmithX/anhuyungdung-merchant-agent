@@ -1,7 +1,8 @@
 import type { IconProps } from './types';
 
-export function IconHeaderHome({ size = 24, className = '', title, ...rest }: IconProps) {
+export function IconHeaderHome({ size = 22, className = '', title, ...rest }: IconProps) {
   const ariaProps = title ? { role: 'img' as const } : { 'aria-hidden': true as const };
+
   return (
     <svg
       width={size}
@@ -17,9 +18,14 @@ export function IconHeaderHome({ size = 24, className = '', title, ...rest }: Ic
       {...rest}
     >
       {title && <title>{title}</title>}
-      <path d="M3 10.5L12 3l9 7.5" />
-      <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
-      <path d="M9 21v-6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6" />
+      {/* House roof */}
+      <path d="M3 10.5L12 3l9 7.5" strokeWidth={2.2} />
+      {/* Chimney */}
+      <path d="M17 7V4.5h2.5V9" strokeWidth={1.8} />
+      {/* House walls */}
+      <path d="M5 10v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10" strokeWidth={2} />
+      {/* Center door */}
+      <path d="M9.5 21v-6a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6" strokeWidth={1.8} />
     </svg>
   );
 }

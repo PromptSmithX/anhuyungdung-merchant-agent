@@ -1,14 +1,17 @@
 import type { IconProps } from './types';
+import { DollarGlyph } from './DollarGlyph';
 
-export function IconReceiveMoney({ size = 28, className = '', title, ...rest }: IconProps) {
+export function IconReceiveMoney({ size = 32, className = '', title, ...rest }: IconProps) {
   const ariaProps = title ? { role: 'img' as const } : { 'aria-hidden': true as const };
+  const color = 'var(--icon-brand)';
+
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 28 28"
+      viewBox="0 0 36 36"
       fill="none"
-      stroke="var(--icon-brand)"
+      stroke={color}
       strokeWidth={2.4}
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -17,15 +20,18 @@ export function IconReceiveMoney({ size = 28, className = '', title, ...rest }: 
       {...rest}
     >
       {title && <title>{title}</title>}
-      {/* Banknote frame */}
-      <rect x={5} y={5} width={20} height={18} rx={3} />
-      {/* Central $ symbol */}
+      {/* Rounded rectangular frame open on the right side */}
       <path
-        d="M16 9v10m-2.2-7.5c.5-.8 1.4-1 2.2-.9.9.2 1.4.8 1.4 1.5 0 .9-.6 1.3-1.6 1.5-1 .3-1.7.7-1.7 1.5 0 .8.6 1.4 1.8 1.4 1 0 1.8-.4 1.8-.4"
-        strokeWidth={2}
+        d="M23 7H7a4 4 0 0 0-4 4v14a4 4 0 0 0 4 4h16"
+        strokeWidth={2.4}
       />
-      {/* Arrow pointing in from left */}
-      <path d="M2 14h5m-3-3l-3 3 3 3" />
+
+      {/* Central-left standard Dollar Sign */}
+      <DollarGlyph cx={13} cy={18} scale={1.15} strokeWidth={2.2} color={color} />
+
+      {/* Incoming arrow '<' pointing INWARD to the left */}
+      <line x1={33} y1={18} x2={22} y2={18} strokeWidth={2.4} />
+      <path d="M26 14l-4 4 4 4" strokeWidth={2.4} />
     </svg>
   );
 }

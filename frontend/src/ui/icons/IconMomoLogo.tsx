@@ -1,10 +1,7 @@
 import type { IconProps } from './types';
 
-export function IconMomoLogo({ size = 36, className = '', title, variant = 'square', ...rest }: IconProps) {
+export function IconMomoLogo({ size = 32, className = '', title, variant = 'square', ...rest }: IconProps) {
   const ariaProps = title ? { role: 'img' as const } : { 'aria-hidden': true as const };
-
-  const isOutline = variant === 'outline';
-  const textColor = isOutline ? 'var(--icon-brand)' : 'var(--icon-white)';
 
   return (
     <svg
@@ -17,41 +14,69 @@ export function IconMomoLogo({ size = 36, className = '', title, variant = 'squa
       {...rest}
     >
       {title && <title>{title}</title>}
-      {/* Background container according to variant */}
+      {/* Background container per variant */}
       {variant === 'round' ? (
-        <circle cx={24} cy={24} r={23} fill="var(--icon-brand)" />
+        <circle
+          cx={24}
+          cy={24}
+          r={22.5}
+          fill="var(--icon-brand-strong)"
+          stroke="var(--icon-white)"
+          strokeWidth={2.5}
+        />
       ) : variant === 'outline' ? (
-        <rect x={2} y={2} width={44} height={44} rx={12} stroke="var(--icon-brand)" strokeWidth={3.5} fill="none" />
+        <rect
+          x={1.5}
+          y={1.5}
+          width={45}
+          height={45}
+          rx={11}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2.4}
+        />
       ) : (
-        <rect width={48} height={48} rx={13} fill="var(--icon-brand)" />
+        <rect width={48} height={48} rx={12} fill="var(--icon-brand-strong)" />
       )}
 
-      {/* Top 'mo' */}
-      {/* 'm' top: 2 rounded arches */}
+      {/* Top line "mo" */}
+      {/* 'm': 2 equal round arches, 3 straight stems with flat base */}
       <path
-        d="M10 22.5v-7.2c0-.5.4-.9.9-.9h.4c.5 0 .9.4.9.9v.5c.7-1 1.8-1.6 3.1-1.6 1.3 0 2.3.6 2.8 1.7.8-1.1 2-1.7 3.3-1.7 2 0 3.4 1.4 3.4 3.5v4.8c0 .5-.4.9-.9.9h-.5c-.5 0-.9-.4-.9-.9v-4.4c0-1.2-.8-2-1.9-2s-1.9.8-1.9 2v4.4c0 .5-.4.9-.9.9h-.5c-.5 0-.9-.4-.9-.9v-4.4c0-1.2-.8-2-1.9-2s-1.9.8-1.9 2v4.4c0 .5-.4.9-.9.9h-.5c-.5 0-.9-.4-.9-.9z"
-        fill={textColor}
+        d="M7.5 22.5V13.5C7.5 9.5 9.5 7 11.5 7S15.5 9.5 15.5 13.5V22.5M15.5 13.5C15.5 9.5 17.5 7 19.5 7S23.5 9.5 23.5 13.5V22.5"
+        stroke={variant === 'outline' ? 'currentColor' : 'var(--icon-white)'}
+        strokeWidth={4.4}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
       />
-      {/* 'o' top: circle ring */}
-      <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M32.5 14c2.8 0 5 2.2 5 5s-2.2 5-5 5-5-2.2-5-5 2.2-5 5-5zm0 2.2c-1.6 0-2.8 1.2-2.8 2.8s1.2 2.8 2.8 2.8 2.8-1.2 2.8-2.8-1.2-2.8-2.8-2.8z"
-        fill={textColor}
+      {/* 'o': round circular ring */}
+      <circle
+        cx={35.5}
+        cy={14.8}
+        r={5.8}
+        stroke={variant === 'outline' ? 'currentColor' : 'var(--icon-white)'}
+        strokeWidth={4.4}
+        fill="none"
       />
 
-      {/* Bottom 'mo' */}
-      {/* 'm' bottom: 2 rounded arches */}
+      {/* Bottom line "mo" */}
+      {/* 'm': 2 equal round arches, 3 straight stems with flat base */}
       <path
-        d="M10 35v-7.2c0-.5.4-.9.9-.9h.4c.5 0 .9.4.9.9v.5c.7-1 1.8-1.6 3.1-1.6 1.3 0 2.3.6 2.8 1.7.8-1.1 2-1.7 3.3-1.7 2 0 3.4 1.4 3.4 3.5V35c0 .5-.4.9-.9.9h-.5c-.5 0-.9-.4-.9-.9v-4.4c0-1.2-.8-2-1.9-2s-1.9.8-1.9 2V35c0 .5-.4.9-.9.9h-.5c-.5 0-.9-.4-.9-.9v-4.4c0-1.2-.8-2-1.9-2s-1.9.8-1.9 2V35c0 .5-.4.9-.9.9h-.5c-.5 0-.9-.4-.9-.9z"
-        fill={textColor}
+        d="M7.5 41.5V32.5C7.5 28.5 9.5 26 11.5 26S15.5 28.5 15.5 32.5V41.5M15.5 32.5C15.5 28.5 17.5 26 19.5 26S23.5 28.5 23.5 32.5V41.5"
+        stroke={variant === 'outline' ? 'currentColor' : 'var(--icon-white)'}
+        strokeWidth={4.4}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
       />
-      {/* 'o' bottom: circle ring */}
-      <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M32.5 26.5c2.8 0 5 2.2 5 5s-2.2 5-5 5-5-2.2-5-5 2.2-5 5-5zm0 2.2c-1.6 0-2.8 1.2-2.8 2.8s1.2 2.8 2.8 2.8 2.8-1.2 2.8-2.8-1.2-2.8-2.8-2.8z"
-        fill={textColor}
+      {/* 'o': round circular ring */}
+      <circle
+        cx={35.5}
+        cy={33.8}
+        r={5.8}
+        stroke={variant === 'outline' ? 'currentColor' : 'var(--icon-white)'}
+        strokeWidth={4.4}
+        fill="none"
       />
     </svg>
   );

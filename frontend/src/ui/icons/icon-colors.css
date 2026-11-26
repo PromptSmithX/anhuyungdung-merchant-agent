@@ -49,6 +49,10 @@
   --icon-blue-light: #E1F0FF;
   --icon-blue-soft: #BBDEFB;
   --icon-blue-fill: rgba(39, 136, 253, 0.08);
+  --icon-blue-tint: rgba(0, 132, 255, 0.06);
+  --icon-cyan-tint: rgba(0, 200, 194, 0.12);
+  --icon-orange-tint: rgba(255, 122, 0, 0.08);
+  --icon-pink-tint: rgba(236, 47, 149, 0.08);
 
   /* Greens */
   --icon-green: #00875A;
