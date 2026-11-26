@@ -1,6 +1,7 @@
 import React from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { cn } from '@/lib/utils';
+import { useFrameContainer } from './frameContext';
 
 export interface BottomSheetProps {
   open?: boolean;
@@ -34,18 +35,19 @@ export function BottomSheet({
   className,
   contentClassName,
 }: BottomSheetProps) {
+  const container = useFrameContainer();
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       {trigger && <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>}
 
-      <Dialog.Portal>
+      <Dialog.Portal container={container}>
         {/* Backdrop overlay */}
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs transition-opacity duration-200 animate-in fade-in" />
+        <Dialog.Overlay className="absolute inset-0 z-50 bg-black/45 backdrop-blur-xs transition-opacity duration-200 animate-in fade-in" />
 
         {/* Sliding sheet content */}
         <Dialog.Content
           className={cn(
-            'fixed bottom-0 left-0 right-0 z-50 w-full max-w-mobile mx-auto',
+            'absolute bottom-0 left-0 right-0 z-50 w-full',
             'bg-surface rounded-t-lg border-t border-border shadow-sheet pb-safe outline-none',
             'flex flex-col max-h-sheet transition-transform duration-200 animate-in slide-in-from-bottom',
             className

@@ -227,7 +227,7 @@ export function TabBar({
     <nav
       aria-label="Thanh điều hướng"
       className={cn(
-        'sticky bottom-0 left-0 right-0 z-40 w-full bg-surface border-t border-border pb-safe select-none overflow-visible',
+        'relative w-full bg-surface border-t border-border pb-safe select-none overflow-visible',
         className
       )}
     >

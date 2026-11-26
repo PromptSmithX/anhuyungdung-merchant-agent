@@ -28,7 +28,10 @@ export function InsightsScreen({
   };
 
   return (
-    <MobileFrame contentClassName="p-0 flex flex-col bg-bg">
+    <MobileFrame
+      contentClassName="p-0 overflow-hidden flex flex-col bg-bg"
+      bottomBar={<MiniappTabBar activePath="/insights" />}
+    >
       {/* 1. Header chuẩn MoMo (sub variant) */}
       <AppHeader
         variant="sub"
@@ -60,8 +63,6 @@ export function InsightsScreen({
         <AnomalyAlertContainer storeId={storeId} />
       </div>
 
-      {/* 4. Miniapp TabBar 3 mục ở chân màn hình */}
-      <MiniappTabBar activePath="/insights" />
     </MobileFrame>
   );
 }

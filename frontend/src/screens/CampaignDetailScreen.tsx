@@ -27,7 +27,38 @@ export function CampaignDetailScreen({
   };
 
   return (
-    <MobileFrame contentClassName="p-0 flex flex-col bg-bg">
+    <MobileFrame
+      contentClassName="p-0 overflow-hidden flex flex-col bg-bg"
+      bottomBar={
+        <StickyBottomAction>
+          <div className="flex flex-col gap-2 w-full">
+            <Button
+              variant="primary"
+              shape="pill"
+              size="lg"
+              onClick={handleCreateSimilar}
+              className="w-full font-bold shadow-card h-12 text-body"
+            >
+              Tạo chiến dịch tương tự
+            </Button>
+            <Button
+              variant="outline-brand"
+              shape="pill"
+              onClick={() =>
+                navigate(
+                  `/chat?q=${encodeURIComponent(
+                    `Phân tích chi tiết kết quả chiến dịch cũ ${id} để rút kinh nghiệm`
+                  )}`
+                )
+              }
+              className="w-full font-semibold"
+            >
+              Hỏi trợ lý về kết quả
+            </Button>
+          </div>
+        </StickyBottomAction>
+      }
+    >
       {/* 1. Header chuẩn MoMo (sub variant) */}
       <AppHeader
         variant="sub"
@@ -58,34 +89,6 @@ export function CampaignDetailScreen({
         <CampaignResult storeId={storeId} campaignId={id} />
       </div>
 
-      {/* 5. Sticky Bottom Action với 2 CTA */}
-      <StickyBottomAction>
-        <div className="flex flex-col gap-2 w-full">
-          <Button
-            variant="primary"
-            shape="pill"
-            size="lg"
-            onClick={handleCreateSimilar}
-            className="w-full font-bold shadow-card h-12 text-body"
-          >
-            Tạo chiến dịch tương tự
-          </Button>
-          <Button
-            variant="outline-brand"
-            shape="pill"
-            onClick={() =>
-              navigate(
-                `/chat?q=${encodeURIComponent(
-                  `Phân tích chi tiết kết quả chiến dịch cũ ${id} để rút kinh nghiệm`
-                )}`
-              )
-            }
-            className="w-full font-semibold"
-          >
-            Hỏi trợ lý về kết quả
-          </Button>
-        </div>
-      </StickyBottomAction>
     </MobileFrame>
   );
 }

@@ -11,7 +11,7 @@ export const ToastViewport = React.forwardRef<
   <ToastPrimitive.Viewport
     ref={ref}
     className={cn(
-      'fixed top-4 left-1/2 -translate-x-1/2 z-50 flex max-h-screen w-full max-w-sm flex-col p-4 outline-none gap-2',
+      'absolute top-0 left-0 right-0 z-50 flex w-full flex-col items-center px-4 outline-none gap-2 pointer-events-none',
       className
     )}
     {...props}
@@ -21,7 +21,7 @@ ToastViewport.displayName = ToastPrimitive.Viewport.displayName;
 
 export interface ToastProps
   extends React.ComponentPropsWithoutRef<typeof ToastPrimitive.Root> {
-  variant?: 'default' | 'success' | 'danger' | 'brand';
+  variant?: 'default' | 'success' | 'danger' | 'brand' | 'dark';
   icon?: React.ReactNode;
 }
 
@@ -31,6 +31,7 @@ export const Toast = React.forwardRef<
 >(({ className, variant = 'default', icon, children, ...props }, ref) => {
   const variants = {
     default: 'bg-surface text-text border border-border shadow-card',
+    dark: 'bg-text/90 text-surface backdrop-blur-xs border border-transparent shadow-card rounded-full py-2 px-4 w-auto max-w-full',
     brand: 'bg-brand text-brand-fg shadow-card border border-brand-strong/30',
     success: 'bg-surface text-text border border-success/40 shadow-card',
     danger: 'bg-surface text-text border border-danger/40 shadow-card',
@@ -38,6 +39,7 @@ export const Toast = React.forwardRef<
 
   const defaultIcons = {
     default: <Info className="w-5 h-5 text-text-muted" />,
+    dark: null,
     brand: <Info className="w-5 h-5 text-white" />,
     success: <CheckCircle className="w-5 h-5 text-success" />,
     danger: <AlertCircle className="w-5 h-5 text-danger" />,

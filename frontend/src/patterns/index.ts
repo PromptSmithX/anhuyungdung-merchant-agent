@@ -11,3 +11,5 @@ export * from './MiniAppSplash';
 export * from './SimulatedDataBadge';
 export * from './StoreSwitcher';
 export * from './AppShell';
+export * from './frameContext';
+export * from './useFrameToast';
