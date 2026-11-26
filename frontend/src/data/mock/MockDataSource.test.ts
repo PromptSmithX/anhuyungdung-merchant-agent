@@ -20,6 +20,7 @@ describe('MockDataSource', () => {
   it('getTool trả về đúng tool và có isSimulated = true', async () => {
     const brief = await ds.getTool('tiem-banh-an-nhien', 'morning_brief');
     expect(brief.isSimulated).toBe(true);
+    expect(brief.date).toBe('2026-11-24');
     expect(brief.summary.length).toBeGreaterThanOrEqual(3);
 
     const kpis = await ds.getTool('tiem-banh-an-nhien', 'get_kpis');

@@ -38,6 +38,38 @@ describe('Fixtures validation against Zod schemas', () => {
 
       expect((parsed as { isSimulated: boolean }).isSimulated).toBe(true);
     });
+
+    it('morning_brief.date lưu chuẩn ISO YYYY-MM-DD (luật 7)', () => {
+      const filePath = path.join(FIXTURES_DIR, storeId, 'morning_brief.json');
+      const raw = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+      const parsed = toolSchemas.morning_brief.output.parse(raw);
+
+      expect(parsed.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(parsed.date).toBe('2026-11-24');
+    });
+  });
+
+  describe('Kiểm tra schema MorningBrief chặn chuỗi ngày không phải ISO', () => {
+    it('từ chối chuỗi đã format sẵn như "T2, 24/11"', () => {
+      const invalidData = {
+        date: 'T2, 24/11',
+        summary: ['1', '2', '3'],
+        insights: [],
+        isSimulated: true,
+      };
+      expect(() => toolSchemas.morning_brief.output.parse(invalidData)).toThrow();
+    });
+
+    it('chấp nhận chuỗi ISO YYYY-MM-DD', () => {
+      const validData = {
+        date: '2026-11-24',
+        summary: ['1', '2', '3'],
+        insights: [],
+        isSimulated: true,
+      };
+      const parsed = toolSchemas.morning_brief.output.parse(validData);
+      expect(parsed.date).toBe('2026-11-24');
+    });
   });
 
   describe('Tính nhất quán số liệu nghiệp vụ', () => {
