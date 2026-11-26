@@ -10,7 +10,7 @@ import { TextField } from '@/ui/TextField';
 import { AmountChips } from '@/ui/AmountChips';
 import { NumericKeypad } from '@/ui/NumericKeypad';
 import { Button } from '@/ui/Button';
-import { Toast, ToastProvider, ToastViewport, ToastTitle } from '@/ui/Toast';
+import { useFrameToast } from '@/patterns';
 import { formatCurrency } from '@/lib/format';
 import {
   AccountSelectCard,
@@ -59,7 +59,7 @@ export function NapRutScreen() {
   const [digits, setDigits] = useState('');
   const [keypadOpen, setKeypadOpen] = useState(false);
   const [sheet, setSheet] = useState<SheetState>('closed');
-  const [toast, setToast] = useState<string | null>(null);
+  const frameToast = useFrameToast();
 
   const amount = Number(digits) || 0;
   const copy = COPY[mode];
@@ -89,7 +89,7 @@ export function NapRutScreen() {
       setSheet('success');
     } else {
       setSheet('closed');
-      setToast('Số dư không đủ');
+      frameToast.show('Số dư không đủ');
     }
   };
 
@@ -98,7 +98,7 @@ export function NapRutScreen() {
     setSheet('closed');
   };
 
-  const showToast = (msg: string) => setToast(msg);
+  const showToast = (msg: string) => frameToast.show(msg);
 
   const submitButton = (
     <Button
@@ -113,11 +113,11 @@ export function NapRutScreen() {
   );
 
   return (
-    <ToastProvider swipeDirection="up">
-      <MobileFrame
+    <MobileFrame
         className="bg-bg"
         contentClassName="p-0 flex flex-col"
         style={TOP_GRADIENT}
+        overlay={frameToast.host}
       >
         <div className="relative flex-1 min-h-0 flex flex-col">
           <AppHeader
@@ -270,14 +270,6 @@ export function NapRutScreen() {
           </ConfirmSheet>
         </div>
       </MobileFrame>
-
-      {toast && (
-        <Toast open onOpenChange={(o) => !o && setToast(null)} variant="brand" duration={2500}>
-          <ToastTitle>{toast}</ToastTitle>
-        </Toast>
-      )}
-      <ToastViewport />
-    </ToastProvider>
   );
 }
 
