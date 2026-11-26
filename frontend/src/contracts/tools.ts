@@ -2,8 +2,12 @@ import { z } from 'zod';
 import { CampaignStatusSchema } from './campaign';
 
 // 1. morning_brief
+export const IsoDateSchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be in ISO format YYYY-MM-DD');
+
 export const MorningBriefArgsSchema = z.object({
-  date: z.string().optional(),
+  date: IsoDateSchema.optional(),
 }).optional();
 
 export const BriefInsightSchema = z.object({
@@ -17,7 +21,7 @@ export const BriefInsightSchema = z.object({
 });
 
 export const MorningBriefOutputSchema = z.object({
-  date: z.string(),
+  date: IsoDateSchema,
   summary: z.array(z.string()), // 3 dòng tóm tắt
   insights: z.array(BriefInsightSchema),
   recommendations: z.array(z.string()).optional(),
