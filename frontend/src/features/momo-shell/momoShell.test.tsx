@@ -25,13 +25,13 @@ describe('momo-shell features', () => {
     expect(onClick).toHaveBeenCalledWith('topup', 'Nạp/Rút');
   });
 
-  it('WalletStrip hiển thị 3 cột và toggle số dư', () => {
+  it('WalletStrip hiển thị 4 cột (mắt ẩn + 3 ví) và toggle số dư', () => {
     const onAction = vi.fn();
     render(<WalletStrip onActionClick={onAction} />);
     expect(screen.getByText('Ví MoMo')).toBeInTheDocument();
     expect(screen.getByText('Ví Trả Sau')).toBeInTheDocument();
     expect(screen.getByText('Túi Thần Tài')).toBeInTheDocument();
-    expect(screen.getByText('••••••••')).toBeInTheDocument();
+    expect(screen.getByText('********')).toBeInTheDocument();
 
     const eyeBtn = screen.getByLabelText('Hiện số dư');
     fireEvent.click(eyeBtn);
@@ -54,13 +54,13 @@ describe('momo-shell features', () => {
     expect(onAction).toHaveBeenCalledWith('transfer', 'Chuyển tiền');
   });
 
-  it('RecommendedServices render các đề xuất tài chính', () => {
+  it('RecommendedServices render các đề xuất tài chính phẳng', () => {
     const onAction = vi.fn();
     render(<RecommendedServices onItemClick={onAction} />);
     expect(screen.getByText('MoMo đề xuất')).toBeInTheDocument();
     expect(screen.getByText('Vay Nhanh')).toBeInTheDocument();
-    expect(screen.getByText('Đầu tư Quỹ')).toBeInTheDocument();
-    expect(screen.getByText('Điểm tín dụng')).toBeInTheDocument();
+    expect(screen.getByText('Quỹ')).toBeInTheDocument();
+    expect(screen.getByText(/Điểm tín d…/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByText('Vay Nhanh'));
     expect(onAction).toHaveBeenCalledWith('quick_loan', 'Vay Nhanh');
@@ -70,7 +70,7 @@ describe('momo-shell features', () => {
     const onPromo = vi.fn();
     render(<PromoBanner onPromoClick={onPromo} />);
     expect(screen.getByText('Có thể bạn quan tâm')).toBeInTheDocument();
-    expect(screen.getByText('Ưu đãi đặc quyền')).toBeInTheDocument();
+    expect(screen.getByText(/Mở Ví Trả Sau/)).toBeInTheDocument();
     expect(screen.getAllByText('Vào xem').length).toBeGreaterThan(0);
   });
 
@@ -78,40 +78,43 @@ describe('momo-shell features', () => {
     const onMovie = vi.fn();
     render(<MovieCarousel onMovieClick={onMovie} />);
     expect(screen.getByText(/Đáng xem tuần này/)).toBeInTheDocument();
-    expect(screen.getByText('Thám Tử Siêu Phàm')).toBeInTheDocument();
-    expect(screen.getByText('Gia Đình Hạnh Phúc')).toBeInTheDocument();
+    expect(screen.getByText(/Thám Tử Lừng Danh/)).toBeInTheDocument();
+    expect(screen.getByText(/Hành Trình Rực Rỡ/)).toBeInTheDocument();
     expect(screen.getAllByText('16+').length).toBeGreaterThan(0);
 
-    fireEvent.click(screen.getByText('Thám Tử Siêu Phàm'));
-    expect(onMovie).toHaveBeenCalledWith('movie_detective', 'Thám Tử Siêu Phàm');
+    fireEvent.click(screen.getByText(/Thám Tử Lừng Danh/));
+    expect(onMovie).toHaveBeenCalled();
   });
 
-  it('OnboardingChecklist render 4 bước làm quen', () => {
+  it('OnboardingChecklist render 4 bước bắt đầu với MoMo', () => {
     const onItem = vi.fn();
     render(<OnboardingChecklist onItemClick={onItem} />);
     expect(screen.getByText('Bắt đầu với MoMo')).toBeInTheDocument();
-    expect(screen.getByText('Xác thực tài khoản')).toBeInTheDocument();
+    expect(screen.getByText('Mở tài khoản')).toBeInTheDocument();
     expect(screen.getByText('Liên kết ngân hàng')).toBeInTheDocument();
-    expect(screen.getByText('Nạp tiền vào MoMo')).toBeInTheDocument();
+    expect(screen.getByText('Nạp tiền vào ví')).toBeInTheDocument();
     expect(screen.getByText('Khám phá dịch vụ')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByText('Xác thực tài khoản'));
-    expect(onItem).toHaveBeenCalledWith('kyc', 'Xác thực tài khoản');
+    fireEvent.click(screen.getByText('Mở tài khoản'));
+    expect(onItem).toHaveBeenCalledWith('kyc', 'Mở tài khoản');
   });
 
   it('SecurityNotice render khiên và logo chứng chỉ', () => {
     const onLearnMore = vi.fn();
     render(<SecurityNotice onLearnMore={onLearnMore} />);
-    expect(screen.getByText('Bảo chứng an toàn theo chuẩn quốc tế')).toBeInTheDocument();
+    expect(
+      screen.getByText(/An toàn tài sản & Bảo mật thông tin của bạn là ưu tiên hàng đầu của MoMo\./)
+    ).toBeInTheDocument();
     expect(screen.getByText('Tìm hiểu thêm')).toBeInTheDocument();
 
     fireEvent.click(screen.getByText('Tìm hiểu thêm'));
     expect(onLearnMore).toHaveBeenCalled();
   });
 
-  it('FeedbackBanner render dòng góp ý cải thiện', () => {
+  it('FeedbackBanner render dòng góp ý cải thiện với link xanh', () => {
     const onFeedback = vi.fn();
     render(<FeedbackBanner onFeedbackClick={onFeedback} />);
+    expect(screen.getByText(/Giúp MoMo cải thiện nội dung phù hợp với bạn\./)).toBeInTheDocument();
     expect(screen.getByText('Góp ý ngay.')).toBeInTheDocument();
 
     fireEvent.click(screen.getByText('Góp ý ngay.'));

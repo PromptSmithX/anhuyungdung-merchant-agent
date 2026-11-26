@@ -15,12 +15,14 @@ export interface WalletStripProps {
 }
 
 /**
- * WalletStrip: Thẻ tóm tắt ví tài chính trên trang chủ
- * 3 cột:
- * - Ví MoMo: •••••••• + icon mắt ẩn/hiện số dư
- * - Ví Trả Sau: "Dự phòng 3Tr" (màu hồng brand)
- * - Túi Thần Tài: "Mở Túi ngay" (màu cam accent)
- * Hàng phụ đáy: "Trung Tâm Tài Chính của bạn ›" (nền xanh rất nhạt, icon khiên)
+ * WalletStrip: Thẻ tóm tắt ví tài chính trên trang chủ theo ảnh screenshot MoMo gốc (home_1)
+ * Bố cục:
+ * - Cột 1 (trái): Icon mắt gạch to (toggle ẩn/hiện số dư)
+ * - Cột 2: "Ví MoMo" + logo MoMo nhỏ ĐỨNG SAU chữ, dòng dưới "********" (hoặc số tiền)
+ * - Cột 3: "Ví Trả Sau" + icon nhỏ đứng sau chữ, dòng dưới "Dự phòng 3Tr" (màu hồng)
+ * - Cột 4: "Túi Thần Tài" + icon nhỏ đứng sau chữ, dòng dưới "Mở Túi ngay" (màu cam)
+ * - Vạch dọc mảnh giữa các cột
+ * - Hàng dưới: "Trung Tâm Tài Chính của bạn ›" nền xanh rất nhạt bo góc, icon bàn tay-đồng xu xanh
  */
 export function WalletStrip({ onActionClick, className }: WalletStripProps) {
   const [showBalance, setShowBalance] = useState(false);
@@ -33,52 +35,51 @@ export function WalletStrip({ onActionClick, className }: WalletStripProps) {
         className
       )}
     >
-      {/* 3 cột ví */}
-      <div className="grid grid-cols-3 divide-x divide-border/60 pb-2.5">
-        {/* Cột 1: Ví MoMo */}
+      {/* 4 cột: Mắt ẩn + 3 ví tài chính */}
+      <div className="flex items-center divide-x divide-border/60 pb-2.5">
+        {/* Cột 1: Icon mắt gạch to */}
+        <button
+          type="button"
+          aria-label={showBalance ? 'Ẩn số dư' : 'Hiện số dư'}
+          onClick={() => setShowBalance(!showBalance)}
+          className="pr-2.5 pl-0.5 text-text-subtle hover:text-text cursor-pointer flex items-center justify-center shrink-0 transition-colors"
+        >
+          {showBalance ? <IconEye size={22} /> : <IconEyeOff size={22} />}
+        </button>
+
+        {/* Cột 2: Ví MoMo */}
         <div
           role="button"
           tabIndex={0}
           onClick={() => onActionClick?.('momo_wallet')}
           onKeyDown={(e) => e.key === 'Enter' && onActionClick?.('momo_wallet')}
-          className="flex flex-col px-2 text-left cursor-pointer group outline-none"
+          className="flex-1 px-2.5 text-left cursor-pointer group outline-none min-w-0"
         >
-          <div className="flex items-center gap-1 text-text-muted">
-            <span className="w-4 h-4 shrink-0 flex items-center justify-center">
-              <IconMomoLogo size={14} className="text-brand" />
+          <div className="flex items-center gap-1">
+            <span className="text-caption text-text-muted truncate">Ví MoMo</span>
+            <span className="w-3.5 h-3.5 shrink-0 flex items-center justify-center">
+              <IconMomoLogo size={12} className="text-brand" />
             </span>
-            <span className="text-caption text-text-muted font-normal truncate">Ví MoMo</span>
-            <button
-              type="button"
-              aria-label={showBalance ? 'Ẩn số dư' : 'Hiện số dư'}
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowBalance(!showBalance);
-              }}
-              className="p-0.5 text-text-subtle hover:text-text cursor-pointer transition-colors shrink-0"
-            >
-              {showBalance ? <IconEye size={13} /> : <IconEyeOff size={13} />}
-            </button>
           </div>
 
           <div className="mt-1 text-body font-bold text-text tabular leading-tight truncate">
-            {showBalance ? '1.250.000đ' : '••••••••'}
+            {showBalance ? '1.250.000đ' : '********'}
           </div>
         </div>
 
-        {/* Cột 2: Ví Trả Sau */}
+        {/* Cột 3: Ví Trả Sau */}
         <div
           role="button"
           tabIndex={0}
           onClick={() => onActionClick?.('paylater')}
           onKeyDown={(e) => e.key === 'Enter' && onActionClick?.('paylater')}
-          className="flex flex-col px-2.5 text-left cursor-pointer group outline-none"
+          className="flex-1 px-2.5 text-left cursor-pointer group outline-none min-w-0"
         >
-          <div className="flex items-center gap-1 text-text-muted">
-            <span className="w-4 h-4 shrink-0 flex items-center justify-center">
-              <IconPaylater size={14} className="text-brand" />
+          <div className="flex items-center gap-1">
+            <span className="text-caption text-text-muted truncate">Ví Trả Sau</span>
+            <span className="w-3.5 h-3.5 shrink-0 flex items-center justify-center">
+              <IconPaylater size={12} className="text-brand" />
             </span>
-            <span className="text-caption text-text-muted font-normal truncate">Ví Trả Sau</span>
           </div>
 
           <div className="mt-1 text-body font-bold text-brand leading-tight truncate">
@@ -86,19 +87,19 @@ export function WalletStrip({ onActionClick, className }: WalletStripProps) {
           </div>
         </div>
 
-        {/* Cột 3: Túi Thần Tài */}
+        {/* Cột 4: Túi Thần Tài */}
         <div
           role="button"
           tabIndex={0}
           onClick={() => onActionClick?.('gold_pouch')}
           onKeyDown={(e) => e.key === 'Enter' && onActionClick?.('gold_pouch')}
-          className="flex flex-col px-2.5 text-left cursor-pointer group outline-none"
+          className="flex-1 px-2.5 text-left cursor-pointer group outline-none min-w-0"
         >
-          <div className="flex items-center gap-1 text-text-muted">
-            <span className="w-4 h-4 shrink-0 flex items-center justify-center">
-              <IconGoldPouch size={14} className="text-accent" />
+          <div className="flex items-center gap-1">
+            <span className="text-caption text-text-muted truncate">Túi Thần Tài</span>
+            <span className="w-3.5 h-3.5 shrink-0 flex items-center justify-center">
+              <IconGoldPouch size={12} className="text-accent" />
             </span>
-            <span className="text-caption text-text-muted font-normal truncate">Túi Thần Tài</span>
           </div>
 
           <div className="mt-1 text-body font-bold text-accent leading-tight truncate">
@@ -113,7 +114,7 @@ export function WalletStrip({ onActionClick, className }: WalletStripProps) {
         tabIndex={0}
         onClick={() => onActionClick?.('finance_center')}
         onKeyDown={(e) => e.key === 'Enter' && onActionClick?.('finance_center')}
-        className="w-full bg-link/10 rounded-md px-3 py-2 flex items-center justify-between cursor-pointer hover:bg-link/15 transition-colors outline-none"
+        className="w-full bg-link/10 rounded-md px-3 py-1.5 flex items-center justify-between cursor-pointer hover:bg-link/15 transition-colors outline-none"
       >
         <div className="flex items-center gap-2 min-w-0">
           <IconFinancialShield size={16} className="text-link shrink-0" />

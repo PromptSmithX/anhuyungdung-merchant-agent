@@ -17,7 +17,6 @@ import {
   IconSuitcase,
   IconGridMore,
   IconShieldSecurity,
-  IconCoinMomo,
   IconChecklistBank,
   IconChecklistLink,
   IconChecklistTopup,
@@ -125,9 +124,6 @@ export const DEFAULT_QUICK_ACTIONS: QuickActionItem[] = [
 export interface RecommendedItem {
   id: string;
   title: string;
-  subtitle: string;
-  badge?: string;
-  badgeColor?: 'accent' | 'brand' | 'success';
   icon: React.ReactNode;
 }
 
@@ -135,78 +131,62 @@ export const DEFAULT_RECOMMENDED: RecommendedItem[] = [
   {
     id: 'quick_loan',
     title: 'Vay Nhanh',
-    subtitle: 'Duyệt sau 1 phút',
-    badge: 'Duyệt 1p',
-    badgeColor: 'accent',
-    icon: React.createElement(IconHouseLoan, { size: 32 }),
+    icon: React.createElement(IconHouseLoan, { size: 36 }),
   },
   {
     id: 'mutual_fund',
-    title: 'Đầu tư Quỹ',
-    subtitle: 'Chỉ từ 10.000đ',
-    badge: 'Sinh lời',
-    badgeColor: 'success',
-    icon: React.createElement(IconGoldPouch, { size: 32 }),
+    title: 'Quỹ',
+    icon: React.createElement(IconGoldPouch, { size: 36 }),
   },
   {
     id: 'credit_score',
-    title: 'Điểm tín dụng',
-    subtitle: 'Kiểm tra miễn phí',
-    badge: 'Miễn phí',
-    badgeColor: 'brand',
-    icon: React.createElement(IconShieldSecurity, { size: 32 }),
+    title: 'Kiểm tra\nĐiểm tín d…',
+    icon: React.createElement(IconShieldSecurity, { size: 36 }),
   },
   {
     id: 'fast_finance',
-    title: 'Tài chính 24/7',
-    subtitle: 'Dịch vụ tiền mặt',
-    badge: 'Mới',
-    badgeColor: 'accent',
-    icon: React.createElement(IconUtilityWallet, { size: 32 }),
+    title: 'Tài chính\nsiêu tốc',
+    icon: React.createElement(IconUtilityWallet, { size: 36 }),
   },
   {
     id: 'vietlott',
-    title: 'Vé Vietlott',
-    subtitle: 'Giải thưởng tiền tỷ',
-    badge: 'Cơ hội',
-    badgeColor: 'brand',
-    icon: React.createElement(IconCoinMomo, { size: 32 }),
+    title: 'Vietlott\nSMS',
+    icon: React.createElement(IconReceiptBill, { size: 36 }),
   },
 ];
 
 export interface PromoItem {
   id: string;
-  tag: string;
+  bannerTitle: string;
+  bannerSubtitle: string;
   title: string;
-  description: string;
+  subtitle: string;
   ctaText?: string;
-  tone?: 'pink' | 'gold';
 }
 
 export const DEFAULT_PROMOS: PromoItem[] = [
   {
     id: 'paylater_promo',
-    tag: 'Ưu đãi đặc quyền',
-    title: 'Mở Ví Trả Sau\nNhận voucher 100K',
-    description: 'Chi tiêu trước, trả sau 0% lãi',
+    bannerTitle: 'ƯU ĐÃI ĐẶC QUYỀN\nVÍ TRẢ SAU',
+    bannerSubtitle: 'Mua trước trả sau 0% lãi',
+    title: 'Mở Ví Trả Sau nhận voucher 100K',
+    subtitle: 'Áp dụng cho mọi dịch vụ MoMo',
     ctaText: 'Vào xem',
-    tone: 'pink',
   },
   {
     id: 'gold_pouch_promo',
-    tag: 'Tích lũy tài chính',
-    title: 'Túi Thần Tài\nSinh lời 4%/năm',
-    description: 'Rút tiền miễn phí mọi lúc',
+    bannerTitle: 'TÍCH LŨY MỖI NGÀY\nTÚI THẦN TÀI',
+    bannerSubtitle: 'Sinh lời hấp dẫn đến 4%/năm',
+    title: 'Túi Thần Tài sinh lời mỗi ngày',
+    subtitle: 'Nạp rút linh hoạt tức thì',
     ctaText: 'Vào xem',
-    tone: 'gold',
   },
 ];
 
 export interface MovieItem {
   id: string;
   title: string;
-  genre: string;
-  rating: number;
+  ratingText: string;
   ageBadge: string;
   gradient: string;
   posterGraphic: React.ReactNode;
@@ -223,29 +203,29 @@ export interface ChecklistItem {
 export const DEFAULT_CHECKLIST_ITEMS: ChecklistItem[] = [
   {
     id: 'kyc',
-    title: 'Xác thực tài khoản',
-    subtitle: 'Tăng hạn mức giao dịch lên 100.000.000đ',
+    title: 'Mở tài khoản',
+    subtitle: 'Bảo mật, chỉ trong 3 phút',
     actionText: 'Xem ngay',
     icon: React.createElement(IconChecklistBank, { size: 28 }),
   },
   {
     id: 'link_bank',
     title: 'Liên kết ngân hàng',
-    subtitle: 'Nạp và rút tiền miễn phí mọi lúc mọi nơi',
+    subtitle: 'Liên kết để bắt đầu sử dụng',
     actionText: 'Xem ngay',
     icon: React.createElement(IconChecklistLink, { size: 28 }),
   },
   {
     id: 'topup',
-    title: 'Nạp tiền vào MoMo',
-    subtitle: 'Trải nghiệm tiện ích thanh toán đỉnh cao',
+    title: 'Nạp tiền vào ví',
+    subtitle: 'Để nhận thêm quà từ MoMo',
     actionText: 'Xem ngay',
     icon: React.createElement(IconChecklistTopup, { size: 28 }),
   },
   {
     id: 'explore',
     title: 'Khám phá dịch vụ',
-    subtitle: 'Hàng ngàn ưu đãi hấp dẫn đang chờ bạn',
+    subtitle: 'Mọi nhu cầu cuộc sống',
     actionText: 'Xem ngay',
     icon: React.createElement(IconChecklistExplore, { size: 28 }),
   },
