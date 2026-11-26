@@ -143,7 +143,7 @@ export function MobileFrame({
 
           <div
             className={cn(
-              'flex-1 flex flex-col overflow-y-auto relative w-full pt-safe pb-safe',
+              'flex-1 flex flex-col overflow-y-auto relative w-full pt-safe',
               contentClassName
             )}
           >

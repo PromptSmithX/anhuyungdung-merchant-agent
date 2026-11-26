@@ -130,8 +130,8 @@ describe('Patterns: Khung App MoMo', () => {
 
       expect(screen.getByText('MoMo')).toBeInTheDocument();
       expect(screen.getByText('Ưu đãi')).toBeInTheDocument();
-      expect(screen.getByText('Quét Mã')).toBeInTheDocument();
-      expect(screen.getByText('Lịch sử GD')).toBeInTheDocument();
+      expect(screen.getByText('QR ngân hàng')).toBeInTheDocument();
+      expect(screen.getByText('Giao dịch')).toBeInTheDocument();
       expect(screen.getByText('Tôi')).toBeInTheDocument();
     });
 
@@ -147,7 +147,7 @@ describe('Patterns: Khung App MoMo', () => {
         </MemoryRouter>
       );
 
-      const historyTab = screen.getByText('Lịch sử GD');
+      const historyTab = screen.getByText('Giao dịch');
       expect(historyTab).toHaveClass('text-brand');
     });
 
@@ -267,7 +267,7 @@ describe('Patterns: Khung App MoMo', () => {
         />
       );
 
-      expect(screen.getByText('Trợ thủ MoMo')).toBeInTheDocument();
+      expect(screen.getAllByText('Trợ thủ MoMo')[0]).toBeInTheDocument();
       expect(screen.getByText('Đồng hành cùng tiểu thương')).toBeInTheDocument();
       expect(screen.getByRole('progressbar')).toBeInTheDocument();
     });

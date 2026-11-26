@@ -6,37 +6,34 @@ import { AppHeader } from './AppHeader';
 
 export interface MiniAppSplashProps {
   appName?: string;
+  headerTitle?: string;
   appDescription?: string;
   icon?: React.ReactNode;
   progress?: number;
   onBack?: () => void;
   onHome?: () => void;
+  /** Chừa 44pt đầu cho status bar (giả lập). */
+  statusBar?: boolean;
   className?: string;
 }
 
 /**
- * 2 Lớp sóng trang trí SVG ở đáy màn hình splash (loading/)
+ * 2 lớp sóng đáy splash (loading_1): bắt đầu ~70-75% chiều cao, lớp sau nhạt, lớp trước hồng đặc (#F9D7E8)
+ * lấp kín tới đáy. Co giãn theo bề ngang (preserveAspectRatio none).
  */
 function SplashBottomWaves() {
   return (
-    <div className="absolute bottom-0 left-0 right-0 w-full overflow-hidden pointer-events-none select-none z-10">
-      <svg
-        viewBox="0 0 414 160"
-        className="w-full h-36"
-        preserveAspectRatio="none"
-        fill="none"
-      >
-        {/* Lớp sóng 1 (phía sau): Hồng nhạt brand-surface */}
+    <div className="absolute bottom-0 left-0 right-0 h-7/22 pointer-events-none select-none z-10" aria-hidden="true">
+      {/* Lớp sau: nhạt */}
+      <svg viewBox="0 0 414 285" className="absolute inset-0 w-full h-full" preserveAspectRatio="none">
         <path
-          d="M 0 55 C 80 20, 160 85, 250 45 C 330 15, 380 50, 414 30 L 414 160 L 0 160 Z"
-          fill="var(--color-brand-surface)"
+          d="M0 12 C 50 4, 110 0, 150 0 C 220 0, 260 14, 300 10 S 380 8, 414 10 L414 285 L0 285 Z"
+          className="fill-splash-wave-back"
         />
-
-        {/* Lớp sóng 2 (phía trước): Hồng dịu brand-soft */}
+        {/* Lớp trước: hồng đặc */}
         <path
-          d="M 0 85 C 95 60, 190 110, 290 80 C 355 55, 390 85, 414 70 L 414 160 L 0 160 Z"
-          fill="var(--color-brand-soft)"
-          opacity="0.95"
+          d="M0 18 C 40 30, 90 36, 150 36 C 210 36, 250 9, 300 9 C 340 9, 380 28, 414 36 L414 285 L0 285 Z"
+          className="fill-splash-wave"
         />
       </svg>
     </div>
@@ -44,60 +41,59 @@ function SplashBottomWaves() {
 }
 
 /**
- * MiniAppSplash: Màn hình chờ mở miniapp mô phỏng chính xác screenshot `loading/`
- * - Toàn màn hình nền `--color-bg-brand-tint` (`#FDF8FE`)
- * - Header splash với nút back và home tròn riêng biệt
- * - Icon ứng dụng trong ô vuông trắng bo góc có bóng đổ nhẹ
- * - Tên app 20pt bold (`text-heading font-bold text-text`)
- * - Mô tả 2 dòng muted căn giữa
- * - ProgressBar hồng brand chạy
- * - 2 lớp sóng hồng SVG mềm mại ở đáy
+ * MiniAppSplash: màn chờ mở miniapp, mô phỏng loading_1.
+ * - Nền bg-brand-tint, header splash (back tròn + tiêu đề + home tròn)
+ * - Khối nội dung tâm ~37% chiều cao: icon tile 60pt, tên 18pt bold, mô tả 16pt muted, progress 118×7pt
+ * - 2 lớp sóng hồng ở đáy bắt đầu ở ~70-75% chiều cao
  */
 export function MiniAppSplash({
   appName = 'Nhận tiền',
-  appDescription = 'Giải pháp nhận tiền thanh toán tức thì qua mã QR ngân hàng hoặc MoMo',
+  headerTitle,
+  appDescription = 'Nhận tiền từ mọi Ví điện tử và Ngân hàng',
   icon,
-  progress = 70,
+  progress = 44,
   onBack,
   onHome,
+  statusBar = false,
   className,
 }: MiniAppSplashProps) {
+  const displayHeaderTitle = headerTitle !== undefined ? headerTitle : appName;
+
   return (
     <div
       className={cn(
-        'relative w-full h-full min-h-screen bg-bg-brand-tint flex flex-col justify-between overflow-hidden select-none',
+        'relative w-full h-full min-h-screen bg-bg-brand-tint flex flex-col overflow-hidden select-none',
         className
       )}
     >
-      {/* Top Header with separate round Back and Home buttons */}
       <div className="relative z-20 w-full">
-        <AppHeader variant="splash" onBack={onBack} onHome={onHome} />
+        <AppHeader
+          variant="splash"
+          title={displayHeaderTitle}
+          statusBar={statusBar}
+          onBack={onBack}
+          onHome={onHome}
+        />
       </div>
 
-      {/* Center Hero Information */}
-      <div className="relative z-20 flex-1 flex flex-col items-center justify-center px-6 -mt-10">
-        {/* App Icon Container */}
-        <div className="w-16 h-16 rounded-md bg-surface border border-border/60 shadow-card flex items-center justify-center mb-5 text-brand shrink-0">
-          {icon || <IconReceiveMoney size={36} />}
+      <div className="flex-4" />
+
+      <div className="relative z-20 flex flex-col items-center px-14">
+        <div className="w-15 h-15 rounded-lg bg-surface flex items-center justify-center text-brand shrink-0">
+          {icon || <IconReceiveMoney size={40} />}
         </div>
 
-        {/* App Name */}
-        <h1 className="text-heading font-bold text-text text-center tracking-tight mb-2">
-          {appName}
-        </h1>
+        <h1 className="mt-2.5 text-subheading font-bold text-text text-center leading-6">{appName}</h1>
 
-        {/* 2-line Description */}
-        <p className="text-body text-text-muted text-center max-w-xs leading-relaxed mb-6">
-          {appDescription}
-        </p>
+        <p className="mt-2 text-title text-text-muted text-center leading-snug">{appDescription}</p>
 
-        {/* Brand Pink Progress Bar */}
-        <div className="w-32 mx-auto">
-          <ProgressBar value={progress} max={100} className="h-1.5" />
+        <div className="mt-3 w-splash-progress">
+          <ProgressBar value={progress} max={100} className="h-splash-progress" />
         </div>
       </div>
 
-      {/* Bottom Decorative Pink Waves */}
+      <div className="flex-9" />
+
       <SplashBottomWaves />
     </div>
   );

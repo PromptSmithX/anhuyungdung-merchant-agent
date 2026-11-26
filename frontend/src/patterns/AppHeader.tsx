@@ -31,35 +31,38 @@ export interface AppHeaderProps {
   collapseOnScroll?: boolean;
   scrollThreshold?: number;
   scrollContainerRef?: React.RefObject<HTMLElement | null>;
+  /** Chừa 44pt phía trên cho status bar (giả lập trên desktop; trên máy thật dùng safe-area). */
+  statusBar?: boolean;
+  /** Hiện nút back ở variant sub/plain (mặc định true). */
+  showBack?: boolean;
 }
 
 /**
- * Vân sóng SVG nhẹ tự vẽ cho AppHeader home (không dùng ảnh)
+ * Vân sóng gợn nhẹ tự vẽ cho AppHeader home (home_1: các đường lượn mảnh, sáng hơn nền lime)
  */
 function HeaderWavyPattern({ className }: { className?: string }) {
+  const lines = Array.from({ length: 16 }, (_, i) => i);
   return (
     <svg
-      className={cn('absolute inset-0 w-full h-full pointer-events-none opacity-25', className)}
+      className={cn('absolute inset-0 w-full h-full pointer-events-none', className)}
       preserveAspectRatio="none"
-      viewBox="0 0 414 140"
+      viewBox="0 0 414 270"
       fill="none"
       aria-hidden="true"
     >
-      <path
-        d="M-10 25 C 80 5, 170 50, 260 20 C 330 -5, 380 35, 430 15"
-        stroke="currentColor"
-        strokeWidth="1.2"
-      />
-      <path
-        d="M-10 60 C 90 30, 190 85, 290 45 C 360 20, 400 65, 440 40"
-        stroke="currentColor"
-        strokeWidth="1.4"
-      />
-      <path
-        d="M-10 95 C 100 65, 200 120, 310 75 C 370 50, 410 95, 450 70"
-        stroke="currentColor"
-        strokeWidth="1.2"
-      />
+      {lines.map((i) => {
+        const y = 8 + i * 16;
+        const a = 6 + (i % 3) * 2;
+        return (
+          <path
+            key={i}
+            d={`M-10 ${y} C 60 ${y - a}, 120 ${y + a}, 200 ${y} S 340 ${y - a}, 430 ${y + a / 2}`}
+            stroke="currentColor"
+            strokeWidth="1.2"
+            opacity={0.22 + (i % 2) * 0.1}
+          />
+        );
+      })}
     </svg>
   );
 }
@@ -67,10 +70,10 @@ function HeaderWavyPattern({ className }: { className?: string }) {
 /**
  * AppHeader: Header chuẩn cho các màn hình theo Spec MoMo
  * 4 variants:
- * - home: Nền xanh lime gradient + vân sóng, SearchPill, chuông thông báo (có badge), icon chat
- * - sub: Nền hồng gradient nhạt, nút back tròn mờ + tiêu đề CĂN TRÁI 18pt bold + ActionCapsule
- * - plain: Nền trắng, viền divider đáy, nút back không nền (tự chuyển khi cuộn nếu collapseOnScroll=true)
- * - splash: Nút back tròn + nút home tròn riêng biệt ở 2 bên
+ * - home: nền lime + vân sóng, SearchPill trắng 44pt, chuông (badge) + chat nền xanh rêu, slot children (TopActions) bên dưới
+ * - sub: nền hồng gradient, nút back tròn trắng mờ 28pt + tiêu đề trái 18pt bold + ActionCapsule 65x28
+ * - plain: nền trắng, back không nền (tự chuyển khi cuộn nếu collapseOnScroll=true)
+ * - splash: nút back tròn viền mảnh + tiêu đề + nút home tròn viền mảnh (màn loading)
  */
 export function AppHeader({
   variant = 'sub',
@@ -92,6 +95,8 @@ export function AppHeader({
   collapseOnScroll = false,
   scrollThreshold = 35,
   scrollContainerRef,
+  statusBar = false,
+  showBack = true,
 }: AppHeaderProps) {
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -122,107 +127,76 @@ export function AppHeader({
     return (
       <header
         className={cn(
-          'relative w-full bg-header-home text-text select-none overflow-hidden transition-colors',
+          'relative w-full bg-header-home text-text select-none overflow-hidden',
+          statusBar ? 'pt-11' : 'pt-2',
+          'pb-24',
           className
         )}
       >
-        <HeaderWavyPattern className="text-lime-900/40" />
+        <HeaderWavyPattern className="text-surface" />
 
-        <div className="relative z-10 px-4 pt-2 pb-3 flex flex-col gap-3">
-          {/* Top search & action bar row */}
-          <div className="flex items-center gap-3">
-            <div className="flex-1 cursor-pointer" onClick={onSearchClick}>
+        <div className="relative z-10 flex flex-col gap-3">
+          {/* Hàng tìm kiếm + chuông + chat */}
+          <div className="flex items-center gap-3 px-3">
+            <div className="flex-1 min-w-0" onClick={onSearchClick}>
               <SearchPill
                 variant="on-header"
-                icon={<IconSearchSparkle size={18} className="text-brand" />}
+                icon={<IconSearchSparkle size={22} />}
                 placeholder={searchPlaceholder}
                 value={searchValue}
                 onChange={onSearchChange}
                 readOnly={Boolean(onSearchClick)}
-                className="bg-surface shadow-xs text-text border border-border/40 cursor-pointer"
+                className="h-11 pl-2.5 shadow-none border-border/60 text-text [&_input]:text-search [&_input]:placeholder:text-text-muted"
               />
             </div>
 
-            {/* Notification and Chat icon buttons */}
             <div className="flex items-center gap-2 shrink-0">
-              <IconButton
-                variant="glass"
-                size="md"
-                badge={bellBadge}
-                onClick={onBellClick}
-                aria-label="Thông báo"
-                className="bg-black/20 hover:bg-black/30 text-white"
-              >
-                <IconBell size={20} />
-              </IconButton>
+              <div className="relative">
+                <IconButton
+                  variant="plain"
+                  size="sm"
+                  onClick={onBellClick}
+                  aria-label="Thông báo"
+                  className="w-8 h-8 rounded-full bg-header-action hover:bg-header-action active:bg-header-action text-white backdrop-blur-none"
+                >
+                  <IconBell size={20} className="text-white" />
+                </IconButton>
+                {bellBadge > 0 && (
+                  <span
+                    className="absolute -top-1.5 -right-1.5 min-w-4 h-4 px-1 rounded-full bg-danger text-white text-caption font-bold flex items-center justify-center leading-none pointer-events-none"
+                    aria-label={`${bellBadge} thông báo`}
+                  >
+                    {bellBadge > 99 ? '99+' : bellBadge}
+                  </span>
+                )}
+              </div>
 
               <IconButton
-                variant="glass"
-                size="md"
+                variant="plain"
+                size="sm"
                 onClick={onChatClick}
                 aria-label="Chat với trợ thủ"
-                className="bg-black/20 hover:bg-black/30 text-white"
+                className="w-8 h-8 rounded-full bg-header-action hover:bg-header-action active:bg-header-action text-white backdrop-blur-none"
               >
-                <IconChatDots size={20} />
+                <IconChatDots size={20} className="text-white" />
               </IconButton>
             </div>
           </div>
 
-          {/* Extended slot (e.g. for TopActions on home screen) */}
-          {children && <div className="w-full pt-1">{children}</div>}
+          {/* Slot mở rộng (TopActions của màn home) */}
+          {children && <div className="w-full">{children}</div>}
         </div>
       </header>
     );
   }
 
-  // 2. PLAIN VARIANT (White background, pinned when scrolled)
-  if (activeVariant === 'plain') {
-    return (
-      <header
-        className={cn(
-          'sticky top-0 z-40 w-full h-13 px-4 bg-surface border-b border-border',
-          'flex items-center justify-between transition-all select-none',
-          className
-        )}
-      >
-        <div className="flex items-center gap-3 min-w-0 flex-1">
-          <IconButton
-            variant="plain"
-            size="sm"
-            onClick={onBack}
-            aria-label="Quay lại"
-            className="text-text hover:bg-black/5"
-          >
-            <IconArrowBack size={20} />
-          </IconButton>
-
-          <div className="flex flex-col min-w-0 flex-1 text-left">
-            {typeof title === 'string' ? (
-              <h1 className="text-subheading font-bold text-text truncate">{title}</h1>
-            ) : (
-              title
-            )}
-            {subtitle && (
-              <span className="text-caption text-text-muted truncate">{subtitle}</span>
-            )}
-          </div>
-        </div>
-
-        <div className="shrink-0 ml-3">
-          {rightSlot || (
-            <ActionCapsule onSupportClick={onSupport} onHomeClick={onHome} />
-          )}
-        </div>
-      </header>
-    );
-  }
-
-  // 3. SPLASH VARIANT (For loading / splash screen)
+  // 2. SPLASH VARIANT
   if (activeVariant === 'splash') {
     return (
       <header
         className={cn(
-          'w-full h-13 px-4 flex items-center justify-between select-none bg-transparent',
+          'w-full px-3 pb-3 flex items-center gap-2 select-none bg-transparent',
+          statusBar ? 'pt-11' : 'pt-3',
           className
         )}
       >
@@ -230,58 +204,70 @@ export function AppHeader({
           type="button"
           onClick={onBack}
           aria-label="Quay lại"
-          className="w-9 h-9 rounded-full bg-surface/90 border border-border shadow-xs flex items-center justify-center text-text hover:bg-surface active:bg-black/5 cursor-pointer transition-colors"
+          className="w-7 h-7 rounded-full bg-surface/80 border border-border flex items-center justify-center text-text cursor-pointer shrink-0"
         >
-          <IconArrowBack size={18} />
+          <IconArrowBack size={16} />
         </button>
 
-        {title && <div className="text-body font-bold text-text">{title}</div>}
+        {title ? (
+          <div className="flex-1 min-w-0 text-subheading font-bold text-text truncate">{title}</div>
+        ) : (
+          <div className="flex-1" />
+        )}
 
         <button
           type="button"
           onClick={onHome}
           aria-label="Về trang chủ"
-          className="w-9 h-9 rounded-full bg-surface/90 border border-border shadow-xs flex items-center justify-center text-text hover:bg-surface active:bg-black/5 cursor-pointer transition-colors"
+          className="w-7 h-7 rounded-full bg-surface/80 border border-border flex items-center justify-center text-text cursor-pointer shrink-0"
         >
-          <IconHeaderHome size={18} />
+          <IconHeaderHome size={16} />
         </button>
       </header>
     );
   }
 
-  // 4. SUB VARIANT (Default: Pink gradient background, left-aligned title, ActionCapsule)
+  // 3. SUB / PLAIN VARIANTS (cùng bố cục, khác nền)
+  const isPlain = activeVariant === 'plain';
   return (
     <header
       className={cn(
-        'w-full min-h-13 px-4 py-2 bg-header-sub text-text flex items-center justify-between select-none transition-colors',
+        'w-full px-4 pb-3 flex items-center gap-2 select-none',
+        statusBar ? 'pt-11' : 'pt-3',
+        isPlain ? 'sticky top-0 z-40 bg-surface' : 'bg-header-sub',
         className
       )}
     >
-      <div className="flex items-center gap-3 min-w-0 flex-1">
+      {showBack && (
         <button
           type="button"
           onClick={onBack}
           aria-label="Quay lại"
-          className="w-8 h-8 rounded-full bg-surface/90 border border-border/60 shadow-xs flex items-center justify-center text-text hover:bg-surface active:bg-black/5 cursor-pointer shrink-0 transition-colors"
+          className={cn(
+            'w-9 h-9 rounded-full flex items-center justify-center text-text cursor-pointer shrink-0',
+            isPlain ? 'bg-transparent' : 'bg-surface/70'
+          )}
         >
-          <IconArrowBack size={18} />
+          <IconArrowBack size={20} />
         </button>
+      )}
 
-        <div className="flex flex-col min-w-0 flex-1 text-left">
-          {typeof title === 'string' ? (
-            <h1 className="text-subheading font-bold text-text truncate">{title}</h1>
-          ) : (
-            title
-          )}
-          {subtitle && (
-            <span className="text-caption text-text-muted truncate">{subtitle}</span>
-          )}
-        </div>
+      <div className="flex flex-col min-w-0 flex-1 text-left">
+        {typeof title === 'string' ? (
+          <h1 className="text-subheading font-bold text-text truncate leading-7">{title}</h1>
+        ) : (
+          title
+        )}
+        {subtitle && <span className="text-caption text-text-muted truncate">{subtitle}</span>}
       </div>
 
-      <div className="shrink-0 ml-3">
+      <div className="shrink-0">
         {rightSlot || (
-          <ActionCapsule onSupportClick={onSupport} onHomeClick={onHome} />
+          <ActionCapsule
+            tone={isPlain ? 'plain' : 'glass'}
+            onSupportClick={onSupport}
+            onHomeClick={onHome}
+          />
         )}
       </div>
     </header>

@@ -17,6 +17,10 @@
   --color-border: var(--t-border);               /* viền xám ô nhập unfocused, divider (#E5E5EA) */
   --color-keypad-bg: var(--t-keypad-bg);         /* nền xám bàn phím số iOS (#CFD2D7) */
   --color-switch-off: var(--t-switch-off);       /* nền xám nút gạt tắt (#CCCCCC) */
+  --color-header-action: var(--t-header-action); /* nền nút tròn chuông/chat header home */
+  --color-tab-inactive: var(--t-tab-inactive);   /* tab inactive TabBar main */
+  --color-splash-wave: var(--t-splash-wave);     /* sóng đặc đáy splash */
+  --color-splash-wave-back: var(--t-splash-wave-back); /* sóng nhạt phía sau đáy splash */
   --color-success: var(--t-success);             /* lời, tăng */
   --color-danger: var(--t-danger);               /* lỗ, giảm, rủi ro */
   --color-warning: var(--t-warning);
@@ -26,12 +30,16 @@
 
   --radius-sm: 8px;
   --radius-md: 12px;
+  --radius-tile: 14px;  /* bo góc tile TopActions màn home */
   --radius-lg: 16px;
   --radius-full: 9999px;
 
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Be Vietnam Pro", system-ui, sans-serif;
+  --text-micro: 10px;   /* nhãn pill QR ngân hàng ở TabBar main */
+  --text-pill: 11px;    /* nhãn pill nổi QR 11pt bold */
   --text-caption: 12px;
   --text-body: 14px;
+  --text-search: 15px;  /* placeholder search pill 15pt */
   --text-title: 16px;
   --text-subheading: 18px;
   --text-heading: 20px;
@@ -54,6 +62,18 @@
   max-width: 430px;
 }
 
+@utility w-capsule {
+  min-width: 70px;
+}
+
+@utility w-splash-progress {
+  width: 118px;
+}
+
+@utility h-splash-progress {
+  height: 7px;
+}
+
 @utility h-mobile-screen {
   min-height: 844px;
   max-height: 932px;
@@ -72,7 +92,11 @@
 }
 
 @utility pb-safe {
-  padding-bottom: env(safe-area-inset-bottom, 16px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  /* Desktop giả lập iPhone: chừa 34pt vùng home indicator (máy thật dùng env()) */
+  @media (hover: hover) and (pointer: fine) {
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), 34px);
+  }
 }
 
 @utility pt-safe {
