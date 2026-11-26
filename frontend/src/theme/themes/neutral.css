@@ -26,4 +26,8 @@
   --t-shadow-sheet: 0 -4px 12px rgba(0, 0, 0, 0.1);
   --t-header-home: linear-gradient(180deg, #E2E8F0 0%, #F8FAFC 100%);
   --t-header-sub: linear-gradient(180deg, #E2E8F0 0%, #F1F5F9 100%);
+  --t-header-action: #475569;
+  --t-tab-inactive: #94A3B8;
+  --t-splash-wave: #E2E8F0;
+  --t-splash-wave-back: #F1F5F9;
 }

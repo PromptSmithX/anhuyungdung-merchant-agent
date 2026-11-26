@@ -35,32 +35,32 @@ const DEFAULT_MAIN_ITEMS: TabBarItem[] = [
     id: 'momo',
     label: 'MoMo',
     to: '/',
-    icon: <IconTabMomo size={24} />,
+    icon: <IconTabMomo size={26} />,
   },
   {
     id: 'deals',
     label: 'Ưu đãi',
     to: '/deals',
-    icon: <IconTabDiscount size={24} />,
+    icon: <IconTabDiscount size={26} />,
   },
   {
     id: 'qr',
-    label: 'Quét Mã',
+    label: 'QR ngân hàng',
     to: '/qr',
-    icon: <IconTabQrFloating size={28} className="text-white" />,
+    icon: <IconTabQrFloating size={24} className="text-white" />,
     isFloating: true,
   },
   {
     id: 'history',
-    label: 'Lịch sử GD',
+    label: 'Giao dịch',
     to: '/history',
-    icon: <IconTabHistory size={24} />,
+    icon: <IconTabHistory size={26} />,
   },
   {
     id: 'profile',
     label: 'Tôi',
     to: '/profile',
-    icon: <IconTabProfile size={24} />,
+    icon: <IconTabProfile size={26} />,
   },
 ];
 
@@ -69,36 +69,35 @@ const DEFAULT_SUB_APP_ITEMS: TabBarItem[] = [
     id: 'home',
     label: 'Trang chủ',
     to: '/',
-    icon: <IconTabSubHome size={22} />,
+    icon: <IconTabSubHome size={26} />,
   },
   {
     id: 'history',
     label: 'Lịch sử nhận tiền',
     to: '/history',
-    icon: <IconTabSubHistory size={22} />,
+    icon: <IconTabSubHistory size={26} />,
   },
   {
     id: 'vip',
     label: 'VIP Club',
     to: '/vip',
-    icon: <IconTabSubCrown size={22} />,
+    icon: <IconTabSubCrown size={26} />,
   },
 ];
 
 /**
- * Đường cong khoét tinh tế quanh nút QR nổi ở trung tâm TabBar main
+ * Đường cong nhẹ nâng mép trên bar quanh nút QR nổi (home_1: vòng cung ~80 x 12pt)
  */
 function NotchCurvedCutout() {
   return (
-    <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-28 h-4 pointer-events-none overflow-hidden flex justify-center">
-      <svg
-        viewBox="0 0 112 16"
-        className="w-full h-full fill-surface drop-shadow-xs"
-        preserveAspectRatio="none"
-      >
-        <path d="M 0 16 C 18 16, 26 4, 38 2 C 48 0, 64 0, 74 2 C 86 4, 94 16, 112 16 Z" />
-      </svg>
-    </div>
+    <svg
+      viewBox="0 0 140 20"
+      className="absolute left-1/2 -translate-x-1/2 -top-5 w-35 h-5 pointer-events-none"
+      aria-hidden="true"
+    >
+      <path d="M0 19.5 C 36 19.5, 44 0.5, 70 0.5 S 104 19.5, 140 19.5 L140 20 L0 20 Z" className="fill-surface" />
+      <path d="M0 19.5 C 36 19.5, 44 0.5, 70 0.5 S 104 19.5, 140 19.5" fill="none" className="stroke-border" strokeWidth="1" />
+    </svg>
   );
 }
 
@@ -121,22 +120,19 @@ function TabBarItemLink({
   onTabClick?: (item: TabBarItem, index: number) => void;
 }) {
   const content = (active: boolean) => {
-    // 1. FLOATING QR BUTTON (Chỉ xuất hiện ở main tabbar)
+    // 1. FLOATING QR BUTTON (chỉ ở main tabbar): vòng hồng 42pt viền trắng 3pt, nhãn pill hồng chồng mép dưới
     if (item.isFloating) {
       return (
-        <div className="relative -top-5 flex flex-col items-center select-none group">
-          {/* Circular floating button */}
+        <div className="absolute inset-0 select-none group">
           <div
             className={cn(
-              'w-14 h-14 rounded-full bg-brand text-white flex items-center justify-center',
-              'ring-4 ring-surface shadow-card transition-transform duration-200 group-hover:scale-105 active:scale-95'
+              'absolute left-1/2 -translate-x-1/2 -top-2 w-10.5 h-10.5 rounded-full bg-brand text-white',
+              'flex items-center justify-center ring-3 ring-surface transition-transform duration-200 active:scale-95'
             )}
           >
             {item.icon}
           </div>
-
-          {/* Pill label under floating circle */}
-          <div className="mt-1 px-2.5 py-0.5 rounded-full bg-brand text-white text-caption font-bold tracking-tight shadow-xs whitespace-nowrap">
+          <div className="absolute left-1/2 -translate-x-1/2 top-9 h-3.5 px-1.5 rounded-full bg-brand text-white text-micro font-semibold leading-none tracking-tight whitespace-nowrap flex items-center">
             {item.label}
           </div>
         </div>
@@ -144,44 +140,34 @@ function TabBarItemLink({
     }
 
     // 2. STANDARD TAB ITEM
-    const indicatorWidth = variant === 'main' ? 'w-12' : 'w-11';
+    const inactiveColor = variant === 'main' ? 'text-tab-inactive' : 'text-text-muted';
 
     return (
-      <div className="relative flex flex-col items-center justify-center w-full h-full py-1 gap-1 select-none transition-colors">
-        {/* Active Pink Indicator Bar at the TOP edge of the tab */}
+      <div className="relative flex flex-col items-center w-full h-full pt-3.5 gap-1 select-none">
+        {/* Vạch hồng 44 x 2pt ở MÉP TRÊN của mục active */}
         {active && (
           <span
-            className={cn(
-              'absolute top-0 left-1/2 -translate-x-1/2 h-0.5 bg-brand rounded-full transition-all duration-200',
-              indicatorWidth
-            )}
+            className="absolute top-0 left-1/2 -translate-x-1/2 h-0.5 w-11 bg-brand rounded-full"
             aria-hidden="true"
           />
         )}
 
-        {/* Tab Icon with optional badge */}
-        <div className="relative flex items-center justify-center shrink-0">
-          <span
-            className={cn(
-              'transition-colors',
-              active ? 'text-brand' : 'text-text-subtle'
-            )}
-          >
+        <div className="relative flex items-center justify-center shrink-0 w-6 h-6">
+          <span className={cn('transition-colors', active ? 'text-brand' : inactiveColor)}>
             {active && item.activeIcon ? item.activeIcon : item.icon}
           </span>
 
           {item.badge !== undefined && item.badge > 0 && (
-            <span className="absolute -top-1 -right-2 min-w-3.5 h-3.5 px-0.5 rounded-full bg-danger text-white text-caption font-bold flex items-center justify-center leading-none ring-1 ring-surface">
+            <span className="absolute -top-1 -right-2 min-w-3.5 h-3.5 px-0.5 rounded-full bg-danger text-white text-micro font-bold flex items-center justify-center leading-none">
               {item.badge > 99 ? '99+' : item.badge}
             </span>
           )}
         </div>
 
-        {/* Tab Label */}
         <span
           className={cn(
-            'text-caption tracking-tight leading-none text-center transition-colors',
-            active ? 'text-brand font-semibold' : 'text-text-subtle font-medium'
+            'text-caption font-medium leading-4 text-center whitespace-nowrap transition-colors',
+            active ? 'text-brand' : inactiveColor
           )}
         >
           {item.label}
@@ -241,15 +227,14 @@ export function TabBar({
     <nav
       aria-label="Thanh điều hướng"
       className={cn(
-        'sticky bottom-0 left-0 right-0 z-40 w-full bg-surface border-t border-border/60 shadow-sheet pb-safe select-none',
-        variant === 'main' ? 'h-14 overflow-visible' : 'h-13 overflow-hidden',
+        'sticky bottom-0 left-0 right-0 z-40 w-full bg-surface border-t border-border pb-safe select-none overflow-visible',
         className
       )}
     >
-      {/* Curved notch at top of bar for variant main */}
+      {/* Vòng cung nâng mép trên quanh nút QR (main) */}
       {variant === 'main' && <NotchCurvedCutout />}
 
-      <div className="relative w-full h-full max-w-mobile mx-auto flex items-center justify-around px-1">
+      <div className="relative w-full h-13 max-w-mobile mx-auto flex">
         {effectiveItems.map((item, idx) => {
           const isItemActive =
             activePath !== undefined ? activePath === item.to : false;

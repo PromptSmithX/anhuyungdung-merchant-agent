@@ -17,6 +17,10 @@
   --color-border: var(--t-border);               /* viền xám ô nhập unfocused, divider (#E5E5EA) */
   --color-keypad-bg: var(--t-keypad-bg);         /* nền xám bàn phím số iOS (#CFD2D7) */
   --color-switch-off: var(--t-switch-off);       /* nền xám nút gạt tắt (#CCCCCC) */
+  --color-header-action: var(--t-header-action); /* nền nút tròn chuông/chat header home */
+  --color-tab-inactive: var(--t-tab-inactive);   /* tab inactive TabBar main */
+  --color-splash-wave: var(--t-splash-wave);     /* sóng đặc đáy splash */
+  --color-splash-wave-back: var(--t-splash-wave-back); /* sóng nhạt phía sau đáy splash */
   --color-success: var(--t-success);             /* lời, tăng */
   --color-danger: var(--t-danger);               /* lỗ, giảm, rủi ro */
   --color-warning: var(--t-warning);
@@ -30,6 +34,7 @@
   --radius-full: 9999px;
 
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Be Vietnam Pro", system-ui, sans-serif;
+  --text-micro: 10px;   /* nhãn pill QR ngân hàng ở TabBar main */
   --text-caption: 12px;
   --text-body: 14px;
   --text-title: 16px;
@@ -72,7 +77,11 @@
 }
 
 @utility pb-safe {
-  padding-bottom: env(safe-area-inset-bottom, 16px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  /* Desktop giả lập iPhone: chừa 34pt vùng home indicator (máy thật dùng env()) */
+  @media (hover: hover) and (pointer: fine) {
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), 34px);
+  }
 }
 
 @utility pt-safe {
