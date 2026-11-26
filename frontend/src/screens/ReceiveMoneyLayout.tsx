@@ -3,7 +3,7 @@ import { MobileFrame } from '@/patterns/MobileFrame';
 import { TabBar, type TabBarItem } from '@/patterns/TabBar';
 import { IconTabSubHome, IconTabSubHistory, IconTabSubCrown } from '@/ui/icons';
 
-export const RECEIVE_TAB_ITEMS: TabBarItem[] = [
+const RECEIVE_TAB_ITEMS: TabBarItem[] = [
   { id: 'home', label: 'Trang chủ', to: '/nhan-tien/home', icon: <IconTabSubHome size={26} /> },
   { id: 'history', label: 'Lịch sử nhận tiền', to: '/nhan-tien/lich-su', icon: <IconTabSubHistory size={26} /> },
   { id: 'vip', label: 'VIP Club', to: '/nhan-tien/vip', icon: <IconTabSubCrown size={26} /> },
