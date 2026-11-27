@@ -30,7 +30,7 @@ export function PartnerProfileCard({
   return (
     <div
       className={cn(
-        'w-full bg-surface rounded-2xl shadow-card p-4 flex flex-col gap-3 select-none',
+        'w-full bg-surface rounded-2xl shadow-card p-3.5 flex flex-col gap-2.5 select-none',
         className
       )}
     >
@@ -45,16 +45,16 @@ export function PartnerProfileCard({
             onProfileClick?.();
           }
         }}
-        className="flex items-center justify-between gap-3 cursor-pointer pb-3 border-b border-border/50 transition-colors hover:bg-black/[0.01] active:opacity-80"
+        className="flex items-center justify-between gap-3 cursor-pointer pb-1 transition-colors hover:bg-black/[0.01] active:opacity-80"
         aria-label={`Hồ sơ ${merchant.name}`}
       >
         <div className="flex items-center gap-3 min-w-0 flex-1">
           <AccountCartAvatar />
           <div className="flex flex-col min-w-0 flex-1">
-            <span className="text-title font-semibold text-text uppercase leading-snug truncate">
+            <span className="text-subheading font-medium text-text uppercase leading-snug truncate">
               {merchant.name}
             </span>
-            <span className="text-caption text-text-muted mt-0.5">
+            <span className="text-search text-text-muted mt-0.5">
               {merchant.role}
             </span>
           </div>
@@ -63,24 +63,24 @@ export function PartnerProfileCard({
       </div>
 
       {/* Các hàng thông tin chi tiết */}
-      <div className="flex flex-col gap-2.5 pt-0.5">
+      <div className="flex flex-col pt-0.5">
         {/* Mã đối tác */}
-        <div className="flex items-center justify-between gap-2 text-caption">
-          <span className="text-text-muted shrink-0">Mã đối tác</span>
-          <span className="text-text font-medium tabular text-right truncate">
+        <div className="flex items-center justify-between gap-2 py-2">
+          <span className="text-title text-text-muted shrink-0">Mã đối tác</span>
+          <span className="text-title text-text font-medium tabular text-right truncate">
             {merchant.partnerCode}
           </span>
         </div>
 
         {/* Số ví nhận tiền */}
-        <div className="flex items-center justify-between gap-2 text-caption">
-          <span className="text-text-muted shrink-0">Số ví nhận tiền</span>
-          <span className="text-text font-medium tabular text-right truncate">
+        <div className="flex items-center justify-between gap-2 py-2">
+          <span className="text-title text-text-muted shrink-0">Số ví nhận tiền</span>
+          <span className="text-title text-text font-medium tabular text-right truncate">
             {merchant.walletNumber}
           </span>
         </div>
 
-        {/* Hạn mức rút tiền miễn phí (nhãn 2 dòng, giá trị xanh dương + chevron) */}
+        {/* Hạn mức rút tiền miễn phí (nhãn 2 dòng chiếm ~55% chiều ngang, giá trị xanh dương + chevron) */}
         <div
           role="button"
           tabIndex={0}
@@ -91,22 +91,22 @@ export function PartnerProfileCard({
               onWithdrawalLimitClick?.();
             }
           }}
-          className="flex items-center justify-between gap-2 cursor-pointer transition-opacity active:opacity-75"
+          className="flex items-center justify-between gap-2 py-2 cursor-pointer transition-opacity active:opacity-75"
           aria-label="Hạn mức rút tiền miễn phí"
         >
-          <span className="text-caption text-text-muted leading-tight shrink-0">
-            Hạn mức rút tiền<br />miễn phí
+          <span className="text-title text-text-muted leading-tight shrink-0">
+            Hạn mức rút tiền miễn<br />phí
           </span>
-          <div className="flex items-center gap-0.5 text-caption font-semibold text-partner-link-blue tabular">
+          <div className="flex items-center gap-0.5 text-title font-semibold text-partner-link-blue tabular">
             <span>{formatCurrency(merchant.withdrawalLimit)}</span>
-            <ChevronRight className="w-3.5 h-3.5 text-partner-link-blue shrink-0" aria-hidden="true" />
+            <ChevronRight className="w-4 h-4 text-partner-link-blue shrink-0" strokeWidth={2.5} aria-hidden="true" />
           </div>
         </div>
 
         {/* Trạng thái KYB */}
-        <div className="flex items-center justify-between gap-2 text-caption">
-          <span className="text-text-muted shrink-0">Trạng thái KYB</span>
-          <span className="text-success font-semibold text-right">
+        <div className="flex items-center justify-between gap-2 py-2">
+          <span className="text-title text-text-muted shrink-0">Trạng thái KYB</span>
+          <span className="text-title text-success font-semibold text-right">
             {merchant.kybStatus}
           </span>
         </div>
@@ -123,10 +123,10 @@ export function PartnerProfileCard({
             onHotlineClick?.();
           }
         }}
-        className="rounded-xl bg-bg px-3.5 py-2.5 flex items-center gap-2 mt-1 cursor-pointer transition-colors hover:bg-black/[0.02] active:opacity-80"
+        className="rounded-xl bg-bg px-3.5 py-3 flex items-center gap-2.5 mt-1 cursor-pointer transition-colors hover:bg-black/[0.02] active:opacity-80"
       >
-        <IconHeadsetSupport size={18} className="text-text-muted shrink-0" />
-        <p className="text-caption text-text-muted leading-none">
+        <IconHeadsetSupport size={22} className="text-text-muted shrink-0" />
+        <p className="text-title text-text-muted leading-snug">
           Số điện thoại hỗ trợ:{' '}
           <span className="font-semibold text-partner-link-blue tabular">
             {merchant.supportHotline}

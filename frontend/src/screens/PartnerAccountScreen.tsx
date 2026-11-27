@@ -39,7 +39,7 @@ export function PartnerAccountScreen() {
         onSupport={() => comingSoon('Hỗ trợ')}
       />
 
-      <div className="px-3.5 pt-4 pb-8 flex flex-col gap-3 select-none">
+      <div className="px-3 pt-3 pb-8 flex flex-col gap-3 select-none">
         {/* Thẻ hồ sơ đối tác */}
         <PartnerProfileCard
           merchant={MOCK_MERCHANT}
@@ -59,7 +59,7 @@ export function PartnerAccountScreen() {
 
         {/* Chân trang: Phiên bản & Dữ liệu mô phỏng */}
         <div className="flex flex-col items-center justify-center gap-2 mt-2">
-          <span className="text-caption text-text-subtle tabular font-normal">
+          <span className="text-body font-semibold text-text-muted tabular">
             Ver-4133
           </span>
           <SimulatedDataBadge />
