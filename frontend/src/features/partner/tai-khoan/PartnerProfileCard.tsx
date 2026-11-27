@@ -51,7 +51,7 @@ export function PartnerProfileCard({
         <div className="flex items-center gap-3 min-w-0 flex-1">
           <AccountCartAvatar />
           <div className="flex flex-col min-w-0 flex-1">
-            <span className="text-subheading font-medium text-text uppercase leading-snug truncate">
+            <span className="text-subheading font-medium text-text uppercase leading-normal truncate py-0.5">
               {merchant.name}
             </span>
             <span className="text-search text-text-muted mt-0.5">
