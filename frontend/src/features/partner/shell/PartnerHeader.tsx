@@ -111,14 +111,22 @@ export function PartnerHeader({
     }
   }, [scrollContainerRef]);
 
-  const bgClass = isScrolled
-    ? 'bg-surface shadow-xs transition-shadow'
-    : GRADIENT_CLASS_MAP[gradient];
+  const bgClass = isScrolled ? 'bg-surface shadow-xs' : 'bg-transparent';
 
   return (
+    <>
+      {/* Lớp gradient nằm sau nội dung, cuộn theo trang và tan dần về màu nền */}
+      <div
+        aria-hidden="true"
+        data-testid="partner-header-gradient"
+        className={cn(
+          'pointer-events-none absolute inset-x-0 top-0 h-60 -z-10 transition-opacity duration-300',
+          GRADIENT_CLASS_MAP[gradient]
+        )}
+      />
     <header
       className={cn(
-        'w-full select-none transition-colors duration-150',
+        'sticky top-0 z-30 w-full select-none transition-colors duration-150',
         statusBar ? 'pt-11' : 'pt-3',
         bgClass,
         className
@@ -169,9 +177,10 @@ export function PartnerHeader({
         </div>
       </div>
 
-      {/* Slot mở rộng trong vùng gradient (ví dụ: lời chào của màn Tài chính) */}
-      {children && <div className="w-full">{children}</div>}
     </header>
+      {/* Slot nằm trong vùng gradient nhưng cuộn đi (ví dụ: lời chào của màn Tài chính) */}
+      {children && <div className="w-full">{children}</div>}
+    </>
   );
 }
 
