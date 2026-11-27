@@ -33,4 +33,24 @@
   --t-tab-inactive: #B0B0B0;   /* icon + nhãn tab inactive của TabBar main (home_1 (240,1723)) */
   --t-splash-wave: #F9D7E8;    /* lớp sóng hồng đặc phía trước ở đáy splash (loading_1 (10,1500)) */
   --t-splash-wave-back: #FEE6F3; /* lớp sóng hồng nhạt phía sau (loading_1 (300,1260)) */
+
+  /* Header gradients miniapp Đối tác MoMo */
+  --t-header-partner-overview: linear-gradient(180deg, #E6F3FB 0%, #EEF6FC 50%, #F2F1F7 100%);
+  --t-header-partner-blue: linear-gradient(180deg, #B5DCFD 0%, #D8ECFC 50%, #F2F1F7 100%);
+  --t-header-partner-pink: linear-gradient(180deg, #FDDCE8 0%, #FBE9F1 50%, #F2F1F7 100%);
+  --t-header-partner-orange: linear-gradient(180deg, #FDE1CD 0%, #FCEEE6 50%, #F2F1F7 100%);
+  --t-header-partner-purple: linear-gradient(180deg, #EEDAFA 0%, #F5ECFB 50%, #F2F1F7 100%);
+  --t-header-partner-peach: linear-gradient(180deg, #FEDDCE 0%, #FCEEE6 50%, #F2F1F7 100%);
+
+  /* Accent & highlight colors Đối tác MoMo */
+  --t-partner-orange: #D9531E;
+  --t-partner-purple: #9B51E0;
+  --t-partner-red: #D6331A;
+  --t-partner-teal: #00A79D;
+  --t-partner-weekend: #007AFF;
+  --t-partner-gold: #B57A00;
+  --t-partner-gold-soft: #FFF5CC;
+  --t-partner-link-blue: #007AFF;
+  --t-partner-cream: #FFF3E3;
+  --t-partner-dashed: #F38BB6;
 }

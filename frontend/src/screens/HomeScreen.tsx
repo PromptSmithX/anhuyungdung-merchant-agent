@@ -54,6 +54,10 @@ export function HomeScreen() {
         navigate('/nhan-tien');
         return;
       }
+      if (id === 'partner') {
+        navigate('/doi-tac');
+        return;
+      }
       comingSoon(label);
     },
     [comingSoon, navigate]

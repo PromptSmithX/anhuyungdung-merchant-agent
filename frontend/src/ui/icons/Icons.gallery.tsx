@@ -64,6 +64,12 @@ const ALL_ICONS: IconEntry[] = [
   { name: 'IconChecklistLink', Component: Icons.ChecklistLink, appSize: 32 },
   { name: 'IconChecklistTopup', Component: Icons.ChecklistTopup, appSize: 32 },
   { name: 'IconChecklistExplore', Component: Icons.ChecklistExplore, appSize: 32 },
+  { name: 'IconMomoBusiness', Component: Icons.MomoBusiness, appSize: 40 },
+  { name: 'IconPartnerTabOverview', Component: Icons.PartnerTabOverview, appSize: 24 },
+  { name: 'IconPartnerTabLedger', Component: Icons.PartnerTabLedger, appSize: 24 },
+  { name: 'IconPartnerTabFinance', Component: Icons.PartnerTabFinance, appSize: 24 },
+  { name: 'IconPartnerTabCommunity', Component: Icons.PartnerTabCommunity, appSize: 24 },
+  { name: 'IconPartnerTabAccount', Component: Icons.PartnerTabAccount, appSize: 24 },
 ];
 
 export function IconsGallery() {

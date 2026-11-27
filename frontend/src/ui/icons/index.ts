@@ -59,6 +59,12 @@ export * from './IconChecklistLink';
 export * from './IconChecklistTopup';
 export * from './IconChecklistExplore';
 export * from './DollarGlyph';
+export * from './IconMomoBusiness';
+export * from './IconPartnerTabOverview';
+export * from './IconPartnerTabLedger';
+export * from './IconPartnerTabFinance';
+export * from './IconPartnerTabCommunity';
+export * from './IconPartnerTabAccount';
 
 import { IconSearchSparkle } from './IconSearchSparkle';
 import { IconBell } from './IconBell';
@@ -116,6 +122,12 @@ import { IconChecklistBank } from './IconChecklistBank';
 import { IconChecklistLink } from './IconChecklistLink';
 import { IconChecklistTopup } from './IconChecklistTopup';
 import { IconChecklistExplore } from './IconChecklistExplore';
+import { IconMomoBusiness } from './IconMomoBusiness';
+import { IconPartnerTabOverview } from './IconPartnerTabOverview';
+import { IconPartnerTabLedger } from './IconPartnerTabLedger';
+import { IconPartnerTabFinance } from './IconPartnerTabFinance';
+import { IconPartnerTabCommunity } from './IconPartnerTabCommunity';
+import { IconPartnerTabAccount } from './IconPartnerTabAccount';
 
 export const Icons = {
   SearchSparkle: IconSearchSparkle,
@@ -175,4 +187,10 @@ export const Icons = {
   ChecklistLink: IconChecklistLink,
   ChecklistTopup: IconChecklistTopup,
   ChecklistExplore: IconChecklistExplore,
+  MomoBusiness: IconMomoBusiness,
+  PartnerTabOverview: IconPartnerTabOverview,
+  PartnerTabLedger: IconPartnerTabLedger,
+  PartnerTabFinance: IconPartnerTabFinance,
+  PartnerTabCommunity: IconPartnerTabCommunity,
+  PartnerTabAccount: IconPartnerTabAccount,
 };
