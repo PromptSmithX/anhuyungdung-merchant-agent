@@ -36,9 +36,9 @@ export function PeriodChips({
             aria-selected={isSelected}
             onClick={() => onSelectPeriod(option.id)}
             className={cn(
-              'flex-1 py-1.5 px-2.5 rounded-full text-body text-center whitespace-nowrap transition-all cursor-pointer select-none',
+              'flex-1 py-1.5 px-2 rounded-full text-title text-center whitespace-nowrap transition-all cursor-pointer select-none leading-normal',
               isSelected
-                ? 'bg-brand-soft border-2 border-brand text-brand font-semibold shadow-xs'
+                ? 'bg-brand-soft border-2 border-brand-border text-brand font-normal shadow-xs'
                 : 'bg-bg text-text font-normal border-2 border-transparent hover:bg-border/60 active:scale-95'
             )}
           >

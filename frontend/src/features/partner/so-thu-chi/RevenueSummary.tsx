@@ -25,12 +25,12 @@ export function RevenueSummary({
   return (
     <div
       className={cn(
-        'w-full bg-surface px-4 pt-3 pb-1 flex flex-col items-center justify-center select-none text-center',
+        'w-full bg-surface px-4 pt-2.5 pb-2 flex flex-col items-center justify-center select-none text-center',
         className
       )}
     >
-      <span className="text-body text-text-muted font-normal leading-normal">{label}</span>
-      <div className="mt-1 flex items-center justify-center gap-2">
+      <span className="text-title text-text-muted font-normal leading-normal">{label}</span>
+      <div className="mt-0.5 flex items-center justify-center gap-2">
         {isMasked ? (
           <span className="text-4xl font-extrabold text-text tracking-widest leading-tight">***</span>
         ) : (
