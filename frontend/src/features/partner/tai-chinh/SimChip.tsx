@@ -12,10 +12,11 @@ export function SimChip({ label, active, onClick, className }: SimChipProps) {
     <button
       type="button"
       onClick={onClick}
+      style={{ height: 38 }}
       className={cn(
-        'px-3.5 py-1.5 rounded-full text-caption transition-all cursor-pointer select-none active:scale-95',
+        'px-4 rounded-full text-subheading inline-flex items-center justify-center transition-all cursor-pointer select-none active:scale-95',
         active
-          ? 'bg-brand-surface border border-brand text-brand font-semibold shadow-2xs'
+          ? 'bg-brand-surface border border-brand text-brand font-bold shadow-2xs'
           : 'bg-bg text-text hover:bg-border/30 border border-transparent font-normal',
         className
       )}

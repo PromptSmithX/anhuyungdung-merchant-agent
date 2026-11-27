@@ -12,12 +12,13 @@ export interface PrivilegeConditionsProps {
 export function PrivilegeConditions({ className }: PrivilegeConditionsProps) {
   return (
     <div
+      style={{ borderWidth: 1.5 }}
       className={cn(
-        'w-full bg-surface rounded-2xl border border-partner-orange/20 shadow-card p-4 select-none',
+        'w-full bg-surface rounded-2xl border border-partner-orange/40 shadow-card p-3.5 select-none',
         className
       )}
     >
-      <h3 className="text-title font-extrabold text-text mb-3">
+      <h3 className="font-bold text-text mb-3.5" style={{ fontSize: 19 }}>
         Điều kiện sở hữu đặc quyền
       </h3>
 
@@ -26,12 +27,12 @@ export function PrivilegeConditions({ className }: PrivilegeConditionsProps) {
           <div key={cond.id} className="flex items-start gap-3">
             <div className="shrink-0 mt-0.5">
               {cond.iconType === 'user' ? (
-                <FinanceVerifiedUserIcon size={22} className="text-brand" />
+                <FinanceVerifiedUserIcon size={24} className="text-brand" />
               ) : (
-                <FinanceSpeakerIcon size={22} className="text-brand" />
+                <FinanceSpeakerIcon size={24} className="text-brand" />
               )}
             </div>
-            <p className="text-body text-text leading-snug">{cond.text}</p>
+            <p className="text-title font-normal text-text leading-snug">{cond.text}</p>
           </div>
         ))}
       </div>

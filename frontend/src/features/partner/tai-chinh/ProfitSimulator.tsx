@@ -23,23 +23,23 @@ export function ProfitSimulator({ onActionClick, className }: ProfitSimulatorPro
   return (
     <div
       className={cn(
-        'w-full bg-surface rounded-2xl border border-border shadow-card p-4 flex flex-col justify-between select-none',
+        'w-full bg-surface rounded-2xl border border-border shadow-card p-3.5 flex flex-col justify-between select-none',
         className
       )}
     >
       <div>
         {/* Hàng 1: Doanh thu tháng */}
         <div className="flex items-center justify-between">
-          <span className="text-body text-text">Doanh thu tháng</span>
-          <span className="text-title font-extrabold text-text">
+          <span className="text-title text-text font-normal">Doanh thu tháng</span>
+          <span className="font-bold text-text" style={{ fontSize: 22 }}>
             {formatCurrency(monthlyRevenue)}
           </span>
         </div>
 
         {/* Hàng 2: Thời gian bật sinh lời */}
-        <div className="mt-3">
-          <span className="text-body text-text">Thời gian bật sinh lời</span>
-          <div className="flex items-center gap-2 mt-2">
+        <div className="mt-4">
+          <span className="text-title text-text font-normal">Thời gian bật sinh lời</span>
+          <div className="flex items-center gap-2 mt-2.5">
             {DURATION_OPTIONS.map((opt) => (
               <SimChip
                 key={opt.days}
@@ -52,16 +52,19 @@ export function ProfitSimulator({ onActionClick, className }: ProfitSimulatorPro
         </div>
 
         {/* Vạch kẻ phân cách */}
-        <div className="border-t border-border/60 my-3" />
+        <div className="border-t border-border/60 my-3.5" />
 
         {/* Hàng 3: Bạn sẽ nhận & Tiền lời */}
         <div className="flex items-center justify-between">
-          <span className="text-body font-medium text-text">Bạn sẽ nhận</span>
+          <span className="text-title font-medium text-text">Bạn sẽ nhận</span>
           <div className="flex flex-col items-end">
-            <span className="text-subheading font-extrabold text-brand leading-tight">
+            <span
+              className="font-bold text-brand leading-tight"
+              style={{ fontSize: 24 }}
+            >
               {formatCurrency(simulation.totalAmount)}
             </span>
-            <span className="text-caption font-bold text-success mt-0.5">
+            <span className="text-search font-bold text-success mt-0.5">
               +{formatCurrency(simulation.profit)} tiền lời
             </span>
           </div>
@@ -73,7 +76,8 @@ export function ProfitSimulator({ onActionClick, className }: ProfitSimulatorPro
         <button
           type="button"
           onClick={() => onActionClick?.()}
-          className="w-full py-2.5 px-3 rounded-lg bg-brand text-white font-semibold text-body flex items-center justify-center gap-1 shadow-sm transition-all active:scale-98 active:opacity-90 cursor-pointer"
+          className="w-full py-3 px-3 rounded-md bg-brand text-white font-bold flex items-center justify-center gap-1 shadow-sm transition-all active:scale-98 active:opacity-90 cursor-pointer"
+          style={{ fontSize: 17 }}
         >
           Sinh lời ngay →
         </button>

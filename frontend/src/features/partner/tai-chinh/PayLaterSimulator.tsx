@@ -23,14 +23,14 @@ export function PayLaterSimulator({ onActionClick, className }: PayLaterSimulato
   return (
     <div
       className={cn(
-        'w-full bg-surface rounded-2xl border border-border shadow-card p-4 flex flex-col justify-between select-none',
+        'w-full bg-surface rounded-2xl border border-border shadow-card p-3.5 flex flex-col justify-between select-none',
         className
       )}
     >
       <div>
         {/* Tiêu đề & Chọn số tiền bằng Chip */}
         <div>
-          <span className="text-body text-text">Nếu tháng này bạn dùng</span>
+          <span className="text-title text-text font-normal">Nếu tháng này bạn dùng</span>
           <div className="flex items-center gap-2 mt-2.5">
             {AMOUNT_OPTIONS.map((opt) => (
               <SimChip
@@ -44,37 +44,40 @@ export function PayLaterSimulator({ onActionClick, className }: PayLaterSimulato
         </div>
 
         {/* Hộp viền xám chi tiết số tiền */}
-        <div className="mt-3.5 rounded-xl border border-border p-3 space-y-2">
+        <div className="mt-4 rounded-md border border-border p-3.5 space-y-3">
           {/* Hàng 1: Số tiền bạn dùng */}
           <div className="flex items-center justify-between">
-            <span className="text-body text-text">Số tiền bạn dùng</span>
-            <span className="text-title font-extrabold text-text">
+            <span className="text-title text-text font-normal">Số tiền bạn dùng</span>
+            <span className="font-bold text-text" style={{ fontSize: 22 }}>
               {formatCurrency(simulation.spendingAmount)}
             </span>
           </div>
 
           {/* Hàng 2: Phí dịch vụ */}
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1 text-body text-text">
+            <div className="flex items-center gap-1.5 text-title text-text font-normal">
               <span>Phí dịch vụ</span>
-              <FinanceInfoIcon size={14} className="text-brand" />
+              <FinanceInfoIcon size={16} className="text-brand" />
             </div>
-            <span className="text-body font-semibold text-text">
+            <span className="text-subheading font-semibold text-text">
               {formatCurrency(simulation.serviceFee)}
             </span>
           </div>
 
           {/* Vạch kẻ phân cách */}
-          <div className="border-t border-border/60 my-1" />
+          <div className="border-t border-border/60 my-1.5" />
 
           {/* Hàng 3: Tổng phải trả */}
           <div className="flex items-center justify-between pt-0.5">
-            <span className="text-body font-medium text-text">Tổng phải trả</span>
+            <span className="text-title font-medium text-text">Tổng phải trả</span>
             <div className="flex flex-col items-end">
-              <span className="text-subheading font-extrabold text-brand leading-tight">
+              <span
+                className="font-bold text-brand leading-tight"
+                style={{ fontSize: 24 }}
+              >
                 {formatCurrency(simulation.totalPayment)}
               </span>
-              <span className="text-caption text-text-muted mt-0.5">(Vào tháng sau)</span>
+              <span className="text-label text-text-muted mt-0.5">(Vào tháng sau)</span>
             </div>
           </div>
         </div>
@@ -85,7 +88,8 @@ export function PayLaterSimulator({ onActionClick, className }: PayLaterSimulato
         <button
           type="button"
           onClick={() => onActionClick?.()}
-          className="w-full py-2.5 px-3 rounded-lg bg-brand text-white font-semibold text-body flex items-center justify-center gap-1 shadow-sm transition-all active:scale-98 active:opacity-90 cursor-pointer"
+          className="w-full py-3 px-3 rounded-md bg-brand text-white font-bold flex items-center justify-center gap-1 shadow-sm transition-all active:scale-98 active:opacity-90 cursor-pointer"
+          style={{ fontSize: 17 }}
         >
           Xem hạn mức của bạn →
         </button>
