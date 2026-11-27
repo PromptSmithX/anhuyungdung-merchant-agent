@@ -19,7 +19,7 @@ describe('momo-shell features', () => {
     expect(screen.getByText('Nạp/Rút')).toBeInTheDocument();
     expect(screen.getByText('Nhận tiền')).toBeInTheDocument();
     expect(screen.getByText('QR Thanh toán')).toBeInTheDocument();
-    expect(screen.getByText('Ví tiện ích')).toBeInTheDocument();
+    expect(screen.getByText('Đối tác MoMo')).toBeInTheDocument();
 
     fireEvent.click(screen.getByText('Nạp/Rút'));
     expect(onClick).toHaveBeenCalledWith('topup', 'Nạp/Rút');
