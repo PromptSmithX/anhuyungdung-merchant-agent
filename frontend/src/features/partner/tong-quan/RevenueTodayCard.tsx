@@ -36,12 +36,12 @@ export function RevenueTodayCard({
 
   return (
     <div className={cn('relative flex flex-col items-center select-none', className)}>
-      {/* Thẻ doanh thu chính */}
-      <div className="w-full bg-surface border border-partner-gold-soft rounded-2xl p-4 shadow-card flex flex-col gap-3">
+      {/* Thẻ doanh thu chính: viền cam-hồng nhạt, nền trắng */}
+      <div className="w-full bg-surface border border-partner-peach-border rounded-2xl px-4 pt-3.5 pb-3 shadow-card flex flex-col gap-2">
         {/* Hàng 1: Doanh thu hôm nay + mắt + pill Ví Trả Sau + chuông */}
         <div className="flex items-center justify-between gap-1.5">
           <div className="flex items-center gap-1.5 min-w-0">
-            <span className="text-title font-bold text-text whitespace-nowrap">
+            <span className="text-banner-sub font-bold text-text whitespace-nowrap">
               Doanh thu hôm nay
             </span>
             <button
@@ -59,18 +59,17 @@ export function RevenueTodayCard({
             <button
               type="button"
               onClick={onPayLaterClick}
-              className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-surface border border-brand-border/40 cursor-pointer text-left hover:opacity-90 transition-opacity"
+              className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-soft border border-brand-border cursor-pointer text-left hover:opacity-90 transition-opacity"
             >
               {/* Mini card icon */}
-              <div className="w-4 h-3 rounded-xs border border-brand bg-brand-soft flex flex-col justify-between p-0.5 shrink-0">
+              <div className="w-3.5 h-2.5 rounded-xs border border-brand bg-brand-soft flex flex-col justify-between p-0.5 shrink-0">
                 <span className="w-full h-0.5 bg-brand rounded-xs" />
-                <span className="w-2 h-0.5 bg-brand-strong rounded-xs" />
               </div>
               <div className="flex flex-col leading-none">
                 <span className="text-micro font-medium text-brand">Chấp nhận</span>
                 <span className="text-micro font-bold text-brand">Ví Trả Sau</span>
               </div>
-              <IconVerifiedPink size={12} className="shrink-0" />
+              <IconVerifiedPink size={11} className="shrink-0" />
             </button>
 
             {/* Chuông hồng */}
@@ -85,32 +84,32 @@ export function RevenueTodayCard({
           </div>
         </div>
 
-        {/* Hàng 2: "0đ" rất to đậm bên trái | vạch dọc | "0 giao dịch" */}
-        <div className="flex items-center gap-4 py-1">
+        {/* Hàng 2: "0đ" | vạch dọc | "0 giao dịch" - sát tiêu đề (~8pt) */}
+        <div className="flex items-center gap-3 mt-0.5">
           <div className="flex-1 min-w-0">
             <span
               data-testid="revenue-today-amount"
-              className="text-display font-bold text-text truncate block tracking-tight"
+              className="text-amount font-bold text-text truncate block tracking-tight leading-none"
             >
               {isHidden ? '******' : formatCurrency(amount)}
             </span>
           </div>
 
-          <div className="w-px h-8 bg-border shrink-0" />
+          <div className="w-px h-6 bg-border/80 shrink-0" />
 
           <div className="flex-1 min-w-0 flex items-baseline gap-1">
-            <span className="text-display font-bold text-text tracking-tight">
+            <span className="text-amount font-bold text-text tracking-tight leading-none">
               {isHidden ? '***' : transactionCount}
             </span>
             <span className="text-body text-text-muted whitespace-nowrap">giao dịch</span>
           </div>
         </div>
 
-        {/* Hàng 3: dải nền kem bo full: icon túi đỏ nhỏ + 50k+ chủ cửa hàng... */}
-        <div className="w-full rounded-xl bg-partner-cream px-2.5 py-1.5 flex items-center justify-between gap-1.5">
+        {/* Hàng 3: dải nền kem cam rất nhạt: icon túi đỏ nhỏ + 50k+ chủ cửa hàng... */}
+        <div className="w-full rounded-xl bg-partner-peach-soft px-2.5 py-1.5 flex items-center justify-between gap-1.5 mt-0.5">
           <div className="flex items-center gap-1.5 min-w-0 flex-1">
             <IconPouchRed size={16} className="shrink-0" />
-            <p className="text-micro text-text leading-tight">
+            <p className="text-pill text-text leading-tight">
               <span className="font-bold text-partner-red">50k+</span> chủ cửa hàng đã bật sinh lời từ doanh thu
             </p>
           </div>
@@ -118,7 +117,7 @@ export function RevenueTodayCard({
           <button
             type="button"
             onClick={onExploreProfit}
-            className="text-micro font-bold text-brand hover:opacity-80 cursor-pointer shrink-0 whitespace-nowrap"
+            className="text-pill font-bold text-brand hover:opacity-80 cursor-pointer shrink-0 whitespace-nowrap"
           >
             Khám phá
           </button>
@@ -149,26 +148,49 @@ export function RevenueTodayCard({
         )}
       </div>
 
-      {/* Tab "Dòng tiền của bạn ⌄" dính đáy thẻ */}
-      <button
-        type="button"
-        onClick={() => setIsCashflowExpanded((prev) => !prev)}
-        className="px-5 py-1.5 -mt-px bg-surface border-x border-b border-partner-gold-soft rounded-b-xl shadow-xs text-caption font-medium text-brand hover:text-brand-strong flex items-center gap-1 cursor-pointer transition-all active:scale-98"
-      >
-        <span>Dòng tiền của bạn</span>
+      {/* Tab "Dòng tiền của bạn ⌄": hình thang rộng gần bằng thẻ (thụt ~20pt mỗi bên, vát chéo 2 bên), nền trắng nối liền đáy thẻ */}
+      <div className="w-trapezoid-tab h-7 relative -mt-px flex items-center justify-center">
         <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2.2}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className={cn('w-3.5 h-3.5 transition-transform duration-200', isCashflowExpanded && 'rotate-180')}
-          aria-hidden="true"
+          viewBox="0 0 100 24"
+          preserveAspectRatio="none"
+          className="absolute inset-0 w-full h-full pointer-events-none"
         >
-          <path d="M6 9l6 6 6-6" />
+          {/* Nền trắng che viền đáy thẻ, nối liền thân thẻ */}
+          <path
+            d="M 0 0 L 5 19 Q 7 24 12 24 L 88 24 Q 93 24 95 19 L 100 0 Z"
+            fill="var(--color-surface)"
+            stroke="none"
+          />
+          {/* Viền cam-hồng nối liền không vẽ cạnh trên */}
+          <path
+            d="M 0 0 L 5 19 Q 7 24 12 24 L 88 24 Q 93 24 95 19 L 100 0"
+            fill="none"
+            stroke="var(--color-partner-peach-border)"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+          />
         </svg>
-      </button>
+
+        <button
+          type="button"
+          onClick={() => setIsCashflowExpanded((prev) => !prev)}
+          className="relative z-10 w-full h-full flex items-center justify-center gap-1 text-label font-medium text-brand hover:text-brand-strong cursor-pointer transition-all active:scale-98"
+        >
+          <span>Dòng tiền của bạn</span>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2.2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className={cn('w-3.5 h-3.5 transition-transform duration-200', isCashflowExpanded && 'rotate-180')}
+            aria-hidden="true"
+          >
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </button>
+      </div>
     </div>
   );
 }

@@ -116,7 +116,7 @@ export function IconGlobalPay({ size = 24, className = '', title, ...rest }: Ove
 }
 
 /** Xem tất cả (4 ô vuông xanh dương nét) */
-export function IconGridAll({ size = 24, className = '', title, ...rest }: OverviewIconProps) {
+export function IconGridAll({ size = 30, className = '', title, ...rest }: OverviewIconProps) {
   const ariaProps = title ? { role: 'img' as const } : { 'aria-hidden': true as const };
   return (
     <svg
@@ -124,8 +124,8 @@ export function IconGridAll({ size = 24, className = '', title, ...rest }: Overv
       height={size}
       viewBox="0 0 24 24"
       fill="none"
-      stroke="var(--color-link)"
-      strokeWidth={2}
+      stroke="var(--color-partner-link-blue)"
+      strokeWidth={2.4}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
