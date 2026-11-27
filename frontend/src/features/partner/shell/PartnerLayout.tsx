@@ -99,7 +99,7 @@ export function PartnerLayout({
         <div
           ref={scrollRef}
           data-scroll="true"
-          className="flex-1 min-h-0 overflow-y-auto scrollbar-none bg-bg flex flex-col"
+          className="relative isolate flex-1 min-h-0 overflow-y-auto scrollbar-none bg-bg flex flex-col"
         >
           {children}
         </div>
