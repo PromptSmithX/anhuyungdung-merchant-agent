@@ -40,7 +40,7 @@ export function PartnerOverviewScreen() {
         className="sticky top-0 z-20"
       />
 
-      <div className="w-full px-4 pt-1 pb-20 flex flex-col gap-3.5 select-none">
+      <div className="w-full px-4 pt-1 pb-20 flex flex-col gap-2.5 select-none">
         {/* 1. Thẻ doanh thu hôm nay + Dòng tiền của bạn */}
         <RevenueTodayCard
           amount={0}

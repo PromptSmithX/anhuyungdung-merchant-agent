@@ -17,20 +17,20 @@ export function BusinessNewsFeed({
 }: BusinessNewsFeedProps) {
   return (
     <div className={cn('w-full flex flex-col select-none', className)}>
-      {/* Header: Tiêu đề + Xem thêm */}
+      {/* Header: Tiêu đề ~20 bold + "Xem thêm" ~18 medium hồng */}
       <div className="flex items-center justify-between mb-1 px-1">
-        <h3 className="text-title font-bold text-text">Tin mới Nhà kinh doanh</h3>
+        <h3 className="text-heading font-bold text-text">Tin mới Nhà kinh doanh</h3>
         <button
           type="button"
           onClick={onSeeMore}
-          className="text-caption font-bold text-brand hover:opacity-80 cursor-pointer transition-opacity"
+          className="text-subheading font-medium text-brand hover:opacity-80 cursor-pointer transition-opacity"
         >
           Xem thêm
         </button>
       </div>
 
-      {/* Subtitle: 85.5k người (màu teal) đã theo dõi trang Đối tác MoMo */}
-      <p className="text-caption text-text-muted mb-3 px-1 leading-snug">
+      {/* Subtitle: 85.5k người đã theo dõi trang Đối tác MoMo */}
+      <p className="text-label text-text-muted mb-3 px-1 leading-snug">
         <span className="font-bold text-partner-teal">85.5k người</span> đã theo dõi trang{' '}
         <span className="font-bold text-text">Đối tác MoMo</span>
       </p>

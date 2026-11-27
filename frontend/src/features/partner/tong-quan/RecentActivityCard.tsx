@@ -15,15 +15,17 @@ export function RecentActivityCard({
   return (
     <div
       className={cn(
-        'w-full bg-surface border border-border rounded-2xl p-4 shadow-card flex flex-col select-none',
+        'w-full bg-surface border border-border/80 rounded-2xl px-4 py-3.5 shadow-card flex flex-col justify-between h-activity-card select-none',
         className
       )}
     >
-      <h3 className="text-title font-bold text-text mb-2">{title}</h3>
+      <h3 className="text-title font-medium text-text leading-snug">{title}</h3>
 
-      <div className="flex flex-col items-center justify-center py-4">
-        <IconEmptyBox size={86} aria-label="Không có giao dịch" />
-        <p className="text-body font-bold text-text text-center mt-3">{emptyText}</p>
+      <div className="flex flex-col items-center justify-center -mt-1 pb-1">
+        <IconEmptyBox size={44} aria-label="Không có giao dịch" />
+        <p className="text-title font-semibold text-text text-center mt-1 leading-snug">
+          {emptyText}
+        </p>
       </div>
     </div>
   );

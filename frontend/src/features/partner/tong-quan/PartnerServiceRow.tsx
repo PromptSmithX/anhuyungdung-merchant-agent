@@ -24,62 +24,60 @@ export function PartnerServiceRow({
   const renderIcon = (icon: ServiceItem['icon']) => {
     switch (icon) {
       case 'speaker':
-        return <IconSpeakerPink size={24} />;
+        return <IconSpeakerPink size={22} />;
       case 'qr2':
-        return <IconQr20 size={24} />;
+        return <IconQr20 size={22} />;
       case 'hkd':
-        return <IconHkdLink size={24} />;
+        return <IconHkdLink size={22} />;
       case 'global_pay':
-        return <IconGlobalPay size={24} />;
+        return <IconGlobalPay size={22} />;
     }
   };
 
   return (
     <div
       className={cn(
-        'w-full bg-surface border border-border rounded-2xl p-3 shadow-card relative select-none overflow-hidden',
+        'w-full relative flex items-stretch gap-1.5 select-none',
         className
       )}
     >
-      {/* 4 ô dịch vụ cuộn ngang */}
-      <div className="flex items-start gap-2.5 overflow-x-auto scrollbar-none pr-20 py-0.5">
+      {/* 4 cột dịch vụ đủ rộng nhãn chỉ 2 dòng */}
+      <div className="flex-1 flex items-start justify-between gap-1 overflow-x-auto scrollbar-none py-0.5">
         {services.map((item) => (
           <button
             key={item.id}
             type="button"
             onClick={() => onSelectService?.(item)}
-            className="flex flex-col items-center shrink-0 cursor-pointer group active:scale-95 transition-transform w-15"
+            className="w-service-col flex flex-col items-center shrink-0 cursor-pointer group active:scale-95 transition-transform"
           >
-            <div className="relative w-12 h-12 rounded-xl bg-brand-surface/70 flex items-center justify-center group-hover:bg-brand-surface transition-colors">
+            {/* Ô icon ~36pt, nền hồng rất nhạt */}
+            <div className="relative w-9 h-9 rounded-xl bg-partner-service-pink flex items-center justify-center group-hover:bg-brand-soft transition-colors">
               {renderIcon(item.icon)}
               {item.badge && (
-                <span className="absolute -top-1 -right-1 bg-accent text-white text-micro font-bold px-1.5 py-0.5 rounded-full leading-none shadow-xs">
+                <span className="absolute -top-1 -right-1 bg-accent text-white text-micro font-bold px-1.5 py-0.5 rounded-full leading-none shadow-2xs">
                   {item.badge}
                 </span>
               )}
             </div>
-            <span className="text-caption text-text-muted text-center leading-tight whitespace-pre-line mt-1.5">
+            {/* Nhãn 2 dòng, chữ xám cỡ caption-13 */}
+            <span className="text-label text-text-muted text-center leading-tight whitespace-pre-line mt-1.5">
               {item.title}
             </span>
           </button>
         ))}
       </div>
 
-      {/* Ô thứ 5 "Xem tất cả" cố định bên phải với gradient fade */}
-      <div className="absolute right-0 top-0 bottom-0 w-20 bg-surface flex items-center justify-center pr-2 pl-1 before:absolute before:right-full before:inset-y-0 before:w-4 before:bg-gradient-to-r before:from-transparent before:to-surface pointer-events-none">
-        <button
-          type="button"
-          onClick={onSeeAll}
-          className="flex flex-col items-center cursor-pointer pointer-events-auto group active:scale-95 transition-transform"
-        >
-          <div className="w-12 h-12 rounded-xl bg-slate-50 border border-border/60 flex items-center justify-center group-hover:bg-slate-100 transition-colors">
-            <IconGridAll size={22} />
-          </div>
-          <span className="text-caption font-medium text-text text-center leading-tight mt-1.5 whitespace-nowrap">
-            Xem tất cả
-          </span>
-        </button>
-      </div>
+      {/* "Xem tất cả": thẻ trắng nhô lên có bóng đổ sang trái, cao bằng hàng. Icon 4 ô xanh dương nét to ~30pt không nền */}
+      <button
+        type="button"
+        onClick={onSeeAll}
+        className="w-18 self-stretch bg-surface rounded-2xl shadow-left-shelf flex flex-col items-center justify-center py-2 px-1 shrink-0 cursor-pointer group active:scale-95 transition-transform border border-border/30"
+      >
+        <IconGridAll size={30} />
+        <span className="text-label font-medium text-text text-center leading-tight mt-1 whitespace-nowrap">
+          Xem tất cả
+        </span>
+      </button>
     </div>
   );
 }
