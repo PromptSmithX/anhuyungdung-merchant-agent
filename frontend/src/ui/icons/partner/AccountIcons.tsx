@@ -323,30 +323,62 @@ export function IconAccountHistory({ size = 24, className = '', title, ...rest }
 }
 
 /**
- * Avatar giỏ hàng trên nền kem vuông bo 8 (chuẩn tab Tài khoản Đối tác MoMo, không có chấm online).
+ * Avatar vuông bo nhỏ ~44pt, nền kem, minh họa xe đẩy nhiều màu (giỏ hồng, bánh xe cam, đồ màu xanh/vàng trong giỏ).
  */
 export function AccountCartAvatar({ className = '' }: { className?: string }) {
   return (
     <div
-      className={`w-12 h-12 rounded-lg bg-partner-cream flex items-center justify-center shrink-0 select-none ${className}`}
+      className={`w-11 h-11 rounded-md bg-partner-cream flex items-center justify-center shrink-0 select-none ${className}`.trim()}
       aria-hidden="true"
     >
-      <svg viewBox="0 0 32 32" className="w-7 h-7" fill="none">
-        {/* Khung xe */}
+      <svg
+        width="44"
+        height="44"
+        viewBox="0 0 44 44"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="w-full h-full"
+      >
+        {/* Sparkles */}
         <path
-          d="M5 8h4l2.5 12h13l3-9H10"
-          stroke="var(--color-brand-strong)"
-          strokeWidth="1.8"
+          d="M9.5 9C9.5 10.1 8.6 11 7.5 11C8.6 11 9.5 11.9 9.5 13C9.5 11.9 10.4 11 11.5 11C10.4 11 9.5 10.1 9.5 9Z"
+          fill="var(--icon-yellow)"
+        />
+        <path
+          d="M34 24C34 25 33.1 25.8 32 25.8C33.1 25.8 34 26.6 34 27.6C34 26.6 34.9 25.8 36 25.8C34.9 25.8 34 25 34 24Z"
+          fill="var(--icon-yellow-star)"
+        />
+        {/* Items in cart */}
+        <rect x="13" y="7.5" width="5" height="12" rx="2.5" fill="var(--color-partner-purple)" />
+        <rect x="19" y="9.5" width="5" height="10" rx="2.5" fill="var(--icon-gold-mid)" />
+        <circle cx="25.5" cy="14.5" r="2.8" fill="var(--icon-sky)" />
+        {/* Handle */}
+        <path
+          d="M26.5 15.5L30.5 11.5H34"
+          stroke="var(--color-partner-purple)"
+          strokeWidth="2.6"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        {/* Thùng hàng màu cam */}
-        <path d="M11.5 11h13l-1.5 6.5h-10z" fill="var(--color-accent)" opacity="0.9" />
-        {/* Sọc trang trí */}
-        <path d="M12 14h11" stroke="var(--color-surface)" strokeWidth="1" strokeLinecap="round" />
-        {/* Bánh xe hồng brand */}
-        <circle cx="13.5" cy="23.5" r="2" fill="var(--color-brand)" />
-        <circle cx="22.5" cy="23.5" r="2" fill="var(--color-brand)" />
+        {/* Basket rim */}
+        <rect x="8.5" y="15" width="23" height="4.2" rx="2.1" fill="var(--color-partner-orange)" />
+        {/* Basket body */}
+        <path
+          d="M10 18.5H30L28 26.5C27.7 27.5 26.8 28 25.8 28H14.2C13.2 28 12.3 27.5 12 26.5L10 18.5Z"
+          fill="var(--icon-pink-deep)"
+        />
+        {/* Wheel axle */}
+        <path
+          d="M14 28.5H26"
+          stroke="var(--color-partner-purple)"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        />
+        {/* Wheels */}
+        <circle cx="13.5" cy="30.5" r="3.2" fill="var(--icon-orange)" />
+        <circle cx="13.5" cy="30.5" r="1.2" fill="var(--icon-orange-bright)" />
+        <circle cx="26.5" cy="30.5" r="3.2" fill="var(--icon-orange)" />
+        <circle cx="26.5" cy="30.5" r="1.2" fill="var(--icon-orange-bright)" />
       </svg>
     </div>
   );
