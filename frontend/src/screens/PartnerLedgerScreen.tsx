@@ -97,7 +97,7 @@ export function PartnerLedgerScreen() {
       }
     >
       {/* Khối nền trắng trên cùng: Chips khoảng thời gian + Khối Doanh thu + Banner Mới + Notch Mở rộng */}
-      <div className="w-full bg-surface pb-4 shadow-xs">
+      <div className="w-full bg-surface pb-2 shadow-xs">
         {/* Hàng chip khoảng thời gian */}
         <PeriodChips
           selectedPeriod={period}
@@ -128,38 +128,41 @@ export function PartnerLedgerScreen() {
         />
       </div>
 
-      {/* Thân trang trên nền xám bg */}
-      <div className="flex-1 flex flex-col gap-3.5 pb-24">
-        {/* Khung hỏi AI */}
-        <AskAiBox
-          period={period}
-          onAskAi={() => comingSoon('Trợ lý AI')}
-          onSelectSuggestion={handleAiSuggestion}
-        />
-
-        {/* Lịch (không có ở Hôm nay) */}
-        {period !== 'today' && (
-          <LedgerCalendar
-            period={period === 'month' ? 'month' : 'week'}
-            selectedDate={selectedDate}
-            onSelectDate={handleSelectDate}
-            referenceDate={DEFAULT_REFERENCE_DATE}
-            todayStr={DEFAULT_REFERENCE_DATE}
-            isMonthCollapsed={isMonthCollapsed}
-            onToggleMonthCollapse={() => setIsMonthCollapsed(!isMonthCollapsed)}
-          />
-        )}
-
-        {/* Thẻ trắng: Tìm kiếm giao dịch + Trạng thái rỗng */}
-        <div className="w-full px-4 select-none">
-          <div className="w-full bg-surface rounded-2xl p-3.5 border border-border/60 shadow-card flex flex-col">
-            <TransactionSearch
-              value={searchQuery}
-              onChange={setSearchQuery}
-              onReconcileClick={() => comingSoon('Xem đối soát')}
+      {/* Thân trang trên nền xám bg: dải xám ~12pt dưới notch Mở rộng */}
+      <div className="flex-1 flex flex-col gap-3 pt-9 pb-24">
+        {/* Mảng trắng 1: Khung hỏi AI + Lịch nằm CHUNG một mảng trắng tràn hết chiều ngang (không lề, bo góc trên ~16) */}
+        <div className="w-full bg-surface rounded-2xl shadow-xs flex flex-col">
+          {/* Khung hỏi AI là ô viền xám nhạt bo 20, nằm trong mảng đó với lề ~8pt */}
+          <div className="p-2">
+            <AskAiBox
+              period={period}
+              onAskAi={() => comingSoon('Trợ lý AI')}
+              onSelectSuggestion={handleAiSuggestion}
             />
-            <LedgerEmptyState />
           </div>
+
+          {/* Lịch (không có ở Hôm nay) - nằm chung trên mảng trắng này */}
+          {period !== 'today' && (
+            <LedgerCalendar
+              period={period === 'month' ? 'month' : 'week'}
+              selectedDate={selectedDate}
+              onSelectDate={handleSelectDate}
+              referenceDate={DEFAULT_REFERENCE_DATE}
+              todayStr={DEFAULT_REFERENCE_DATE}
+              isMonthCollapsed={isMonthCollapsed}
+              onToggleMonthCollapse={() => setIsMonthCollapsed(!isMonthCollapsed)}
+            />
+          )}
+        </div>
+
+        {/* Mảng trắng 2: Khối tìm kiếm + empty state cũng là mảng trắng tràn ngang (giữa các mảng là dải nền xám ~12pt) */}
+        <div className="w-full bg-surface rounded-2xl shadow-xs p-3.5 flex flex-col">
+          <TransactionSearch
+            value={searchQuery}
+            onChange={setSearchQuery}
+            onReconcileClick={() => comingSoon('Xem đối soát')}
+          />
+          <LedgerEmptyState />
         </div>
 
         {/* Huy hiệu Dữ liệu mô phỏng */}

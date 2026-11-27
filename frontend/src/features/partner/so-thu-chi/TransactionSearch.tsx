@@ -29,7 +29,7 @@ export function TransactionSearch({
           value={value}
           onChange={(e) => onChange?.(e.target.value)}
           placeholder="Tìm kiếm giao dịch"
-          className="w-full bg-transparent text-body text-text placeholder:text-text-subtle focus:outline-none min-w-0"
+          className="w-full bg-transparent text-title text-text placeholder:text-text-subtle focus:outline-none min-w-0"
         />
       </div>
 
@@ -37,7 +37,7 @@ export function TransactionSearch({
       <button
         type="button"
         onClick={onReconcileClick}
-        className="shrink-0 text-brand hover:text-brand-strong text-body font-semibold cursor-pointer active:scale-95 transition-transform"
+        className="shrink-0 text-brand hover:text-brand-strong text-title font-semibold cursor-pointer active:scale-95 transition-transform"
       >
         Xem đối soát
       </button>

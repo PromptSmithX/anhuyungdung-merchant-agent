@@ -25,10 +25,10 @@ export function ReportBanner({
 
   return (
     <div className={cn('w-full px-4 pt-1 pb-1 select-none', className)}>
-      <div className="relative w-full bg-brand-soft rounded-2xl p-3.5 flex items-center justify-between gap-3 border border-brand-border/25 shadow-xs">
+      <div className="relative w-full bg-brand-soft rounded-2xl p-3 flex items-center justify-between gap-3 shadow-xs">
         {/* Nhãn cam "Mới" lệch góc trên trái với tai gấp ribbon */}
         <div className="absolute -top-2.5 -left-1 flex items-center">
-          <span className="bg-accent text-white text-micro font-bold px-2 py-0.5 rounded-r-md rounded-tl-md shadow-xs leading-none">
+          <span className="bg-accent text-white text-label font-bold px-2 py-0.5 rounded-r-md rounded-tl-md shadow-xs leading-none">
             Mới
           </span>
           {/* Tai gấp nhỏ phía dưới */}
@@ -39,26 +39,20 @@ export function ReportBanner({
         </div>
 
         {/* Cụm biểu đồ + nội dung chữ */}
-        <div className="flex items-center gap-3 min-w-0 flex-1">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <IconChartTrendingPink size={28} className="shrink-0" />
           <div className="flex flex-col min-w-0">
-            {isWeek ? (
-              <span className="text-body font-semibold text-text leading-snug">
-                Báo cáo tuần trước đã có
-              </span>
-            ) : (
-              <span className="text-body font-semibold text-text leading-snug">
-                {monthText}
-              </span>
-            )}
+            <span className="text-title font-semibold text-text leading-snug">
+              {isWeek ? 'Báo cáo tuần trước đã có' : monthText}
+            </span>
           </div>
         </div>
 
-        {/* Nút Xem ngay */}
+        {/* Nút Xem ngay là hình chữ nhật bo ~8 (không phải pill), chữ ~17 bold */}
         <button
           type="button"
           onClick={onViewReport}
-          className="shrink-0 bg-brand hover:bg-brand-strong text-brand-fg text-body font-semibold px-3.5 py-1.5 rounded-lg active:scale-95 transition-transform cursor-pointer shadow-xs"
+          className="shrink-0 bg-brand hover:bg-brand-strong text-brand-fg text-title font-bold px-3.5 py-1.5 rounded-lg active:scale-95 transition-transform cursor-pointer shadow-xs leading-tight"
         >
           Xem ngay
         </button>

@@ -89,9 +89,9 @@ export function IconChartTrendingPink({ size = 28, className = '', title, ...res
 }
 
 /**
- * Mascot tròn gradient hồng - xanh có 2 mắt pill trắng và ngôi sao lấp lánh
+ * Mascot AI: đầu tròn trắng-hồng với 2 mắt đen dọc, viền gradient hồng→xanh, sao hồng góc trên phải
  */
-export function IconAiMascot({ size = 38, className = '', title, ...rest }: IconProps) {
+export function IconAiMascot({ size = 40, className = '', title, ...rest }: IconProps) {
   const ariaProps = title ? { role: 'img' as const } : { 'aria-hidden': true as const };
   return (
     <svg
@@ -105,31 +105,37 @@ export function IconAiMascot({ size = 38, className = '', title, ...rest }: Icon
     >
       {title && <title>{title}</title>}
       <defs>
-        <linearGradient id="ai-mascot-grad" x1="6" y1="6" x2="36" y2="38" gradientUnits="userSpaceOnUse">
+        <linearGradient id="ai-mascot-border" x1="4" y1="4" x2="38" y2="38" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="var(--icon-brand)" />
-          <stop offset="50%" stopColor="var(--icon-pink-soft)" />
           <stop offset="100%" stopColor="var(--icon-cyan)" />
         </linearGradient>
-        <linearGradient id="ai-sparkle-grad" x1="30" y1="2" x2="42" y2="14" gradientUnits="userSpaceOnUse">
+        <linearGradient id="ai-sparkle-pink" x1="32" y1="2" x2="42" y2="12" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="var(--icon-pink-vibrant)" />
-          <stop offset="100%" stopColor="var(--icon-green-light)" />
+          <stop offset="100%" stopColor="var(--icon-pink-soft)" />
         </linearGradient>
       </defs>
 
-      {/* Vòng tròn mascot */}
-      <circle cx="21" cy="23" r="17" fill="url(#ai-mascot-grad)" />
+      {/* Vòng tròn đầu mascot: nền trắng-hồng rất nhạt, viền gradient hồng -> xanh */}
+      <circle
+        cx="21"
+        cy="23"
+        r="15"
+        fill="var(--color-brand-soft)"
+        stroke="url(#ai-mascot-border)"
+        strokeWidth="3"
+      />
 
-      {/* 2 mắt pill màu trắng thẳng đứng */}
-      <rect x="16" y="19" width="3" height="8" rx="1.5" fill="var(--icon-white)" />
-      <rect x="23" y="19" width="3" height="8" rx="1.5" fill="var(--icon-white)" />
+      {/* 2 mắt đen dọc */}
+      <rect x="16" y="19" width="3" height="8" rx="1.5" fill="var(--color-text)" />
+      <rect x="23" y="19" width="3" height="8" rx="1.5" fill="var(--color-text)" />
 
-      {/* Ngôi sao lấp lánh góc trên phải */}
+      {/* Ngôi sao hồng 4 cánh lấp lánh góc trên phải */}
       <path
         d="M36 2 C36 6 38 8 42 8 C38 8 36 10 36 14 C36 10 34 8 30 8 C34 8 36 6 36 2 Z"
-        fill="url(#ai-sparkle-grad)"
+        fill="url(#ai-sparkle-pink)"
       />
       {/* Tia nhỏ bên cạnh */}
-      <circle cx="41" cy="3" r="1" fill="var(--icon-pink-soft)" />
+      <circle cx="41" cy="3" r="1.2" fill="var(--icon-pink-soft)" />
     </svg>
   );
 }
@@ -248,7 +254,7 @@ export function IconDoubleChevronDown({ size = 16, className = '', title, ...res
 /**
  * Minh họa hộp hồng mở nắp + kính lúp xanh lá (trạng thái rỗng)
  */
-export function IconEmptyLedgerBox({ size = 110, className = '', title, ...rest }: IconProps) {
+export function IconEmptyLedgerBox({ size = 85, className = '', title, ...rest }: IconProps) {
   const ariaProps = title ? { role: 'img' as const } : { 'aria-hidden': true as const };
   return (
     <svg

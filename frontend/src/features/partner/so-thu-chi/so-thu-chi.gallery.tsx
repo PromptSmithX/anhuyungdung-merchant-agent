@@ -79,18 +79,22 @@ export function SoThuChiGallery() {
       <div className="flex flex-col gap-2">
         <span className="text-caption font-semibold text-text">6. Lịch thu chi (Tuần & Tháng)</span>
         <div className="flex flex-col gap-3">
-          <LedgerCalendar
-            period="week"
-            selectedDate={selectedDate}
-            onSelectDate={setSelectedDate}
-          />
-          <LedgerCalendar
-            period="month"
-            selectedDate={selectedDate}
-            onSelectDate={setSelectedDate}
-            isMonthCollapsed={isMonthCollapsed}
-            onToggleMonthCollapse={() => setIsMonthCollapsed(!isMonthCollapsed)}
-          />
+          <div className="border border-border rounded-xl bg-surface p-2">
+            <LedgerCalendar
+              period="week"
+              selectedDate={selectedDate}
+              onSelectDate={setSelectedDate}
+            />
+          </div>
+          <div className="border border-border rounded-xl bg-surface p-2">
+            <LedgerCalendar
+              period="month"
+              selectedDate={selectedDate}
+              onSelectDate={setSelectedDate}
+              isMonthCollapsed={isMonthCollapsed}
+              onToggleMonthCollapse={() => setIsMonthCollapsed(!isMonthCollapsed)}
+            />
+          </div>
         </div>
       </div>
 

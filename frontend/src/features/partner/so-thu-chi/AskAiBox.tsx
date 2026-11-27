@@ -47,66 +47,69 @@ export function AskAiBox({
   };
 
   return (
-    <div className={cn('w-full px-4 pt-4 select-none', className)}>
-      <div className="w-full bg-surface rounded-2xl p-3.5 border border-border/60 shadow-card flex flex-col gap-3">
-        {/* Hàng nhập câu hỏi: Mascot + Ô nhập + Icon máy bay giấy */}
-        <div className="flex items-center gap-2.5">
-          <div className="shrink-0 flex items-center justify-center">
-            <IconAiMascot size={36} />
-          </div>
-
-          <input
-            type="text"
-            value={question}
-            onChange={(e) => setQuestion(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder={placeholder}
-            className="flex-1 min-w-0 bg-transparent text-text placeholder:text-text-subtle text-body outline-none"
-          />
-
-          <button
-            type="button"
-            onClick={handleSend}
-            aria-label="Gửi câu hỏi"
-            className="shrink-0 p-1 cursor-pointer active:scale-90 transition-transform text-brand"
-          >
-            <IconPaperPlanePink size={22} />
-          </button>
+    <div
+      className={cn(
+        'w-full bg-surface rounded-2xl p-3 border border-border/80 flex flex-col gap-3 select-none',
+        className
+      )}
+    >
+      {/* Hàng nhập câu hỏi: Mascot to ~40pt + Ô nhập placeholder ~17 + Icon máy bay giấy */}
+      <div className="flex items-center gap-2.5">
+        <div className="shrink-0 flex items-center justify-center">
+          <IconAiMascot size={40} />
         </div>
 
-        {/* Hàng chip gợi ý cuộn ngang */}
-        <div className="relative w-full">
-          <div className="flex items-center gap-2.5 overflow-x-auto scrollbar-none pb-0.5">
-            {AI_SUGGESTION_CHIPS.map((chip) => (
-              <button
-                key={chip.id}
-                type="button"
-                onClick={() => onSelectSuggestion?.(chip)}
-                className="shrink-0 bg-brand-soft border border-brand-border/20 rounded-2xl p-2.5 px-3.5 text-left text-caption text-text leading-tight active:scale-95 transition-transform cursor-pointer"
-              >
-                <div className="flex items-center gap-1 text-text-muted">
-                  {chip.hasBulb && <IconLightbulbGold size={15} className="shrink-0" />}
-                  <span>{chip.line1}</span>
-                </div>
-                <div className="mt-0.5">
-                  <span
-                    dangerouslySetInnerHTML={{
-                      __html: chip.line2Bold.replace(
-                        /(hôm nay|chủ cửa hàng|tháng 10\/2026)/g,
-                        '<strong>$1</strong>'
-                      ),
-                    }}
-                  />
-                </div>
-              </button>
-            ))}
-          </div>
-          {/* Lớp mờ mép phải */}
-          <div
-            className="pointer-events-none absolute top-0 right-0 bottom-0 w-6 bg-gradient-to-l from-surface to-transparent"
-            aria-hidden="true"
-          />
+        <input
+          type="text"
+          value={question}
+          onChange={(e) => setQuestion(e.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder={placeholder}
+          className="flex-1 min-w-0 bg-transparent text-text placeholder:text-text-subtle text-title outline-none"
+        />
+
+        <button
+          type="button"
+          onClick={handleSend}
+          aria-label="Gửi câu hỏi"
+          className="shrink-0 p-1 cursor-pointer active:scale-90 transition-transform text-brand"
+        >
+          <IconPaperPlanePink size={24} />
+        </button>
+      </div>
+
+      {/* Hàng chip gợi ý cuộn ngang: không viền, nền hồng rất nhạt, bo 16, chữ ~16 (phần đậm bold), cao ~72pt, rộng ~130pt */}
+      <div className="relative w-full">
+        <div className="flex items-center gap-2.5 overflow-x-auto scrollbar-none pb-0.5">
+          {AI_SUGGESTION_CHIPS.map((chip) => (
+            <button
+              key={chip.id}
+              type="button"
+              onClick={() => onSelectSuggestion?.(chip)}
+              className="shrink-0 w-36 h-18 bg-brand-soft rounded-2xl p-2.5 px-3 flex flex-col justify-center text-left text-title text-text leading-snug active:scale-95 transition-transform cursor-pointer border-none shadow-none"
+            >
+              <div className="flex items-center gap-1 text-text-muted text-title leading-tight whitespace-nowrap">
+                {chip.hasBulb && <IconLightbulbGold size={16} className="shrink-0 text-amber-500" />}
+                <span>{chip.line1}</span>
+              </div>
+              <div className="mt-0.5 text-title text-text leading-tight whitespace-nowrap">
+                <span
+                  dangerouslySetInnerHTML={{
+                    __html: chip.line2Bold.replace(
+                      /(hôm nay|chủ cửa hàng|tháng 10\/2026)/g,
+                      '<strong class="font-bold text-text">$1</strong>'
+                    ),
+                  }}
+                />
+              </div>
+            </button>
+          ))}
         </div>
+        {/* Lớp mờ mép phải */}
+        <div
+          className="pointer-events-none absolute top-0 right-0 bottom-0 w-8 bg-gradient-to-l from-surface to-transparent"
+          aria-hidden="true"
+        />
       </div>
     </div>
   );
