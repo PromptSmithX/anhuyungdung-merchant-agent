@@ -25,6 +25,11 @@ const ReceiveMoneyHomeScreen = lazy(() => import('@/screens/ReceiveMoneyHomeScre
 const ReceiveMoneyHistoryScreen = lazy(() => import('@/screens/ReceiveMoneyHistoryScreen'));
 const ReceiveMoneyVipScreen = lazy(() => import('@/screens/ReceiveMoneyVipScreen'));
 const NapRutScreen = lazy(() => import('@/screens/NapRutScreen'));
+const PartnerSplashScreen = lazy(() => import('@/screens/PartnerSplashScreen'));
+const PartnerOverviewScreen = lazy(() => import('@/screens/PartnerOverviewScreen'));
+const PartnerLedgerScreen = lazy(() => import('@/screens/PartnerLedgerScreen'));
+const PartnerFinanceScreen = lazy(() => import('@/screens/PartnerFinanceScreen'));
+const PartnerAccountScreen = lazy(() => import('@/screens/PartnerAccountScreen'));
 const GalleryPage = lazy(() => import('@/dev/gallery/GalleryPage'));
 
 function wrapSuspense(Component: React.ComponentType) {
@@ -89,6 +94,26 @@ export const router = createBrowserRouter([
   {
     path: '/nhan-tien/vip',
     element: wrapSuspense(ReceiveMoneyVipScreen),
+  },
+  {
+    path: '/doi-tac',
+    element: wrapSuspense(PartnerSplashScreen),
+  },
+  {
+    path: '/doi-tac/tong-quan',
+    element: wrapSuspense(PartnerOverviewScreen),
+  },
+  {
+    path: '/doi-tac/so-thu-chi',
+    element: wrapSuspense(PartnerLedgerScreen),
+  },
+  {
+    path: '/doi-tac/tai-chinh',
+    element: wrapSuspense(PartnerFinanceScreen),
+  },
+  {
+    path: '/doi-tac/tai-khoan',
+    element: wrapSuspense(PartnerAccountScreen),
   },
   {
     path: '/dev/gallery',
