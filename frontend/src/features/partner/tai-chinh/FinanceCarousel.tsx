@@ -29,6 +29,24 @@ export function FinanceCarousel({
 }: FinanceCarouselProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
 
+  // Cuộn tới card activeIndex khi khởi tạo hoặc thay đổi từ bên ngoài (e.g. ?card=1)
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const children = Array.from(el.children) as HTMLElement[];
+    const targetChild = children[activeIndex];
+    if (targetChild) {
+      const targetScroll = targetChild.offsetLeft - 12;
+      if (Math.abs(el.scrollLeft - targetScroll) > 10) {
+        if (typeof el.scrollTo === 'function') {
+          el.scrollTo({ left: targetScroll, behavior: 'instant' });
+        } else {
+          el.scrollLeft = targetScroll;
+        }
+      }
+    }
+  }, [activeIndex]);
+
   // Lắng nghe scroll để tự động xác định cột active
   useEffect(() => {
     const el = containerRef.current;
@@ -104,7 +122,7 @@ export function FinanceCarousel({
     <div
       ref={containerRef}
       className={cn(
-        'w-full overflow-x-auto scrollbar-none snap-x snap-mandatory flex gap-3 px-4 py-1 select-none',
+        'w-full overflow-x-auto scrollbar-none snap-x snap-mandatory flex gap-3 px-3 py-1 select-none',
         className
       )}
     >
@@ -112,7 +130,8 @@ export function FinanceCarousel({
         <div
           key={product.id}
           data-testid={`finance-carousel-col-${idx}`}
-          className="w-5/6 shrink-0 snap-center flex flex-col"
+          style={{ width: 333 }}
+          className="shrink-0 snap-start flex flex-col"
         >
           {/* Thẻ sản phẩm: đồng bộ chiều cao và nút Xem chi tiết */}
           <FinanceProductCard
@@ -122,8 +141,11 @@ export function FinanceCarousel({
           />
 
           {/* Tiêu đề mô phỏng ngoài thẻ */}
-          <div className="py-3">
-            <h2 className="text-subheading font-bold text-text truncate">
+          <div className="py-3.5">
+            <h2
+              className="font-bold text-text truncate leading-tight"
+              style={{ fontSize: 21 }}
+            >
               {SIMULATOR_TITLES[idx]}
             </h2>
           </div>

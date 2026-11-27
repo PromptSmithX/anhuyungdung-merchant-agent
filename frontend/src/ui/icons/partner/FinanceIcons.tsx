@@ -8,7 +8,7 @@ export interface IconProps extends SVGProps<SVGSVGElement> {
 /**
  * Túi tiền cam trên bàn tay (minh hoạ Vay Nhanh & Vay trả góp)
  */
-export function FinanceHandMoneyIcon({ size = 48, className, ...props }: IconProps) {
+export function FinanceHandMoneyIcon({ size = 58, className, ...props }: IconProps) {
   return (
     <svg
       width={size}
@@ -22,42 +22,42 @@ export function FinanceHandMoneyIcon({ size = 48, className, ...props }: IconPro
     >
       {/* Vạch tốc độ */}
       <path
-        d="M7 23h5M8 26h4"
+        d="M6 23h5M7 26h4"
         stroke="var(--color-partner-orange)"
-        strokeWidth="2"
+        strokeWidth="2.8"
         strokeLinecap="round"
       />
       {/* Túi tiền */}
       <path
-        d="M26 12c-4 0-7 3.5-7 8 0 4.5 3.2 8.5 7.5 9.5 4.3.8 8.5-2 9.5-6.5s-2-8.5-6.5-10.5c-1.1-.4-2.3-.5-3.5-.5z"
+        d="M26 11.5c-4 0-7 3.5-7 8 0 4.5 3.2 8.5 7.5 9.5 4.3.8 8.5-2 9.5-6.5s-2-8.5-6.5-10.5c-1.1-.4-2.3-.5-3.5-.5z"
         fill="var(--color-partner-cream)"
         stroke="var(--color-partner-orange)"
-        strokeWidth="2.2"
+        strokeWidth="3.2"
         strokeLinejoin="round"
       />
       {/* Miệng túi & nơ */}
       <path
-        d="M23 12.5l2-3.5h3.5l1.5 3.5"
+        d="M23 12l2-3.5h3.5l1.5 3.5"
         stroke="var(--color-partner-orange)"
-        strokeWidth="2.2"
+        strokeWidth="3.2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="26.5" cy="12.5" r="1.5" fill="var(--color-partner-orange)" />
+      <circle cx="26.5" cy="12" r="2" fill="var(--color-partner-orange)" />
       {/* Ký hiệu $ */}
       <path
-        d="M26.5 16.5v8M28.5 18.5c0-1.1-.9-1.8-2-1.8-1.2 0-2 .7-2 1.8 0 1.5 3.5 1.2 3.5 3 0 1.1-.9 1.8-2 1.8-1.2 0-2.2-.7-2.2-1.8"
+        d="M26.5 16v9M28.5 18c0-1.1-.9-1.8-2-1.8-1.2 0-2 .7-2 1.8 0 1.5 3.5 1.2 3.5 3 0 1.1-.9 1.8-2 1.8-1.2 0-2.2-.7-2.2-1.8"
         stroke="var(--color-partner-orange)"
-        strokeWidth="1.8"
+        strokeWidth="2.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       {/* Bàn tay đỡ bên dưới */}
       <path
-        d="M13 32.5c2.5-1.5 6-2.5 10-1.5l8 2c2 .5 5-1 6.5-2.5 1.5-1.5 2-1 3.5.5s.5 3-1 4.5l-6 5.5c-2.5 2-6 2.5-9 1.5l-10-3c-2-.6-3.5-2.5-3.5-4.5 0-1.2.6-2 1.5-2z"
+        d="M12 32.5c2.5-1.5 6-2.5 10-1.5l8 2c2 .5 5-1 6.5-2.5 1.5-1.5 2-1 3.5.5s.5 3-1 4.5l-6 5.5c-2.5 2-6 2.5-9 1.5l-10-3c-2-.6-3.5-2.5-3.5-4.5 0-1.2.6-2 1.5-2z"
         fill="var(--color-partner-cream)"
         stroke="var(--color-partner-orange)"
-        strokeWidth="2.2"
+        strokeWidth="3.2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -113,7 +113,7 @@ export function FinanceFlashCashIcon({ size = 20, className, ...props }: IconPro
 /**
  * Ví / Thẻ hồng tím trong ô vuông bo (minh hoạ Ví Trả Sau)
  */
-export function FinanceWalletIcon({ size = 48, className, ...props }: IconProps) {
+export function FinanceWalletIcon({ size = 58, className, ...props }: IconProps) {
   return (
     <svg
       width={size}
@@ -185,7 +185,7 @@ export function FinanceWalletIcon({ size = 48, className, ...props }: IconProps)
 /**
  * Túi lì xì / túi tài lộc đỏ trên nền cam bo (minh hoạ Sinh lời từ doanh thu)
  */
-export function FinanceLuckyBagIcon({ size = 48, className, ...props }: IconProps) {
+export function FinanceLuckyBagIcon({ size = 58, className, ...props }: IconProps) {
   return (
     <svg
       width={size}
@@ -244,7 +244,7 @@ export function FinanceLuckyBagIcon({ size = 48, className, ...props }: IconProp
 /**
  * Icon người có dấu tick hồng
  */
-export function FinanceVerifiedUserIcon({ size = 20, className, ...props }: IconProps) {
+export function FinanceVerifiedUserIcon({ size = 24, className, ...props }: IconProps) {
   return (
     <svg
       width={size}
@@ -257,19 +257,19 @@ export function FinanceVerifiedUserIcon({ size = 20, className, ...props }: Icon
       {...props}
     >
       {/* Đầu người */}
-      <circle cx="10" cy="8" r="4" stroke="var(--icon-brand)" strokeWidth="2" />
+      <circle cx="10" cy="8" r="4" stroke="currentColor" strokeWidth="2" />
       {/* Thân người */}
       <path
         d="M3 20c0-3.5 3.1-6 7-6 1.8 0 3.5.5 4.8 1.5"
-        stroke="var(--icon-brand)"
+        stroke="currentColor"
         strokeWidth="2"
         strokeLinecap="round"
       />
       {/* Chấm tròn tick xác thực */}
-      <circle cx="17.5" cy="15.5" r="4.5" fill="var(--icon-brand)" />
+      <circle cx="17.5" cy="15.5" r="4.5" fill="currentColor" />
       <path
         d="M15.5 15.5l1.5 1.5 3-3"
-        stroke="var(--icon-white)"
+        stroke="var(--color-surface)"
         strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -281,7 +281,7 @@ export function FinanceVerifiedUserIcon({ size = 20, className, ...props }: Icon
 /**
  * Icon loa thông báo chuyển khoản MoMo
  */
-export function FinanceSpeakerIcon({ size = 20, className, ...props }: IconProps) {
+export function FinanceSpeakerIcon({ size = 24, className, ...props }: IconProps) {
   return (
     <svg
       width={size}
@@ -300,24 +300,24 @@ export function FinanceSpeakerIcon({ size = 20, className, ...props }: IconProps
         width="15"
         height="14"
         rx="3"
-        stroke="var(--icon-brand)"
+        stroke="currentColor"
         strokeWidth="1.8"
       />
       {/* Màng loa tròn */}
-      <circle cx="10.5" cy="12" r="3.5" stroke="var(--icon-brand)" strokeWidth="1.5" />
-      <circle cx="10.5" cy="12" r="1.5" fill="var(--icon-brand)" />
+      <circle cx="10.5" cy="12" r="3.5" stroke="currentColor" strokeWidth="1.5" />
+      <circle cx="10.5" cy="12" r="1.5" fill="currentColor" />
       {/* Khe cắm / nút */}
-      <circle cx="6" cy="8" r="0.8" fill="var(--icon-brand)" />
+      <circle cx="6" cy="8" r="0.8" fill="currentColor" />
       {/* Sóng âm thanh phát ra bên phải */}
       <path
         d="M20 9c.8 1 1.2 2 1.2 3s-.4 2-1.2 3"
-        stroke="var(--icon-brand)"
+        stroke="currentColor"
         strokeWidth="1.8"
         strokeLinecap="round"
       />
       <path
         d="M22 7c1.4 1.6 2 3.2 2 5s-.6 3.4-2 5"
-        stroke="var(--icon-brand)"
+        stroke="currentColor"
         strokeWidth="1.5"
         strokeLinecap="round"
       />
@@ -328,7 +328,7 @@ export function FinanceSpeakerIcon({ size = 20, className, ...props }: IconProps
 /**
  * Dấu tick hồng cho checklist quyền lợi
  */
-export function FinanceCheckPinkIcon({ size = 16, className, ...props }: IconProps) {
+export function FinanceCheckPinkIcon({ size = 18, className, ...props }: IconProps) {
   return (
     <svg
       width={size}
@@ -342,8 +342,8 @@ export function FinanceCheckPinkIcon({ size = 16, className, ...props }: IconPro
     >
       <path
         d="M3.5 8.5L6.5 11.5L12.5 4.5"
-        stroke="var(--icon-brand)"
-        strokeWidth="2"
+        stroke="currentColor"
+        strokeWidth="2.2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />

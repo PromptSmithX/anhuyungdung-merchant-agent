@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useFrameToast } from '@/patterns/useFrameToast';
 import { SimulatedDataBadge } from '@/patterns/SimulatedDataBadge';
 import {
@@ -18,8 +18,13 @@ const GRADIENTS: PartnerHeaderGradient[] = ['orange', 'purple', 'peach'];
 
 export function PartnerFinanceScreen() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const cardParam = searchParams.get('card');
+  const parsedCard = cardParam !== null ? parseInt(cardParam, 10) : 0;
+  const initialIndex = !isNaN(parsedCard) ? Math.max(0, Math.min(2, parsedCard)) : 0;
+
   const scrollRef = useRef<HTMLDivElement | null>(null);
-  const [activeIndex, setActiveIndex] = useState<number>(0);
+  const [activeIndex, setActiveIndex] = useState<number>(initialIndex);
   const { show, comingSoon, host: toastHost } = useFrameToast();
 
   const activeGradient = GRADIENTS[activeIndex] || 'orange';
@@ -51,12 +56,23 @@ export function PartnerFinanceScreen() {
         onHome={() => navigate('/')}
         onSupport={() => comingSoon('Hỗ trợ')}
       >
-        <div className="px-4 pb-3">
-          <p className="text-title text-text">
+        {/* Lớp phủ gradient cam đào ở đỉnh (status bar -> lời chào) cho card Vay Nhanh */}
+        {activeGradient === 'orange' && (
+          <div
+            aria-hidden="true"
+            data-testid="header-orange-overlay"
+            className="pointer-events-none absolute inset-x-0 top-0 h-48 -z-5 bg-gradient-to-b from-partner-orange/25 via-accent/10 to-transparent"
+          />
+        )}
+        <div className="px-3 pt-6 pb-6">
+          <p className="text-heading font-bold text-text leading-tight">
             <span className="font-semibold">Chủ cửa hàng </span>
-            <span className="font-extrabold">{MOCK_MERCHANT.name}</span>
+            <span>{MOCK_MERCHANT.name}</span>
           </p>
-          <p className="text-caption text-text-muted mt-0.5">
+          <p
+            className="font-normal text-text-muted mt-1 leading-snug"
+            style={{ fontSize: 17 }}
+          >
             đang có những đặc quyền sau:
           </p>
         </div>
@@ -69,16 +85,15 @@ export function PartnerFinanceScreen() {
           onActiveIndexChange={setActiveIndex}
           onProductDetailClick={handleProductDetail}
           onSimulatorAction={handleSimulatorAction}
-          className="mt-1"
         />
 
         {/* Điều kiện sở hữu đặc quyền */}
-        <div className="px-4 mt-5">
+        <div className="px-3 mt-5">
           <PrivilegeConditions />
         </div>
 
         {/* Thẻ khảo sát ý kiến người dùng */}
-        <div className="px-4 mt-3.5">
+        <div className="px-3 mt-3.5">
           <FeedbackCard onFeedback={handleFeedback} />
         </div>
 
