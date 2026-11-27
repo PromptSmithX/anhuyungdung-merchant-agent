@@ -29,7 +29,7 @@ export function TopActions({ onActionClick, className }: TopActionsProps) {
           onClick={() => onActionClick?.(item.id, item.label)}
           className="flex flex-col items-center justify-center py-1 px-0.5 group cursor-pointer transition-transform active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-md"
         >
-          <div className="w-10 h-10 rounded-tile bg-surface shadow-xs border border-white/60 flex items-center justify-center group-hover:shadow-card transition-shadow shrink-0">
+          <div className="w-10 h-10 rounded-tile bg-surface overflow-hidden shadow-xs border border-white/60 flex items-center justify-center group-hover:shadow-card transition-shadow shrink-0">
             {item.icon}
           </div>
           <span className="mt-1.5 text-caption font-normal text-text text-center tracking-tight leading-none whitespace-nowrap">

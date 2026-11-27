@@ -18,7 +18,7 @@ export interface TabBarItem {
   to: string;
   icon: ReactNode;
   activeIcon?: ReactNode;
-  badge?: number;
+  badge?: number | string;
   isFloating?: boolean;
 }
 
@@ -26,7 +26,7 @@ export interface TabBarProps {
   variant?: 'main' | 'sub-app';
   items?: TabBarItem[];
   activePath?: string;
-  onTabClick?: (item: TabBarItem, index: number) => void;
+  onTabClick?: (item: TabBarItem, index: number, event?: React.MouseEvent) => void;
   className?: string;
 }
 
@@ -110,6 +110,7 @@ function TabBarItemLink({
   variant,
   inRouter,
   isActivePath,
+  hasActivePath,
   onTabClick,
 }: {
   item: TabBarItem;
@@ -117,7 +118,8 @@ function TabBarItemLink({
   variant: 'main' | 'sub-app';
   inRouter: boolean;
   isActivePath: boolean;
-  onTabClick?: (item: TabBarItem, index: number) => void;
+  hasActivePath: boolean;
+  onTabClick?: (item: TabBarItem, index: number, event?: React.MouseEvent) => void;
 }) {
   const content = (active: boolean) => {
     // 1. FLOATING QR BUTTON (chỉ ở main tabbar): vòng hồng 44pt viền trắng 4pt tâm mép trên bar, nhãn pill hồng 16pt chồng mép dưới
@@ -157,10 +159,16 @@ function TabBarItemLink({
             {active && item.activeIcon ? item.activeIcon : item.icon}
           </span>
 
-          {item.badge !== undefined && item.badge > 0 && (
-            <span className="absolute -top-1 -right-2 min-w-3.5 h-3.5 px-0.5 rounded-full bg-danger text-white text-micro font-bold flex items-center justify-center leading-none">
-              {item.badge > 99 ? '99+' : item.badge}
+          {typeof item.badge === 'string' && item.badge.length > 0 ? (
+            <span className="absolute -top-1 -right-3 min-w-3.5 h-3.5 px-1.5 rounded-full bg-accent text-white text-micro font-bold flex items-center justify-center leading-none whitespace-nowrap shadow-xs pointer-events-none">
+              {item.badge}
             </span>
+          ) : (
+            typeof item.badge === 'number' && item.badge > 0 && (
+              <span className="absolute -top-1 -right-2 min-w-3.5 h-3.5 px-0.5 rounded-full bg-danger text-white text-micro font-bold flex items-center justify-center leading-none pointer-events-none">
+                {item.badge > 99 ? '99+' : item.badge}
+              </span>
+            )
           )}
         </div>
 
@@ -180,13 +188,18 @@ function TabBarItemLink({
     return (
       <NavLink
         to={item.to}
-        onClick={() => onTabClick?.(item, index)}
+        onClick={(e) => {
+          if (item.to === '#' || item.id === 'community') {
+            e.preventDefault();
+          }
+          onTabClick?.(item, index, e);
+        }}
         className={cn(
           'flex-1 flex flex-col items-center justify-center h-full relative cursor-pointer focus:outline-none',
           item.isFloating && 'overflow-visible'
         )}
       >
-        {({ isActive }) => content(isActivePath || isActive)}
+        {({ isActive }) => content(hasActivePath ? isActivePath : (item.to !== '#' && isActive))}
       </NavLink>
     );
   }
@@ -194,7 +207,12 @@ function TabBarItemLink({
   return (
     <button
       type="button"
-      onClick={() => onTabClick?.(item, index)}
+      onClick={(e) => {
+        if (item.to === '#' || item.id === 'community') {
+          e.preventDefault();
+        }
+        onTabClick?.(item, index, e);
+      }}
       className={cn(
         'flex-1 flex flex-col items-center justify-center h-full relative cursor-pointer focus:outline-none bg-transparent border-none',
         item.isFloating && 'overflow-visible'
@@ -247,6 +265,7 @@ export function TabBar({
               variant={variant}
               inRouter={inRouter}
               isActivePath={isItemActive}
+              hasActivePath={activePath !== undefined}
               onTabClick={onTabClick}
             />
           );

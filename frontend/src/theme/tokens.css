@@ -26,6 +26,18 @@
   --color-warning: var(--t-warning);
   --color-info: var(--t-info);
 
+  /* Đối tác MoMo tokens */
+  --color-partner-orange: var(--t-partner-orange);
+  --color-partner-purple: var(--t-partner-purple);
+  --color-partner-red: var(--t-partner-red);
+  --color-partner-teal: var(--t-partner-teal);
+  --color-partner-weekend: var(--t-partner-weekend);
+  --color-partner-gold: var(--t-partner-gold);
+  --color-partner-gold-soft: var(--t-partner-gold-soft);
+  --color-partner-link-blue: var(--t-partner-link-blue);
+  --color-partner-cream: var(--t-partner-cream);
+  --color-partner-dashed: var(--t-partner-dashed);
+
   --spacing: 4px;   /* p-1=4, p-2=8, p-3=12, p-4=16, p-6=24, p-8=32 */
 
   --radius-sm: 8px;
@@ -57,6 +69,14 @@
   --header-home: var(--t-header-home); /* xanh lime + vân sóng (trang chủ) */
   --header-sub: var(--t-header-sub);   /* hồng nhạt → trong suốt (màn con) */
   --card-gold: var(--t-card-gold);     /* gradient vàng thẻ VIP Club (nhan_tien_5) */
+
+  /* Header gradients miniapp Đối tác MoMo */
+  --header-partner-overview: var(--t-header-partner-overview);
+  --header-partner-blue: var(--t-header-partner-blue);
+  --header-partner-pink: var(--t-header-partner-pink);
+  --header-partner-orange: var(--t-header-partner-orange);
+  --header-partner-purple: var(--t-header-partner-purple);
+  --header-partner-peach: var(--t-header-partner-peach);
 }
 
 @utility max-w-mobile {
@@ -90,6 +110,30 @@
 
 @utility bg-header-sub {
   background: var(--header-sub);
+}
+
+@utility bg-header-partner-overview {
+  background: var(--header-partner-overview);
+}
+
+@utility bg-header-partner-blue {
+  background: var(--header-partner-blue);
+}
+
+@utility bg-header-partner-pink {
+  background: var(--header-partner-pink);
+}
+
+@utility bg-header-partner-orange {
+  background: var(--header-partner-orange);
+}
+
+@utility bg-header-partner-purple {
+  background: var(--header-partner-purple);
+}
+
+@utility bg-header-partner-peach {
+  background: var(--header-partner-peach);
 }
 
 @utility pb-safe {

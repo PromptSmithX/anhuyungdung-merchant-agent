@@ -20,6 +20,7 @@ import {
   IconChecklistLink,
   IconChecklistTopup,
   IconChecklistExplore,
+  IconMomoBusiness,
 } from '@/ui/icons';
 
 export interface TopActionItem {
@@ -45,9 +46,9 @@ export const DEFAULT_TOP_ACTIONS: TopActionItem[] = [
     icon: React.createElement(IconQrScan, { size: 24, className: 'text-brand' }),
   },
   {
-    id: 'utility',
-    label: 'Ví tiện ích',
-    icon: React.createElement(IconUtilityWallet, { size: 24, className: 'text-brand' }),
+    id: 'partner',
+    label: 'Đối tác MoMo',
+    icon: React.createElement(IconMomoBusiness, { size: 40 }),
   },
 ];
 

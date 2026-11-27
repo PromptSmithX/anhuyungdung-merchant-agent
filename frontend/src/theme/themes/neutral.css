@@ -30,4 +30,24 @@
   --t-tab-inactive: #94A3B8;
   --t-splash-wave: #E2E8F0;
   --t-splash-wave-back: #F1F5F9;
+
+  /* Header gradients miniapp Đối tác MoMo */
+  --t-header-partner-overview: linear-gradient(180deg, #F1F5F9 0%, #F8FAFC 100%);
+  --t-header-partner-blue: linear-gradient(180deg, #E0F2FE 0%, #F8FAFC 100%);
+  --t-header-partner-pink: linear-gradient(180deg, #FCE7F3 0%, #F8FAFC 100%);
+  --t-header-partner-orange: linear-gradient(180deg, #FFEDD5 0%, #F8FAFC 100%);
+  --t-header-partner-purple: linear-gradient(180deg, #F3E8FF 0%, #F8FAFC 100%);
+  --t-header-partner-peach: linear-gradient(180deg, #FFE4E6 0%, #F8FAFC 100%);
+
+  /* Accent & highlight colors Đối tác MoMo */
+  --t-partner-orange: #EA580C;
+  --t-partner-purple: #9333EA;
+  --t-partner-red: #DC2626;
+  --t-partner-teal: #0D9488;
+  --t-partner-weekend: #2563EB;
+  --t-partner-gold: #D97706;
+  --t-partner-gold-soft: #FEF3C7;
+  --t-partner-link-blue: #2563EB;
+  --t-partner-cream: #FEF3C7;
+  --t-partner-dashed: #F472B6;
 }
