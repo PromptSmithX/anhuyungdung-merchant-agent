@@ -148,26 +148,23 @@ export function RevenueTodayCard({
         )}
       </div>
 
-      {/* Tab "Dòng tiền của bạn ⌄": hình thang rộng gần bằng thẻ (thụt ~20pt mỗi bên, vát chéo 2 bên), nền trắng nối liền đáy thẻ */}
+      {/* Tab "Dòng tiền của bạn ⌄": hình thang khối trắng liền với thẻ, không viền, bóng rất nhẹ */}
       <div className="w-trapezoid-tab h-7 relative -mt-px flex items-center justify-center">
         <svg
           viewBox="0 0 100 24"
           preserveAspectRatio="none"
-          className="absolute inset-0 w-full h-full pointer-events-none"
+          className="absolute inset-0 w-full h-full pointer-events-none overflow-visible"
         >
-          {/* Nền trắng che viền đáy thẻ, nối liền thân thẻ */}
+          <defs>
+            <filter id="trapezoid-tab-shadow" x="-5%" y="0%" width="110%" height="150%">
+              <feDropShadow dx="0" dy="2" stdDeviation="1.5" floodColor="var(--color-text)" floodOpacity="0.04" />
+            </filter>
+          </defs>
+          {/* Nền trắng nối liền thân thẻ, không viền, bóng rất nhẹ */}
           <path
             d="M 0 0 L 5 19 Q 7 24 12 24 L 88 24 Q 93 24 95 19 L 100 0 Z"
             fill="var(--color-surface)"
-            stroke="none"
-          />
-          {/* Viền cam-hồng nối liền không vẽ cạnh trên */}
-          <path
-            d="M 0 0 L 5 19 Q 7 24 12 24 L 88 24 Q 93 24 95 19 L 100 0"
-            fill="none"
-            stroke="var(--color-partner-peach-border)"
-            strokeWidth="1.2"
-            strokeLinecap="round"
+            filter="url(#trapezoid-tab-shadow)"
           />
         </svg>
 

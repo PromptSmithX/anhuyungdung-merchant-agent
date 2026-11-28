@@ -13,7 +13,7 @@ export const OVERVIEW_SERVICES: ServiceItem[] = [
   },
   {
     id: 'qr2',
-    title: 'Nhận QR 2.0\nmiễn phí',
+    title: 'Nhận QR\u00A02.0\nmiễn phí',
     icon: 'qr2',
   },
   {
@@ -77,7 +77,7 @@ export const NEWS_POSTS: NewsPost[] = [
     posterHighlight: 'Diễn ra từ 01/11',
     posterCalendar: 'MIỄN PHÍ',
     posterDiscount: '0đ',
-    ctaText: 'Khám phá ngay ›',
+    ctaText: 'Khám phá bài viết ›',
     likesCount: 67,
     commentsCount: 12,
     theme: 'blue',
