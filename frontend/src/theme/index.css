@@ -22,6 +22,7 @@
 @import "./tokens.css";
 @import "./themes/momo.css";
 @import "./themes/neutral.css";
+@import "../ui/icons/icon-colors.css";
 
 html, body {
   font-family: var(--font-sans);
