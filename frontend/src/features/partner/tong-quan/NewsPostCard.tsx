@@ -186,17 +186,17 @@ export function NewsPostCard({ post, onPostClick, className }: NewsPostCardProps
               </div>
             </div>
           )}
-
-          {/* Thanh CTA "Mua nửa giá!": chevron › nằm sát phải, chữ 15 medium */}
-          <button
-            type="button"
-            onClick={() => onPostClick?.(post)}
-            className="w-full bg-slate-100 hover:bg-slate-200 transition-colors py-2.5 px-3.5 flex items-center justify-between text-text cursor-pointer shrink-0 border-t border-border/30"
-          >
-            <span className="text-search font-medium text-text">{cleanCtaText}</span>
-            <span className="text-subheading text-text-muted font-bold leading-none" aria-hidden="true">›</span>
-          </button>
         </div>
+
+        {/* Thanh CTA xám: nằm giữa poster và hàng reaction, bo 12, cao ~44pt, chữ ~16 medium */}
+        <button
+          type="button"
+          onClick={() => onPostClick?.(post)}
+          className="w-full mt-2.5 h-11 bg-slate-100 hover:bg-slate-200 transition-colors px-3.5 rounded-xl flex items-center justify-between text-text cursor-pointer shrink-0 border border-border/30"
+        >
+          <span className="text-title font-medium text-text truncate">{cleanCtaText}</span>
+          <span className="text-subheading text-text-muted font-bold leading-none shrink-0" aria-hidden="true">›</span>
+        </button>
       </div>
 
       {/* Hàng reaction và nút like/comment */}
