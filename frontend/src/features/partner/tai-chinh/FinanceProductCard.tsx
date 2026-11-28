@@ -48,13 +48,13 @@ export function FinanceProductCard({
                 'font-bold tracking-tight truncate leading-tight',
                 product.titleColorClass
               )}
-              style={{ fontSize: 24 }}
+              style={{ fontSize: 22 }}
             >
               {product.title}
             </h3>
             <p
               className="font-normal text-text-muted mt-1 leading-snug"
-              style={{ fontSize: 17 }}
+              style={{ fontSize: 16 }}
             >
               {product.subtitle}
             </p>
@@ -78,20 +78,19 @@ export function FinanceProductCard({
                 idx < product.highlights.length - 1 && 'pb-2.5'
               )}
             >
-              <span className="text-search font-normal text-text-muted">{row.label}</span>
+              <span className="font-normal text-text-muted" style={{ fontSize: 15 }}>
+                {row.label}
+              </span>
               {row.multiline ? (
                 <div className="flex flex-col items-end">
                   {row.prefix && (
-                    <span className="text-label text-text-muted leading-tight">
+                    <span className="text-text-muted leading-tight" style={{ fontSize: 15 }}>
                       {row.prefix}
                     </span>
                   )}
                   <span
-                    className={cn(
-                      'font-bold leading-tight',
-                      product.valueColorClass
-                    )}
-                    style={{ fontSize: 19 }}
+                    className={cn('font-bold leading-tight', product.valueColorClass)}
+                    style={{ fontSize: 18 }}
                   >
                     {row.value}
                   </span>
@@ -99,14 +98,13 @@ export function FinanceProductCard({
               ) : (
                 <div className="flex items-baseline gap-1">
                   {row.prefix && (
-                    <span className="text-search text-text-muted">{row.prefix}</span>
+                    <span className="text-text-muted" style={{ fontSize: 15 }}>
+                      {row.prefix}
+                    </span>
                   )}
                   <span
-                    className={cn(
-                      'font-bold leading-tight',
-                      product.valueColorClass
-                    )}
-                    style={{ fontSize: 19 }}
+                    className={cn('font-bold leading-tight', product.valueColorClass)}
+                    style={{ fontSize: 18 }}
                   >
                     {row.value}
                   </span>
@@ -118,14 +116,16 @@ export function FinanceProductCard({
 
         {/* Quyền lợi nổi bật */}
         <div className="mt-3.5">
-          <h4 className="text-subheading font-bold text-text">Quyền lợi nổi bật</h4>
+          <h4 className="font-bold text-text" style={{ fontSize: 17 }}>
+            Quyền lợi nổi bật
+          </h4>
           <ul className="mt-2.5 space-y-2">
             {product.benefits.map((benefit, bIdx) => (
               <li key={bIdx} className="flex items-start gap-2">
                 <FinanceCheckPinkIcon size={18} className="shrink-0 mt-0.5 text-brand" />
                 <span
                   className="font-normal text-text leading-snug"
-                  style={{ fontSize: 17 }}
+                  style={{ fontSize: 16 }}
                 >
                   {benefit}
                 </span>
@@ -140,7 +140,7 @@ export function FinanceProductCard({
         <button
           type="button"
           onClick={() => onDetailClick?.(product)}
-          className="w-full py-2.5 px-3 rounded-md border border-brand text-brand font-bold flex items-center justify-center gap-1 transition-all active:scale-98 active:bg-brand-surface cursor-pointer"
+          className="w-full py-2.5 px-3 rounded-md border border-brand text-brand font-semibold flex items-center justify-center gap-1 transition-all active:scale-98 active:bg-brand-surface cursor-pointer"
           style={{ fontSize: 17 }}
         >
           {product.ctaLabel}

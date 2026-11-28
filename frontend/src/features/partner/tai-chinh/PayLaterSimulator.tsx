@@ -23,14 +23,16 @@ export function PayLaterSimulator({ onActionClick, className }: PayLaterSimulato
   return (
     <div
       className={cn(
-        'w-full bg-surface rounded-2xl border border-border shadow-card p-3.5 flex flex-col justify-between select-none',
+        'w-full bg-surface rounded-2xl border border-border shadow-card p-3.5 flex flex-col select-none',
         className
       )}
     >
       <div>
         {/* Tiêu đề & Chọn số tiền bằng Chip */}
         <div>
-          <span className="text-title text-text font-normal">Nếu tháng này bạn dùng</span>
+          <span className="text-text font-normal whitespace-nowrap" style={{ fontSize: 16 }}>
+            Nếu tháng này bạn dùng
+          </span>
           <div className="flex items-center gap-2 mt-2.5">
             {AMOUNT_OPTIONS.map((opt) => (
               <SimChip
@@ -47,19 +49,24 @@ export function PayLaterSimulator({ onActionClick, className }: PayLaterSimulato
         <div className="mt-4 rounded-md border border-border p-3.5 space-y-3">
           {/* Hàng 1: Số tiền bạn dùng */}
           <div className="flex items-center justify-between">
-            <span className="text-title text-text font-normal">Số tiền bạn dùng</span>
-            <span className="font-bold text-text" style={{ fontSize: 22 }}>
+            <span className="text-text font-normal whitespace-nowrap" style={{ fontSize: 16 }}>
+              Số tiền bạn dùng
+            </span>
+            <span className="font-bold text-text whitespace-nowrap" style={{ fontSize: 22 }}>
               {formatCurrency(simulation.spendingAmount)}
             </span>
           </div>
 
           {/* Hàng 2: Phí dịch vụ */}
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5 text-title text-text font-normal">
+            <div
+              className="flex items-center gap-1.5 whitespace-nowrap shrink-0 text-text font-normal"
+              style={{ fontSize: 16 }}
+            >
               <span>Phí dịch vụ</span>
-              <FinanceInfoIcon size={16} className="text-brand" />
+              <FinanceInfoIcon size={16} className="text-brand shrink-0" />
             </div>
-            <span className="text-subheading font-semibold text-text">
+            <span className="font-semibold text-text whitespace-nowrap" style={{ fontSize: 16 }}>
               {formatCurrency(simulation.serviceFee)}
             </span>
           </div>
@@ -69,26 +76,30 @@ export function PayLaterSimulator({ onActionClick, className }: PayLaterSimulato
 
           {/* Hàng 3: Tổng phải trả */}
           <div className="flex items-center justify-between pt-0.5">
-            <span className="text-title font-medium text-text">Tổng phải trả</span>
+            <span className="font-medium text-text whitespace-nowrap" style={{ fontSize: 16 }}>
+              Tổng phải trả
+            </span>
             <div className="flex flex-col items-end">
               <span
-                className="font-bold text-brand leading-tight"
-                style={{ fontSize: 24 }}
+                className="font-bold text-brand leading-tight whitespace-nowrap"
+                style={{ fontSize: 22 }}
               >
                 {formatCurrency(simulation.totalPayment)}
               </span>
-              <span className="text-label text-text-muted mt-0.5">(Vào tháng sau)</span>
+              <span className="text-text-muted mt-0.5 whitespace-nowrap" style={{ fontSize: 14 }}>
+                (Vào tháng sau)
+              </span>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Nút hành động */}
-      <div className="mt-5 pt-1">
+      {/* Nút hành động ngay dưới nội dung (cách ~16pt) */}
+      <div className="mt-4">
         <button
           type="button"
           onClick={() => onActionClick?.()}
-          className="w-full py-3 px-3 rounded-md bg-brand text-white font-bold flex items-center justify-center gap-1 shadow-sm transition-all active:scale-98 active:opacity-90 cursor-pointer"
+          className="w-full py-3 px-3 rounded-md bg-brand text-white font-semibold flex items-center justify-center gap-1 shadow-sm transition-all active:scale-98 active:opacity-90 cursor-pointer"
           style={{ fontSize: 17 }}
         >
           Xem hạn mức của bạn →
