@@ -89,7 +89,7 @@ export function IconChartTrendingPink({ size = 28, className = '', title, ...res
 }
 
 /**
- * Mascot AI: đầu tròn trắng-hồng với 2 mắt đen dọc, viền gradient hồng→xanh, sao hồng góc trên phải
+ * Mascot AI: đầu tròn trắng-hồng sáng với 2 mắt đen dọc nhỏ, viền gradient hồng→xanh ngọc, sao hồng góc trên phải
  */
 export function IconAiMascot({ size = 40, className = '', title, ...rest }: IconProps) {
   const ariaProps = title ? { role: 'img' as const } : { 'aria-hidden': true as const };
@@ -105,7 +105,7 @@ export function IconAiMascot({ size = 40, className = '', title, ...rest }: Icon
     >
       {title && <title>{title}</title>}
       <defs>
-        <linearGradient id="ai-mascot-border" x1="4" y1="4" x2="38" y2="38" gradientUnits="userSpaceOnUse">
+        <linearGradient id="ai-mascot-border" x1="6" y1="8" x2="36" y2="38" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="var(--icon-brand)" />
           <stop offset="100%" stopColor="var(--icon-cyan)" />
         </linearGradient>
@@ -115,19 +115,19 @@ export function IconAiMascot({ size = 40, className = '', title, ...rest }: Icon
         </linearGradient>
       </defs>
 
-      {/* Vòng tròn đầu mascot: nền trắng-hồng rất nhạt, viền gradient hồng -> xanh */}
+      {/* Vòng tròn đầu mascot: mặt trong màu trắng sáng, viền gradient hồng -> xanh ngọc */}
       <circle
         cx="21"
         cy="23"
         r="15"
-        fill="var(--color-brand-soft)"
+        fill="var(--icon-white)"
         stroke="url(#ai-mascot-border)"
-        strokeWidth="3"
+        strokeWidth="2.8"
       />
 
-      {/* 2 mắt đen dọc */}
-      <rect x="16" y="19" width="3" height="8" rx="1.5" fill="var(--color-text)" />
-      <rect x="23" y="19" width="3" height="8" rx="1.5" fill="var(--color-text)" />
+      {/* 2 mắt là vạch đen dọc nhỏ */}
+      <rect x="17.5" y="19" width="2" height="7.5" rx="1" fill="var(--color-text)" />
+      <rect x="23.5" y="19" width="2" height="7.5" rx="1" fill="var(--color-text)" />
 
       {/* Ngôi sao hồng 4 cánh lấp lánh góc trên phải */}
       <path
@@ -254,7 +254,7 @@ export function IconDoubleChevronDown({ size = 16, className = '', title, ...res
 /**
  * Minh họa hộp hồng mở nắp + kính lúp xanh lá (trạng thái rỗng)
  */
-export function IconEmptyLedgerBox({ size = 85, className = '', title, ...rest }: IconProps) {
+export function IconEmptyLedgerBox({ size = 130, className = '', title, ...rest }: IconProps) {
   const ariaProps = title ? { role: 'img' as const } : { 'aria-hidden': true as const };
   return (
     <svg

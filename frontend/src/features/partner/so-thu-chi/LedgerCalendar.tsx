@@ -57,13 +57,13 @@ export function LedgerCalendar({
 
   return (
     <div className={cn('w-full px-2.5 pt-2 pb-4 flex flex-col select-none', className)}>
-      {/* Hàng thứ trong tuần: Tiêu đề thứ ~17 medium đen (T7/CN xanh) */}
+      {/* Hàng thứ trong tuần: Tiêu đề T2..CN ~15 medium */}
       <div className="grid grid-cols-7 gap-1 text-center pb-2">
         {WEEK_HEADERS.map((header) => (
           <div
             key={header.label}
             className={cn(
-              'flex items-center justify-center py-0.5 text-title font-medium',
+              'flex items-center justify-center py-0.5 text-search font-medium leading-none',
               header.isWeekend ? 'text-partner-weekend' : 'text-text'
             )}
           >
@@ -72,7 +72,7 @@ export function LedgerCalendar({
         ))}
       </div>
 
-      {/* Lưới các ô ngày: Ô ngày cao ~50pt, viền xám rất nhạt 1.5px, bo 12. Số ~15 regular xám đậm, KHÔNG đậm. Khoảng cách ~4pt */}
+      {/* Lưới các ô ngày: Ô ngày cao ~50pt, bo 12. Số ~13-14 regular màu xám (text-text-muted) */}
       <div className="grid grid-cols-7 gap-1 pt-0.5">
         {days.map((day) => {
           const isSelected = selectedDate === day.dateString;
@@ -87,17 +87,17 @@ export function LedgerCalendar({
               aria-label={`Ngày ${day.dayNumber}/${day.month}${isToday ? ', hôm nay' : ''}`}
               aria-pressed={isSelected}
               className={cn(
-                'h-12 rounded-xl flex items-center justify-center text-search font-normal transition-all cursor-pointer',
+                'h-12 rounded-xl flex items-center justify-center text-body font-normal transition-all cursor-pointer',
                 isSelected
                   ? 'border-2 border-brand text-brand font-normal bg-brand-soft/30 shadow-xs'
                   : isToday
-                  ? 'border-2 border-text text-text font-normal bg-surface'
+                  ? 'border border-text-subtle text-text-muted font-normal bg-surface'
                   : isDimmed
-                  ? 'border border-border/40 text-text-subtle/50 opacity-40 font-normal bg-surface/50'
-                  : 'border border-border/60 text-text font-normal bg-surface hover:border-brand/40'
+                  ? 'border border-border/40 text-text-subtle/40 opacity-40 font-normal bg-surface/50'
+                  : 'border border-border/60 text-text-muted font-normal bg-surface hover:border-brand/40'
               )}
             >
-              <span className={cn(isSelected ? 'text-brand' : isDimmed ? 'text-text-subtle/50' : 'text-text')}>
+              <span className={cn(isSelected ? 'text-brand' : isDimmed ? 'text-text-subtle/40' : 'text-text-muted')}>
                 {day.label}
               </span>
             </button>
@@ -111,7 +111,7 @@ export function LedgerCalendar({
           <button
             type="button"
             onClick={onToggleMonthCollapse}
-            className="flex items-center justify-center gap-1.5 text-title font-medium text-text-muted hover:text-text py-1 px-4 active:scale-95 transition-transform cursor-pointer"
+            className="flex items-center justify-center gap-1.5 text-search font-medium text-text-muted hover:text-text py-1 px-4 active:scale-95 transition-transform cursor-pointer"
           >
             <span>{isMonthCollapsed ? 'Mở lịch' : 'Đóng lịch'}</span>
             {isMonthCollapsed ? (

@@ -53,7 +53,7 @@ export function AskAiBox({
         className
       )}
     >
-      {/* Hàng nhập câu hỏi: Mascot to ~40pt + Ô nhập placeholder ~17 + Icon máy bay giấy */}
+      {/* Hàng nhập câu hỏi: Mascot to ~40pt + Ô nhập placeholder ~15 + Icon máy bay giấy */}
       <div className="flex items-center gap-2.5">
         <div className="shrink-0 flex items-center justify-center">
           <IconAiMascot size={40} />
@@ -65,7 +65,7 @@ export function AskAiBox({
           onChange={(e) => setQuestion(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
-          className="flex-1 min-w-0 bg-transparent text-text placeholder:text-text-subtle text-title outline-none"
+          className="flex-1 min-w-0 bg-transparent text-text placeholder:text-text-subtle text-search outline-none"
         />
 
         <button
@@ -78,7 +78,7 @@ export function AskAiBox({
         </button>
       </div>
 
-      {/* Hàng chip gợi ý cuộn ngang: không viền, nền hồng rất nhạt, bo 16, chữ ~16 (phần đậm bold), cao ~72pt, rộng ~130pt */}
+      {/* Hàng chip gợi ý cuộn ngang: không viền, nền hồng rất nhạt, bo 16, chữ ~14 (phần đậm bold), chip rộng ~130pt (w-32=128), padding ~12 (p-3) */}
       <div className="relative w-full">
         <div className="flex items-center gap-2.5 overflow-x-auto scrollbar-none pb-0.5">
           {AI_SUGGESTION_CHIPS.map((chip) => (
@@ -86,13 +86,13 @@ export function AskAiBox({
               key={chip.id}
               type="button"
               onClick={() => onSelectSuggestion?.(chip)}
-              className="shrink-0 w-36 h-18 bg-brand-soft rounded-2xl p-2.5 px-3 flex flex-col justify-center text-left text-title text-text leading-snug active:scale-95 transition-transform cursor-pointer border-none shadow-none"
+              className="shrink-0 w-32 h-17 bg-brand-soft rounded-2xl p-3 flex flex-col justify-center text-left text-body text-text leading-snug active:scale-95 transition-transform cursor-pointer border-none shadow-none"
             >
-              <div className="flex items-center gap-1 text-text-muted text-title leading-tight whitespace-nowrap">
-                {chip.hasBulb && <IconLightbulbGold size={16} className="shrink-0 text-amber-500" />}
-                <span>{chip.line1}</span>
+              <div className="flex items-center gap-1 text-text-muted text-body leading-tight whitespace-nowrap overflow-hidden text-ellipsis">
+                {chip.hasBulb && <IconLightbulbGold size={15} className="shrink-0 text-amber-500" />}
+                <span className="truncate">{chip.line1}</span>
               </div>
-              <div className="mt-0.5 text-title text-text leading-tight whitespace-nowrap">
+              <div className="mt-0.5 text-body text-text leading-tight whitespace-nowrap overflow-hidden text-ellipsis">
                 <span
                   dangerouslySetInnerHTML={{
                     __html: chip.line2Bold.replace(
