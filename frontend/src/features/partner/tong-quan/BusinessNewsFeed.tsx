@@ -36,7 +36,7 @@ export function BusinessNewsFeed({
       </p>
 
       {/* Carousel ngang bài đăng */}
-      <div className="w-full flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none pb-2 -mx-4 px-4">
+      <div className="w-full flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none pb-2 -mx-4 px-4 scroll-px-4">
         {posts.map((post) => (
           <NewsPostCard key={post.id} post={post} onPostClick={onPostClick} />
         ))}
