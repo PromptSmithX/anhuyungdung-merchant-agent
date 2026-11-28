@@ -45,12 +45,12 @@ export function ExpandNotch({
         </div>
       )}
 
-      {/* Tab thang "Mở rộng ⌄" / "Thu gọn ⌃": rộng ~150pt, cao ~32pt, cạnh vát, chữ ~17 xám đậm */}
+      {/* Tab thang "Mở rộng" / "Thu gọn": rộng ~150pt, cao ~32pt, cạnh vát, chữ ~15 xám kèm chevron SVG nét mảnh ~14 */}
       <div className="relative w-full flex justify-center -mb-8 z-10">
         <button
           type="button"
           onClick={onToggle}
-          className="relative w-40 h-8 flex items-center justify-center gap-1.5 text-title font-medium text-text-muted hover:text-text transition-colors cursor-pointer select-none"
+          className="relative w-40 h-8 flex items-center justify-center gap-1.5 text-search font-medium text-text-muted hover:text-text transition-colors cursor-pointer select-none"
         >
           {/* Hình thang trắng bằng SVG với cạnh vát và góc bo dưới */}
           <svg
@@ -68,9 +68,24 @@ export function ExpandNotch({
           </svg>
 
           <span className="relative z-10">{isExpanded ? 'Thu gọn' : 'Mở rộng'}</span>
-          <span className="relative z-10 text-body font-semibold text-text-muted" aria-hidden="true">
-            {isExpanded ? '⌃' : '⌄'}
-          </span>
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="relative z-10 text-text-muted shrink-0"
+            aria-hidden="true"
+          >
+            {isExpanded ? (
+              <path d="M18 15l-6-6-6 6" />
+            ) : (
+              <path d="M6 9l6 6 6-6" />
+            )}
+          </svg>
         </button>
       </div>
     </div>

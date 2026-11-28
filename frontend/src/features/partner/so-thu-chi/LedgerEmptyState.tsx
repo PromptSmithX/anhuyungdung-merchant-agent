@@ -26,7 +26,7 @@ export function LedgerEmptyState({
       )}
     >
       <div className="flex items-center justify-center mb-3">
-        <IconEmptyLedgerBox size={85} />
+        <IconEmptyLedgerBox size={130} />
       </div>
       <h3 className="text-subheading font-semibold text-text leading-snug">{title}</h3>
       <p className="text-title text-text-muted mt-1 leading-normal">{description}</p>

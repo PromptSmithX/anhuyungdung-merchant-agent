@@ -42,17 +42,17 @@ export function ReportBanner({
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <IconChartTrendingPink size={28} className="shrink-0" />
           <div className="flex flex-col min-w-0">
-            <span className="text-title font-semibold text-text leading-snug">
+            <span className="text-search font-semibold text-text leading-snug">
               {isWeek ? 'Báo cáo tuần trước đã có' : monthText}
             </span>
           </div>
         </div>
 
-        {/* Nút Xem ngay là hình chữ nhật bo ~8 (không phải pill), chữ ~17 bold */}
+        {/* Nút Xem ngay là hình chữ nhật bo ~8 (rounded-sm), không phải pill */}
         <button
           type="button"
           onClick={onViewReport}
-          className="shrink-0 bg-brand hover:bg-brand-strong text-brand-fg text-title font-bold px-3.5 py-1.5 rounded-lg active:scale-95 transition-transform cursor-pointer shadow-xs leading-tight"
+          className="shrink-0 bg-brand hover:bg-brand-strong text-brand-fg text-body font-bold px-3.5 py-1.5 rounded-sm active:scale-95 transition-transform cursor-pointer shadow-xs leading-tight"
         >
           Xem ngay
         </button>
