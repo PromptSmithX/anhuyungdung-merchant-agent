@@ -37,6 +37,13 @@
   --color-partner-link-blue: var(--t-partner-link-blue);
   --color-partner-cream: var(--t-partner-cream);
   --color-partner-dashed: var(--t-partner-dashed);
+  --color-partner-peach-border: var(--t-partner-peach-border);
+  --color-partner-peach-soft: var(--t-partner-peach-soft);
+  --color-partner-yellow-banner: var(--t-partner-yellow-banner);
+  --color-partner-yellow-border: var(--t-partner-yellow-border);
+  --color-partner-service-pink: var(--t-partner-service-pink);
+  --color-partner-calendar-red: var(--t-partner-calendar-red);
+  --color-partner-calendar-dark: var(--t-partner-calendar-dark);
 
   --spacing: 4px;   /* p-1=4, p-2=8, p-3=12, p-4=16, p-6=24, p-8=32 */
 
@@ -54,9 +61,14 @@
   --text-body: 14px;
   --text-search: 15px;  /* placeholder search pill 15pt */
   --text-title: 16px;
+  --text-banner-sub: 17px;
   --text-subheading: 18px;
   --text-heading: 20px;
+  --text-banner-title: 22px;
+  --text-poster-badge: 20px;
+  --text-poster-title: 22px;
   --text-display: 28px;
+  --text-amount: 30px;
 
   --shadow-card: var(--t-shadow-card);
   --shadow-sheet: var(--t-shadow-sheet);
@@ -157,6 +169,41 @@
   &::-webkit-scrollbar {
     display: none;
   }
+}
+
+@utility h-activity-card {
+  height: 140px;
+}
+
+@utility h-banner-hero {
+  min-height: 230px;
+}
+
+@utility h-poster {
+  height: 270px;
+}
+
+@utility w-news-card {
+  width: 300px;
+  flex-shrink: 0;
+}
+
+@utility w-growth-card {
+  width: 83%;
+  flex-shrink: 0;
+}
+
+@utility w-trapezoid-tab {
+  width: 88%;
+}
+
+@utility w-service-col {
+  min-width: 68px;
+  flex: 1 1 0%;
+}
+
+@utility shadow-left-shelf {
+  box-shadow: -6px 0 16px rgba(0, 0, 0, 0.08);
 }
 
 @utility max-h-sheet {
