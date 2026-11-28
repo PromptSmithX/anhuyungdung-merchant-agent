@@ -18,7 +18,7 @@ export function PrivilegeConditions({ className }: PrivilegeConditionsProps) {
         className
       )}
     >
-      <h3 className="font-bold text-text mb-3.5" style={{ fontSize: 19 }}>
+      <h3 className="font-bold text-text mb-3.5" style={{ fontSize: 18 }}>
         Điều kiện sở hữu đặc quyền
       </h3>
 
@@ -32,7 +32,9 @@ export function PrivilegeConditions({ className }: PrivilegeConditionsProps) {
                 <FinanceSpeakerIcon size={24} className="text-brand" />
               )}
             </div>
-            <p className="text-title font-normal text-text leading-snug">{cond.text}</p>
+            <p className="font-normal text-text leading-snug" style={{ fontSize: 16 }}>
+              {cond.text}
+            </p>
           </div>
         ))}
       </div>

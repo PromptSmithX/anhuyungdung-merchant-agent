@@ -1,5 +1,6 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { cn } from '@/lib/utils';
 import { useFrameToast } from '@/patterns/useFrameToast';
 import { SimulatedDataBadge } from '@/patterns/SimulatedDataBadge';
 import {
@@ -26,6 +27,11 @@ export function PartnerFinanceScreen() {
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [activeIndex, setActiveIndex] = useState<number>(initialIndex);
   const { show, comingSoon, host: toastHost } = useFrameToast();
+
+  // Đồng bộ activeIndex khi URL query thay đổi
+  useEffect(() => {
+    setActiveIndex(initialIndex);
+  }, [initialIndex]);
 
   const activeGradient = GRADIENTS[activeIndex] || 'orange';
 
@@ -56,22 +62,28 @@ export function PartnerFinanceScreen() {
         onHome={() => navigate('/')}
         onSupport={() => comingSoon('Hỗ trợ')}
       >
-        {/* Lớp phủ gradient cam đào ở đỉnh (status bar -> lời chào) cho card Vay Nhanh */}
-        {activeGradient === 'orange' && (
-          <div
-            aria-hidden="true"
-            data-testid="header-orange-overlay"
-            className="pointer-events-none absolute inset-x-0 top-0 h-48 -z-5 bg-gradient-to-b from-partner-orange/25 via-accent/10 to-transparent"
-          />
-        )}
-        <div className="px-3 pt-6 pb-6">
-          <p className="text-heading font-bold text-text leading-tight">
+        {/* Lớp phủ gradient ở đỉnh (status bar -> lời chào) theo từng thẻ active */}
+        <div
+          aria-hidden="true"
+          data-testid="header-gradient-overlay"
+          className={cn(
+            'pointer-events-none absolute inset-x-0 top-0 h-48 -z-5 transition-opacity duration-300',
+            activeGradient === 'orange' &&
+              'bg-gradient-to-b from-partner-orange/25 via-accent/10 to-transparent',
+            activeGradient === 'purple' &&
+              'bg-gradient-to-b from-partner-purple/30 via-brand/10 to-transparent',
+            activeGradient === 'peach' &&
+              'bg-gradient-to-b from-partner-red/20 via-partner-orange/15 to-transparent'
+          )}
+        />
+        <div className="px-3 pt-5 pb-5">
+          <p className="font-bold text-text leading-tight" style={{ fontSize: 19 }}>
             <span className="font-semibold">Chủ cửa hàng </span>
             <span>{MOCK_MERCHANT.name}</span>
           </p>
           <p
             className="font-normal text-text-muted mt-1 leading-snug"
-            style={{ fontSize: 17 }}
+            style={{ fontSize: 16 }}
           >
             đang có những đặc quyền sau:
           </p>

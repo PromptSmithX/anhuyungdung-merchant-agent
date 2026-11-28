@@ -28,6 +28,7 @@ export function FinanceCarousel({
   className,
 }: FinanceCarouselProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const isProgrammaticScrollRef = useRef(false);
 
   // Cuộn tới card activeIndex khi khởi tạo hoặc thay đổi từ bên ngoài (e.g. ?card=1)
   useEffect(() => {
@@ -37,12 +38,17 @@ export function FinanceCarousel({
     const targetChild = children[activeIndex];
     if (targetChild) {
       const targetScroll = targetChild.offsetLeft - 12;
-      if (Math.abs(el.scrollLeft - targetScroll) > 10) {
+      if (Math.abs(el.scrollLeft - targetScroll) > 5) {
+        isProgrammaticScrollRef.current = true;
         if (typeof el.scrollTo === 'function') {
           el.scrollTo({ left: targetScroll, behavior: 'instant' });
         } else {
           el.scrollLeft = targetScroll;
         }
+        const timer = setTimeout(() => {
+          isProgrammaticScrollRef.current = false;
+        }, 150);
+        return () => clearTimeout(timer);
       }
     }
   }, [activeIndex]);
@@ -55,18 +61,19 @@ export function FinanceCarousel({
     let timeoutId: ReturnType<typeof setTimeout> | null = null;
 
     const handleScroll = () => {
+      if (isProgrammaticScrollRef.current) return;
       if (timeoutId) clearTimeout(timeoutId);
       timeoutId = setTimeout(() => {
-        const { scrollLeft, clientWidth } = el;
-        const center = scrollLeft + clientWidth / 2;
+        if (isProgrammaticScrollRef.current) return;
+        const scrollLeft = el.scrollLeft;
         const children = Array.from(el.children) as HTMLElement[];
 
         let closestIdx = 0;
         let minDiff = Infinity;
 
         children.forEach((child, idx) => {
-          const childCenter = child.offsetLeft + child.offsetWidth / 2;
-          const diff = Math.abs(center - childCenter);
+          const targetScroll = child.offsetLeft - 12;
+          const diff = Math.abs(scrollLeft - targetScroll);
           if (diff < minDiff) {
             minDiff = diff;
             closestIdx = idx;
@@ -86,12 +93,41 @@ export function FinanceCarousel({
     };
   }, [activeIndex, onActiveIndexChange]);
 
+  // Hỗ trợ IntersectionObserver bổ trợ cho gesture swipe mượt mà
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (isProgrammaticScrollRef.current) return;
+        let bestEntry: IntersectionObserverEntry | null = null;
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            if (!bestEntry || entry.intersectionRatio > bestEntry.intersectionRatio) {
+              bestEntry = entry;
+            }
+          }
+        }
+        if (bestEntry && bestEntry.intersectionRatio >= 0.5) {
+          const idx = Array.from(el.children).indexOf(bestEntry.target as HTMLElement);
+          if (idx >= 0 && idx < FINANCE_PRODUCTS.length && idx !== activeIndex) {
+            onActiveIndexChange(idx);
+          }
+        }
+      },
+      { root: el, threshold: [0.5, 0.75, 1.0] }
+    );
+
+    Array.from(el.children).forEach((child) => observer.observe(child));
+    return () => observer.disconnect();
+  }, [activeIndex, onActiveIndexChange]);
+
   const renderSimulator = (idx: number) => {
     switch (idx) {
       case 0:
         return (
           <LoanSimulator
-            className="flex-1"
             onActionClick={(type) =>
               onSimulatorAction?.(
                 type === 'all-loans' ? 'Kiểm tra tất cả gói vay' : 'Kiểm tra gói ứng nhanh'
@@ -102,14 +138,12 @@ export function FinanceCarousel({
       case 1:
         return (
           <PayLaterSimulator
-            className="flex-1"
             onActionClick={() => onSimulatorAction?.('Xem hạn mức của bạn')}
           />
         );
       case 2:
         return (
           <ProfitSimulator
-            className="flex-1"
             onActionClick={() => onSimulatorAction?.('Sinh lời ngay')}
           />
         );
@@ -122,7 +156,7 @@ export function FinanceCarousel({
     <div
       ref={containerRef}
       className={cn(
-        'w-full overflow-x-auto scrollbar-none snap-x snap-mandatory flex gap-3 px-3 py-1 select-none',
+        'w-full overflow-x-auto scrollbar-none snap-x snap-mandatory scroll-pl-3 flex gap-3 px-3 py-1 select-none',
         className
       )}
     >
@@ -140,18 +174,18 @@ export function FinanceCarousel({
             className="flex-1"
           />
 
-          {/* Tiêu đề mô phỏng ngoài thẻ */}
+          {/* Tiêu đề mô phỏng ngoài thẻ: thẳng lề với mép thẻ */}
           <div className="py-3.5">
             <h2
               className="font-bold text-text truncate leading-tight"
-              style={{ fontSize: 21 }}
+              style={{ fontSize: 20 }}
             >
               {SIMULATOR_TITLES[idx]}
             </h2>
           </div>
 
-          {/* Thẻ mô phỏng: đồng bộ chiều cao */}
-          <div className="flex-1 flex flex-col">{renderSimulator(idx)}</div>
+          {/* Thẻ mô phỏng: nút nằm ngay dưới nội dung, không ép cao bằng nhau */}
+          <div className="w-full">{renderSimulator(idx)}</div>
         </div>
       ))}
     </div>
