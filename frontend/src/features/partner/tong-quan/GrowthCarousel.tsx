@@ -24,7 +24,7 @@ export function GrowthCarousel({
       </h3>
 
       {/* Carousel ngang snap lộ mép thẻ kế */}
-      <div className="w-full flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none pb-2 -mx-4 px-4">
+      <div className="w-full flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none pb-2 -mx-4 px-4 scroll-px-4">
         {/* Thẻ (a) "Nổi bật": minh họa thuần phủ kín thẻ cao ~230pt, nền gradient hồng đậm dần, bản đồ thế giới mờ, quầy hàng to hơn ở giữa-dưới, icon tròn đặt quanh */}
         <div
           onClick={onFeaturedClick}
