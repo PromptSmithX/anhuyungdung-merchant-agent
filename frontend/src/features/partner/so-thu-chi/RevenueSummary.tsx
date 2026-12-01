@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils';
-import { formatNumber } from '@/lib/format';
+import { formatCurrency } from '@/lib/format';
 import { IconLedgerEye, IconLedgerEyeOff } from '@/ui/icons/partner/LedgerIcons';
 
 export interface RevenueSummaryProps {
@@ -35,7 +35,7 @@ export function RevenueSummary({
           <span className="text-4xl font-extrabold text-text tracking-widest leading-tight">***</span>
         ) : (
           <span className="text-4xl font-extrabold text-text tracking-tight leading-tight tabular">
-            {formatNumber(amount)}
+            {formatCurrency(amount)}
           </span>
         )}
         <button

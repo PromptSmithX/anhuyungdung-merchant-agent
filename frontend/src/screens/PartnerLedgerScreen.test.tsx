@@ -162,18 +162,26 @@ describe('Màn hình Sổ thu chi (PartnerLedgerScreen)', () => {
       expect(screen.getByText('Doanh thu hôm nay (30/11)')).toBeInTheDocument();
     });
 
-    expect(screen.getByText('8.793.000')).toBeInTheDocument();
+    expect(screen.getByText('8.793.000đ', { selector: '.text-4xl' })).toBeInTheDocument();
     expect(screen.getByTestId('moni-insight-text')).toHaveTextContent('8.793.000đ');
+    expect(screen.getByText('Trung vị 8,14 triệu')).toBeInTheDocument();
     expect(screen.getByText('Báo cáo tuần trước đã có')).toBeInTheDocument();
     expect(screen.getByLabelText('So sánh cùng thứ')).toBeInTheDocument();
     expect(screen.getByLabelText('Thứ × giờ')).toBeInTheDocument();
     expect(screen.getByLabelText('Khách hàng cần quan tâm')).toBeInTheDocument();
     expect(screen.getByText('48')).toBeInTheDocument();
     expect(screen.getByText('Ghi nhận khoản thu / chi ngoài MoMo')).toBeInTheDocument();
+    expect(
+      screen.getByText('Chưa hỗ trợ xem danh sách giao dịch trong bản demo')
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Tổng doanh thu và biểu đồ phía trên được tính từ 66 giao dịch.')
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Không có giao dịch nào')).not.toBeInTheDocument();
     expect(screen.getByText('Dữ liệu mô phỏng · đến 30/11/2026')).toBeInTheDocument();
   });
 
-  it('chuyển sang "Tháng này" hiển thị "Doanh thu tháng 11", tổng tháng 270.883.000, banner tuần trước và lịch tháng', async () => {
+  it('chuyển sang "Tháng này" hiển thị "Doanh thu tháng 11", tổng tháng 270.883.000đ, banner tuần trước và lịch tháng', async () => {
     renderScreen();
 
     await waitFor(() => {
@@ -186,7 +194,10 @@ describe('Màn hình Sổ thu chi (PartnerLedgerScreen)', () => {
       expect(screen.getByText('Doanh thu tháng 11')).toBeInTheDocument();
     });
 
-    expect(screen.getByText('270.883.000')).toBeInTheDocument();
+    expect(screen.getByText('270.883.000đ')).toBeInTheDocument();
+    expect(
+      screen.getByText('Tổng doanh thu và biểu đồ phía trên được tính từ 2.889 giao dịch.')
+    ).toBeInTheDocument();
     expect(screen.getByText('Báo cáo tuần trước đã có')).toBeInTheDocument();
     expect(screen.getByText('Đóng lịch')).toBeInTheDocument();
     expect(screen.getByText('1/11')).toBeInTheDocument();
@@ -216,7 +227,7 @@ describe('Màn hình Sổ thu chi (PartnerLedgerScreen)', () => {
     });
 
     expect(screen.getByText('Doanh thu hôm nay (30/11)')).toBeInTheDocument();
-    expect(screen.getByText('8.793.000')).toBeInTheDocument();
+    expect(screen.getByText('8.793.000đ', { selector: '.text-4xl' })).toBeInTheDocument();
     expect(getLedgerSpy).toHaveBeenCalledTimes(initialLedgerCalls);
   });
 
@@ -370,11 +381,37 @@ describe('Màn hình Sổ thu chi (PartnerLedgerScreen)', () => {
     await waitFor(() => {
       expect(screen.getByText('Kỳ tùy chỉnh (01/10 – 30/11)')).toBeInTheDocument();
     });
-    expect(screen.getByText('560.073.000')).toBeInTheDocument();
+    expect(screen.getByText('560.073.000đ')).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: '01/10 – 30/11' })).toHaveAttribute(
       'aria-selected',
       'true'
     );
+  });
+
+  it('hiển thị trạng thái rỗng "Không có giao dịch nào" khi transactionCount = 0', async () => {
+    const baseToday = await fastMock.getLedger({ period: 'today' });
+    getLedgerSpy.mockResolvedValueOnce({
+      ...baseToday,
+      data: baseToday.data
+        ? {
+            ...baseToday.data,
+            totals: {
+              paymentValue: 0,
+              transactionCount: 0,
+              averagePaymentValue: null,
+            },
+          }
+        : null,
+    });
+
+    renderScreen();
+
+    await waitFor(() => {
+      expect(screen.getByText('Doanh thu hôm nay (30/11)')).toBeInTheDocument();
+    });
+    expect(screen.getByText('0đ', { selector: '.text-4xl' })).toBeInTheDocument();
+    expect(screen.getByText('Không có giao dịch nào')).toBeInTheDocument();
+    expect(screen.getByText('Bạn chọn khung thời gian khác nhé')).toBeInTheDocument();
   });
 
   it('ẩn/hiện doanh thu, mở rộng số liệu và hiển thị lỗi kèm nút Thử lại khi tải thất bại', async () => {
@@ -390,16 +427,16 @@ describe('Màn hình Sổ thu chi (PartnerLedgerScreen)', () => {
     fireEvent.click(retryButtons[0]);
 
     await waitFor(() => {
-      expect(screen.getByText('8.793.000')).toBeInTheDocument();
+      expect(screen.getByText('8.793.000đ', { selector: '.text-4xl' })).toBeInTheDocument();
     });
 
     // Ẩn / hiện doanh thu
     fireEvent.click(screen.getByLabelText('Ẩn doanh thu'));
     expect(screen.getByText('***')).toBeInTheDocument();
-    expect(screen.queryByText('8.793.000')).not.toBeInTheDocument();
+    expect(screen.queryByText('8.793.000đ', { selector: '.text-4xl' })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByLabelText('Hiện doanh thu'));
-    expect(screen.getByText('8.793.000')).toBeInTheDocument();
+    expect(screen.getByText('8.793.000đ', { selector: '.text-4xl' })).toBeInTheDocument();
 
     // Tab Mở rộng
     fireEvent.click(screen.getByText('Mở rộng'));

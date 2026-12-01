@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { cn } from '@/lib/utils';
+import { formatNumber } from '@/lib/format';
 import { Skeleton, ErrorState } from '@/ui';
 import { useFrameToast } from '@/patterns/useFrameToast';
 import { SimulatedDataBadge } from '@/patterns/SimulatedDataBadge';
@@ -423,7 +424,20 @@ export function PartnerLedgerScreen() {
             onChange={setSearchQuery}
             onReconcileClick={() => comingSoon('Xem đối soát')}
           />
-          <LedgerEmptyState />
+          <LedgerEmptyState
+            title={
+              (ledger?.totals.transactionCount ?? 0) > 0
+                ? 'Chưa hỗ trợ xem danh sách giao dịch trong bản demo'
+                : undefined
+            }
+            description={
+              (ledger?.totals.transactionCount ?? 0) > 0
+                ? `Tổng doanh thu và biểu đồ phía trên được tính từ ${formatNumber(
+                    ledger!.totals.transactionCount
+                  )} giao dịch.`
+                : undefined
+            }
+          />
         </div>
 
         {/* Huy hiệu Dữ liệu mô phỏng */}
