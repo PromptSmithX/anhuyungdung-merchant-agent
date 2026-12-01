@@ -298,7 +298,7 @@ export const PromoResultSchema = z.object({
     kMin: z.number().nullable(),
     q1Min: z.number().nullable(),
   }),
-  feasibility: z.enum(['profitable', 'loss', 'break_even', 'unknown_missing_margin', 'unknown_missing_volume', 'not_feasible']),
+  feasibility: z.enum(['profitable', 'loss', 'break_even', 'unknown_missing_margin', 'not_feasible']),
   thresholds: z.object({
     marginThresholdReachable: z.boolean().nullable(),
     purchaseThresholdReachable: z.boolean().nullable(),
