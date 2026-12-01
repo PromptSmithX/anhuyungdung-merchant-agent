@@ -31,6 +31,13 @@ function deps(model: ModelClient): AgentDeps {
     hourly: hourly(), customers: customers(),
   };
 }
+function anomalyHourly() {
+  const dates = ['2026-10-05', '2026-10-12', '2026-10-19', '2026-10-26',
+    '2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23', '2026-11-30'];
+  return fixture(dates.flatMap((date, index) => [
+    row(date, 8, index === 8 ? 50 : 100 + index * 10, 1), row(date, 9, 100, 1),
+  ]));
+}
 function output(request: ModelRequest, id: string): Record<string, any> {
   const item = request.input.find((entry) => entry.type === 'function_call_output' && entry.call_id === id);
   return JSON.parse(String(item?.output));
@@ -43,6 +50,144 @@ function dynamic(handler: (req: ModelRequest, index: number) => ModelResponse): 
 }
 
 describe('A01 independent calls', () => {
+  it('answers Q03 with the current and comparison month on the first draft', async () => {
+    const model = dynamic((req, index) => {
+      if (!index) return response([call('month', 'get_kpis', {
+        ...kpi, start_date: '2026-11-01', compare_with: 'previous_period',
+      })]);
+      const id = output(req, 'month').evidence_id;
+      return response([], JSON.stringify({ ...draft,
+        explanation: `Tháng 11/2026 từ 01–30/11: {{${id}.payment_value}}; ` +
+          `kỳ trước {{${id}.comparison.baseline.paymentValue}}.`,
+      }));
+    });
+    const dependencies = deps(model);
+    dependencies.hourly = fixture([row('2026-11-30', 8, 500, 5), row('2026-10-30', 8, 300, 3)]);
+    const result = await runAgentTurn(ctx, input, dependencies);
+    expect(result.diagnostics).toEqual({ groundingErrors: [], usedFallback: false });
+    expect(result.answerText).toContain('500 đ');
+  });
+
+  it('answers Q05 with this week and previous week totals on the first draft', async () => {
+    const model = dynamic((req, index) => {
+      if (!index) return response([call('week', 'get_kpis', {
+        ...kpi, start_date: '2026-11-30', end_date_exclusive: '2026-12-07',
+        compare_with: 'previous_period',
+      })]);
+      const id = output(req, 'week').evidence_id;
+      return response([], JSON.stringify({ ...draft,
+        explanation: `Tuần này: {{${id}.payment_value}}; 23–29/11: ` +
+          `{{${id}.comparison.baseline.transactionCount}}.`,
+      }));
+    });
+    const dependencies = deps(model);
+    dependencies.hourly = fixture([row('2026-11-30', 8, 500, 5), row('2026-11-23', 8, 300, 3)]);
+    const result = await runAgentTurn(ctx, input, dependencies);
+    expect(result.diagnostics).toEqual({ groundingErrors: [], usedFallback: false });
+  });
+
+  it('answers Q09 with the anomaly target date and observed value on the first draft', async () => {
+    const model = dynamic((req, index) => {
+      if (!index) return response([call('anomaly', 'detect_anomaly', {
+        target_date: '2026-11-30', metric: 'payment_value', lookback_weeks: 8,
+        hour_end_exclusive: null,
+      })]);
+      const id = output(req, 'anomaly').evidence_id;
+      return response([], JSON.stringify({ ...draft,
+        explanation: `Ngày {{${id}.target_date}}: {{${id}.observed}}.`,
+      }));
+    });
+    const dependencies = deps(model);
+    dependencies.hourly = anomalyHourly();
+    const result = await runAgentTurn(ctx, input, dependencies);
+    expect(result.diagnostics).toEqual({ groundingErrors: [], usedFallback: false });
+  });
+
+  it('answers both parts of Q11 from KPI and anomaly evidence on the first draft', async () => {
+    const model = dynamic((req, index) => {
+      if (!index) return response([
+        call('week', 'get_kpis', kpi),
+        call('anomaly', 'detect_anomaly', {
+          target_date: '2026-11-30', metric: 'payment_value', lookback_weeks: 8,
+          hour_end_exclusive: null,
+        }),
+      ]);
+      const week = output(req, 'week').evidence_id;
+      const anomaly = output(req, 'anomaly').evidence_id;
+      return response([], JSON.stringify({ ...draft,
+        explanation: `Tuần này: {{${week}.payment_value}}. ` +
+          `Ngày {{${anomaly}.target_date}}: {{${anomaly}.observed}}.`,
+      }));
+    });
+    const dependencies = deps(model);
+    dependencies.hourly = anomalyHourly();
+    const result = await runAgentTurn(ctx, input, dependencies);
+    expect(result.diagnostics).toEqual({ groundingErrors: [], usedFallback: false });
+  });
+
+  it('accepts Q23 conditional profit language on the first scripted final', async () => {
+    const model = createScriptedModelClient([response([], JSON.stringify({ ...draft,
+      explanation: 'Không chắc chắn có lãi; chưa chắc có lãi và không đảm bảo có lãi.',
+    }))]);
+    const result = await runAgentTurn(ctx, input, deps(model));
+    expect(result.diagnostics).toEqual({ groundingErrors: [], usedFallback: false });
+  });
+
+  it('preserves the complete Q18 explanation after a placeholder-bearing sentence', async () => {
+    const model = dynamic((req, index) => {
+      if (!index) return response([call('customers', 'customers_at_risk', cohort)]);
+      const id = output(req, 'customers').evidence_id;
+      return response([], JSON.stringify({ ...draft,
+        explanation: `Có {{${id}.at_risk_count}}. Đây chỉ là kết quả theo giả định, không phải dự báo.`,
+        metricRefs: [{ evidenceId: id, metricKey: 'at_risk_count' }],
+      }));
+    });
+    const result = await runAgentTurn(ctx, input, deps(model));
+    expect(result.diagnostics).toEqual({ groundingErrors: [], usedFallback: false });
+    expect(result.answerText.startsWith(
+      'Có 1 khách. Đây chỉ là kết quả theo giả định, không phải dự báo.\n\n',
+    )).toBe(true);
+  });
+
+  it('labels and orders Q03 fallback windows before the previous month', async () => {
+    const model = createScriptedModelClient([
+      response([call('previous', 'get_kpis', {
+        ...kpi, start_date: '2026-10-01', end_date_exclusive: '2026-11-01',
+      }), call('month', 'get_kpis', {
+        ...kpi, start_date: '2026-11-01', compare_with: 'previous_period',
+      })]),
+      response([], '{'), response([], '{'),
+    ]);
+    const dependencies = deps(model);
+    dependencies.hourly = fixture([row('2026-11-30', 8, 500, 5), row('2026-10-30', 8, 300, 3)]);
+    const result = await runAgentTurn(ctx, input, dependencies);
+    expect(result.diagnostics?.usedFallback).toBe(true);
+    expect(result.answerText.indexOf('01/11–30/11:')).toBeLessThan(
+      result.answerText.indexOf('01/10–31/10:'),
+    );
+    expect(result.answerText).toContain('01/10–31/10:');
+  });
+
+  it('orders fallback anomalies by payment value before transaction count', async () => {
+    const anomaly = { target_date: '2026-11-30', lookback_weeks: 8, hour_end_exclusive: null };
+    const model = createScriptedModelClient([
+      response([
+        call('count', 'detect_anomaly', { ...anomaly, metric: 'transaction_count' }),
+        call('value', 'detect_anomaly', { ...anomaly, metric: 'payment_value' }),
+      ]),
+      response([], '{'), response([], '{'),
+    ]);
+    const dependencies = deps(model);
+    dependencies.hourly = anomalyHourly();
+    const result = await runAgentTurn(ctx, input, dependencies);
+    expect(result.diagnostics?.usedFallback).toBe(true);
+    expect(result.answerText.indexOf('Giá trị thanh toán')).toBeGreaterThanOrEqual(0);
+    expect(result.answerText.indexOf('Giá trị thanh toán')).toBeLessThan(
+      result.answerText.indexOf('Số giao dịch'),
+    );
+    expect(result.answerText).toContain('trung vị tham chiếu');
+  });
+
   it('accepts hourly bucket figures on the first draft like Q07', async () => {
     const model = dynamic((req, index) => {
       if (!index) return response([call('hours', 'get_kpis', { ...kpi, group_by: 'hour' })]);
@@ -144,7 +289,8 @@ describe('A01 independent calls', () => {
       return response([], JSON.stringify({
         ...draft,
         explanation: `${bucket.label}: ${bucket.transactionCount} giao dịch. ` +
-          `{{${hours.evidence_id}.bottom_buckets}} {{${simulation.evidence_id}.feasibility}}`,
+          `{{${hours.evidence_id}.bottom_buckets}} {{${simulation.evidence_id}.feasibility}}. ` +
+          'Không chắc chắn có lãi.',
       }));
     });
     const result = await runAgentTurn(ctx, input, deps(model));
