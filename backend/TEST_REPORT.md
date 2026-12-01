@@ -47,3 +47,18 @@ Not measured: production latency/SLA, cost per merchant, accuracy beyond this 30
 | 4 | `reports/eval-2026-12-01T07-23-06-569Z.md` | 26/30 | ~25/30 | After W8 (verifier sees projected tool outputs, list metrics, units, diagnostics). Remaining: dates treated as unverified numbers, missing baseline metrics, Q03 fallback showed previous month. |
 | 5 | `reports/eval-2026-12-01T07-46-19-046Z.md` | 27/30 | 28/30 | After W9 (date-aware grounding, comparison metrics, labeled fallbacks). Q16 regressed to an error (negated causal phrase); Q23 Happy Hour q0 used a per-day count. |
 | 6 | `reports/eval-2026-12-01T08-08-24-139Z.md` | 30/30 | 30/30 content-correct | After W10 (negation-aware claim checks + scope fallback, q0 = daily slot count × trial days). Latency 4.2–31.9 s per turn. Every answer read in full by the lead. |
+
+## Generalization check (held-out questions, never used for tuning)
+
+Run 6 scored 30/30 on the tuning bank but only ~5/10 on 10 new questions (held-out #1), showing overfitting from regex guardrails and question-shaped prompt rules. W11 removed them (grounding.ts −73 lines, 8 prompt rules removed, no new regex) and added generic capabilities (weekday grouping, per-day averages, identification coverage, tolerant comparison). Results after W11, one run each, every answer read in full and checked against values computed independently from `data/seed.sql`:
+
+| Set | Before W11 | After W11 | Notes |
+| --- | --- | --- | --- |
+| Tuning bank (30) | 30/30 | 30/30 (`reports/eval-2026-12-01T09-06-48-365Z.md`) | No regression; 9 turns needed one repair. |
+| Held-out #1 (10) | ~5/10 | 7/10 + 1 partial (`reports/holdout/holdout1-after-W11.md`) | Worker had read this set, so it is only semi-held-out. |
+| Held-out #2 (10, written after W11) | — | 9/10 (`reports/holdout/holdout2-after-W11.md`) | Fresh set. |
+
+Known remaining defects (not fixed in this run):
+- Number tokenizer reads the "đ" of a following word ("30/11 đạt", "04/06 đến") as a currency unit ("11đ", "6đ") → most repairs and all 3 fallbacks (H01, H04, N02).
+- A follow-up cannot patch a `partial` scenario via `scenario_ref` (N08: MISSING_EVIDENCE, model rebuilt the scenario and the discount lost its merchant-provided label).
+- When fallback happens it may show bottom buckets for a "most" question (H01); stale limitation of a failed sibling call still shown (N08).
