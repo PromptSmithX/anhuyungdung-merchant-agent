@@ -1,6 +1,14 @@
 // Ports shared between services, agent and repositories. Services depend on these interfaces,
 // never on D1 directly; tests inject in-memory implementations.
-import type { AssumptionEntry, RequestContext, ResultStatus, SourceType, ToolName } from './context';
+import type {
+  AssumptionEntry,
+  RequestContext,
+  ResultStatus,
+  SourceType,
+  ToolEvidence,
+  ToolName,
+} from './context';
+import type { PromoResult } from './promo';
 
 // ---------- Analytics repositories (read-only) ----------
 
@@ -213,6 +221,38 @@ export interface TurnResult {
   errorCode: string | null;
   usage: { modelCalls: number; toolCalls: number; inputTokens: number; outputTokens: number; latencyMs: number };
 }
+
+// ---------- Orchestrator <-> persistence seam ----------
+
+/** Everything the orchestrator verified in one turn; persistence turns it into a TurnCommit. */
+export interface VerifiedTurnOutcome {
+  status: TurnResult['status'];
+  answerText: string; // backend-built final text (already grounded)
+  followUpQuestion: string | null;
+  limitations: string[];
+  assumptions: AssumptionEntry[];
+  evidence: ToolEvidence[]; // every evidence produced this turn (any status)
+  referencedPriorEvidence: CompactEvidence[]; // prior-turn evidence used via refs this turn
+  recommendations: Array<{
+    text: string;
+    evidenceIds: string[];
+    promoResult: PromoResult | null; // validated simulate_promo result backing this recommendation
+  }>;
+  trace: TraceEntry[];
+  compactEvidence: CompactEvidence[]; // compact projection of `evidence` (tool-registry owns the projection)
+  usage: TurnResult['usage'];
+}
+
+/** Builds Responses-API input items (developer context block + recent history). */
+export type BuildContextInput = (state: ConversationState, ctx: RequestContext) => ModelItem[];
+
+/** Persists a verified turn atomically and returns the final TurnResult (or a retryable error result). */
+export type CommitVerifiedTurn = (
+  ctx: RequestContext,
+  input: TurnInput,
+  state: ConversationState,
+  outcome: VerifiedTurnOutcome,
+) => Promise<TurnResult>;
 
 // ---------- Model client ----------
 
