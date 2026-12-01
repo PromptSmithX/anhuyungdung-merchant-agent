@@ -1,0 +1,152 @@
+import { describe, expect, it, vi } from 'vitest';
+import { compactEvidence, createToolRegistry, TOOL_DEFINITIONS } from '../../src/agent/tool-registry';
+import type { ConversationState } from '../../src/domain/ports';
+import { ctx, fixture, merchant, row } from '../helpers/hourly-fixture';
+import { customer, customerRepo } from '../helpers/customer-fixture';
+
+function setup() {
+  const state: ConversationState = {
+    conversationId: 'c', exists: false, lastSequenceNo: 0, recentMessages: [], activeScenario: null,
+    scenarios: [], unresolvedAssumptions: [], priorEvidence: [], merchant,
+  };
+  const hourly = fixture([
+    { ...row('2026-11-30', 8, 400, 4), identifiedCount: 4, identifiedPaymentValue: 400 },
+    row('2026-11-30', 9, 100, 1),
+  ]);
+  const getHourly = vi.spyOn(hourly, 'getHourly');
+  const customers = customerRepo([customer()]);
+  return { registry: createToolRegistry(ctx, state, { hourly, customers }, 'Giảm 10%, giá vốn 70%'), getHourly };
+}
+const kpi = {
+  start_date: '2026-11-30', end_date_exclusive: '2026-12-01', group_by: 'none', compare_with: 'none',
+  hour_start: null, hour_end_exclusive: null,
+};
+const promo = {
+  mode: 'targeted_retention', evidence_ref: null, scenario_ref: null, discount_rate: 0.1,
+  gross_margin_rate: null, cost_ratio: 0.7, baseline_return_rate: null, redemption_rate: null,
+  fixed_cost_vnd: null, duration_days: null, expected_purchase_count: null,
+  merchant_provided_fields: ['discount_rate', 'cost_ratio'], illustrative_margin: false,
+};
+
+describe('tool registry', () => {
+  it('exposes four strict schemas without scope fields', () => {
+    expect(TOOL_DEFINITIONS).toHaveLength(4);
+    for (const tool of TOOL_DEFINITIONS) {
+      expect(tool.strict).toBe(true);
+      expect(tool.parameters.additionalProperties).toBe(false);
+      expect(JSON.stringify(tool.parameters)).not.toContain('merchant_id');
+    }
+  });
+
+  it('memoizes concurrent identical requests and keeps one scoped evidence', async () => {
+    const { registry, getHourly } = setup();
+    const [first, second] = await Promise.all([
+      registry.execute('get_kpis', JSON.stringify(kpi)), registry.execute('get_kpis', JSON.stringify(kpi)),
+    ]);
+    expect(getHourly).toHaveBeenCalledTimes(1);
+    expect(first.evidence?.evidenceId).toMatch(/^ev_/);
+    expect(second.reusedFrom).toBe(first.evidence?.evidenceId);
+    expect(registry.evidence).toHaveLength(1);
+  });
+
+  it('rejects extra fields, malformed arguments and unknown tools', async () => {
+    const { registry } = setup();
+    const extra = await registry.execute('get_kpis', JSON.stringify({ ...kpi, merchant_id: 'other' }));
+    const malformed = await registry.execute('get_kpis', '{');
+    const unknown = await registry.execute('sql', '{}');
+    expect(extra.output.errorCode).toBe('INVALID_ARGUMENTS');
+    expect(malformed.output.errorCode).toBe('INVALID_ARGUMENTS');
+    expect(unknown.output.errorCode).toBe('UNKNOWN_TOOL');
+  });
+
+  it('requires cohort evidence and creates distinct scenarios for different discounts', async () => {
+    const { registry } = setup();
+    const missing = await registry.execute('simulate_promo', JSON.stringify({ ...promo, evidence_ref: 'invented' }));
+    expect(missing.output.errorCode).toBe('MISSING_EVIDENCE');
+    const cohort = await registry.execute('customers_at_risk', JSON.stringify({ limit: 10, sort_by: null }));
+    const ref = cohort.evidence!.evidenceId;
+    const first = await registry.execute('simulate_promo', JSON.stringify({ ...promo, evidence_ref: ref }));
+    const second = await registry.execute('simulate_promo', JSON.stringify({
+      ...promo, evidence_ref: ref, discount_rate: 0.15, merchant_provided_fields: ['cost_ratio'],
+    }));
+    const firstData = first.output.data as Record<string, unknown>;
+    const secondData = second.output.data as Record<string, unknown>;
+    expect(firstData.scenario_ref).not.toBe(secondData.scenario_ref);
+    expect(first.evidence?.result.data).toMatchObject({
+      scenario: { params: { N: { value: 1 }, A: { value: 100 }, m: { source: 'merchant_provided' } } },
+    });
+  });
+
+  it('uses complete KPI evidence for happy-hour baseline and memoizes identical simulations', async () => {
+    const { registry } = setup();
+    const result = await registry.execute('get_kpis', JSON.stringify(kpi));
+    const args = {
+      ...promo, mode: 'happy_hour', evidence_ref: result.evidence!.evidenceId,
+      baseline_return_rate: null, redemption_rate: null, expected_purchase_count: 8,
+    };
+    const first = await registry.execute('simulate_promo', JSON.stringify(args));
+    const second = await registry.execute('simulate_promo', JSON.stringify(args));
+    expect(first.evidence?.result.data).toMatchObject({
+      scenario: { params: { q0: { value: 5 }, A: { value: 100 } } },
+    });
+    expect(second.reusedFrom).toBe(first.evidence?.evidenceId);
+  });
+
+  it('does not accept missing hours as a zero baseline for happy hour', async () => {
+    const { registry } = setup();
+    const result = await registry.execute('get_kpis', JSON.stringify({ ...kpi, start_date: '2026-11-29' }));
+    const simulation = await registry.execute('simulate_promo', JSON.stringify({
+      ...promo, mode: 'happy_hour', evidence_ref: result.evidence!.evidenceId,
+      baseline_return_rate: null, redemption_rate: null,
+    }));
+    expect(simulation.output.errorCode).toBe('MISSING_EVIDENCE');
+  });
+
+  it('does not treat proposed values as merchant provided without matching text', async () => {
+    const { registry } = setup();
+    const result = await registry.execute('customers_at_risk', JSON.stringify({ limit: 10, sort_by: null }));
+    const simulation = await registry.execute('simulate_promo', JSON.stringify({
+      ...promo, evidence_ref: result.evidence!.evidenceId, discount_rate: 0.2,
+    }));
+    expect(simulation.output.errorCode).toBe('INVALID_ARGUMENTS');
+  });
+
+  it('calls anomaly detection using trusted merchant scope', async () => {
+    const { registry } = setup();
+    const result = await registry.execute('detect_anomaly', JSON.stringify({
+      target_date: '2026-11-30', metric: 'payment_value', lookback_weeks: 4, hour_end_exclusive: null,
+    }));
+    expect(result.evidence?.toolName).toBe('detect_anomaly');
+    expect(result.evidence?.merchantId).toBe(ctx.merchantId);
+  });
+
+  it('reuses a verified prior scenario while changing only the requested parameter', async () => {
+    const { registry } = setup();
+    const cohortResult = await registry.execute('customers_at_risk', JSON.stringify({ limit: 10, sort_by: null }));
+    const initial = await registry.execute('simulate_promo', JSON.stringify({
+      ...promo, evidence_ref: cohortResult.evidence!.evidenceId,
+    }));
+    const priorPromo = initial.evidence!;
+    const scenario = (priorPromo.result.data as { scenario: { scenarioId: string } }).scenario;
+    const state: ConversationState = {
+      conversationId: 'c', exists: true, lastSequenceNo: 2, recentMessages: [], activeScenario: null,
+      unresolvedAssumptions: [], priorEvidence: [compactEvidence(priorPromo)], merchant,
+      scenarios: [{
+        recommendationId: 'r', conversationId: 'c', messageId: 'm', scenarioId: scenario.scenarioId,
+        previousScenarioId: null, text: '', scenario, evidence: [compactEvidence(priorPromo)],
+        formulaVersion: 'promo-formula-1', createdAt: ctx.snapshot.dataAsOf,
+      }],
+    };
+    const next = createToolRegistry(ctx, state, { hourly: fixture([]), customers: customerRepo([]) });
+    const updated = await next.execute('simulate_promo', JSON.stringify({
+      ...promo, mode: null, evidence_ref: null, scenario_ref: scenario.scenarioId,
+      discount_rate: 0.05, gross_margin_rate: null, cost_ratio: null, merchant_provided_fields: [],
+    }));
+    expect(updated.evidence?.result.data).toMatchObject({
+      scenario: { previousScenarioId: scenario.scenarioId, params: { d: { value: 0.05 } } },
+    });
+    const updatedData = updated.evidence?.result.data as { scenario: { params: { m: { value: number } } } };
+    expect(updatedData.scenario.params.m.value).toBeCloseTo(0.3);
+    expect(next.referencedPriorEvidence).toHaveLength(1);
+  });
+});
