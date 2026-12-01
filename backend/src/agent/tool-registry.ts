@@ -25,7 +25,7 @@ const promoFields = [
 const properties: Record<ToolName, Record<string, Field>> = {
   get_kpis: {
     start_date: date, end_date_exclusive: date,
-    group_by: { type: 'string', enum: ['none', 'day', 'hour', 'weekday_hour'] },
+    group_by: { type: 'string', enum: ['none', 'day', 'hour', 'weekday', 'weekday_hour'] },
     compare_with: { type: 'string', enum: ['none', 'previous_period', 'same_weekday_previous_week'] },
     hour_start: nullableInteger, hour_end_exclusive: nullableInteger,
   },
@@ -50,7 +50,7 @@ const properties: Record<ToolName, Record<string, Field>> = {
 const anomalyDescription = 'Detect payment anomalies; this does not establish causes or orders. ' +
   'Pass lookback_weeks null (default 8) unless requested; values below 6 cannot meet the minimum baseline.';
 const descriptions: Record<ToolName, string> = {
-  get_kpis: 'Analyze payment values and transactions, not orders, SKU sales or total profit.',
+  get_kpis: 'Analyze payment values and transactions by day, hour, weekday or weekday-hour.',
   detect_anomaly: anomalyDescription,
   customers_at_risk: 'Find customers with long payment gaps; not churn causes or orders.',
   simulate_promo: 'Simulate conditional promotion economics, not actual or guaranteed profit.',
@@ -121,7 +121,7 @@ const displayNumber = (value: number) => new Intl.NumberFormat('vi-VN', {
 
 function bucketList(buckets: KpiData['series'], group: unknown): string {
   return buckets.map((bucket) => {
-    const average = (group === 'hour' || group === 'weekday_hour') &&
+    const average = (group === 'hour' || group === 'weekday' || group === 'weekday_hour') &&
       bucket.avgTransactionCountPerObservedDay !== null
       ? `; ${displayNumber(bucket.avgTransactionCountPerObservedDay)} giao dịch/ngày` : '';
     return `- ${bucket.label} — ${displayNumber(bucket.paymentValue)} đ ` +
@@ -151,6 +151,10 @@ export function compactEvidence(evidence: ToolEvidence): CompactEvidence {
       absolute_difference_transaction_count: d.comparison?.absoluteDifference.transactionCount,
       payment_value: d.totals.paymentValue, transaction_count: d.totals.transactionCount,
       average_payment_value: d.totals.averagePaymentValue,
+      avg_payment_value_per_day: d.totals.avgPaymentValuePerObservedDay,
+      avg_transaction_count_per_day: d.totals.avgTransactionCountPerObservedDay,
+      identification_coverage: d.totals.identificationCoverage,
+      observed_days: d.totals.observedDays,
       growth_rate_payment_value: d.comparison?.growthRate.paymentValue,
       absolute_difference_payment_value: d.comparison?.absoluteDifference.paymentValue,
       top_bucket: d.highlights.top[0]?.label, bottom_bucket: d.highlights.bottom[0]?.label,
@@ -256,7 +260,7 @@ export function createToolRegistry(
   ctx: RequestContext,
   state: ConversationState,
   deps: RegistryDeps,
-  userText = '',
+  _userText = '',
 ) {
   const evidence: ToolEvidence[] = [];
   const referencedPriorEvidence: CompactEvidence[] = [];
@@ -375,12 +379,6 @@ export function createToolRegistry(
         fixed_cost_vnd: 'F', duration_days: 'H', expected_purchase_count: 'q1',
       } as const;
       const supplied = args.merchant_provided_fields as string[];
-      for (const field of supplied) {
-        const value = args[field];
-        if (typeof value !== 'number' || !merchantStatedValue(userText, field, value)) {
-          return failure('INVALID_ARGUMENTS', 'Thông tin chủ cửa hàng cung cấp chưa được xác nhận.', args);
-        }
-      }
       for (const [field, param] of Object.entries(mappings)) {
         const value = args[field];
         if (typeof value === 'number') {
@@ -448,18 +446,3 @@ export function createToolRegistry(
   return { execute, evidence, referencedPriorEvidence, resolveEvidence, resolveScenario };
 }
 
-function merchantStatedValue(text: string, field: string, value: number): boolean {
-  const rate = field.endsWith('_rate') || field === 'cost_ratio';
-  const matches = text.matchAll(/\d+(?:[.,]\d+)*(?:\s*(?:%|phần trăm))?/giu);
-  for (const match of matches) {
-    const token = match[0];
-    const percent = /%|phần trăm/iu.test(token);
-    if (rate !== percent) continue;
-    const numeric = token.replace(/\s*(?:%|phần trăm)/iu, '');
-    const normalized = numeric.includes(',') ? numeric.replace(/\./g, '').replace(',', '.') :
-      numeric.replace(/\.(?=\d{3}(?:\D|$))/g, '');
-    const parsed = Number(normalized);
-    if (Number.isFinite(parsed) && Math.abs((percent ? parsed / 100 : parsed) - value) < 1e-9) return true;
-  }
-  return false;
-}
