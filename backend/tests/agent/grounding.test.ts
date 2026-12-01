@@ -17,6 +17,64 @@ const draft = {
 const input = { evidence: [], priorEvidence: [prior], userText: 'Xin xem thanh toán.' };
 
 describe('grounding', () => {
+  it.each([
+    ['Chưa có dữ liệu cho thấy khách ngừng mua do giá cao.', true],
+    ['Chưa thể kết luận doanh thu giảm do giá cao.', true],
+    ['Không phải doanh thu giảm do giá cao.', true],
+    ['Không chắc chắn có lãi.', true],
+    ['Doanh thu giảm do giá cao?', true],
+    ['Doanh thu giảm do giá cao.', false],
+    ['Khách không mua nữa do giá cao.', false],
+    ['Chắc chắn có lãi.', false],
+    ['Doanh thu giảm do giá cao. Không chắc chắn.', false],
+  ])('checks causal and guarantee language: %s', (explanation, expected) => {
+    expect(validateAndGround({ ...draft, explanation }, input).ok).toBe(expected);
+  });
+
+  it('identifies unsupported numbers in repair errors', () => {
+    const result = validateAndGround({ ...draft, explanation: 'Có 45 khách.' }, input);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.errors.join(' ')).toContain('45');
+  });
+
+  it.each([
+    ['đ đ', 'payment_value', ' đ', '1.250.000 đ'],
+    ['đ đồng', 'payment_value', ' đồng', '1.250.000 đ'],
+    ['đ VND', 'payment_value', ' VND', '1.250.000 đ'],
+    ['% %', 'growth_rate_payment_value', ' %', '10%'],
+    ['%%', 'growth_rate_payment_value', '%', '10%'],
+    ['giao dịch giao dịch', 'top_bucket', ' giao dịch', 'giao dịch'],
+  ])('normalizes duplicated %s units after a placeholder', (_variant, key, suffix, expected) => {
+    const unitEvidence: CompactEvidence = {
+      ...prior,
+      keyValues: { payment_value: 1250000, growth_rate_payment_value: 0.1, top_bucket: 'giao dịch' },
+    };
+    const result = validateAndGround({
+      ...draft, explanation: `{{ev_1.${key}}}${suffix}`, metricRefs: [],
+    }, { ...input, priorEvidence: [unitEvidence] });
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.value.answerText).toBe(expected);
+  });
+
+  it('resolves anomaly figures and the leading hour', () => {
+    const anomaly: CompactEvidence = {
+      ...prior, evidenceId: 'ev_a', toolName: 'detect_anomaly',
+      keyValues: {
+        metric: 'payment_value', observed: 1000, baseline_median: 2000,
+        relative_difference: -0.5, z_score: -3.5, direction: 'down',
+        top_contributing_hour: '17:00–18:00', top_contributing_hour_difference: -500,
+      },
+    };
+    const keys = ['observed', 'baseline_median', 'relative_difference', 'z_score', 'direction',
+      'top_contributing_hour', 'top_contributing_hour_difference'];
+    const result = validateAndGround({
+      ...draft, explanation: keys.map((key) => `{{ev_a.${key}}}`).join(', '),
+      metricRefs: keys.map((key) => ({ evidenceId: 'ev_a', metricKey: key })),
+    }, { ...input, priorEvidence: [anomaly] });
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.value.answerText).toContain('17:00–18:00');
+  });
+
   it('resolves verified placeholders and formats Vietnamese money', () => {
     const result = validateAndGround(draft, input);
     expect(result.ok).toBe(true);
@@ -69,5 +127,25 @@ describe('grounding', () => {
       recommendations: [{ text: 'Nên áp dụng ngay.', evidenceIds: ['ev_promo'], scenarioRef: 'scenario' }],
     }, { evidence: [evidence], priorEvidence: [], userText: '' });
     expect(result.ok).toBe(false);
+    const safe = validateAndGround({
+      ...draft, explanation: 'Đây là mô phỏng.', metricRefs: [],
+      recommendations: [{ text: 'Xem xét kết quả.', evidenceIds: ['ev_promo'], scenarioRef: 'scenario' }],
+      followUpQuestion: 'Tiếp theo?',
+    }, { evidence: [evidence], priorEvidence: [], userText: '' });
+    expect(safe.ok).toBe(true);
+    if (safe.ok) {
+      const block = [
+        'Mô phỏng: chênh lệch -120.000 đ; biên tối thiểu 150%.',
+        '- Số khách trong nhóm: 10 (quan sát).',
+        '- Giá trị thanh toán tham chiếu: 100.000 đ (tính toán).',
+        '- Tỷ lệ quay lại cơ sở: 20% (giả định).',
+        '- Tỷ lệ dùng ưu đãi: 30% (giả định).',
+        '- Mức giảm giá: 50% (giả định).',
+        '- Biên lợi nhuận: 30% (giả định).',
+        '- Chi phí cố định: 0 đ (giả định).',
+        '- Số ngày áp dụng: 7 (giả định).',
+      ].join('\n');
+      expect(safe.value.answerText).toContain(`${block}\n\n`);
+    }
   });
 });

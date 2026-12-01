@@ -30,12 +30,28 @@ for (const sequence of sequences) {
       }
       const tools = result.trace.map((item) => item.toolName);
       const failures = [];
+      const satisfiedBy = [];
+      const evidenceTools = (result.verifiedEvidence ?? []).map((item) => item.toolName);
       if (result.status === 'error') failures.push('status');
       for (const anyOf of question.expectedTools) {
-        if (!anyOf.some((tool) => tools.includes(tool))) failures.push(`tools: ${anyOf.join('/')}`);
+        const called = anyOf.filter((tool) => tools.includes(tool));
+        const reused = anyOf.filter((tool) => evidenceTools.includes(tool));
+        if (called.length) satisfiedBy.push(`${anyOf.join('/')}: called ${called.join(', ')}`);
+        else if (reused.length) satisfiedBy.push(`${anyOf.join('/')}: evidence ${reused.join(', ')}`);
+        else failures.push(`tools: ${anyOf.join('/')}`);
       }
       for (const pattern of question.mustNotContain) {
         if (new RegExp(pattern, 'iu').test(result.answerText)) failures.push(`pattern: ${pattern}`);
+      }
+      if (question.mustContainAny?.length && !question.mustContainAny.some((text) =>
+        result.answerText.toLocaleLowerCase('vi-VN').includes(text.toLocaleLowerCase('vi-VN')))) {
+        failures.push(`missing one of: ${question.mustContainAny.join('/')}`);
+      }
+      for (const alternatives of question.mustContainGroups ?? []) {
+        if (!alternatives.some((text) => result.answerText.toLocaleLowerCase('vi-VN')
+          .includes(text.toLocaleLowerCase('vi-VN')))) {
+          failures.push(`missing one of: ${alternatives.join('/')}`);
+        }
       }
       for (const path of question.expectNumbersFrom) {
         const value = path.split('.').reduce((current, key) => current?.[key], fixtures);
@@ -45,7 +61,7 @@ for (const sequence of sequences) {
         }
       }
       rows.push({ ...question, verdict: failures.length ? `FAIL: ${failures.join(', ')}` : 'PASS',
-        answer: result.answerText, tools, latency: Date.now() - start,
+        answer: result.answerText, tools, satisfiedBy, latency: Date.now() - start,
         tokens: result.usage.inputTokens + result.usage.outputTokens });
     } catch (error) {
       transportError = true;
@@ -57,11 +73,13 @@ for (const sequence of sequences) {
 const escape = (text) => String(text).replaceAll('|', '\\|').replaceAll('\n', ' ');
 const totals = Object.fromEntries(['PASS', 'FAIL', 'NOT RUN'].map((status) =>
   [status, rows.filter((row) => row.verdict.startsWith(status)).length]));
-const table = rows.map((r) => `| ${r.id} | ${escape(r.question)} | ${r.tools.join(', ')} | ${escape(r.verdict)} | ${r.latency} | ${r.tokens} |`).join('\n');
+const table = rows.map((r) => `| ${r.id} | ${escape(r.question)} | ${r.tools.join(', ')} | ${escape((r.satisfiedBy ?? []).join('; '))} | ${escape(r.verdict)} | ${r.latency} | ${r.tokens} |`).join('\n');
+const failures = rows.filter((row) => row.verdict.startsWith('FAIL'))
+  .map((row) => `- ${row.id}: ${row.verdict}`).join('\n') || 'None.';
 const answers = rows.map((r) => `### ${r.id}\n\n${r.answer || 'NOT RUN'}\n`).join('\n');
 await mkdir('reports', { recursive: true });
 const path = `reports/eval-${new Date().toISOString().replace(/[:.]/g, '-')}.md`;
-await writeFile(path, `# Live evaluation\n\nTotals: ${JSON.stringify(totals)}\n\n| ID | Question | Tools | Auto verdict | Latency ms | Tokens |\n| --- | --- | --- | --- | ---: | ---: |\n${table}\n\n## Answers\n\n${answers}`, 'utf8');
+await writeFile(path, `# Live evaluation\n\nTotals: ${JSON.stringify(totals)}\n\n| ID | Question | Tools | Satisfied by | Auto verdict | Latency ms | Tokens |\n| --- | --- | --- | --- | --- | ---: | ---: |\n${table}\n\n## Answers\n\n${answers}\n\n## Failures\n\n${failures}`, 'utf8');
 console.log(`Report: ${path}`);
 if (unconfigured) process.exitCode = 2;
 else if (transportError) process.exitCode = 1;

@@ -32,6 +32,8 @@ const METRICS: Record<ToolName, Record<string, Metric>> = {
     z_score: { unit: 'number', label: 'Điểm bất thường' },
     relative_difference: { unit: 'rate', label: 'Chênh lệch tương đối' },
     direction: { unit: 'text', label: 'Chiều biến động' },
+    top_contributing_hour: { unit: 'text', label: 'Khung giờ đóng góp nhiều nhất' },
+    top_contributing_hour_difference: { unit: 'number', label: 'Chênh lệch khung giờ' },
   },
   customers_at_risk: {
     at_risk_count: { unit: 'count', label: 'Số khách lâu chưa quay lại' },
@@ -97,7 +99,7 @@ function canonicalNumber(token: string): string {
   return Number.isFinite(value) ? `${Number(value.toPrecision(12))}${unit}` : compact;
 }
 
-function supportedNumbers(text: string, userText: string, evidence: CompactEvidence[]): boolean {
+function unsupportedNumbers(text: string, userText: string, evidence: CompactEvidence[]): string[] {
   const allowed = new Set(numbers(userText));
   for (const item of evidence) {
     for (const [key, value] of Object.entries(item.normalizedArgs)) {
@@ -112,20 +114,33 @@ function supportedNumbers(text: string, userText: string, evidence: CompactEvide
       allowed.add(canonicalNumber(`${displayed}${unit}`));
     }
   }
-  return numbers(text).every((token) => allowed.has(token));
+  return numbers(text).filter((token) => !allowed.has(token));
 }
 
-function unsafeClaims(text: string): boolean {
-  const prohibited = /doanh thu toàn bộ|vì khách|nguyên nhân là|do giá cao/iu;
-  const profit = /lợi nhuận thực tế\s*(?:là|đạt|bằng)/iu;
-  const unsupportedCount = /\d+\s*(?:đơn hàng|đơn|sản phẩm|sku)/iu;
-  const unsupportedProducts = /(?:sản phẩm|sku).{0,20}(?:bán chạy|bán chậm|doanh thu)/iu;
-  const phone = /(?:\+84|\b0)(?:[\s.-]?\d){9,10}\b/u;
-  const withoutDenials = text.replace(/không (?:thể )?(?:chắc chắn|đảm bảo)/giu, 'không khẳng định');
-  const guarantee = /(?:chắc chắn|đảm bảo).{0,40}(?:có lãi|sinh lời|tăng doanh thu)/iu;
-  const causal = /(?:tăng|giảm|biến động).{0,30}(?:do|vì|bởi vì)\s/iu;
-  return prohibited.test(text) || profit.test(text) || unsupportedCount.test(text) ||
-    unsupportedProducts.test(text) || phone.test(text) || guarantee.test(withoutDenials) || causal.test(text);
+function unsafeClaims(text: string): string[] {
+  const unconditional = [
+    /doanh thu toàn bộ/iu, /lợi nhuận thực tế\s*(?:là|đạt|bằng)/iu,
+    /\d+\s*(?:đơn hàng|đơn|sản phẩm|sku)/iu,
+    /(?:sản phẩm|sku).{0,20}(?:bán chạy|bán chậm|doanh thu)/iu,
+    /(?:\+84|\b0)(?:[\s.-]?\d){9,10}\b/u,
+  ];
+  const claims = [
+    /vì khách|nguyên nhân là|do giá cao/giu,
+    /(?:chắc chắn|đảm bảo).{0,40}(?:có lãi|sinh lời|tăng doanh thu)/giu,
+    /(?:tăng|giảm|biến động).{0,30}(?:do|vì|bởi vì)\s/giu,
+  ];
+  const found = unconditional.flatMap((pattern) => text.match(pattern)?.[0] ?? []);
+  for (const clause of text.split(/(?<=[.!?;])|\n/u)) {
+    for (const pattern of claims) {
+      for (const match of clause.matchAll(pattern)) {
+        const prefix = clause.slice(0, match.index);
+        const denied = /(?:không phải|không chắc chắn|chưa thể kết luận|chưa có (?:bằng chứng|dữ liệu)|chưa|không)\s*(?:cho thấy\s*)?$/iu.test(prefix) ||
+          /(?:không phải|chưa có (?:bằng chứng|dữ liệu)|chưa thể kết luận).{0,100}$/iu.test(prefix);
+        if (!denied && !clause.trim().endsWith('?')) found.push(match[0].trim());
+      }
+    }
+  }
+  return found;
 }
 
 export function validateAndGround(value: unknown, input: GroundingInput):
@@ -143,11 +158,11 @@ export function validateAndGround(value: unknown, input: GroundingInput):
     const metric = item && METRICS[item.toolName][key];
     const val = item?.keyValues[key];
     if (!item || !metric || val === null || val === undefined) {
-      errors.push(`Tham chiếu ${id}.${key} không hợp lệ hoặc thiếu dữ liệu.`);
+      errors.push(`Tham chiếu ${id}.${key} không hợp lệ hoặc thiếu dữ liệu; sửa, xóa hoặc gọi công cụ.`);
       return null;
     }
     used.add(id);
-    const unit = item.toolName === 'detect_anomaly' && ['observed', 'baseline_median'].includes(key) &&
+    const unit = item.toolName === 'detect_anomaly' && ['observed', 'baseline_median', 'top_contributing_hour_difference'].includes(key) &&
       item.keyValues.metric === 'payment_value' ? 'vnd' : metric.unit;
     return { label: metric.label, formatted: format(val, unit) };
   }
@@ -158,22 +173,24 @@ export function validateAndGround(value: unknown, input: GroundingInput):
     const metric = resolve(id, key);
     return metric?.formatted ?? '';
   });
+  const normalizedExplanation = explanation.replace(/( đ)\s*(?:đồng|vnd|đ)(?![\p{L}])/giu, '$1')
+    .replace(/(%)\s*%/gu, '$1').replace(/(giao dịch)\s+giao dịch/giu, '$1');
   const raw = draft.explanation.replace(placeholder, '');
-  if (/\{\{|\}\}/.test(raw)) errors.push('Tham chiếu trong nội dung không hợp lệ.');
-  if (!supportedNumbers(raw, input.userText, all)) errors.push('Nội dung chứa số liệu chưa được kiểm chứng.');
-  if (draft.followUpQuestion && !supportedNumbers(draft.followUpQuestion, input.userText, all)) {
-    errors.push('Câu hỏi tiếp theo chứa số liệu chưa được kiểm chứng.');
+  if (/\{\{|\}\}/.test(raw)) errors.push(`Tham chiếu không hợp lệ: ${raw}. Dùng {{evidenceId.metricKey}}.`);
+  const unknown = unsupportedNumbers(raw, input.userText, all);
+  if (unknown.length) errors.push(`Số liệu chưa kiểm chứng: ${unknown.join(', ')}. Dùng {{evidenceId.metricKey}}, xóa số hoặc gọi công cụ.`);
+  if (draft.followUpQuestion && unsupportedNumbers(draft.followUpQuestion, input.userText, all).length) {
+    errors.push(`Câu hỏi chứa số liệu chưa kiểm chứng: ${unsupportedNumbers(draft.followUpQuestion, input.userText, all).join(', ')}. Xóa số hoặc gọi công cụ.`);
   }
   const allText = [draft.explanation, ...draft.recommendations.map((r) => r.text),
     draft.followUpQuestion ?? ''];
-  if (unsafeClaims(allText.join(' '))) {
-    errors.push('Nội dung vượt phạm vi dữ liệu hoặc chứa thông tin riêng tư.');
-  }
+  const claims = unsafeClaims(allText.join('\n'));
+  if (claims.length) errors.push(`Khẳng định không được hỗ trợ: ${claims.join(', ')}. Xóa hoặc diễn đạt là chưa biết.`);
   const recommendations: GroundedDraft['recommendations'] = [];
   const renderedPromos: Array<PromoResult | null> = [];
   for (const recommendation of draft.recommendations) {
     for (const id of recommendation.evidenceIds) {
-      if (!find(id)) errors.push(`Không tìm thấy evidence ${id}.`);
+      if (!find(id)) errors.push(`Không tìm thấy evidence ${id}; sửa, xóa hoặc gọi công cụ.`);
       else used.add(id);
     }
     let promoResult: PromoResult | null = null;
@@ -187,7 +204,7 @@ export function validateAndGround(value: unknown, input: GroundingInput):
         (candidate) => candidate.scenario.scenarioId === recommendation.scenarioRef,
       );
       if ((!item || !full?.result.data) && !priorScenario) {
-        errors.push('Không tìm thấy kịch bản đã xác minh.');
+        errors.push(`Không tìm thấy kịch bản ${recommendation.scenarioRef}; xóa tham chiếu hoặc gọi công cụ.`);
       } else {
         if (item) {
           used.add(item.evidenceId);
@@ -196,14 +213,14 @@ export function validateAndGround(value: unknown, input: GroundingInput):
         promoResult = (full?.result.data as PromoResult | null | undefined) ?? null;
         renderedPromo = promoResult ?? priorScenario!;
         const scenarioText = `${draft.explanation} ${recommendation.text}`;
-        if (renderedPromo.feasibility !== 'profitable' &&
-          /chắc chắn|đảm bảo|sẽ có lãi|nên áp dụng ngay|sinh lời chắc/iu.test(scenarioText)) {
-          errors.push('Không thể khẳng định lợi nhuận của kịch bản này.');
+        const scenarioClaim = scenarioText.match(/sẽ có lãi|nên áp dụng ngay|sinh lời chắc/iu)?.[0];
+        if (renderedPromo.feasibility !== 'profitable' && scenarioClaim) {
+          errors.push(`Không thể khẳng định "${scenarioClaim}"; xóa hoặc diễn đạt là chưa biết.`);
         }
       }
     }
-    if (!supportedNumbers(recommendation.text, input.userText, all)) {
-      errors.push('Đề xuất chứa số liệu chưa được kiểm chứng.');
+    if (unsupportedNumbers(recommendation.text, input.userText, all).length) {
+      errors.push(`Đề xuất chứa số liệu chưa kiểm chứng: ${unsupportedNumbers(recommendation.text, input.userText, all).join(', ')}. Xóa số hoặc gọi công cụ.`);
     }
     recommendations.push({ text: recommendation.text, evidenceIds, promoResult });
     renderedPromos.push(renderedPromo);
@@ -215,7 +232,7 @@ export function validateAndGround(value: unknown, input: GroundingInput):
     ...input.evidence.flatMap((item) => item.result.limitations),
   ])];
   const assumptions = usedEvidence.flatMap((item) => item.result.assumptions);
-  const lines = [explanation];
+  const lines = [normalizedExplanation];
   if (refs.length) {
     const metrics = refs.map((r) => `- ${r.label}: ${r.formatted}`).join('\n');
     lines.push(`Số liệu đã kiểm chứng:\n${metrics}`);
@@ -226,7 +243,7 @@ export function validateAndGround(value: unknown, input: GroundingInput):
     if (promo) {
       const delta = promo.outputs.deltaVnd === null ? 'chưa xác định' : format(promo.outputs.deltaVnd, 'vnd');
       const margin = promo.outputs.mMin === null ? 'chưa xác định' : format(promo.outputs.mMin, 'rate');
-      lines.push(`Mô phỏng: chênh lệch ${delta}; biên tối thiểu ${margin}.`);
+      const scenarioLines = [`Mô phỏng: chênh lệch ${delta}; biên tối thiểu ${margin}.`];
       const labels: Record<string, string> = {
         N: 'Số khách trong nhóm', A: 'Giá trị thanh toán tham chiếu', b: 'Tỷ lệ quay lại cơ sở',
         r: 'Tỷ lệ dùng ưu đãi', d: 'Mức giảm giá', m: 'Biên lợi nhuận', F: 'Chi phí cố định',
@@ -238,8 +255,9 @@ export function validateAndGround(value: unknown, input: GroundingInput):
         const source = entry.source === 'merchant_provided' ? 'chủ cửa hàng cung cấp' :
           entry.source === 'assumed' ? 'giả định' : entry.source === 'derived' ? 'tính toán' : 'quan sát';
         const unit = entry.unit === 'rate' ? 'rate' : entry.unit === 'vnd' ? 'vnd' : 'number';
-        lines.push(`- ${labels[key] ?? key}: ${format(entry.value, unit)} (${source}).`);
+        scenarioLines.push(`- ${labels[key] ?? key}: ${format(entry.value, unit)} (${source}).`);
       }
+      lines.push(scenarioLines.join('\n'));
     }
   }
   if (limitations.length) lines.push(`Lưu ý: ${limitations.join(' ')}`);

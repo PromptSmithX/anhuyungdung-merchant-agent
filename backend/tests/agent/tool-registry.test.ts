@@ -29,6 +29,29 @@ const promo = {
 };
 
 describe('tool registry', () => {
+  it('advises the default anomaly lookback and its minimum baseline', () => {
+    const description = TOOL_DEFINITIONS.find((tool) => tool.name === 'detect_anomaly')?.description;
+    expect(description).toContain('null (default 8)');
+    expect(description).toContain('below 6');
+  });
+
+  it('projects the leading contributing hour from anomaly evidence', () => {
+    const evidence = {
+      evidenceId: 'ev_a', toolName: 'detect_anomaly', toolVersion: 'v', merchantId: 'm',
+      sessionId: 's', conversationId: 'c', artifactVersion: 'v', normalizedArgs: {}, createdAt: 'now',
+      result: {
+        status: 'success', data: {
+          metric: 'payment_value', observed: 1000, baselineMedian: 2000, zScore: -4,
+          relativeDifference: -0.5, direction: 'down',
+          contributingHours: [{ label: '17:00–18:00', difference: -500 }],
+        }, coverage: {}, limitations: [], assumptions: [],
+      },
+    } as unknown as Parameters<typeof compactEvidence>[0];
+    expect(compactEvidence(evidence).keyValues).toMatchObject({
+      observed: 1000, baseline_median: 2000, relative_difference: -0.5, z_score: -4,
+      direction: 'down', top_contributing_hour: '17:00–18:00', top_contributing_hour_difference: -500,
+    });
+  });
   it('exposes four strict schemas without scope fields', () => {
     expect(TOOL_DEFINITIONS).toHaveLength(4);
     for (const tool of TOOL_DEFINITIONS) {
