@@ -5,7 +5,10 @@ import type {
   StoredRecommendation,
   TurnResult,
 } from '../domain/ports';
-import type { PromoResult, PromoParamKey } from '../domain/promo';
+import type { PromoResult, PromoParamKey, PromoScenario } from '../domain/promo';
+import { buildUiCards, getOutcomeReferencedEvidenceIds } from './ui-cards';
+
+const PERSISTABLE_PROMO_STATUSES = new Set(['success', 'partial', 'insufficient_data', 'not_feasible']);
 
 export function createCommitVerifiedTurn(
   repo: ContextRepo,
@@ -22,7 +25,30 @@ export function createCommitVerifiedTurn(
         [...outcome.referencedPriorEvidence, ...outcome.compactEvidence].map((e) => [e.evidenceId, e]),
       ).values(),
     ];
-    const promos = outcome.recommendations.flatMap((r) => (r.promoResult ? [r.promoResult] : []));
+    const recommendationEntries = [...outcome.recommendations];
+    const coveredScenarioIds = new Set(
+      outcome.recommendations
+        .map((r) => r.promoResult?.scenario.scenarioId)
+        .filter((id): id is string => typeof id === 'string'),
+    );
+    for (const item of outcome.evidence) {
+      if (
+        item.toolName === 'simulate_promo' &&
+        item.result.data &&
+        PERSISTABLE_PROMO_STATUSES.has(item.result.status)
+      ) {
+        const promo = item.result.data as PromoResult;
+        if (!coveredScenarioIds.has(promo.scenario.scenarioId)) {
+          coveredScenarioIds.add(promo.scenario.scenarioId);
+          recommendationEntries.push({
+            text: '',
+            evidenceIds: [item.evidenceId],
+            promoResult: promo,
+          });
+        }
+      }
+    }
+    const promos = recommendationEntries.flatMap((r) => (r.promoResult ? [r.promoResult] : []));
     const active = promos.at(-1);
     const previous = [...state.recentMessages].reverse().find((m) => m.role === 'assistant')?.contextSnapshot;
     const cohort = [...outcome.compactEvidence].reverse().find((e) => e.toolName === 'customers_at_risk');
@@ -45,6 +71,7 @@ export function createCommitVerifiedTurn(
       typeof start === 'string' && typeof end === 'string'
         ? { startLocalDate: start, endLocalDateExclusive: end }
         : (previous?.lastPeriod ?? null);
+    const uiCards = buildUiCards(outcome.evidence, getOutcomeReferencedEvidenceIds(outcome));
     const result: TurnResult = {
       status: outcome.status,
       conversationId: input.conversationId,
@@ -61,6 +88,7 @@ export function createCommitVerifiedTurn(
       retryable: false,
       errorCode: null,
       usage: outcome.usage,
+      uiCards,
     };
     const assumptions: StoredAssumption[] = [];
     const recommendations: StoredRecommendation[] = [];
@@ -69,9 +97,16 @@ export function createCommitVerifiedTurn(
       actualValue: number | string;
       resolvedByMessageId: string;
     }> = [];
-    for (const item of outcome.recommendations) {
+    for (const item of recommendationEntries) {
       const promo = item.promoResult;
       const scenario = promo?.scenario;
+      const itemEvidence = evidence.filter((e) => item.evidenceIds.includes(e.evidenceId));
+      if (scenario && !itemEvidence.some((e) => e.keyValues.scenario_id === scenario.scenarioId)) {
+        const matching = evidence.find(
+          (e) => e.toolName === 'simulate_promo' && e.keyValues.scenario_id === scenario.scenarioId,
+        );
+        if (matching) itemEvidence.push(matching);
+      }
       recommendations.push({
         recommendationId: newId(),
         conversationId: input.conversationId,
@@ -80,13 +115,20 @@ export function createCommitVerifiedTurn(
         previousScenarioId: scenario?.previousScenarioId ?? null,
         text: item.text,
         scenario: promo,
-        evidence: evidence.filter((e) => item.evidenceIds.includes(e.evidenceId)),
+        evidence: itemEvidence,
         formulaVersion: scenario?.formulaVersion ?? null,
         createdAt: timestamp,
       });
       if (!promo || !scenario) continue;
-      const prior = state.scenarios.find((r) => r.scenarioId === scenario.previousScenarioId)?.scenario as
-        PromoResult | undefined;
+      const rawPrior = state.scenarios.find((r) => r.scenarioId === scenario.previousScenarioId)?.scenario as
+        | PromoResult
+        | PromoScenario
+        | undefined;
+      const priorParams = rawPrior
+        ? 'scenario' in rawPrior
+          ? rawPrior.scenario.params
+          : rawPrior.params
+        : undefined;
       for (const [key, param] of Object.entries(scenario.params) as [
         PromoParamKey,
         (typeof scenario.params)[PromoParamKey],
@@ -115,8 +157,8 @@ export function createCommitVerifiedTurn(
         if (
           param.source === 'merchant_provided' &&
           param.value !== null &&
-          prior &&
-          prior.scenario.params[key].value !== param.value
+          priorParams &&
+          priorParams[key].value !== param.value
         ) {
           for (const old of state.unresolvedAssumptions.filter(
             (a) => a.scenarioId === scenario.previousScenarioId && a.parameter === key,
@@ -171,6 +213,7 @@ export function createCommitVerifiedTurn(
       answerText: 'Chưa lưu được câu trả lời do hội thoại vừa thay đổi hoặc lỗi lưu trữ. Vui lòng gửi lại.',
       verifiedEvidence: [],
       scenarioSnapshots: [],
+      uiCards: [],
       persisted: false,
       retryable: true,
       errorCode: commit.reason === 'error' ? 'PERSISTENCE_FAILED' : 'CONVERSATION_CONFLICT',
