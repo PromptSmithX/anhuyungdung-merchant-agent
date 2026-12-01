@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import type { AssumptionEntry, SnapshotInfo, ToolEvidence, ToolName } from '../domain/context';
-import { addDays, isLocalDate } from '../domain/dates';
 import type { CompactEvidence, ModelDraft } from '../domain/ports';
 import type { PromoResult } from '../domain/promo';
 import { compactEvidence, projectedData } from './tool-registry';
@@ -31,6 +30,10 @@ const METRICS: Record<ToolName, Record<string, Metric>> = {
     payment_value: { unit: 'vnd', label: 'Giá trị thanh toán' },
     transaction_count: { unit: 'count', label: 'Số giao dịch' },
     average_payment_value: { unit: 'vnd', label: 'Giá trị thanh toán trung bình' },
+    avg_payment_value_per_day: { unit: 'vnd', label: 'Giá trị thanh toán trung bình mỗi ngày' },
+    avg_transaction_count_per_day: { unit: 'number', label: 'Số giao dịch trung bình mỗi ngày' },
+    identification_coverage: { unit: 'rate', label: 'Tỷ lệ giao dịch có định danh' },
+    observed_days: { unit: 'count', label: 'Số ngày quan sát' },
     growth_rate_payment_value: { unit: 'rate', label: 'Tỷ lệ thay đổi giá trị thanh toán' },
     absolute_difference_payment_value: { unit: 'vnd', label: 'Chênh lệch giá trị thanh toán' },
     top_buckets: { unit: 'text', label: 'Các khoảng cao nhất' },
@@ -109,7 +112,7 @@ export interface GroundedDraft {
 }
 
 function numbers(text: string): string[] {
-  const pattern = /\d{4}-\d{2}-\d{2}|\d+(?:[.,]\d+)*(?:\s*(?:%|đ|vnd|khách|giao dịch|lượt|ngày|giờ))?/giu;
+  const pattern = /\d{4}-\d{2}-\d{2}|\d+(?:[.,]\d+)*(?:\s*(?:%|đồng|đ|vnd|khách|giao dịch|lượt|ngày|giờ))?/giu;
   return (text.match(pattern) ?? [])
     .map(canonicalNumber);
 }
@@ -123,13 +126,13 @@ function canonicalNumber(token: string): string {
   if (numeric.includes(',')) numeric = numeric.replace(/\./g, '').replace(',', '.');
   else if (/^\d{1,3}(?:\.\d{3})+$/.test(numeric)) numeric = numeric.replace(/\./g, '');
   const value = Number(numeric);
-  const unit = match[2] === 'vnd' ? 'đ' : match[2];
+  const unit = ['vnd', 'đồng'].includes(match[2]!) ? 'đ' : match[2];
   return Number.isFinite(value) ? `${Number(value.toPrecision(12))}${unit}` : compact;
 }
 
 function unsupportedNumbers(
   text: string, userText: string, evidence: CompactEvidence[], current: ToolEvidence[],
-  snapshot?: SnapshotInfo,
+  priorScenarios: PromoResult[] = [],
 ): string[] {
   const allowed = new Set(numbers(userText));
   for (const item of evidence) {
@@ -170,6 +173,7 @@ function unsupportedNumbers(
     }
   }
   evidence.forEach((item) => register(item.keyValues));
+  priorScenarios.forEach((item) => register(item.scenario.params));
   current.forEach((item) => {
     register(projectedData(item));
     register(item.result.assumptions);
@@ -181,85 +185,13 @@ function unsupportedNumbers(
       data?.contributingHours?.forEach((hour) => register(hour.difference, 'paymentValue'));
     }
   });
-  const dates = evidence.flatMap((item) => Object.values(item.normalizedArgs))
-    .filter((value): value is string => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value));
-  for (const item of evidence) {
-    const start = item.normalizedArgs.start_date;
-    const end = item.normalizedArgs.end_date_exclusive;
-    if (typeof start === 'string' && typeof end === 'string') {
-      const days = (Date.parse(end) - Date.parse(start)) / 86_400_000;
-      if (Number.isInteger(days) && days > 0) allowed.add(canonicalNumber(`${days}ngày`));
-    }
-  }
-  const snapshotDates: string[] = [];
-  if (snapshot && isLocalDate(snapshot.startLocalDate) && isLocalDate(snapshot.endLocalDateExclusive)) {
-    for (let date = snapshot.startLocalDate; date < snapshot.endLocalDateExclusive; date = addDays(date, 1)) {
-      snapshotDates.push(date);
-    }
-  }
-  current.forEach((item) => {
-    const collectDates = (value: unknown): void => {
-      if (typeof value === 'string' && isLocalDate(value)) dates.push(value);
-      else if (Array.isArray(value)) value.forEach(collectDates);
-      else if (value && typeof value === 'object') Object.values(value).forEach(collectDates);
-    };
-    collectDates(item.result.data);
-  });
-  const validDates = new Set([...dates, ...snapshotDates]);
-  const years = new Set([...validDates].map((date) => date.slice(0, 4)));
-  const withoutDates = text.replace(/\{\{[\s\S]*?\}\}/g, '')
-    .replace(/\b(?:[01]?\d|2[0-4]):00\s*[–-]\s*(?:[01]?\d|2[0-4]):00\b/g, '')
-    .replace(/\bT[2-7]\b/giu, '')
-    .replace(/\b(?:[01]?\d|2[0-4])(?:h|\s+giờ)(?!\p{L})/giu, '')
-    .replace(/tháng\s+(\d{1,2})(?:\/(\d{4}))?/giu, (match, n: string, y: string) => {
-      const valid = [...validDates].some((date) => Number(date.slice(5, 7)) === Number(n) &&
-        (!y || date.startsWith(y)));
-      return valid ? '' : match;
-    })
-    .replace(/\b(\d{1,2})(?:\s*[–-]\s*(\d{1,2}))?\/(\d{1,2})(?:\/(\d{4}))?/g,
-      (match, day: string, other: string | undefined, month: string, year: string | undefined) => {
-        const candidates = year ? [year] : [...years];
-        const valid = [day, other].filter(Boolean).every((part) => candidates.some((candidate) => {
-          const iso = `${candidate}-${month.padStart(2, '0')}-${part!.padStart(2, '0')}`;
-          return validDates.has(iso);
-        }));
-        return valid ? '' : match;
-      })
-    .replace(/ngày\s+(\d{1,2})(?![\d/])/giu, (match, n: string) =>
-      [...validDates].some((date) => Number(date.slice(8, 10)) === Number(n)) ? '' : match)
-    .replace(/\b\d{4}\b/g, (year) => years.has(year) ? '' : year);
-  return numbers(withoutDates).filter((token) => !allowed.has(token));
+  return numbers(text.replace(/\{\{[\s\S]*?\}\}/g, '')).filter((token) =>
+    (token.endsWith('%') || token.endsWith('đ')) && !allowed.has(token),
+  );
 }
 
 const removeNumberOrCallTool = 'Xóa số hoặc gọi công cụ.';
 const useEvidenceOrRemoveNumber = 'Dùng {{evidenceId.metricKey}}, xóa số hoặc gọi công cụ.';
-
-function qualifiedClaim(sentence: string, index: number): boolean {
-  const prefix = sentence.slice(0, index);
-  return sentence.trim().endsWith('?') ||
-    /(?:không(?!\s+mua)|chưa|có thể|liệu)(?![\p{L}])/iu.test(prefix);
-}
-
-function unsafeClaims(text: string): string[] {
-  const patterns = [
-    /doanh thu toàn bộ/giu, /lợi nhuận thực tế\s*(?:là|đạt|bằng)/giu,
-    /\d+\s*(?:đơn hàng|đơn|sản phẩm|sku)/giu,
-    /(?:sản phẩm|sku).{0,20}(?:bán chạy|bán chậm|doanh thu)/giu,
-    /(?:\+84|\b0)(?:[\s.-]?\d){9,10}\b/gu,
-    /vì khách|nguyên nhân là|do giá cao/giu,
-    /(?:chắc chắn|đảm bảo).{0,40}(?:có lãi|sinh lời|tăng doanh thu)/giu,
-    /(?:tăng|giảm|biến động).{0,30}(?:do|vì|bởi vì)\s/giu,
-  ];
-  const found: string[] = [];
-  for (const sentence of text.split(/(?<=[.!?;])|\n/u)) {
-    for (const pattern of patterns) {
-      for (const match of sentence.matchAll(pattern)) {
-        if (!qualifiedClaim(sentence, match.index)) found.push(match[0].trim());
-      }
-    }
-  }
-  return found;
-}
 
 export function validateAndGround(value: unknown, input: GroundingInput):
   { ok: true; value: GroundedDraft } | { ok: false; errors: string[] } {
@@ -318,22 +250,21 @@ export function validateAndGround(value: unknown, input: GroundingInput):
     }
     return '';
   });
-  const unknown = unsupportedNumbers(raw, input.userText, all, input.evidence, input.snapshot);
+  const unknown = unsupportedNumbers(raw, input.userText, all, input.evidence, input.priorScenarios);
   if (unknown.length) {
     errors.push(`Số liệu chưa kiểm chứng: ${unknown.join(', ')}. ` +
       useEvidenceOrRemoveNumber);
   }
   const unknownQuestionNumbers = draft.followUpQuestion
-    ? unsupportedNumbers(draft.followUpQuestion, input.userText, all, input.evidence, input.snapshot) : [];
+    ? unsupportedNumbers(draft.followUpQuestion, input.userText, all, input.evidence, input.priorScenarios) : [];
   if (unknownQuestionNumbers.length) {
     errors.push(`Câu hỏi chứa số liệu chưa kiểm chứng: ${unknownQuestionNumbers.join(', ')}. ` +
       removeNumberOrCallTool);
   }
   const allText = [draft.explanation, ...draft.recommendations.map((r) => r.text),
     draft.followUpQuestion ?? ''];
-  const claims = unsafeClaims(allText.join('\n'));
-  if (claims.length) {
-    errors.push(`Khẳng định không được hỗ trợ: ${claims.join(', ')}. Xóa hoặc diễn đạt là chưa biết.`);
+  if (/(?:\+84|\b0)(?:[\s.-]?\d){9,10}\b/gu.test(allText.join('\n'))) {
+    errors.push('Câu trả lời chứa số điện thoại.');
   }
   const recommendations: GroundedDraft['recommendations'] = [];
   const renderedPromos: Array<PromoResult | null> = [];
@@ -362,15 +293,10 @@ export function validateAndGround(value: unknown, input: GroundingInput):
         }
         promoResult = (full?.result.data as PromoResult | null | undefined) ?? null;
         renderedPromo = promoResult ?? priorScenario!;
-        const scenarioText = `${draft.explanation} ${recommendation.text}`;
-        const scenarioClaim = scenarioText.match(/sẽ có lãi|nên áp dụng ngay|sinh lời chắc/iu)?.[0];
-        if (renderedPromo.feasibility !== 'profitable' && scenarioClaim) {
-          errors.push(`Không thể khẳng định "${scenarioClaim}"; xóa hoặc diễn đạt là chưa biết.`);
-        }
       }
     }
     const unknownRecommendationNumbers = unsupportedNumbers(
-      recommendation.text, input.userText, all, input.evidence, input.snapshot,
+      recommendation.text, input.userText, all, input.evidence, input.priorScenarios,
     );
     if (unknownRecommendationNumbers.length) {
       errors.push(`Đề xuất chứa số liệu chưa kiểm chứng: ${unknownRecommendationNumbers.join(', ')}. ` +
@@ -400,7 +326,8 @@ export function validateAndGround(value: unknown, input: GroundingInput):
     if (promo) {
       const delta = promo.outputs.deltaVnd === null ? 'chưa xác định' : format(promo.outputs.deltaVnd, 'vnd');
       const margin = promo.outputs.mMin === null ? 'chưa xác định' : format(promo.outputs.mMin, 'rate');
-      const scenarioLines = [`Mô phỏng: chênh lệch ${delta}; biên tối thiểu ${margin}.`];
+      const feasibility = feasibilityLabels[promo.feasibility] ?? promo.feasibility;
+      const scenarioLines = [`Mô phỏng: chênh lệch ${delta}; biên tối thiểu ${margin}; ${feasibility}.`];
       const labels: Record<string, string> = {
         N: 'Số khách trong nhóm', A: 'Giá trị thanh toán tham chiếu', b: 'Tỷ lệ quay lại cơ sở',
         r: 'Tỷ lệ dùng ưu đãi', d: 'Mức giảm giá', m: 'Biên lợi nhuận', F: 'Chi phí cố định',

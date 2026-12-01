@@ -38,6 +38,47 @@ describe('KPI', () => {
       averagePaymentValue: 1900 / 11,
     });
   });
+  it('groups ISO weekdays and computes observed-day averages', async () => {
+    const rows = [row('2026-11-23', 8, 100, 2), row('2026-11-30', 8, 300, 4)];
+    const result = await getKpis(ctx, { ...input, startDate: '2026-11-23', groupBy: 'weekday' },
+      { merchant, hourly: fixture(rows) });
+    expect(result.data?.series).toHaveLength(7);
+    expect(result.data?.series[0]).toMatchObject({
+      label: 'Thứ Hai', isoWeekday: 1, observedDays: 2, paymentValue: 400,
+      avgPaymentValuePerObservedDay: 200, avgTransactionCountPerObservedDay: 3,
+    });
+    expect(result.data?.totals).toMatchObject({
+      observedDays: 2, avgPaymentValuePerObservedDay: 200, avgTransactionCountPerObservedDay: 3,
+    });
+  });
+
+  it('returns identification coverage and null for no transactions', async () => {
+    const identified = { ...row('2026-11-30', 8, 500, 5), identifiedCount: 3 };
+    const result = await getKpis(ctx, input, { merchant, hourly: fixture([identified]) });
+    expect(result.data?.totals.identificationCoverage).toBe(0.6);
+    const empty = await getKpis(ctx, input, { merchant, hourly: fixture([]) });
+    expect(empty.data?.totals.identificationCoverage).toBeNull();
+  });
+
+  it('calculates growth with a few unmatched hours and reports the gaps', async () => {
+    const rows = [];
+    for (let offset = 0; offset < 60; offset++) {
+      const date = new Date(Date.UTC(2026, 9, 2 + offset)).toISOString().slice(0, 10);
+      for (let hour = 0; hour < 12; hour++) {
+        if (offset === 0 && hour < 3) continue;
+        rows.push(row(date, hour, offset < 30 ? 100 : 200));
+      }
+    }
+    const result = await getKpis(ctx, {
+      ...input, startDate: '2026-11-01', endDateExclusive: '2026-12-01',
+      groupBy: 'none', compareWith: 'previous_period',
+    }, { merchant: { ...merchant, openingHour: 0, closingHour: 12 }, hourly: fixture(rows) });
+    expect(result.data?.comparison).toMatchObject({
+      comparable: true, bucketsCompared: 357, bucketsDropped: 3, growthRate: { paymentValue: 1 },
+    });
+    expect(result.limitations.join(' ')).toContain('3 giờ');
+  });
+
   it('excludes rows on the end date', async () => {
     const result = await getKpis(ctx, input, { merchant, hourly: fixture(groupedRows) });
     expect(result.data?.totals.paymentValue).toBe(1900);

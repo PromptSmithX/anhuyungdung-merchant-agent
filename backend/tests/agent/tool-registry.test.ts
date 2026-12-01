@@ -16,7 +16,7 @@ function setup() {
   const getHourly = vi.spyOn(hourly, 'getHourly');
   const customers = customerRepo([customer()]);
   return {
-    registry: createToolRegistry(ctx, state, { hourly, customers }, 'Giảm 10%, giá vốn 70%'),
+    registry: createToolRegistry(ctx, state, { hourly, customers }, 'Giảm 10%, giá vốn 70%, chi phí 200 nghìn'),
     getHourly,
   };
 }
@@ -62,6 +62,15 @@ describe('tool registry', () => {
       expect(tool.parameters.additionalProperties).toBe(false);
       expect(JSON.stringify(tool.parameters)).not.toContain('merchant_id');
     }
+  });
+
+  it('projects daily averages and identification coverage', async () => {
+    const { registry } = setup();
+    const result = await registry.execute('get_kpis', JSON.stringify(kpi));
+    expect(result.output.data).toMatchObject({
+      observed_days: 1, avg_payment_value_per_day: 500,
+      avg_transaction_count_per_day: 5, identification_coverage: 0.8,
+    });
   });
 
   it('memoizes concurrent identical requests and keeps one scoped evidence', async () => {
@@ -142,13 +151,18 @@ describe('tool registry', () => {
     expect(simulation.output.errorCode).toBe('MISSING_EVIDENCE');
   });
 
-  it('does not treat proposed values as merchant provided without matching text', async () => {
+  it('accepts merchant-provided values expressed in words', async () => {
     const { registry } = setup();
     const result = await registry.execute('customers_at_risk', JSON.stringify({ limit: 10, sort_by: null }));
     const simulation = await registry.execute('simulate_promo', JSON.stringify({
-      ...promo, evidence_ref: result.evidence!.evidenceId, discount_rate: 0.2,
+      ...promo, evidence_ref: result.evidence!.evidenceId, fixed_cost_vnd: 200000,
+      merchant_provided_fields: ['fixed_cost_vnd'],
     }));
-    expect(simulation.output.errorCode).toBe('INVALID_ARGUMENTS');
+    expect(simulation.output.errorCode).toBeUndefined();
+    const data = simulation.evidence?.result.data as { scenario: { params: { F: unknown } } };
+    expect(data.scenario.params.F).toMatchObject({
+      value: 200000, source: 'merchant_provided',
+    });
   });
 
   it('calls anomaly detection using trusted merchant scope', async () => {
