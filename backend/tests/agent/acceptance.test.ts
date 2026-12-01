@@ -4,6 +4,8 @@ import { runAgentTurn, type AgentDeps } from '../../src/agent/orchestrator';
 import { ModelTransportError, ScopeError } from '../../src/domain/ports';
 import type { ModelClient, ModelItem, ModelRequest, ModelResponse } from '../../src/domain/ports';
 import { committed, ctx, customers, draft, fakeRepo, hourly, input, response } from '../helpers/agent-fixtures';
+import { buildContextInput } from '../../src/agent/context-loader';
+import { state } from '../helpers/agent-fixtures';
 
 const kpi = {
   start_date: '2026-11-30', end_date_exclusive: '2026-12-01', group_by: 'none', compare_with: 'none',
@@ -38,6 +40,31 @@ function dynamic(handler: (req: ModelRequest, index: number) => ModelResponse): 
 }
 
 describe('A01 independent calls', () => {
+  it('provides a complete reference day in developer context', () => {
+    const context = JSON.stringify(buildContextInput(state(), ctx));
+    expect(context).toContain('đã đầy đủ đến hết ngày');
+    expect(context).toContain('không còn đang diễn ra');
+    expect(context).toContain('dữ liệu mô phỏng');
+  });
+
+  it('accepts an honest answer about an unknown cause without another model call', async () => {
+    const model = createScriptedModelClient([
+      response([], JSON.stringify({ ...draft, explanation: 'Chưa có dữ liệu cho thấy khách ngừng mua do giá cao.' })),
+    ]);
+    const result = await runAgentTurn(ctx, input, deps(model));
+    expect(result.status).toBe('success');
+    expect(result.answerText).toContain('Chưa có dữ liệu');
+  });
+
+  it('sends the offending number to the model when requesting a repair', async () => {
+    const model = dynamic((req, index) => {
+      if (index === 0) return response([], JSON.stringify({ ...draft, explanation: 'Có 45 khách.' }));
+      expect(JSON.stringify(req.input)).toContain('45');
+      return response([], JSON.stringify(draft));
+    });
+    const result = await runAgentTurn(ctx, input, deps(model));
+    expect(result.status).toBe('success');
+  });
   it('replays both call IDs and grounds the final answer', async () => {
     const model = dynamic((req, index) => {
       if (!index) return response([call('k', 'get_kpis', kpi), call('c', 'customers_at_risk', cohort)]);

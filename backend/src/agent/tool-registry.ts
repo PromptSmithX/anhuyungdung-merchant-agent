@@ -49,7 +49,7 @@ const properties: Record<ToolName, Record<string, Field>> = {
 };
 const descriptions: Record<ToolName, string> = {
   get_kpis: 'Analyze payment values and transactions, not orders, SKU sales or total profit.',
-  detect_anomaly: 'Detect payment anomalies; this does not establish causes or orders.',
+  detect_anomaly: 'Detect payment anomalies; this does not establish causes or orders. Pass lookback_weeks null (default 8) unless requested; values below 6 cannot meet the minimum baseline.',
   customers_at_risk: 'Find customers with long payment gaps; not churn causes or orders.',
   simulate_promo: 'Simulate conditional promotion economics, not actual or guaranteed profit.',
 };
@@ -140,6 +140,8 @@ export function compactEvidence(evidence: ToolEvidence): CompactEvidence {
       target_date: d.targetDate, is_anomaly: d.isAnomaly, observed: d.observed,
       baseline_median: d.baselineMedian, z_score: d.zScore, relative_difference: d.relativeDifference,
       direction: d.direction, metric: d.metric,
+      top_contributing_hour: d.contributingHours?.[0]?.label ?? null,
+      top_contributing_hour_difference: d.contributingHours?.[0]?.difference ?? null,
     };
   } else if (evidence.toolName === 'simulate_promo' && d) {
     values = {
