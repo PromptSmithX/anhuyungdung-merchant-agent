@@ -112,7 +112,9 @@ export interface GroundedDraft {
 }
 
 function numbers(text: string): string[] {
-  const pattern = /\d{4}-\d{2}-\d{2}|\d+(?:[.,]\d+)*(?:\s*(?:%|đồng|đ|vnd|khách|giao dịch|lượt|ngày|giờ))?/giu;
+  // A unit only counts when it is a whole word: "30/11 đạt" must not read as "11đ".
+  const pattern =
+    /\d{4}-\d{2}-\d{2}|\d+(?:[.,]\d+)*(?:\s*(?:%|đồng|đ|vnd|khách|giao dịch|lượt|ngày|giờ)(?![\p{L}\p{M}]))?/giu;
   return (text.match(pattern) ?? [])
     .map(canonicalNumber);
 }

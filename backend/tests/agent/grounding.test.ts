@@ -24,6 +24,24 @@ describe('grounding', () => {
     }, { ...input, priorEvidence: [list] });
     expect(result.ok && result.value.answerText).toContain('- Khách A\n\nTrong khi đó');
   });
+  it('does not read the first letter of a following word as a currency unit', () => {
+    const result = validateAndGround({
+      ...draft, explanation: 'Ngày 30/11 đạt {{ev_1.payment_value}}, từ 04/06 đến 30/11.',
+    }, input);
+    expect(result.ok).toBe(true);
+  });
+  it('still checks money written with a standalone đ unit', () => {
+    for (const amount of ['1.250.000 đ', '1.250.000đ']) {
+      expect(validateAndGround({
+        ...draft, explanation: `Giá trị là ${amount}.`, metricRefs: [],
+      }, input).ok).toBe(true);
+    }
+    const invented = validateAndGround({
+      ...draft, explanation: 'Ngày 30/11 đạt 999.000 đ.', metricRefs: [],
+    }, input);
+    expect(invented.ok).toBe(false);
+    expect(invented.ok ? [] : invented.errors.join(' ')).toContain('999000đ');
+  });
   it('accepts ordinary dates and durations', () => {
     expect(validateAndGround({
       ...draft, explanation: 'Ngày 14/11 trong 7 ngày.', metricRefs: [],
