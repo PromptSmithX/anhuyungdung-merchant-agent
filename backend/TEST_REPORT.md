@@ -62,6 +62,9 @@ Known remaining defects (not fixed in this run):
 - Number tokenizer reads the "đ" of a following word ("30/11 đạt", "04/06 đến") as a currency unit ("11đ", "6đ") → most repairs and all 3 fallbacks (H01, H04, N02).
 - A follow-up cannot patch a `partial` scenario via `scenario_ref` (N08: MISSING_EVIDENCE, model rebuilt the scenario and the discount lost its merchant-provided label).
 - When fallback happens it may show bottom buckets for a "most" question (H01); stale limitation of a failed sibling call still shown (N08).
+- Q22 (live eval, 01/12): when one turn's draft cites the same scenario in more than one recommendation, persistence writes duplicate rows (UNIQUE ai_recommendation.scenario_id / ai_assumption(scenario_id, parameter)) and the whole turn fails to save ('Chưa lưu được câu trả lời…').
+- simulate_promo: when the margin m is known but q1 (expected purchases) is missing, feasibility stays 'unknown_missing_margin' (classifyFeasibility default) — misleading label.
+- Fallback (composeFallback) still shows bottom buckets for 'most/cao nhất' questions; fix must be generic (no keyword regex).
 
 ## Task I2 — Agent integration fixes (N08, UI cards, entry context, P1)
 
