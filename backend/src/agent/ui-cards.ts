@@ -19,19 +19,9 @@ const WEEKDAY_LABELS = [
   'Chủ Nhật',
 ] as const;
 
-const outcomeReferencedIds = new WeakMap<VerifiedTurnOutcome, ReadonlySet<string>>();
-
-/** Associates grounded evidence IDs with a VerifiedTurnOutcome without altering domain ports. */
-export function setOutcomeReferencedEvidenceIds(
-  outcome: VerifiedTurnOutcome,
-  ids: Iterable<string>,
-): void {
-  outcomeReferencedIds.set(outcome, new Set(ids));
-}
-
 /** Collects all evidence IDs referenced by the final answer for a VerifiedTurnOutcome. */
 export function getOutcomeReferencedEvidenceIds(outcome: VerifiedTurnOutcome): ReadonlySet<string> {
-  const ids = new Set<string>(outcomeReferencedIds.get(outcome) ?? []);
+  const ids = new Set<string>(outcome.referencedEvidenceIds ?? []);
   for (const rec of outcome.recommendations) {
     for (const id of rec.evidenceIds) ids.add(id);
   }

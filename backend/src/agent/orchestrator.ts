@@ -8,7 +8,6 @@ import { composeFallback, validateAndGround } from './grounding';
 import { simulatePromotion } from '../services/promotion-simulation';
 import { FINAL_ANSWER_SCHEMA, SYSTEM_POLICY } from './prompt';
 import { createToolRegistry, compactEvidence, TOOL_DEFINITIONS, type RegistryDeps } from './tool-registry';
-import { setOutcomeReferencedEvidenceIds } from './ui-cards';
 
 export interface AgentDeps extends RegistryDeps {
   model: ModelClient;
@@ -88,13 +87,8 @@ export async function runAgentTurn(
   // D1 queries are not assumed cancellable: gate new work, bound concurrency, and await started queries.
   const deadline = start + (config.wallTimeMs ?? 60_000) - (config.persistenceReserveMs ?? 5_000);
   const registry = createToolRegistry(ctx, state, deps, input.text);
-  const buildContext = deps.buildContextInput as (
-    state: ConversationState,
-    ctx: RequestContext,
-    entryContext?: TurnInput['entryContext'],
-  ) => ModelItem[];
   const transcript: ModelItem[] = [
-    ...buildContext(state, ctx, input.entryContext),
+    ...deps.buildContextInput(state, ctx, input.entryContext),
     { type: 'message', role: 'user', content: input.text },
   ];
   const trace: TraceEntry[] = [];
@@ -234,8 +228,8 @@ export async function runAgentTurn(
         referencedPriorEvidence: [...new Map(prior.map((item) => [item.evidenceId, item])).values()],
         recommendations: value.recommendations, trace,
         compactEvidence: registry.evidence.map(compactEvidence), usage,
+        referencedEvidenceIds: value.usedEvidenceIds,
       };
-      setOutcomeReferencedEvidenceIds(outcome, value.usedEvidenceIds);
       const result = await deps.commitVerifiedTurn(ctx, input, state, outcome);
       return { ...result, diagnostics: { groundingErrors, usedFallback: false } };
     }
