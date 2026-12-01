@@ -220,6 +220,8 @@ export interface TurnResult {
   retryable: boolean;
   errorCode: string | null;
   usage: { modelCalls: number; toolCalls: number; inputTokens: number; outputTokens: number; latencyMs: number };
+  /** Observable diagnostics only (no chain-of-thought): grounding errors per rejected draft, fallback flag. */
+  diagnostics?: { groundingErrors: string[][]; usedFallback: boolean };
 }
 
 // ---------- Orchestrator <-> persistence seam ----------
