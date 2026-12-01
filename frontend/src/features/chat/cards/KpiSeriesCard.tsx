@@ -18,6 +18,14 @@ export interface KpiSeriesCardProps {
 
 const SHELL = 'w-full bg-surface rounded-lg shadow-card border border-border text-text';
 
+/** Round a raw step up to 1, 2, 2.5 or 5 × 10^k so axis ticks read cleanly. */
+function niceStep(raw: number): number {
+  if (raw <= 0) return 0;
+  const pow = 10 ** Math.floor(Math.log10(raw));
+  const unit = [1, 2, 2.5, 5, 10].find((m) => m * pow >= raw) ?? 10;
+  return unit * pow;
+}
+
 function formatTickValue(value: number, metric: KpiSeriesUiCard['metric']): string {
   if (metric === 'payment_value') {
     if (value === 0) return '0';
@@ -68,9 +76,11 @@ export function KpiSeriesCard({
   const numericValues = card.bars
     .map((b) => b.value)
     .filter((v): v is number => v !== null && !Number.isNaN(v));
-  const maxVal = numericValues.length > 0 ? Math.max(...numericValues) : 0;
-
-  const ticks = [maxVal, maxVal * 0.75, maxVal * 0.5, maxVal * 0.25, 0];
+  const dataMax = numericValues.length > 0 ? Math.max(...numericValues) : 0;
+  const step = niceStep(dataMax / 4);
+  // Axis top is a clean multiple of the step; bars scale to it so ticks and bars agree.
+  const maxVal = step > 0 ? step * 4 : dataMax;
+  const ticks = [maxVal, step * 3, step * 2, step, 0];
   const needsScroll = card.bars.length > 8;
   const selectedBar = selectedKey ? card.bars.find((b) => b.key === selectedKey) : null;
 
