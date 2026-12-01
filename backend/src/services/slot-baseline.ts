@@ -19,3 +19,14 @@ export function deriveSlotBaseline(
     slotLabel: `${data.hourScope.hourStart}:00–${data.hourScope.hourEndExclusive}:00`,
   };
 }
+
+/** Convert a daily slot average into a trial-period purchase proxy. */
+export function trialSlotBaseline(dailyCount: number, durationDays: number, slotLabel: string): {
+  q0: number; rationale: string;
+} {
+  return {
+    q0: dailyCount * durationDays,
+    rationale: `Ước tính từ trung bình ${dailyCount} giao dịch/ngày trong khung ${slotLabel} × ` +
+      `${durationDays} ngày; giả định mỗi giao dịch là một lượt mua.`,
+  };
+}

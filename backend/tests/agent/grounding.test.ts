@@ -17,6 +17,36 @@ const draft = {
 const input = { evidence: [], priorEvidence: [prior], userText: 'Xin xem thanh toán.' };
 
 describe('grounding', () => {
+  it.each([
+    'Chưa thể kết luận khách ngừng mua do giá cao.',
+    'Không biết nguyên nhân là giá cao.',
+    'Chưa có dữ liệu cho thấy nguyên nhân là giá cao.',
+    'Có thể khách ngừng mua do giá cao.',
+    'Liệu khách ngừng mua do giá cao?',
+    'Khách ngừng mua do giá cao không?',
+    'Không nên xem đây là mức lợi nhuận thực tế là cố định.',
+    'Không thể đảm bảo chương trình có lãi.',
+    'Chưa biết doanh thu toàn bộ.',
+  ])('accepts qualified claims: %s', (explanation) => {
+    expect(validateAndGround({ ...draft, explanation, metricRefs: [] }, input).ok).toBe(true);
+  });
+
+  it.each([
+    'Khách ngừng mua do giá cao.',
+    'Nguyên nhân là giá cao.',
+    'Chắc chắn chương trình có lãi.',
+    'Đây là doanh thu toàn bộ.',
+  ])('rejects affirmative claims: %s', (explanation) => {
+    expect(validateAndGround({ ...draft, explanation, metricRefs: [] }, input).ok).toBe(false);
+  });
+
+  it('separates trailing prose from a rendered list', () => {
+    const list = { ...prior, toolName: 'customers_at_risk' as const, keyValues: { items: '- Khách A' } };
+    const result = validateAndGround({
+      ...draft, explanation: 'Danh sách: {{ev_1.items}} Trong khi đó, cần theo dõi.', metricRefs: [],
+    }, { ...input, priorEvidence: [list] });
+    expect(result.ok && result.value.answerText).toContain('- Khách A\n\nTrong khi đó');
+  });
   it('accepts dates throughout the snapshot while rejecting invented dates and counts', () => {
     const explanation = 'T2 ngày 15/08/2026, 01–30/11, 01/10–30/11, ngày 4, ' +
       'tháng 8/2026, năm 2026, 08:00–09:00, 8h và 9 giờ.';

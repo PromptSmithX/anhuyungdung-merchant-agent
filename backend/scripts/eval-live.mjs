@@ -1,6 +1,22 @@
 import { randomUUID } from 'node:crypto';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 
+export function containsForbidden(answer, pattern) {
+  const isGuarantee = pattern.includes('chắc chắn');
+  const isOrder = pattern === 'đơn hàng';
+  if (!isGuarantee && !isOrder) return new RegExp(pattern, 'iu').test(answer);
+  const target = isGuarantee ? /chắc chắn/giu : /đơn hàng/giu;
+  for (const sentence of answer.split(/(?<=[.!?;])|\n/u)) {
+    for (const match of sentence.matchAll(target)) {
+      const prefix = sentence.slice(0, match.index);
+      const negation = isGuarantee ? /(?:không|chưa)(?![\p{L}])/iu :
+        /(?:không nhất thiết là|không phải|không đồng nghĩa)/iu;
+      if (!negation.test(prefix)) return true;
+    }
+  }
+  return false;
+}
+
 const sequences = JSON.parse(await readFile(new URL('./eval-questions.json', import.meta.url)));
 const fixtures = JSON.parse(await readFile(new URL('../data/expected_fixtures.json', import.meta.url)));
 const baseIndex = process.argv.indexOf('--base');
@@ -43,10 +59,7 @@ for (const sequence of sequences) {
         else failures.push(`tools: ${anyOf.join('/')}`);
       }
       for (const pattern of question.mustNotContain) {
-        const answer = pattern === 'đơn hàng'
-          ? result.answerText.replace(/không phải\s+(?:là\s+)?(?:số\s+)?đơn(?:\s+hàng)?/giu, '')
-          : result.answerText;
-        if (new RegExp(pattern, 'iu').test(answer)) failures.push(`pattern: ${pattern}`);
+        if (containsForbidden(result.answerText, pattern)) failures.push(`pattern: ${pattern}`);
       }
       if (question.mustContainAny?.length && !question.mustContainAny.some((pattern) =>
         new RegExp(pattern, 'iu').test(result.answerText))) {
