@@ -1,9 +1,12 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi, type MockInstance } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
-import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { dataSource, MockDataSource, type DataSource } from '@/data';
+import { decodeEntryContext } from '@/contracts';
 import { PartnerLedgerScreen } from './PartnerLedgerScreen';
 import {
+  DEFAULT_REFERENCE_DATE,
   getWeekRange,
   getWeekDays,
   getMonthGrid,
@@ -12,6 +15,11 @@ import {
   formatRevenueMonthLabel,
   getPreviousMonthBannerText,
 } from '@/features/partner/so-thu-chi/calendar';
+
+function ChatLocationSpy() {
+  const loc = useLocation();
+  return <div data-testid="chat-route">{`${loc.pathname}${loc.search}`}</div>;
+}
 
 function createTestQueryClient() {
   return new QueryClient({
@@ -23,53 +31,64 @@ function createTestQueryClient() {
   });
 }
 
-function renderScreen() {
+function renderScreen(initialRoute = '/doi-tac/so-thu-chi') {
   const queryClient = createTestQueryClient();
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={['/doi-tac/so-thu-chi']}>
+      <MemoryRouter initialEntries={[initialRoute]}>
         <Routes>
           <Route path="/doi-tac/so-thu-chi" element={<PartnerLedgerScreen />} />
+          <Route path="/chat" element={<ChatLocationSpy />} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>
   );
 }
 
-describe('Logic ngày và lịch (calendar.ts) với ngày cố định 2026-11-27', () => {
+function createDeferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
+describe('Logic ngày và lịch (calendar.ts)', () => {
   const refDate = '2026-11-27';
+
+  it('DEFAULT_REFERENCE_DATE là 2026-11-30 (fallback cho fixture/gallery)', () => {
+    expect(DEFAULT_REFERENCE_DATE).toBe('2026-11-30');
+  });
 
   it('getWeekRange tính đúng Thứ 2 (23/11) đến Chủ nhật (29/11)', () => {
     const { start, end } = getWeekRange(refDate);
     expect(start.getFullYear()).toBe(2026);
     expect(start.getMonth() + 1).toBe(11);
-    expect(start.getDate()).toBe(23); // Thứ 2
+    expect(start.getDate()).toBe(23);
 
     expect(end.getFullYear()).toBe(2026);
     expect(end.getMonth() + 1).toBe(11);
-    expect(end.getDate()).toBe(29); // Chủ nhật
+    expect(end.getDate()).toBe(29);
   });
 
   it('getWeekDays trả về 7 ngày trong tuần với ngày 27 là today, 28-29 là tương lai & weekend', () => {
     const days = getWeekDays(refDate, refDate);
     expect(days).toHaveLength(7);
 
-    // Thứ 2 (ngày 23)
     expect(days[0].dayNumber).toBe(23);
     expect(days[0].isWeekend).toBe(false);
     expect(days[0].isToday).toBe(false);
 
-    // Thứ 6 (ngày 27)
     expect(days[4].dayNumber).toBe(27);
     expect(days[4].isToday).toBe(true);
     expect(days[4].isFuture).toBe(false);
 
-    // Thứ 7 (ngày 28)
     expect(days[5].dayNumber).toBe(28);
     expect(days[5].isWeekend).toBe(true);
     expect(days[5].isFuture).toBe(true);
 
-    // Chủ nhật (ngày 29)
     expect(days[6].dayNumber).toBe(29);
     expect(days[6].isWeekend).toBe(true);
     expect(days[6].isFuture).toBe(true);
@@ -77,15 +96,12 @@ describe('Logic ngày và lịch (calendar.ts) với ngày cố định 2026-11-
 
   it('getMonthGrid bắt đầu từ Thứ 2 (26/10) và ngày 1/11 có nhãn "1/11"', () => {
     const grid = getMonthGrid(refDate, refDate);
-    // Bội số của 7
     expect(grid.length % 7).toBe(0);
 
-    // Ô đầu tiên là 26/10 (Thứ 2 của tuần chứa 1/11)
     expect(grid[0].dayNumber).toBe(26);
     expect(grid[0].month).toBe(10);
     expect(grid[0].isCurrentMonth).toBe(false);
 
-    // Ngày 1/11 là Chủ nhật (vị trí index 6) và có nhãn "1/11"
     const nov1 = grid.find((d) => d.dateString === '2026-11-01');
     expect(nov1).toBeDefined();
     expect(nov1?.label).toBe('1/11');
@@ -101,8 +117,34 @@ describe('Logic ngày và lịch (calendar.ts) với ngày cố định 2026-11-
 });
 
 describe('Màn hình Sổ thu chi (PartnerLedgerScreen)', () => {
+  let fastMock: MockDataSource;
+  let getLedgerSpy: MockInstance<DataSource['getLedger']>;
+  let getLedgerInsightSpy: MockInstance<DataSource['getLedgerInsight']>;
+
   beforeEach(() => {
     vi.useRealTimers();
+    Object.defineProperty(window, 'matchMedia', {
+      writable: true,
+      value: vi.fn().mockImplementation((query: string) => ({
+        matches: query === '(prefers-reduced-motion: reduce)',
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    });
+
+    fastMock = new MockDataSource({ disableDelay: true });
+    vi.spyOn(dataSource, 'createSession').mockImplementation(() => fastMock.createSession());
+    getLedgerSpy = vi
+      .spyOn(dataSource, 'getLedger')
+      .mockImplementation((q, signal) => fastMock.getLedger(q, signal));
+    getLedgerInsightSpy = vi
+      .spyOn(dataSource, 'getLedgerInsight')
+      .mockImplementation((d, signal) => fastMock.getLedgerInsight(d, signal));
   });
 
   afterEach(() => {
@@ -110,170 +152,260 @@ describe('Màn hình Sổ thu chi (PartnerLedgerScreen)', () => {
     vi.restoreAllMocks();
   });
 
-  it('mặc định chọn "Tuần này", hiển thị đúng nhãn doanh thu tuần và banner báo cáo tuần trước', () => {
+  it('mặc định chọn "Hôm nay", hiển thị "Doanh thu hôm nay (30/11)", 8.793.000đ, banner tuần trước, heatmap, khách hàng và caption snapshot', async () => {
     renderScreen();
 
-    // Tiêu đề header
     expect(screen.getByRole('heading', { name: 'Sổ thu chi' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Hôm nay' })).toHaveAttribute('aria-selected', 'true');
 
-    // Nhãn doanh thu tuần
-    expect(screen.getByText('Doanh thu tuần 23/11 - 29/11')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText('Doanh thu hôm nay (30/11)')).toBeInTheDocument();
+    });
 
-    // Số doanh thu mặc định là 0
-    expect(screen.getByText('0')).toBeInTheDocument();
-
-    // Banner tuần trước
+    expect(screen.getByText('8.793.000')).toBeInTheDocument();
+    expect(screen.getByTestId('moni-insight-text')).toHaveTextContent('8.793.000đ');
     expect(screen.getByText('Báo cáo tuần trước đã có')).toBeInTheDocument();
+    expect(screen.getByLabelText('So sánh cùng thứ')).toBeInTheDocument();
+    expect(screen.getByLabelText('Thứ × giờ')).toBeInTheDocument();
+    expect(screen.getByLabelText('Khách hàng cần quan tâm')).toBeInTheDocument();
+    expect(screen.getByText('48')).toBeInTheDocument();
+    expect(screen.getByText('Ghi nhận khoản thu / chi ngoài MoMo')).toBeInTheDocument();
+    expect(screen.getByText('Dữ liệu mô phỏng · đến 30/11/2026')).toBeInTheDocument();
   });
 
-  it('chọn "Hôm nay" -> đổi nhãn doanh thu ngày, ẩn banner và ẩn lịch', () => {
+  it('chuyển sang "Tháng này" hiển thị "Doanh thu tháng 11", tổng tháng 270.883.000, banner tuần trước và lịch tháng', async () => {
     renderScreen();
 
-    // Bấm chip "Hôm nay"
-    fireEvent.click(screen.getByRole('tab', { name: 'Hôm nay' }));
+    await waitFor(() => {
+      expect(screen.getByText('Doanh thu hôm nay (30/11)')).toBeInTheDocument();
+    });
 
-    // Nhãn doanh thu đổi sang ngày
-    expect(screen.getByText('Doanh thu ngày 27/11')).toBeInTheDocument();
-
-    // Banner và Lịch bị ẩn
-    expect(screen.queryByText('Báo cáo tuần trước đã có')).not.toBeInTheDocument();
-    expect(screen.queryByText('T2')).not.toBeInTheDocument();
-    expect(screen.queryByText('CN')).not.toBeInTheDocument();
-  });
-
-  it('chọn "Tháng này" -> đổi nhãn doanh thu tháng, hiển thị lưới tháng đủ ngày và nút "Đóng lịch"', () => {
-    renderScreen();
-
-    // Bấm chip "Tháng này"
     fireEvent.click(screen.getByRole('tab', { name: 'Tháng này' }));
 
-    // Nhãn doanh thu đổi sang tháng
-    expect(screen.getByText('Doanh thu tháng 11/2026')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText('Doanh thu tháng 11')).toBeInTheDocument();
+    });
 
-    // Banner tháng
-    expect(screen.getByText('Nhìn lại doanh thu tháng 10/2026')).toBeInTheDocument();
-
-    // Nút "Đóng lịch" xuất hiện
+    expect(screen.getByText('270.883.000')).toBeInTheDocument();
+    expect(screen.getByText('Báo cáo tuần trước đã có')).toBeInTheDocument();
     expect(screen.getByText('Đóng lịch')).toBeInTheDocument();
-
-    // Ô ngày đầu tháng "1/11" có trong lưới
     expect(screen.getByText('1/11')).toBeInTheDocument();
-  });
 
-  it('bấm "Đóng lịch" -> thu gọn lịch về 1 hàng tuần và đổi nút thành "Mở lịch"', () => {
-    renderScreen();
-
-    // Chuyển sang Tháng này
-    fireEvent.click(screen.getByRole('tab', { name: 'Tháng này' }));
-
-    const closeBtn = screen.getByText('Đóng lịch');
-    fireEvent.click(closeBtn);
-
-    // Đổi thành "Mở lịch"
+    fireEvent.click(screen.getByText('Đóng lịch'));
     expect(screen.getByText('Mở lịch')).toBeInTheDocument();
-
-    // Bấm lại mở lịch
-    fireEvent.click(screen.getByText('Mở lịch'));
-    expect(screen.getByText('Đóng lịch')).toBeInTheDocument();
   });
 
-  it('bấm ô ngày trong lịch -> chọn ngày và đổi nhãn doanh thu thành "Doanh thu ngày dd/MM"', () => {
+  it('bấm cột 23/11 gọi getLedgerInsight cho 2026-11-23, cập nhật insight/series và giữ nguyên tổng doanh thu kỳ', async () => {
     renderScreen();
 
-    // Mặc định ở "Tuần này", có các ô ngày 23 đến 29
-    const day25Button = screen.getByRole('button', { name: /Ngày 25\/11/ });
-    fireEvent.click(day25Button);
+    await waitFor(() => {
+      expect(screen.getByText('Doanh thu hôm nay (30/11)')).toBeInTheDocument();
+    });
 
-    // Nhãn doanh thu đổi thành ngày 25/11
-    expect(screen.getByText('Doanh thu ngày 25/11')).toBeInTheDocument();
+    const initialLedgerCalls = getLedgerSpy.mock.calls.length;
+
+    const bar23 = screen.getByRole('button', { name: /23\/11:/ });
+    fireEvent.click(bar23);
+
+    await waitFor(() => {
+      expect(getLedgerInsightSpy).toHaveBeenCalledWith('2026-11-23', expect.any(AbortSignal));
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('moni-insight-text')).toHaveTextContent('8.222.000đ');
+    });
+
+    expect(screen.getByText('Doanh thu hôm nay (30/11)')).toBeInTheDocument();
+    expect(screen.getByText('8.793.000')).toBeInTheDocument();
+    expect(getLedgerSpy).toHaveBeenCalledTimes(initialLedgerCalls);
   });
 
-  it('bấm icon mắt -> ẩn số tiền thành *** và bấm lại hiện lại số tiền', () => {
+  it('phản hồi trễ từ lần bấm cột cũ không ghi đè lần bấm cột mới hơn', async () => {
+    const slowNov16 = createDeferred<Awaited<ReturnType<MockDataSource['getLedgerInsight']>>>();
+    getLedgerInsightSpy.mockImplementation((date, signal) => {
+      if (date === '2026-11-16') {
+        return slowNov16.promise;
+      }
+      return fastMock.getLedgerInsight(date, signal);
+    });
+
     renderScreen();
 
-    expect(screen.getByText('0')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText('Doanh thu hôm nay (30/11)')).toBeInTheDocument();
+    });
 
-    // Bấm nút ẩn doanh thu
-    const eyeBtn = screen.getByLabelText('Ẩn doanh thu');
-    fireEvent.click(eyeBtn);
+    fireEvent.click(screen.getByRole('button', { name: /16\/11:/ }));
+    fireEvent.click(screen.getByRole('button', { name: /23\/11:/ }));
 
-    // Hiển thị ***
+    await waitFor(() => {
+      expect(screen.getByTestId('moni-insight-text')).toHaveTextContent('8.222.000đ');
+    });
+
+    // Giả lập request 16/11 về sau
+    const realNov16 = await fastMock.getLedgerInsight('2026-11-16');
+    slowNov16.resolve(realNov16);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('moni-insight-text')).toHaveTextContent('8.222.000đ');
+    });
+    expect(screen.getByTestId('moni-insight-text')).not.toHaveTextContent('7.754.000đ');
+  });
+
+  it('CTA heatmap điều hướng tới /chat?ctx=... với source "heatmap" và thông tin ô được chọn', async () => {
+    renderScreen();
+
+    await waitFor(() => {
+      expect(screen.getByText('Doanh thu hôm nay (30/11)')).toBeInTheDocument();
+    });
+
+    const cellT7 = screen.getByRole('button', { name: /T7 · 15h–18h:/ });
+    fireEvent.click(cellT7);
+    fireEvent.click(screen.getByRole('button', { name: 'Hỏi Moni về biểu đồ này' }));
+
+    const routeEl = await screen.findByTestId('chat-route');
+    const url = new URL(routeEl.textContent ?? '', 'http://localhost');
+    expect(url.pathname).toBe('/chat');
+    const ctx = decodeEntryContext(url.searchParams.get('ctx'));
+    expect(ctx).toEqual({
+      source: 'heatmap',
+      period: 'today',
+      startDate: '2026-11-01',
+      endDateExclusive: '2026-12-01',
+      isoWeekday: 6,
+      hourStart: 15,
+      hourEndExclusive: 18,
+      artifactVersion: 'snap-2026-11-30-v1',
+    });
+    expect(url.searchParams.get('q')).toBe('Khung T7 15h–18h của cửa hàng thế nào?');
+  });
+
+  it('CTA Khách hàng, Báo cáo tuần trước, AskAiBox và Hỗ trợ mở /chat đúng context (không toast)', async () => {
+    const { unmount } = renderScreen();
+
+    await waitFor(() => {
+      expect(screen.getByText('Doanh thu hôm nay (30/11)')).toBeInTheDocument();
+    });
+
+    // 1. ReportBanner -> weekly_report tuần trước (23/11 – 29/11)
+    fireEvent.click(screen.getByRole('button', { name: 'Xem ngay' }));
+    let routeEl = await screen.findByTestId('chat-route');
+    let url = new URL(routeEl.textContent ?? '', 'http://localhost');
+    expect(decodeEntryContext(url.searchParams.get('ctx'))).toEqual({
+      source: 'weekly_report',
+      period: 'week',
+      startDate: '2026-11-23',
+      endDateExclusive: '2026-11-30',
+      artifactVersion: 'snap-2026-11-30-v1',
+    });
+    expect(url.searchParams.get('q')).toBe('Tóm tắt kết quả kinh doanh tuần trước giúp mình');
+    unmount();
+
+    // 2. CustomerAttentionCard -> customers
+    const r2 = renderScreen();
+    await waitFor(() => {
+      expect(screen.getByText('48')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Tìm hiểu nhóm khách này' }));
+    routeEl = await screen.findByTestId('chat-route');
+    url = new URL(routeEl.textContent ?? '', 'http://localhost');
+    expect(decodeEntryContext(url.searchParams.get('ctx'))).toEqual({
+      source: 'customers',
+      artifactVersion: 'snap-2026-11-30-v1',
+    });
+    expect(url.searchParams.get('q')).toBe('Nhóm khách lâu chưa quay lại là những ai, nên làm gì?');
+    r2.unmount();
+
+    // 3. AskAiBox -> ledger
+    const r3 = renderScreen();
+    await waitFor(() => {
+      expect(screen.getByText('Doanh thu hôm nay (30/11)')).toBeInTheDocument();
+    });
+    const input = screen.getByPlaceholderText('Hỏi doanh thu theo giờ, ngày, tuần,...');
+    fireEvent.change(input, { target: { value: 'Giờ nào bán chạy nhất?' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Gửi câu hỏi' }));
+    routeEl = await screen.findByTestId('chat-route');
+    url = new URL(routeEl.textContent ?? '', 'http://localhost');
+    expect(decodeEntryContext(url.searchParams.get('ctx'))).toEqual({
+      source: 'ledger',
+      period: 'today',
+      artifactVersion: 'snap-2026-11-30-v1',
+    });
+    expect(url.searchParams.get('q')).toBe('Giờ nào bán chạy nhất?');
+    r3.unmount();
+  });
+
+  it('chọn "Tùy chỉnh" mở CustomRangeSheet: Hủy giữ nguyên kỳ cũ, Áp dụng gọi query custom', async () => {
+    renderScreen();
+
+    await waitFor(() => {
+      expect(screen.getByText('Doanh thu hôm nay (30/11)')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Tùy chỉnh' }));
+    expect(screen.getByText('Chọn khoảng thời gian')).toBeInTheDocument();
+    expect(screen.queryByText(/Sắp ra mắt/)).not.toBeInTheDocument();
+
+    // Hủy giữ nguyên Hôm nay
+    fireEvent.click(screen.getByRole('button', { name: 'Hủy' }));
+    expect(screen.getByRole('tab', { name: 'Hôm nay' })).toHaveAttribute('aria-selected', 'true');
+
+    // Mở lại và Áp dụng
+    fireEvent.click(screen.getByRole('tab', { name: 'Tùy chỉnh' }));
+    fireEvent.change(screen.getByLabelText('Từ ngày'), { target: { value: '2026-10-01' } });
+    fireEvent.change(screen.getByLabelText('Đến ngày'), { target: { value: '2026-11-30' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Áp dụng' }));
+
+    await waitFor(() => {
+      expect(getLedgerSpy).toHaveBeenCalledWith(
+        {
+          period: 'custom',
+          startDate: '2026-10-01',
+          endDateExclusive: '2026-12-01',
+        },
+        expect.any(AbortSignal)
+      );
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('Kỳ tùy chỉnh (01/10 – 30/11)')).toBeInTheDocument();
+    });
+    expect(screen.getByText('560.073.000')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: '01/10 – 30/11' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+  });
+
+  it('ẩn/hiện doanh thu, mở rộng số liệu và hiển thị lỗi kèm nút Thử lại khi tải thất bại', async () => {
+    getLedgerSpy.mockRejectedValueOnce(new Error('Mất kết nối máy chủ'));
+
+    renderScreen();
+
+    await waitFor(() => {
+      expect(screen.getAllByText('Mất kết nối máy chủ').length).toBeGreaterThanOrEqual(1);
+    });
+
+    const retryButtons = screen.getAllByRole('button', { name: 'Thử lại' });
+    fireEvent.click(retryButtons[0]);
+
+    await waitFor(() => {
+      expect(screen.getByText('8.793.000')).toBeInTheDocument();
+    });
+
+    // Ẩn / hiện doanh thu
+    fireEvent.click(screen.getByLabelText('Ẩn doanh thu'));
     expect(screen.getByText('***')).toBeInTheDocument();
-    expect(screen.queryByText('0')).not.toBeInTheDocument();
+    expect(screen.queryByText('8.793.000')).not.toBeInTheDocument();
 
-    // Bấm lại để hiện
-    const showBtn = screen.getByLabelText('Hiện doanh thu');
-    fireEvent.click(showBtn);
-    expect(screen.getByText('0')).toBeInTheDocument();
-  });
+    fireEvent.click(screen.getByLabelText('Hiện doanh thu'));
+    expect(screen.getByText('8.793.000')).toBeInTheDocument();
 
-  it('bấm tab thang "Mở rộng ⌄" -> hiển thị mock tổng thu/chi/số GD và đổi thành "Thu gọn"', () => {
-    renderScreen();
-
-    const expandBtn = screen.getByText('Mở rộng');
-    fireEvent.click(expandBtn);
-
-    // Hiện các mục mock
+    // Tab Mở rộng
+    fireEvent.click(screen.getByText('Mở rộng'));
     expect(screen.getByText('Tổng thu')).toBeInTheDocument();
     expect(screen.getByText('Tổng chi')).toBeInTheDocument();
     expect(screen.getByText('Số GD')).toBeInTheDocument();
-    expect(screen.getByText('Thu gọn')).toBeInTheDocument();
-
-    // Bấm thu gọn
-    fireEvent.click(screen.getByText('Thu gọn'));
-    expect(screen.queryByText('Tổng thu')).not.toBeInTheDocument();
-    expect(screen.getByText('Mở rộng')).toBeInTheDocument();
-  });
-
-  it('bấm nút FAB "+ Ghi chép GD" -> hiển thị toast "Ghi chép giao dịch: Sắp ra mắt"', async () => {
-    renderScreen();
-
-    const fabBtn = screen.getByRole('button', { name: 'Ghi chép giao dịch' });
-    fireEvent.click(fabBtn);
-
-    await waitFor(() => {
-      expect(screen.getByText('Ghi chép giao dịch: Sắp ra mắt')).toBeInTheDocument();
-    });
-  });
-
-  it('bấm chip "Tùy chỉnh" -> kích hoạt toast "Tùy chỉnh: Sắp ra mắt"', async () => {
-    renderScreen();
-
-    const customTab = screen.getByRole('tab', { name: 'Tùy chỉnh' });
-    fireEvent.click(customTab);
-
-    await waitFor(() => {
-      expect(screen.getByText('Tùy chỉnh: Sắp ra mắt')).toBeInTheDocument();
-    });
-  });
-
-  it('bấm "Xem ngay" trên banner báo cáo -> hiển thị toast "Báo cáo: Sắp ra mắt"', async () => {
-    renderScreen();
-
-    const viewNowBtn = screen.getByRole('button', { name: 'Xem ngay' });
-    fireEvent.click(viewNowBtn);
-
-    await waitFor(() => {
-      expect(screen.getByText('Báo cáo: Sắp ra mắt')).toBeInTheDocument();
-    });
-  });
-
-  it('bấm link "Xem đối soát" -> hiển thị toast "Xem đối soát: Sắp ra mắt"', async () => {
-    renderScreen();
-
-    const reconcileLink = screen.getByText('Xem đối soát');
-    fireEvent.click(reconcileLink);
-
-    await waitFor(() => {
-      expect(screen.getByText('Xem đối soát: Sắp ra mắt')).toBeInTheDocument();
-    });
-  });
-
-  it('cuối trang có huy hiệu "Dữ liệu mô phỏng" và trạng thái rỗng "Không có giao dịch nào"', () => {
-    renderScreen();
-
-    expect(screen.getByText('Không có giao dịch nào')).toBeInTheDocument();
-    expect(screen.getByText('Bạn chọn khung thời gian khác nhé')).toBeInTheDocument();
-    expect(screen.getByText('Dữ liệu mô phỏng')).toBeInTheDocument();
+    expect(screen.getByText('66')).toBeInTheDocument();
   });
 });
