@@ -1,3 +1,13 @@
+import { MerchantApiError } from '../DataSource';
+import type {
+  SessionResponse,
+  OverviewResponse,
+  LedgerResponse,
+  LedgerInsightResponse,
+  ConversationListResponse,
+  MessageHistoryResponse,
+  ChatTurn,
+} from '@/contracts';
 import { z } from 'zod';
 import type { DataSource } from '../DataSource';
 import {
@@ -232,4 +242,17 @@ export class MockDataSource implements DataSource {
   getStoredCampaign(storeId: string, campaignId: string): CampaignDraft | undefined {
     return this.approvedCampaigns.get(`${storeId}:${campaignId}`);
   }
+
+  // ---- Moni P0 merchant API — stubs; implemented in task F1 (int-fe-data-overview) ----
+  private notImplemented(): never {
+    throw new MerchantApiError('NOT_IMPLEMENTED', 'Chưa hỗ trợ', null, false, null);
+  }
+  createSession(): Promise<SessionResponse> { return this.notImplemented(); }
+  getOverview(): Promise<OverviewResponse> { return this.notImplemented(); }
+  getLedger(): Promise<LedgerResponse> { return this.notImplemented(); }
+  getLedgerInsight(): Promise<LedgerInsightResponse> { return this.notImplemented(); }
+  createConversation(): Promise<{ conversationId: string; requestId: string }> { return this.notImplemented(); }
+  listConversations(): Promise<ConversationListResponse> { return this.notImplemented(); }
+  getMessages(): Promise<MessageHistoryResponse> { return this.notImplemented(); }
+  sendTurn(): Promise<ChatTurn> { return this.notImplemented(); }
 }
