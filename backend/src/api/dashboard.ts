@@ -537,6 +537,9 @@ function buildLedgerLabel(period: LedgerPeriod, window: Window): string {
   }
   const inclusiveEnd = addDays(window.endLocalDateExclusive, -1);
   if (period === 'week') {
+    if (window.startLocalDate === inclusiveEnd) {
+      return `Doanh thu tuần này (${formatShortDate(window.startLocalDate)})`;
+    }
     return `Doanh thu tuần này (${formatShortDate(window.startLocalDate)} – ${formatShortDate(inclusiveEnd)})`;
   }
   if (period === 'month') {
