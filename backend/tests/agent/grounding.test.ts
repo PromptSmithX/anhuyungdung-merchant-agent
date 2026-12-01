@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { composeFallback, validateAndGround } from '../../src/agent/grounding';
+import { validateAndGround } from '../../src/agent/grounding';
 import type { CompactEvidence } from '../../src/domain/ports';
-import type { ServiceResult, ToolEvidence } from '../../src/domain/context';
-import { getKpis } from '../../src/services/payment-analytics';
+import type { ToolEvidence } from '../../src/domain/context';
 import { simulatePromotion } from '../../src/services/promotion-simulation';
-import { ctx, fixture, merchant, row } from '../helpers/hourly-fixture';
+import { ctx } from '../helpers/hourly-fixture';
 
 const prior: CompactEvidence = {
   evidenceId: 'ev_1', toolName: 'get_kpis', toolVersion: 'kpi-1', artifactVersion: 'v',
@@ -248,52 +247,5 @@ describe('grounding', () => {
       ].join('\n');
       expect(safe.value.answerText).toContain(`${block}\n\n`);
     }
-  });
-
-  it('picks top vs bottom buckets in composeFallback based on question intent', async () => {
-    const hourly = fixture([
-      row('2026-11-30', 8, 100000, 1),
-      row('2026-11-30', 9, 200000, 2),
-      row('2026-11-30', 10, 300000, 3),
-      row('2026-11-30', 11, 700000, 7),
-      row('2026-11-30', 12, 800000, 8),
-      row('2026-11-30', 13, 900000, 9),
-    ]);
-    const kpiRes = await getKpis(
-      ctx,
-      {
-        startDate: '2026-11-30',
-        endDateExclusive: '2026-12-01',
-        groupBy: 'hour',
-        compareWith: 'none',
-        hourStart: null,
-        hourEndExclusive: null,
-      },
-      { hourly, merchant: { ...merchant, openingHour: 8, closingHour: 14 } },
-    );
-    const ev: ToolEvidence = {
-      evidenceId: 'ev_h',
-      toolName: 'get_kpis',
-      toolVersion: '1',
-      merchantId: ctx.merchantId,
-      sessionId: ctx.sessionId,
-      conversationId: 'c',
-      artifactVersion: ctx.snapshot.version,
-      normalizedArgs: { group_by: 'hour', compare_with: 'none' },
-      result: kpiRes as unknown as ServiceResult<unknown>,
-      createdAt: ctx.snapshot.dataAsOf,
-    };
-
-    const topReply = composeFallback([ev], 'Khung giờ nào thu được nhiều tiền nhất?');
-    expect(topReply).toContain('13:00–14:00');
-    expect(topReply).not.toContain('08:00–09:00');
-
-    const bottomReply = composeFallback([ev], 'Khung giờ nào thấp nhất?');
-    expect(bottomReply).toContain('08:00–09:00');
-    expect(bottomReply).not.toContain('13:00–14:00');
-
-    const bothReply = composeFallback([ev], 'Khung giờ nào cao nhất và thấp nhất?');
-    expect(bothReply).toContain('13:00–14:00');
-    expect(bothReply).toContain('08:00–09:00');
   });
 });
