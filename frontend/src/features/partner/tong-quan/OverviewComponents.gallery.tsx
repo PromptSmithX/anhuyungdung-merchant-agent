@@ -1,15 +1,20 @@
 import { useState } from 'react';
+import overviewFixture from '@/data/mock/fixtures/merchant-api/overview.json';
+import { MOCK_BANK_WITHDRAW, MOCK_OVERVIEW_ASSETS } from './data';
 import { RevenueTodayCard } from './RevenueTodayCard';
+import { BankWithdrawCard } from './BankWithdrawCard';
 import { RecentActivityCard } from './RecentActivityCard';
 import { PartnerServiceRow } from './PartnerServiceRow';
 import { LinkSpeakerBanner } from './LinkSpeakerBanner';
 import { FinanceAssistantCard } from './FinanceAssistantCard';
 import { GrowthCarousel } from './GrowthCarousel';
+import { BusinessReserveSection } from './BusinessReserveSection';
 import { SpeakerReferralBanner } from './SpeakerReferralBanner';
 import { BusinessNewsFeed } from './BusinessNewsFeed';
 
 export function OverviewComponentsGallery() {
   const [lastAction, setLastAction] = useState<string>('Chưa có hành động');
+  const data = overviewFixture.data;
 
   return (
     <div className="w-full max-w-mobile mx-auto p-4 flex flex-col gap-5 bg-bg">
@@ -19,16 +24,69 @@ export function OverviewComponentsGallery() {
       </div>
 
       <div>
-        <h4 className="text-caption font-bold text-text-muted uppercase mb-2">1. Thẻ Doanh thu</h4>
+        <h4 className="text-caption font-bold text-text-muted uppercase mb-2">
+          1. Thẻ Doanh thu (Fixture 30/11)
+        </h4>
         <RevenueTodayCard
-          onExploreProfit={() => setLastAction('Khám phá sinh lời')}
+          amount={data.today.totals.paymentValue}
+          transactionCount={data.today.totals.transactionCount}
+          totalAssets={MOCK_OVERVIEW_ASSETS.totalAssets}
+          payables={MOCK_OVERVIEW_ASSETS.payables}
+          snapshotLabel={data.snapshot.label}
+          onTotalAssetsClick={() => setLastAction('Xem Tổng tài sản')}
+          onPayablesClick={() => setLastAction('Xem Khoản cần trả')}
           onNotificationClick={() => setLastAction('Xem thông báo')}
           onPayLaterClick={() => setLastAction('Chi tiết Ví Trả Sau')}
         />
       </div>
 
       <div>
-        <h4 className="text-caption font-bold text-text-muted uppercase mb-2">2. Hàng dịch vụ</h4>
+        <h4 className="text-caption font-bold text-text-muted uppercase mb-2">
+          1b. Thẻ Doanh thu (Loading & Error)
+        </h4>
+        <div className="flex flex-col gap-3">
+          <RevenueTodayCard loading />
+          <RevenueTodayCard
+            error="Không kết nối được máy chủ"
+            onRetry={() => setLastAction('Thử lại doanh thu')}
+          />
+        </div>
+      </div>
+
+      <div>
+        <h4 className="text-caption font-bold text-text-muted uppercase mb-2">
+          2. Rút tiền về ngân hàng (Static mock)
+        </h4>
+        <BankWithdrawCard
+          momoWalletAmount={MOCK_BANK_WITHDRAW.momoWalletAmount}
+          pocketAmount={MOCK_BANK_WITHDRAW.pocketAmount}
+          freeLimitRemaining={MOCK_BANK_WITHDRAW.freeLimitRemaining}
+          onWithdrawMomo={() => setLastAction('Rút tiền từ Ví MoMo')}
+          onWithdrawPocket={() => setLastAction('Rút tiền từ Túi Thần Tài')}
+        />
+      </div>
+
+      <div>
+        <h4 className="text-caption font-bold text-text-muted uppercase mb-2">
+          3. Hoạt động gần đây (Items / Unsupported / Empty / Loading)
+        </h4>
+        <div className="flex flex-col gap-3">
+          <RecentActivityCard
+            items={data.recentPayments.items.slice(0, 3)}
+            supported={data.recentPayments.supported}
+            referenceDate={data.snapshot.referenceLocalDate}
+            onSeeAll={() => setLastAction('Xem tất cả hoạt động')}
+          />
+          <RecentActivityCard supported={false} />
+          <RecentActivityCard items={[]} />
+          <RecentActivityCard loading />
+        </div>
+      </div>
+
+      <div>
+        <h4 className="text-caption font-bold text-text-muted uppercase mb-2">
+          4. Hàng dịch vụ (Stitch 4 cột)
+        </h4>
         <PartnerServiceRow
           onSelectService={(s) => setLastAction(`Chọn dịch vụ: ${s.id}`)}
           onSeeAll={() => setLastAction('Xem tất cả dịch vụ')}
@@ -36,40 +94,63 @@ export function OverviewComponentsGallery() {
       </div>
 
       <div>
-        <h4 className="text-caption font-bold text-text-muted uppercase mb-2">3. Banner liên kết loa</h4>
+        <h4 className="text-caption font-bold text-text-muted uppercase mb-2">
+          5. Banner liên kết loa
+        </h4>
         <LinkSpeakerBanner onLink={() => setLastAction('Bấm liên kết loa')} />
       </div>
 
       <div>
-        <h4 className="text-caption font-bold text-text-muted uppercase mb-2">4. Hoạt động gần đây</h4>
-        <RecentActivityCard />
-      </div>
-
-      <div>
-        <h4 className="text-caption font-bold text-text-muted uppercase mb-2">5. Tăng trưởng cùng MoMo</h4>
+        <h4 className="text-caption font-bold text-text-muted uppercase mb-2">
+          6. Tăng trưởng cùng MoMo
+        </h4>
         <GrowthCarousel
+          monthLabel={data.month.label}
+          monthRevenue={data.month.totals.paymentValue}
+          previousMonthGrowthRate={data.month.previousMonthGrowthRate}
+          bars={data.month.bars}
           onFeaturedClick={() => setLastAction('Khám phá nổi bật')}
           onLoanClick={() => setLastAction('Đăng ký vay')}
-          onAnalyzeFinance={() => setLastAction('Xem phân tích')}
+          onAnalyzeFinance={() => setLastAction('Hỏi Moni phân tích')}
           onAddRevenue={() => setLastAction('Thêm doanh thu')}
         />
       </div>
 
       <div>
-        <h4 className="text-caption font-bold text-text-muted uppercase mb-2">6. Trợ thủ tài chính (Card đơn)</h4>
+        <h4 className="text-caption font-bold text-text-muted uppercase mb-2">
+          7. Trợ thủ tài chính (Fixture tháng 11)
+        </h4>
         <FinanceAssistantCard
-          onAnalyze={() => setLastAction('Xem phân tích')}
+          monthLabel={data.month.label}
+          monthRevenue={data.month.totals.paymentValue}
+          previousMonthGrowthRate={data.month.previousMonthGrowthRate}
+          bars={data.month.bars}
+          onAnalyze={() => setLastAction('Hỏi Moni phân tích')}
           onAddRevenue={() => setLastAction('Thêm doanh thu')}
         />
       </div>
 
       <div>
-        <h4 className="text-caption font-bold text-text-muted uppercase mb-2">7. Banner giới thiệu Loa</h4>
+        <h4 className="text-caption font-bold text-text-muted uppercase mb-2">
+          8. Khoản dự phòng kinh doanh
+        </h4>
+        <BusinessReserveSection
+          onHeaderClick={() => setLastAction('Khoản dự phòng kinh doanh')}
+          onSelectItem={(item) => setLastAction(`Xem chi tiết: ${item.title}`)}
+        />
+      </div>
+
+      <div>
+        <h4 className="text-caption font-bold text-text-muted uppercase mb-2">
+          9. Banner giới thiệu Loa
+        </h4>
         <SpeakerReferralBanner onReferClick={() => setLastAction('Giới thiệu ngay')} />
       </div>
 
       <div>
-        <h4 className="text-caption font-bold text-text-muted uppercase mb-2">8. Tin mới Nhà kinh doanh</h4>
+        <h4 className="text-caption font-bold text-text-muted uppercase mb-2">
+          10. Tin mới Nhà kinh doanh
+        </h4>
         <BusinessNewsFeed
           onSeeMore={() => setLastAction('Xem thêm tin')}
           onPostClick={(p) => setLastAction(`Xem bài: ${p.id}`)}

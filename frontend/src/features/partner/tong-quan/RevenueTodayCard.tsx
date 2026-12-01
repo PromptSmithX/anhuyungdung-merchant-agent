@@ -1,20 +1,23 @@
 import { useState } from 'react';
+import { ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { formatCurrency } from '@/lib/format';
+import { formatCurrency, formatNumber } from '@/lib/format';
+import { Button, Skeleton } from '@/ui';
 import { IconEye, IconEyeOff } from '@/ui/icons';
-import {
-  IconBellPink,
-  IconPouchRed,
-  IconVerifiedPink,
-} from '@/ui/icons/partner/OverviewIcons';
+import { IconBellPink, IconVerifiedPink } from '@/ui/icons/partner/OverviewIcons';
+import { MOCK_OVERVIEW_ASSETS } from './data';
 
 export interface RevenueTodayCardProps {
   amount?: number;
   transactionCount?: number;
-  cashflowIn?: number;
-  cashflowOut?: number;
-  balance?: number;
-  onExploreProfit?: () => void;
+  totalAssets?: number;
+  payables?: number;
+  snapshotLabel?: string;
+  loading?: boolean;
+  error?: string | null;
+  onRetry?: () => void;
+  onTotalAssetsClick?: () => void;
+  onPayablesClick?: () => void;
   onNotificationClick?: () => void;
   onPayLaterClick?: () => void;
   className?: string;
@@ -23,172 +26,164 @@ export interface RevenueTodayCardProps {
 export function RevenueTodayCard({
   amount = 0,
   transactionCount = 0,
-  cashflowIn = 0,
-  cashflowOut = 0,
-  balance = 0,
-  onExploreProfit,
+  totalAssets = MOCK_OVERVIEW_ASSETS.totalAssets,
+  payables = MOCK_OVERVIEW_ASSETS.payables,
+  snapshotLabel,
+  loading = false,
+  error = null,
+  onRetry,
+  onTotalAssetsClick,
+  onPayablesClick,
   onNotificationClick,
   onPayLaterClick,
   className,
 }: RevenueTodayCardProps) {
   const [isHidden, setIsHidden] = useState(false);
-  const [isCashflowExpanded, setIsCashflowExpanded] = useState(false);
 
   return (
-    <div className={cn('relative flex flex-col items-center select-none', className)}>
-      {/* Thẻ doanh thu chính: viền cam-hồng nhạt, nền trắng */}
-      <div className="w-full bg-surface border border-partner-peach-border rounded-2xl px-4 pt-3.5 pb-3 shadow-card flex flex-col gap-2">
-        {/* Hàng 1: Doanh thu hôm nay + mắt + pill Ví Trả Sau + chuông */}
-        <div className="flex items-center justify-between gap-1.5">
-          <div className="flex items-center gap-1.5 min-w-0">
-            <span className="text-banner-sub font-bold text-text whitespace-nowrap">
-              Doanh thu hôm nay
-            </span>
-            <button
-              type="button"
-              onClick={() => setIsHidden((prev) => !prev)}
-              aria-label={isHidden ? 'Hiện doanh thu' : 'Ẩn doanh thu'}
-              className="text-text-muted hover:text-text cursor-pointer p-0.5 rounded transition-colors"
-            >
-              {isHidden ? <IconEyeOff size={18} /> : <IconEye size={18} />}
-            </button>
-          </div>
-
-          <div className="flex items-center gap-1.5 shrink-0">
-            {/* Pill "Chấp nhận Ví Trả Sau" */}
-            <button
-              type="button"
-              onClick={onPayLaterClick}
-              className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-soft border border-brand-border cursor-pointer text-left hover:opacity-90 transition-opacity"
-            >
-              {/* Mini card icon */}
-              <div className="w-3.5 h-2.5 rounded-xs border border-brand bg-brand-soft flex flex-col justify-between p-0.5 shrink-0">
-                <span className="w-full h-0.5 bg-brand rounded-xs" />
-              </div>
-              <div className="flex flex-col leading-none">
-                <span className="text-micro font-medium text-brand">Chấp nhận</span>
-                <span className="text-micro font-bold text-brand">Ví Trả Sau</span>
-              </div>
-              <IconVerifiedPink size={11} className="shrink-0" />
-            </button>
-
-            {/* Chuông hồng */}
-            <button
-              type="button"
-              onClick={onNotificationClick}
-              aria-label="Thông báo"
-              className="p-1 rounded-full text-brand hover:bg-brand-soft cursor-pointer transition-colors"
-            >
-              <IconBellPink size={20} />
-            </button>
-          </div>
-        </div>
-
-        {/* Hàng 2: "0đ" | vạch dọc | "0 giao dịch" - sát tiêu đề (~8pt) */}
-        <div className="flex items-center gap-3 mt-0.5">
-          <div className="flex-1 min-w-0">
-            <span
-              data-testid="revenue-today-amount"
-              className="text-amount font-bold text-text truncate block tracking-tight leading-none"
-            >
-              {isHidden ? '******' : formatCurrency(amount)}
-            </span>
-          </div>
-
-          <div className="w-px h-6 bg-border/80 shrink-0" />
-
-          <div className="flex-1 min-w-0 flex items-baseline gap-1">
-            <span className="text-amount font-bold text-text tracking-tight leading-none">
-              {isHidden ? '***' : transactionCount}
-            </span>
-            <span className="text-body text-text-muted whitespace-nowrap">giao dịch</span>
-          </div>
-        </div>
-
-        {/* Hàng 3: dải nền kem cam rất nhạt: icon túi đỏ nhỏ + 50k+ chủ cửa hàng... */}
-        <div className="w-full rounded-xl bg-partner-peach-soft px-2.5 py-1.5 flex items-center justify-between gap-1.5 mt-0.5">
-          <div className="flex items-center gap-1.5 min-w-0 flex-1">
-            <IconPouchRed size={16} className="shrink-0" />
-            <p className="text-pill text-text leading-tight">
-              <span className="font-bold text-partner-red">50k+</span> chủ cửa hàng đã bật sinh lời từ doanh thu
-            </p>
-          </div>
-
+    <article
+      className={cn(
+        'w-full bg-surface border border-partner-peach-border rounded-2xl p-4 shadow-card flex flex-col gap-3 select-none',
+        className
+      )}
+    >
+      {/* Hàng 1: Doanh thu hôm nay + mắt + pill Ví Trả Sau + chuông */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+          <h2 className="text-banner-sub font-bold text-text whitespace-nowrap">
+            Doanh thu hôm nay
+          </h2>
           <button
             type="button"
-            onClick={onExploreProfit}
-            className="text-pill font-bold text-brand hover:opacity-80 cursor-pointer shrink-0 whitespace-nowrap"
+            onClick={() => setIsHidden((prev) => !prev)}
+            aria-label={isHidden ? 'Hiện doanh thu' : 'Ẩn doanh thu'}
+            className="text-text-muted hover:text-text cursor-pointer p-0.5 rounded transition-colors"
           >
-            Khám phá
+            {isHidden ? <IconEyeOff size={18} /> : <IconEye size={18} />}
+          </button>
+          <button
+            type="button"
+            onClick={onPayLaterClick}
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-soft border border-brand-border/50 cursor-pointer hover:opacity-90 transition-opacity"
+          >
+            <span className="text-pill font-semibold text-brand whitespace-nowrap">
+              Chấp nhận Ví Trả Sau
+            </span>
+            <IconVerifiedPink size={12} className="shrink-0" />
           </button>
         </div>
 
-        {/* Mock panel dòng tiền khi mở rộng */}
-        {isCashflowExpanded && (
-          <div className="w-full pt-3 mt-1 border-t border-border grid grid-cols-3 gap-2 text-center animate-fade-in">
-            <div className="flex flex-col">
-              <span className="text-caption text-text-muted">Tiền vào</span>
-              <span className="text-body font-bold text-success mt-0.5">
-                {formatCurrency(cashflowIn)}
-              </span>
-            </div>
-            <div className="flex flex-col border-x border-border">
-              <span className="text-caption text-text-muted">Tiền ra</span>
-              <span className="text-body font-bold text-danger mt-0.5">
-                {formatCurrency(cashflowOut)}
-              </span>
-            </div>
-            <div className="flex flex-col">
-              <span className="text-caption text-text-muted">Số dư</span>
-              <span className="text-body font-bold text-text mt-0.5">
-                {formatCurrency(balance)}
-              </span>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Tab "Dòng tiền của bạn ⌄": hình thang khối trắng liền với thẻ, không viền, bóng rất nhẹ */}
-      <div className="w-trapezoid-tab h-7 relative -mt-px flex items-center justify-center">
-        <svg
-          viewBox="0 0 100 24"
-          preserveAspectRatio="none"
-          className="absolute inset-0 w-full h-full pointer-events-none overflow-visible"
-        >
-          <defs>
-            <filter id="trapezoid-tab-shadow" x="-5%" y="0%" width="110%" height="150%">
-              <feDropShadow dx="0" dy="2" stdDeviation="1.5" floodColor="var(--color-text)" floodOpacity="0.04" />
-            </filter>
-          </defs>
-          {/* Nền trắng nối liền thân thẻ, không viền, bóng rất nhẹ */}
-          <path
-            d="M 0 0 L 5 19 Q 7 24 12 24 L 88 24 Q 93 24 95 19 L 100 0 Z"
-            fill="var(--color-surface)"
-            filter="url(#trapezoid-tab-shadow)"
-          />
-        </svg>
-
         <button
           type="button"
-          onClick={() => setIsCashflowExpanded((prev) => !prev)}
-          className="relative z-10 w-full h-full flex items-center justify-center gap-1 text-label font-medium text-brand hover:text-brand-strong cursor-pointer transition-all active:scale-98"
+          onClick={onNotificationClick}
+          aria-label="Thông báo"
+          className="p-1 rounded-full text-brand hover:bg-brand-soft cursor-pointer transition-colors shrink-0"
         >
-          <span>Dòng tiền của bạn</span>
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2.2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className={cn('w-3.5 h-3.5 transition-transform duration-200', isCashflowExpanded && 'rotate-180')}
-            aria-hidden="true"
-          >
-            <path d="M6 9l6 6 6-6" />
-          </svg>
+          <IconBellPink size={20} />
         </button>
       </div>
-    </div>
+
+      {loading ? (
+        <div aria-busy="true" aria-label="Đang tải doanh thu hôm nay" className="flex flex-col gap-3">
+          <div className="grid grid-cols-2 items-center divide-x divide-border/80">
+            <div className="pr-3">
+              <Skeleton variant="text" className="h-8 w-36 max-w-full" />
+            </div>
+            <div className="pl-3 flex justify-end">
+              <Skeleton variant="text" className="h-8 w-24 max-w-full" />
+            </div>
+          </div>
+          <div className="rounded-xl border border-border p-3 grid grid-cols-2 divide-x divide-border">
+            <div className="pr-3 flex flex-col gap-1.5">
+              <Skeleton variant="text" className="h-3.5 w-20" />
+              <Skeleton variant="text" className="h-5 w-24" />
+            </div>
+            <div className="pl-3 flex flex-col gap-1.5">
+              <Skeleton variant="text" className="h-3.5 w-20" />
+              <Skeleton variant="text" className="h-5 w-16" />
+            </div>
+          </div>
+        </div>
+      ) : error ? (
+        <div
+          role="alert"
+          className="rounded-xl border border-danger/30 bg-danger/5 p-3 flex items-center justify-between gap-3"
+        >
+          <p className="text-caption text-danger leading-snug">{error}</p>
+          {onRetry && (
+            <Button size="sm" variant="outline-brand" onClick={onRetry} className="shrink-0">
+              Thử lại
+            </Button>
+          )}
+        </div>
+      ) : (
+        <>
+          {/* Hàng 2: Số tiền | vạch dọc | Số giao dịch */}
+          <div className="@container">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 @xs:flex-nowrap @xs:gap-x-0 @xs:divide-x @xs:divide-border/80">
+              <div className="min-w-0 @xs:min-w-1/2 @xs:pr-3">
+                <span
+                  data-testid="revenue-today-amount"
+                  className="text-banner-title @xs:text-display font-bold text-text tabular tracking-tight leading-none block whitespace-nowrap"
+                >
+                  {isHidden ? '••••••••' : formatCurrency(amount)}
+                </span>
+              </div>
+
+              <div className="min-w-0 flex items-baseline justify-end gap-1 shrink-0 @xs:flex-1 @xs:pl-3">
+                <span
+                  data-testid="revenue-today-count"
+                  className="text-banner-title @xs:text-display font-bold text-text tabular tracking-tight leading-none"
+                >
+                  {isHidden ? '•••' : formatNumber(transactionCount)}
+                </span>
+                <span className="text-body text-text-muted whitespace-nowrap">giao dịch</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Hàng 3: Tổng tài sản & Khoản cần trả (mock tĩnh ngoài phạm vi MA.01) */}
+          <div className="rounded-xl border border-border p-3 grid grid-cols-2 divide-x divide-border">
+            <button
+              type="button"
+              onClick={onTotalAssetsClick}
+              className="pr-3 flex flex-col gap-1 text-left cursor-pointer hover:opacity-80 transition-opacity"
+            >
+              <span className="inline-flex items-center gap-0.5 text-caption text-text-muted">
+                <span>Tổng tài sản</span>
+                <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </span>
+              <span className="text-title font-bold text-text tabular">
+                {isHidden ? '••••••••' : formatCurrency(totalAssets)}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onPayablesClick}
+              className="pl-3 flex flex-col gap-1 text-left cursor-pointer hover:opacity-80 transition-opacity"
+            >
+              <span className="inline-flex items-center gap-0.5 text-caption text-text-muted">
+                <span>Khoản cần trả</span>
+                <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </span>
+              <span className="text-title font-bold text-text tabular">
+                {isHidden ? '••••••••' : formatCurrency(payables)}
+              </span>
+            </button>
+          </div>
+        </>
+      )}
+
+      {snapshotLabel && (
+        <p
+          data-testid="overview-snapshot-label"
+          className="text-micro text-text-subtle leading-tight"
+        >
+          {snapshotLabel}
+        </p>
+      )}
+    </article>
   );
 }
 

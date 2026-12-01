@@ -1,21 +1,9 @@
-import { kpiRenderers } from '@/features/kpis';
-import { promoRenderers } from '@/features/promo';
-import { briefRenderers } from '@/features/brief';
-import { segmentRenderers } from '@/features/segments';
-import { riskRenderers } from '@/features/risk';
-import { forecastRenderers } from '@/features/forecast';
-import { anomalyRenderers } from '@/features/anomaly';
-import { campaignRenderers } from '@/features/campaign';
+import type { ToolRendererMap } from '@/features/chat';
 
-export const toolRegistry = {
-  ...briefRenderers,
-  ...kpiRenderers,
-  ...segmentRenderers,
-  ...riskRenderers,
-  ...forecastRenderers,
-  ...anomalyRenderers,
-  ...promoRenderers,
-  ...campaignRenderers,
-};
+/**
+ * `/chat` giờ dùng P0 UiCard renderers trực tiếp qua `UiCardSlot`.
+ * Các component phân tích cũ vẫn được giữ trong gallery, không đăng ký vào `/chat`.
+ */
+export const toolRegistry: ToolRendererMap = {};
 
 export type ToolRegistry = typeof toolRegistry;

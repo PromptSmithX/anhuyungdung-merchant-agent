@@ -9,6 +9,7 @@ import type {
   ToolName,
 } from './context';
 import type { PromoResult } from './promo';
+import type { EntryContext, UiCard } from '../api/dto';
 
 // ---------- Analytics repositories (read-only) ----------
 
@@ -194,6 +195,8 @@ export interface TurnInput {
   conversationId: string;
   clientRequestId: string;
   text: string;
+  /** Validated Context Bridge payload (api/dto.ts EntryContextSchema). Untrusted hint, never evidence. */
+  entryContext?: EntryContext;
 }
 
 export interface ModelDraft {
@@ -220,6 +223,8 @@ export interface TurnResult {
   retryable: boolean;
   errorCode: string | null;
   usage: { modelCalls: number; toolCalls: number; inputTokens: number; outputTokens: number; latencyMs: number };
+  /** Bounded UI projection of verified evidence (api/dto.ts UiCardSchema); persisted with the turn. */
+  uiCards?: UiCard[];
   /** Observable diagnostics only (no chain-of-thought): grounding errors per rejected draft, fallback flag. */
   diagnostics?: { groundingErrors: string[][]; usedFallback: boolean };
 }
@@ -235,6 +240,8 @@ export interface VerifiedTurnOutcome {
   assumptions: AssumptionEntry[];
   evidence: ToolEvidence[]; // every evidence produced this turn (any status)
   referencedPriorEvidence: CompactEvidence[]; // prior-turn evidence used via refs this turn
+  /** Evidence ids the grounded answer actually used (drives uiCards); absent for fallback answers. */
+  referencedEvidenceIds?: string[];
   recommendations: Array<{
     text: string;
     evidenceIds: string[];
@@ -246,7 +253,11 @@ export interface VerifiedTurnOutcome {
 }
 
 /** Builds Responses-API input items (developer context block + recent history). */
-export type BuildContextInput = (state: ConversationState, ctx: RequestContext) => ModelItem[];
+export type BuildContextInput = (
+  state: ConversationState,
+  ctx: RequestContext,
+  entryContext?: EntryContext,
+) => ModelItem[];
 
 /** Persists a verified turn atomically and returns the final TurnResult (or a retryable error result). */
 export type CommitVerifiedTurn = (

@@ -1,31 +1,61 @@
 export interface ServiceItem {
   id: string;
   title: string;
-  icon: 'speaker' | 'qr2' | 'hkd' | 'global_pay';
+  icon: 'speaker' | 'qr2' | 'hkd';
   badge?: string;
 }
 
 export const OVERVIEW_SERVICES: ServiceItem[] = [
   {
     id: 'speaker',
-    title: 'Loa thông\nbáo',
+    title: 'Loa thông báo',
     icon: 'speaker',
   },
   {
     id: 'qr2',
-    title: 'Nhận QR\u00A02.0\nmiễn phí',
+    title: 'Nhận QR 2.0',
     icon: 'qr2',
   },
   {
     id: 'hkd',
-    title: 'Liên kết tài\nkhoản HKD',
+    title: 'Liên kết TK HKD',
     icon: 'hkd',
   },
+];
+
+/**
+ * Số liệu tài sản & rút tiền mô phỏng tĩnh ngoài phạm vi MA.01 (không suy diễn từ Payment Fact).
+ */
+export const MOCK_OVERVIEW_ASSETS = {
+  totalAssets: 16_400_000,
+  payables: 0,
+} as const;
+
+export const MOCK_BANK_WITHDRAW = {
+  momoWalletAmount: 4_200_000,
+  pocketAmount: 12_200_000,
+  freeLimitRemaining: 45_800_000,
+} as const;
+
+export interface BusinessReserveItem {
+  id: 'paylater' | 'flexible_advance';
+  title: string;
+  description: string;
+  tone: 'pink' | 'amber';
+}
+
+export const MOCK_BUSINESS_RESERVES: BusinessReserveItem[] = [
   {
-    id: 'global_pay',
-    title: 'Thanh toán\nquốc tế',
-    icon: 'global_pay',
-    badge: 'Mới',
+    id: 'paylater',
+    title: 'Ví Trả Sau',
+    description: 'Không lãi suất, trả sau đến 45 ngày',
+    tone: 'pink',
+  },
+  {
+    id: 'flexible_advance',
+    title: 'Tạm ứng linh hoạt',
+    description: 'Tiền mặt đến 45.000.000 đồng',
+    tone: 'amber',
   },
 ];
 

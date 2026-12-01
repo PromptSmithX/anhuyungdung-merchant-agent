@@ -10,7 +10,65 @@ import type {
 } from '../domain/ports';
 import type { RequestContext } from '../domain/context';
 
-export function createD1ContextRepo(db: D1Database, merchantRepo: MerchantRepo): ContextRepo {
+export class InvalidCursorError extends Error {
+  readonly code = 'INVALID_INPUT';
+}
+
+export interface ConversationSummaryItem {
+  conversationId: string;
+  title: string;
+  lastMessageAt: string;
+  messageCount: number;
+}
+
+export interface ScopedContextRepo extends ContextRepo {
+  listConversations(
+    ctx: RequestContext,
+    opts?: { cursor?: string | null; limit?: number },
+  ): Promise<{ items: ConversationSummaryItem[]; nextCursor: string | null }>;
+  listMessagesPage(
+    ctx: RequestContext,
+    conversationId: string,
+    opts?: { cursor?: string | null; limit?: number },
+  ): Promise<{ messages: StoredMessage[]; nextCursor: string | null } | null>;
+}
+
+function encodeB64Url(text: string): string {
+  return btoa(text).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function decodeB64Url(token: string): string {
+  const normalized = token.replace(/-/g, '+').replace(/_/g, '/');
+  const pad = normalized.length % 4 === 0 ? '' : '='.repeat(4 - (normalized.length % 4));
+  return atob(normalized + pad);
+}
+
+function parseConversationCursor(cursor: string): { updatedAt: string; conversationId: string } {
+  try {
+    const raw = decodeB64Url(cursor);
+    const sep = raw.indexOf('|');
+    if (sep <= 0) throw new Error('Bad cursor');
+    const updatedAt = raw.slice(0, sep);
+    const conversationId = raw.slice(sep + 1);
+    if (!updatedAt || !conversationId) throw new Error('Bad cursor');
+    return { updatedAt, conversationId };
+  } catch {
+    throw new InvalidCursorError('Con trỏ phân trang không hợp lệ.');
+  }
+}
+
+function parseSequenceCursor(cursor: string): number {
+  try {
+    const raw = decodeB64Url(cursor);
+    const seq = Number(raw);
+    if (!Number.isSafeInteger(seq) || seq < 1) throw new Error('Bad sequence cursor');
+    return seq;
+  } catch {
+    throw new InvalidCursorError('Con trỏ phân trang không hợp lệ.');
+  }
+}
+
+export function createD1ContextRepo(db: D1Database, merchantRepo: MerchantRepo): ScopedContextRepo {
   async function scope(ctx: RequestContext, id: string): Promise<boolean> {
     const row = await db
       .prepare('SELECT merchant_id, owner_session_id FROM ai_conversation WHERE conversation_id = ?')
@@ -92,6 +150,91 @@ export function createD1ContextRepo(db: D1Database, merchantRepo: MerchantRepo):
       return result ? { ...result, persisted: true } : null;
     },
     listHistory: history,
+    async listConversations(ctx, opts = {}) {
+      const limit = Math.max(1, Math.min(50, Math.floor(opts.limit ?? 20)));
+      const parsed = opts.cursor ? parseConversationCursor(opts.cursor) : null;
+      const whereCursor = parsed
+        ? 'AND (c.updated_at < ? OR (c.updated_at = ? AND c.conversation_id < ?))'
+        : '';
+      const bindings: unknown[] = [ctx.merchantId, ctx.sessionId];
+      if (parsed) bindings.push(parsed.updatedAt, parsed.updatedAt, parsed.conversationId);
+      bindings.push(limit + 1);
+
+      const res = await db
+        .prepare(
+          `SELECT
+             c.conversation_id,
+             c.updated_at,
+             COUNT(m.message_id) AS message_count,
+             (
+               SELECT m1.content
+               FROM ai_message m1
+               WHERE m1.conversation_id = c.conversation_id
+                 AND m1.merchant_id = c.merchant_id
+                 AND m1.role = 'user'
+               ORDER BY m1.sequence_no ASC
+               LIMIT 1
+             ) AS first_user_message
+           FROM ai_conversation c
+           LEFT JOIN ai_message m
+             ON m.conversation_id = c.conversation_id
+            AND m.merchant_id = c.merchant_id
+           WHERE c.merchant_id = ? AND c.owner_session_id = ? ${whereCursor}
+           GROUP BY c.conversation_id, c.updated_at
+           ORDER BY c.updated_at DESC, c.conversation_id DESC
+           LIMIT ?`,
+        )
+        .bind(...bindings)
+        .all<{
+          conversation_id: string;
+          updated_at: string;
+          message_count: number;
+          first_user_message: string | null;
+        }>();
+
+      const hasMore = res.results.length > limit;
+      const page = res.results.slice(0, limit);
+      const items: ConversationSummaryItem[] = page.map((r) => {
+        const raw = (r.first_user_message ?? '').trim();
+        const title = raw.length > 60 ? raw.slice(0, 60) : raw;
+        return {
+          conversationId: r.conversation_id,
+          title,
+          lastMessageAt: r.updated_at,
+          messageCount: Number(r.message_count),
+        };
+      });
+      const last = page.at(-1);
+      const nextCursor =
+        hasMore && last ? encodeB64Url(`${last.updated_at}|${last.conversation_id}`) : null;
+      return { items, nextCursor };
+    },
+    async listMessagesPage(ctx, id, opts = {}) {
+      const exists = await scope(ctx, id);
+      if (!exists) return null;
+      const limit = Math.max(1, Math.min(100, Math.floor(opts.limit ?? 50)));
+      const afterSeq = opts.cursor ? parseSequenceCursor(opts.cursor) : null;
+      const whereCursor = afterSeq !== null ? 'AND sequence_no > ?' : '';
+      const bindings: unknown[] = [id, ctx.merchantId];
+      if (afterSeq !== null) bindings.push(afterSeq);
+      bindings.push(limit + 1);
+
+      const res = await db
+        .prepare(
+          `SELECT * FROM ai_message
+           WHERE conversation_id = ? AND merchant_id = ? ${whereCursor}
+           ORDER BY sequence_no ASC
+           LIMIT ?`,
+        )
+        .bind(...bindings)
+        .all<Record<string, unknown>>();
+
+      const hasMore = res.results.length > limit;
+      const page = res.results.slice(0, limit).map(message);
+      const last = page.at(-1);
+      const nextCursor = hasMore && last ? encodeB64Url(String(last.sequenceNo)) : null;
+      return { messages: page, nextCursor };
+    },
     async commitTurn(ctx, c) {
       try {
         assertFiniteDeep(c);

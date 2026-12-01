@@ -109,6 +109,7 @@ export interface GroundedDraft {
   limitations: string[];
   referencedPriorEvidence: CompactEvidence[];
   recommendations: Array<{ text: string; evidenceIds: string[]; promoResult: PromoResult | null }>;
+  usedEvidenceIds: string[];
 }
 
 function numbers(text: string): string[] {
@@ -354,6 +355,7 @@ export function validateAndGround(value: unknown, input: GroundingInput):
       draft, answerText: lines.filter(Boolean).join('\n\n'), assumptions, limitations,
       referencedPriorEvidence: input.priorEvidence.filter((item) => used.has(item.evidenceId)),
       recommendations,
+      usedEvidenceIds: [...used],
     },
   };
 }
