@@ -19,3 +19,28 @@ DEMO_DATA_AS_OF = "2026-11-30T17:00:00Z"
 MAX_AGENT_ROUNDS = "5"
 MAX_TOOL_CALLS = "8"
 DEV_HARNESS = "0"
+
+[env.demo]
+name = "moni-ai-demo"
+workers_dev = true
+
+[[env.demo.d1_databases]]
+binding = "DB"
+database_name = "moni-ai-demo"
+database_id = "REPLACE_WITH_REMOTE_D1_ID"
+migrations_dir = "migrations"
+
+[env.demo.vars]
+OPENAI_MODEL = "gpt-6.1-terra"
+DEMO_MERCHANT_ID = "m_annhien"
+ARTIFACT_VERSION = "snap-2026-11-30-v1"
+DEMO_DATA_AS_OF = "2026-11-30T17:00:00Z"
+MAX_AGENT_ROUNDS = "5"
+MAX_TOOL_CALLS = "8"
+DEV_HARNESS = "0"
+
+[env.demo.assets]
+directory = "../frontend/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*", "/health"]
