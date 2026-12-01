@@ -65,7 +65,7 @@ for (const sequence of sequences) {
         }
       }
       rows.push({ ...question, verdict: failures.length ? `FAIL: ${failures.join(', ')}` : 'PASS',
-        answer: result.answerText, tools, satisfiedBy, latency: Date.now() - start,
+        answer: result.answerText, diagnostics: result.diagnostics, tools, satisfiedBy, latency: Date.now() - start,
         tokens: result.usage.inputTokens + result.usage.outputTokens });
     } catch (error) {
       transportError = true;
@@ -83,7 +83,7 @@ const table = rows.map((r) =>
 ).join('\n');
 const failures = rows.filter((row) => row.verdict.startsWith('FAIL'))
   .map((row) => `- ${row.id}: ${row.verdict}`).join('\n') || 'None.';
-const answers = rows.map((r) => `### ${r.id}\n\n${r.answer || 'NOT RUN'}\n`).join('\n');
+const answers = rows.map((r) => `### ${r.id}\n\n${r.answer || 'NOT RUN'}\n\nDiagnostics: ${JSON.stringify(r.diagnostics ?? null)}\n`).join('\n');
 await mkdir('reports', { recursive: true });
 const path = `reports/eval-${new Date().toISOString().replace(/[:.]/g, '-')}.md`;
 const header = '| ID | Question | Tools | Satisfied by | Auto verdict | Latency ms | Tokens |';
