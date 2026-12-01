@@ -132,6 +132,9 @@ describe('happy-hour fixture', () => {
     });
     expect(result.data!.outputs.q1Min).toBe(27);
     expect(result.data!.outputs.delta).toBeNull();
+    // margin is known; only the expected purchase count is missing
+    expect(result.data!.feasibility).toBe('unknown_missing_volume');
+    expect(result.status).toBe('partial');
   });
 });
 

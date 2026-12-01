@@ -198,6 +198,7 @@ function classifyFeasibility(
   } else if (d !== null && out.delta !== null) {
     feasibility = out.delta > 0 ? 'profitable' : out.delta < 0 ? 'loss' : 'break_even';
   } else if (d !== null) {
+    feasibility = 'unknown_missing_volume';
     result.status = 'partial';
     result.limitations.push('Cần số lượt mua dự kiến để tính chênh lệch.');
   }

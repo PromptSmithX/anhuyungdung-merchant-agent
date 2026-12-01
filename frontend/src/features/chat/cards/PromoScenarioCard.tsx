@@ -52,6 +52,7 @@ const FEASIBILITY_META: Record<
   loss: { label: 'Lỗ', badge: 'danger' },
   break_even: { label: 'Hoà vốn', badge: 'warning' },
   unknown_missing_margin: { label: 'Thiếu biên lợi nhuận', badge: 'warning' },
+  unknown_missing_volume: { label: 'Thiếu số lượt mua dự kiến', badge: 'warning' },
   not_feasible: { label: 'Không khả thi', badge: 'danger' },
 };
 

@@ -79,7 +79,8 @@ const METRICS: Record<ToolName, Record<string, Metric>> = {
 };
 const feasibilityLabels: Record<string, string> = {
   profitable: 'có lãi theo giả định', loss: 'lỗ theo giả định', break_even: 'hòa vốn theo giả định',
-  unknown_missing_margin: 'chưa biết do thiếu biên lợi nhuận', not_feasible: 'không khả thi',
+  unknown_missing_margin: 'chưa biết do thiếu biên lợi nhuận',
+  unknown_missing_volume: 'chưa biết do thiếu số lượt mua dự kiến', not_feasible: 'không khả thi',
   up: 'tăng', down: 'giảm', none: 'không đổi',
 };
 
