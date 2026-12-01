@@ -215,6 +215,20 @@ export async function runAgentTurn(
       content: `Hãy sửa câu trả lời theo các lỗi xác minh: ${grounded.errors.join(' ')}`,
     });
   }
+  const onlyUnsafeClaims = groundingErrors.length > 0 && groundingErrors.every((errors) =>
+    errors.length > 0 && errors.every((error) => error.startsWith('Khẳng định không được hỗ trợ:')),
+  );
+  if (registry.evidence.length === 0 && onlyUnsafeClaims) {
+    usage.latencyMs = Date.now() - start;
+    const result = await deps.commitVerifiedTurn(ctx, input, state, {
+      status: 'partial',
+      answerText: 'Moni chưa có dữ liệu để kết luận nguyên nhân hay lý do; dữ liệu thanh toán chỉ cho thấy ' +
+        'dấu hiệu, không cho biết vì sao. Anh/chị có thể hỏi thăm khách để hiểu thêm.',
+      followUpQuestion: null, limitations, assumptions: [], evidence: [], compactEvidence: [],
+      referencedPriorEvidence: [], recommendations: [], trace, usage,
+    });
+    return { ...result, diagnostics: { groundingErrors, usedFallback: true } };
+  }
   const fallback = composeFallback(registry.evidence, input.text);
   if (fallback) {
     const allLimitations = [...new Set([
