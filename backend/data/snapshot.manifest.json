@@ -8,6 +8,17 @@
   "primaryMerchantId": "m_annhien",
   "secondaryMerchantId": "m_isolation",
   "coveredHours": "For each merchant every local hour in [opening_hour, closing_hour) of every date in the window has a row (zero rows = observed, no payment). Hours outside opening hours are absent (closed, not 'unavailable'). Dates listed in coverageGaps have NO rows for the listed hours (data unavailable).",
-  "coverageGaps": [],
+  "coverageGaps": [
+    {
+      "merchantId": "m_annhien",
+      "localDate": "2026-09-10",
+      "hours": [
+        11,
+        12,
+        13
+      ],
+      "reason": "synthetic ingestion gap"
+    }
+  ],
   "seed": 20261201
 }
