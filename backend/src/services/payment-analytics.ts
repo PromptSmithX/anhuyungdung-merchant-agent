@@ -7,7 +7,7 @@ export const KPI_SERVICE_VERSION = 'kpi-1.0.0';
 export interface KpiInput {
   startDate: string;
   endDateExclusive: string;
-  groupBy: 'none' | 'day' | 'hour' | 'weekday_hour';
+  groupBy: 'none' | 'day' | 'hour' | 'weekday' | 'weekday_hour';
   compareWith: 'none' | 'previous_period' | 'same_weekday_previous_week';
   hourStart: number | null;
   hourEndExclusive: number | null;
@@ -25,6 +25,10 @@ type Totals = {
   averagePaymentValue: number | null;
   identifiedCount: number;
   identifiedPaymentValue: number;
+  observedDays: number;
+  avgPaymentValuePerObservedDay: number | null;
+  avgTransactionCountPerObservedDay: number | null;
+  identificationCoverage: number | null;
 };
 type Bucket = Totals & {
   key: string;
@@ -61,11 +65,17 @@ export interface KpiData {
 const totals = (rows: HourlyRow[]): Totals => {
   const p = rows.reduce((s, r) => s + r.paymentValue, 0);
   const c = rows.reduce((s, r) => s + r.transactionCount, 0);
+  const observedDays = new Set(rows.map((row) => row.localDate)).size;
+  const identifiedCount = rows.reduce((sum, row) => sum + row.identifiedCount, 0);
   return {
     paymentValue: p,
     transactionCount: c,
     averagePaymentValue: safeDiv(p, c),
-    identifiedCount: rows.reduce((s, r) => s + r.identifiedCount, 0),
+    identifiedCount,
+    observedDays,
+    avgPaymentValuePerObservedDay: safeDiv(p, observedDays),
+    avgTransactionCountPerObservedDay: safeDiv(c, observedDays),
+    identificationCoverage: safeDiv(identifiedCount, c),
     identifiedPaymentValue: rows.reduce((s, r) => s + r.identifiedPaymentValue, 0),
   };
 };
@@ -79,7 +89,7 @@ function validateKpiInput(input: KpiInput): boolean {
     !isLocalDate(input.startDate) ||
     !isLocalDate(input.endDateExclusive) ||
     input.startDate >= input.endDateExclusive ||
-    !['none', 'day', 'hour', 'weekday_hour'].includes(input.groupBy) ||
+    !['none', 'day', 'hour', 'weekday', 'weekday_hour'].includes(input.groupBy) ||
     !['none', 'previous_period', 'same_weekday_previous_week'].includes(input.compareWith) ||
     (input.hourStart !== null &&
       (!Number.isInteger(input.hourStart) || input.hourStart < 0 || input.hourStart > 23)) ||
@@ -196,6 +206,13 @@ export async function getKpis(
         hours.forEach((h) =>
           bucket(String(h).padStart(2, '0'), hourLabel(h), dates, [h], { hour: h }),
         );
+      if (input.groupBy === 'weekday') {
+        const labels = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ nhật'];
+        for (let w = 1; w <= 7; w++) {
+          bucket(String(w), labels[w - 1]!, dates.filter((d) => isoWeekday(d) === w), hours,
+            { isoWeekday: w });
+        }
+      }
       if (input.groupBy === 'weekday_hour')
         for (let w = 1; w <= 7; w++)
           for (const h of hours)
@@ -261,12 +278,13 @@ export async function getKpis(
             if (a && b) {
               cr.push(a);
               matched.push(b);
-            } else if (a || b) dropped++;
+            } else dropped++;
           }
         // ?6.1: compare only matching date-offset and hour buckets.
         const ct = totals(cr);
         const bt = totals(matched);
-        const comparable = full && dropped === 0 && cr.length > 0;
+        const comparable = full && coverage.expectedHours > 0 &&
+          cr.length / coverage.expectedHours >= 0.95;
         const absoluteDifference: Record<string, number | null> = {};
         const growthRate: Record<string, number | null> = {};
         for (const key of [
@@ -282,7 +300,7 @@ export async function getKpis(
           growthRate[key] =
             comparable && a !== null && b !== null && b > 0 ? safeDiv(a - b, b) : null;
         }
-        if (!comparable)
+        if (!comparable || dropped > 0)
           limitations.push(
             `Kỳ so sánh chưa đầy đủ hoặc không cùng tập giờ quan sát; bỏ ${dropped} giờ không ghép được.`,
           );

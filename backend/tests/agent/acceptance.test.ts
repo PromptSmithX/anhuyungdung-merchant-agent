@@ -223,8 +223,8 @@ describe('A01 independent calls', () => {
   it('records rejected drafts and renders a useful customer fallback', async () => {
     const model = createScriptedModelClient([
       response([call('customers', 'customers_at_risk', cohort)]),
-      response([], JSON.stringify({ ...draft, explanation: 'Có 98765 khách.' })),
-      response([], JSON.stringify({ ...draft, explanation: 'Có 98765 khách.' })),
+      response([], JSON.stringify({ ...draft, explanation: 'Có 98765%.' })),
+      response([], JSON.stringify({ ...draft, explanation: 'Có 98765%.' })),
     ]);
     const result = await runAgentTurn(ctx, input, deps(model));
     expect(result.diagnostics?.usedFallback).toBe(true);
@@ -479,7 +479,7 @@ describe('A11 unsupported scope', () => {
 
   it('rejects invented numbers in an unsupported SKU answer', async () => {
     const model = createScriptedModelClient([
-      response([], JSON.stringify({ ...draft, explanation: 'Mặt hàng bán được 45 sản phẩm.' })),
+      response([], JSON.stringify({ ...draft, explanation: 'Giá trị sản phẩm là 45.000 đ.' })),
       response([], JSON.stringify({ ...draft, explanation: 'Chưa có dữ liệu theo sản phẩm.' })),
     ]);
     const result = await runAgentTurn(ctx, input, deps(model));
