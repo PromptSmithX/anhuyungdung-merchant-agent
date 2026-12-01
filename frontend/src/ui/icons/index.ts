@@ -65,6 +65,8 @@ export * from './IconPartnerTabLedger';
 export * from './IconPartnerTabFinance';
 export * from './IconPartnerTabCommunity';
 export * from './IconPartnerTabAccount';
+export * from './IconMoniSparkle';
+export * from './IconSend';
 
 import { IconSearchSparkle } from './IconSearchSparkle';
 import { IconBell } from './IconBell';
@@ -128,6 +130,8 @@ import { IconPartnerTabLedger } from './IconPartnerTabLedger';
 import { IconPartnerTabFinance } from './IconPartnerTabFinance';
 import { IconPartnerTabCommunity } from './IconPartnerTabCommunity';
 import { IconPartnerTabAccount } from './IconPartnerTabAccount';
+import { IconMoniSparkle } from './IconMoniSparkle';
+import { IconSend } from './IconSend';
 
 export const Icons = {
   SearchSparkle: IconSearchSparkle,
@@ -193,4 +197,6 @@ export const Icons = {
   PartnerTabFinance: IconPartnerTabFinance,
   PartnerTabCommunity: IconPartnerTabCommunity,
   PartnerTabAccount: IconPartnerTabAccount,
+  MoniSparkle: IconMoniSparkle,
+  Send: IconSend,
 };
