@@ -6,19 +6,38 @@ import {
   PartnerLayout,
   PartnerHeader,
   MOCK_MERCHANT,
+  MOCK_OVERVIEW_ASSETS,
+  MOCK_BANK_WITHDRAW,
   RevenueTodayCard,
+  MoniInsightCard,
+  BankWithdrawCard,
   RecentActivityCard,
   PartnerServiceRow,
   LinkSpeakerBanner,
   GrowthCarousel,
+  BusinessReserveSection,
   SpeakerReferralBanner,
   BusinessNewsFeed,
+  useOverview,
+  chatHref,
 } from '@/features/partner';
 
 export function PartnerOverviewScreen() {
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const { comingSoon, host: toastHost } = useFrameToast();
+
+  const { overview, snapshot, envelope, isLoading, isError, error, refetch } = useOverview();
+
+  const errorMessage = isError
+    ? error instanceof Error
+      ? error.message
+      : 'Không thể tải dữ liệu lúc này'
+    : envelope && envelope.status === 'error' && !overview
+      ? envelope.limitations[0] ?? 'Không thể tải dữ liệu lúc này'
+      : null;
+
+  const artifactVersion = snapshot?.artifactVersion ?? 'snap-2026-11-30-v1';
 
   return (
     <PartnerLayout
@@ -36,55 +55,108 @@ export function PartnerOverviewScreen() {
         scrollContainerRef={scrollRef}
         onBack={() => navigate('/')}
         onHome={() => navigate('/')}
-        onSupport={() => comingSoon('Hỗ trợ')}
+        onSupport={() =>
+          navigate(chatHref({ source: 'overview', artifactVersion }))
+        }
         className="sticky top-0 z-20"
       />
 
       <div className="w-full px-4 pt-1 pb-20 flex flex-col gap-2.5 select-none">
-        {/* 1. Thẻ doanh thu hôm nay + Dòng tiền của bạn */}
+        {/* 1. Thẻ Doanh thu hôm nay + Tổng tài sản / Khoản cần trả */}
         <RevenueTodayCard
-          amount={0}
-          transactionCount={0}
-          cashflowIn={0}
-          cashflowOut={0}
-          balance={0}
-          onExploreProfit={() => comingSoon('Sinh lời từ doanh thu')}
+          amount={overview?.today.totals.paymentValue}
+          transactionCount={overview?.today.totals.transactionCount}
+          totalAssets={MOCK_OVERVIEW_ASSETS.totalAssets}
+          payables={MOCK_OVERVIEW_ASSETS.payables}
+          snapshotLabel={snapshot?.label}
+          loading={isLoading}
+          error={errorMessage}
+          onRetry={() => void refetch()}
+          onTotalAssetsClick={() => comingSoon('Tổng tài sản')}
+          onPayablesClick={() => comingSoon('Khoản cần trả')}
           onNotificationClick={() => comingSoon('Thông báo')}
           onPayLaterClick={() => comingSoon('Chấp nhận Ví Trả Sau')}
         />
 
-        {/* 2. Hoạt động gần đây */}
-        <RecentActivityCard />
+        {/* 2. Thẻ Moni AI nhận xét tổng quan */}
+        <MoniInsightCard
+          insight={overview?.insight ?? null}
+          loading={isLoading}
+          error={errorMessage}
+          variant="overview"
+          onCta={(ins) =>
+            navigate(chatHref(ins.entryContext, ins.suggestedQuestion))
+          }
+        />
 
-        {/* 3. Hàng dịch vụ */}
+        {/* 3. Rút tiền về ngân hàng (mock tĩnh ngoài phạm vi MA.01) */}
+        <BankWithdrawCard
+          momoWalletAmount={MOCK_BANK_WITHDRAW.momoWalletAmount}
+          pocketAmount={MOCK_BANK_WITHDRAW.pocketAmount}
+          freeLimitRemaining={MOCK_BANK_WITHDRAW.freeLimitRemaining}
+          onWithdrawMomo={() => comingSoon('Rút tiền từ Ví MoMo')}
+          onWithdrawPocket={() => comingSoon('Rút tiền từ Túi Thần Tài')}
+        />
+
+        {/* 4. Hoạt động gần đây */}
+        <RecentActivityCard
+          items={overview?.recentPayments.items}
+          supported={overview?.recentPayments.supported ?? true}
+          referenceDate={snapshot?.referenceLocalDate}
+          loading={isLoading}
+          error={errorMessage}
+          onRetry={() => void refetch()}
+          seeAllTo="/doi-tac/so-thu-chi"
+        />
+
+        {/* 5. Hàng dịch vụ */}
         <PartnerServiceRow
-          onSelectService={(s) => comingSoon(s.title.replace('\n', ' '))}
+          onSelectService={(s) => comingSoon(s.title)}
           onSeeAll={() => comingSoon('Tất cả dịch vụ')}
         />
 
-        {/* 4. Banner liên kết Loa với tài khoản kinh doanh */}
+        {/* 6. Banner liên kết Loa với tài khoản kinh doanh */}
         <LinkSpeakerBanner onLink={() => comingSoon('Liên kết Loa')} />
 
-        {/* 5. Tăng trưởng cùng MoMo */}
+        {/* 7. Tăng trưởng cùng MoMo (gồm Trợ thủ tài chính dữ liệu thật) */}
         <GrowthCarousel
+          monthLabel={overview?.month.label}
+          monthRevenue={overview?.month.totals.paymentValue}
+          previousMonthGrowthRate={overview?.month.previousMonthGrowthRate}
+          bars={overview?.month.bars}
+          loading={isLoading}
+          error={errorMessage}
           onFeaturedClick={() => comingSoon('Tăng trưởng cùng MoMo')}
           onLoanClick={() => comingSoon('Vay nhanh')}
-          onAnalyzeFinance={() => comingSoon('Xem phân tích')}
+          onAnalyzeFinance={() =>
+            navigate(
+              chatHref(
+                { source: 'growth', period: 'month', artifactVersion },
+                'Doanh thu tháng này của cửa hàng thế nào?'
+              )
+            )
+          }
           onAddRevenue={() => comingSoon('Thêm doanh thu')}
         />
 
-        {/* 6. Banner giới thiệu Loa nhận tiền mặt từ 150k */}
+        {/* 8. Khoản dự phòng kinh doanh (mock tĩnh) */}
+        <BusinessReserveSection
+          onHeaderClick={() => comingSoon('Khoản dự phòng kinh doanh')}
+          onSelectItem={(item) => comingSoon(item.title)}
+        />
+
+        {/* 9. Banner giới thiệu Loa nhận tiền mặt từ 150k */}
         <SpeakerReferralBanner onReferClick={() => comingSoon('Giới thiệu Loa')} />
 
-        {/* 7. Tin mới Nhà kinh doanh */}
+        {/* 10. Tin mới Nhà kinh doanh */}
         <BusinessNewsFeed
           onSeeMore={() => comingSoon('Tin mới Nhà kinh doanh')}
           onPostClick={(p) => comingSoon(p.posterTitle)}
         />
 
-        {/* Dữ liệu mô phỏng */}
+        {/* Nhãn dữ liệu mô phỏng */}
         <div className="w-full flex justify-center py-2">
-          <SimulatedDataBadge />
+          <SimulatedDataBadge label={snapshot?.label ?? 'Dữ liệu mô phỏng'} />
         </div>
       </div>
     </PartnerLayout>

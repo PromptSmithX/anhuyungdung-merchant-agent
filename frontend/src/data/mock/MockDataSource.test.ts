@@ -152,4 +152,72 @@ describe('MockDataSource', () => {
       expect(step2.done).toBe(true);
     });
   });
+
+  describe('Moni P0 merchant API methods', () => {
+    it('createSession và getOverview trả về dữ liệu khớp snapshot 30/11', async () => {
+      const session = await ds.createSession();
+      expect(session.merchant.displayName).toBe('Tiệm Bánh An Nhiên');
+      expect(session.snapshot.referenceLocalDate).toBe('2026-11-30');
+      expect(session.snapshot.isSimulated).toBe(true);
+
+      const overview = await ds.getOverview();
+      expect(overview.status).toBe('success');
+      expect(overview.data?.today.totals.paymentValue).toBe(8793000);
+      expect(overview.data?.today.totals.transactionCount).toBe(66);
+      expect(overview.data?.insight?.insightKey).toContain('2026-11-30');
+    });
+
+    it('getLedger hỗ trợ các kỳ và hoán đổi sameWeekday/insight theo selectedDate khi có fixture', async () => {
+      const week = await ds.getLedger({ period: 'week' });
+      expect(week.data?.period).toBe('week');
+      expect(week.data?.selectedDate).toBe('2026-11-30');
+
+      const swapped = await ds.getLedger({ period: 'month', selectedDate: '2026-11-23' });
+      expect(swapped.data?.period).toBe('month');
+      expect(swapped.data?.selectedDate).toBe('2026-11-23');
+      expect(swapped.data?.sameWeekday?.targetDate).toBe('2026-11-23');
+      expect(swapped.data?.insight?.entryContext.targetDate).toBe('2026-11-23');
+    });
+
+    it('getLedgerInsight trả về fixture nếu có hoặc insufficient_data nếu thiếu dữ liệu', async () => {
+      const found = await ds.getLedgerInsight('2026-11-16');
+      expect(found.status).toBe('success');
+      expect(found.data?.sameWeekday?.targetDate).toBe('2026-11-16');
+
+      const missing = await ds.getLedgerInsight('2026-06-05');
+      expect(missing.status).toBe('insufficient_data');
+      expect(missing.data).toBeNull();
+      expect(missing.limitations.length).toBeGreaterThan(0);
+    });
+
+    it('chat flow: createConversation -> sendTurn (keyword + fallback) -> getMessages -> listConversations', async () => {
+      const created = await ds.createConversation({
+        source: 'overview',
+        artifactVersion: 'snap-2026-11-30-v1',
+      });
+      expect(created.conversationId).toMatch(/^[0-9a-f-]{36}$/i);
+
+      const turn1 = await ds.sendTurn(created.conversationId, {
+        clientRequestId: '11111111-1111-4111-8111-111111111111',
+        text: 'Hôm nay bán thế nào?',
+      });
+      expect(turn1.conversationId).toBe(created.conversationId);
+      expect(turn1.answerText).toContain('8.793.000đ');
+      expect(turn1.uiCards).toHaveLength(1);
+
+      const turn2 = await ds.sendTurn(created.conversationId, {
+        clientRequestId: '22222222-2222-4222-8222-222222222222',
+        text: 'Câu hỏi không khớp từ khóa nào cả',
+      });
+      expect(turn2.status).toBe('insufficient_data');
+      expect(turn2.conversationId).toBe(created.conversationId);
+
+      const history = await ds.getMessages(created.conversationId);
+      expect(history.messages).toHaveLength(4);
+      expect(history.messages.map((m) => m.role)).toEqual(['user', 'assistant', 'user', 'assistant']);
+
+      const list = await ds.listConversations();
+      expect(list.items.some((item) => item.conversationId === created.conversationId)).toBe(true);
+    });
+  });
 });

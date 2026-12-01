@@ -6,8 +6,9 @@ export * from './DataSource';
 export * from './mock/MockDataSource';
 export * from './api/ApiDataSource';
 
-export function createDataSource(): DataSource {
-  const source = import.meta.env.VITE_DATA_SOURCE;
+export function createDataSource(
+  source: string | undefined = import.meta.env.VITE_DATA_SOURCE
+): DataSource {
   if (source === 'api') {
     return new ApiDataSource();
   }
