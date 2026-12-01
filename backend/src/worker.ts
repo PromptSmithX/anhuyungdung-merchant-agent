@@ -2,12 +2,14 @@ import { buildContextInput } from './agent/context-loader';
 import { createOpenAIResponsesClient } from './agent/model-client';
 import { runAgentTurn } from './agent/orchestrator';
 import { createCommitVerifiedTurn } from './agent/turn-persistence';
+import { handleApiRequest } from './api/router';
 import { budget, requestContext, type SessionLabel } from './config';
 import { ScopeError, type TurnInput, type TurnResult } from './domain/ports';
 import { createD1ContextRepo } from './repositories/context.repo';
 import { createD1CustomerStatsRepo } from './repositories/customer.repo';
 import { createD1HourlyRepo } from './repositories/hourly.repo';
 import { createD1MerchantRepo } from './repositories/merchant.repo';
+import { createD1PaymentRepo } from './repositories/payment.repo';
 
 export interface Env {
   DB: D1Database;
@@ -19,6 +21,11 @@ export interface Env {
   MAX_AGENT_ROUNDS: string;
   MAX_TOOL_CALLS: string;
   DEV_HARNESS: string;
+  SESSION_SECRET?: string;
+  TURN_LIMIT_PER_SESSION_PER_HOUR?: string;
+  TURN_LIMIT_GLOBAL_PER_DAY?: string;
+  SESSION_CREATE_LIMIT_PER_IP_PER_HOUR?: string;
+  ASSETS?: Fetcher;
 }
 
 export function createAppDeps(env: Env) {
@@ -27,6 +34,8 @@ export function createAppDeps(env: Env) {
   return {
     hourly: createD1HourlyRepo(env.DB),
     customers: createD1CustomerStatsRepo(env.DB),
+    merchant,
+    payments: createD1PaymentRepo(env.DB),
     contextRepo,
     model: env.OPENAI_API_KEY
       ? createOpenAIResponsesClient({ apiKey: env.OPENAI_API_KEY, model: env.OPENAI_MODEL })
@@ -68,31 +77,40 @@ function localHost(request: Request): boolean {
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    if (env.DEV_HARNESS !== '1' || !localHost(request)) return new Response('Not found', { status: 404 });
     const url = new URL(request.url);
-    try {
-      if (request.method === 'POST' && url.pathname === '/dev/turn') {
-        const body = await request.json() as Record<string, unknown>;
-        const session = sessionLabel(body.session);
-        if (!session || typeof body.conversationId !== 'string' ||
-            typeof body.clientRequestId !== 'string' || typeof body.text !== 'string') {
-          return Response.json({ error: 'INVALID_INPUT' }, { status: 400 });
-        }
-        return Response.json(await runTurn(env, session, {
-          conversationId: body.conversationId, clientRequestId: body.clientRequestId, text: body.text,
-        }));
-      }
-      if (request.method === 'GET' && url.pathname === '/dev/history') {
-        const session = sessionLabel(url.searchParams.get('session'));
-        const conversationId = url.searchParams.get('conversationId');
-        if (!session || !conversationId) return Response.json({ error: 'INVALID_INPUT' }, { status: 400 });
-        const ctx = requestContext(env, session);
-        return Response.json(await createAppDeps(env).contextRepo.listHistory(ctx, conversationId));
-      }
-      return new Response('Not found', { status: 404 });
-    } catch (error) {
-      if (error instanceof ScopeError) return Response.json({ error: 'FORBIDDEN_SCOPE' }, { status: 403 });
-      return Response.json({ error: 'REQUEST_FAILED' }, { status: 500 });
+    if (url.pathname === '/health' || url.pathname === '/api' || url.pathname.startsWith('/api/')) {
+      return handleApiRequest(request, env);
     }
+    if (url.pathname.startsWith('/dev/')) {
+      if (env.DEV_HARNESS !== '1' || !localHost(request)) return new Response('Not found', { status: 404 });
+      try {
+        if (request.method === 'POST' && url.pathname === '/dev/turn') {
+          const body = await request.json() as Record<string, unknown>;
+          const session = sessionLabel(body.session);
+          if (!session || typeof body.conversationId !== 'string' ||
+              typeof body.clientRequestId !== 'string' || typeof body.text !== 'string') {
+            return Response.json({ error: 'INVALID_INPUT' }, { status: 400 });
+          }
+          return Response.json(await runTurn(env, session, {
+            conversationId: body.conversationId, clientRequestId: body.clientRequestId, text: body.text,
+          }));
+        }
+        if (request.method === 'GET' && url.pathname === '/dev/history') {
+          const session = sessionLabel(url.searchParams.get('session'));
+          const conversationId = url.searchParams.get('conversationId');
+          if (!session || !conversationId) return Response.json({ error: 'INVALID_INPUT' }, { status: 400 });
+          const ctx = requestContext(env, session);
+          return Response.json(await createAppDeps(env).contextRepo.listHistory(ctx, conversationId));
+        }
+        return new Response('Not found', { status: 404 });
+      } catch (error) {
+        if (error instanceof ScopeError) return Response.json({ error: 'FORBIDDEN_SCOPE' }, { status: 403 });
+        return Response.json({ error: 'REQUEST_FAILED' }, { status: 500 });
+      }
+    }
+    if (env.ASSETS) {
+      return env.ASSETS.fetch(request);
+    }
+    return new Response('Not found', { status: 404 });
   },
 } satisfies ExportedHandler<Env>;
