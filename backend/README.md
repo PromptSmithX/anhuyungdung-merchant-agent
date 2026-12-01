@@ -1,0 +1,28 @@
+# Moni AI backend
+
+This backend analyzes synthetic MoMo payment aggregates and supports conditional promotion simulations. It is a backend-only development slice; it defines no UI contract and cannot dispatch messages or vouchers.
+
+The domain modules define context, dates, periods, metrics, ports and promotion types. Repositories implement scoped D1 access; services implement payment, anomaly, customer and promotion calculations. The agent modules provide model access, tool adapters, grounding, orchestration, context loading and turn persistence. `src/worker.ts` composes them for the local development harness.
+
+## Local setup
+
+From `backend/` (Node 24 and pnpm):
+
+```sh
+pnpm install
+pnpm db:migrate
+pnpm db:seed
+pnpm test
+python -m unittest discover -s scripts -p "test_*.py"
+pnpm dev
+node scripts/harness.mjs
+node scripts/eval-live.mjs
+```
+
+Copy `.dev.vars.example` to `.dev.vars`, set `DEV_HARNESS` to `1`, and supply an API key and model only for a live run. The example contains variable names and no credentials. The configured `OPENAI_MODEL` must be available to the key; live model behavior remains untested until an actual evaluation. The default Wrangler configuration keeps the harness disabled. Alternatively, the no-key local check used `pnpm dev --var DEV_HARNESS:1`; the harness reported `MODEL_NOT_CONFIGURED` and empty histories for each scenario. `eval-live.mjs` writes a report under `reports/` and exits 2 when the model is not configured. Its automatic checks are screening aids, not a replacement for human evaluation.
+
+Runtime configuration names: `DB`, `OPENAI_API_KEY`, `OPENAI_MODEL`, `DEMO_MERCHANT_ID`, `ARTIFACT_VERSION`, `DEMO_DATA_AS_OF`, `MAX_AGENT_ROUNDS`, `MAX_TOOL_CALLS`, `DEV_HARNESS`. Keep credentials in local ignored vars or Worker secrets.
+
+The manifest describes snapshot `snap-2026-11-30-v1`, Asia/Ho_Chi_Minh, from 2026-06-04 inclusive to 2026-12-01 exclusive, with reference date 2026-11-30 and data cutoff 2026-11-30T17:00:00Z. It has two synthetic merchants and an ingestion gap on 2026-09-10 at hours 11–13 for the primary merchant.
+
+See [IMPLEMENTATION_NOTES.md](IMPLEMENTATION_NOTES.md) for constraints and deviations, and [TEST_REPORT.md](TEST_REPORT.md) for measured coverage and remaining checks. Future integration needs trusted session authentication, rate and cost limits, safe logging, and a separately agreed UI contract. The local development endpoints must not be deployed as a public API.
