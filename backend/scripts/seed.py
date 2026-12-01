@@ -292,7 +292,7 @@ def make_fixtures(transactions: list[dict], groups: dict[tuple[str, str], list[d
     all_primary = [x for x in transactions if x["merchant_id"] == "m_annhien"]
     cohort = [x for group in at_risk for x in group]
     return {"totals": totals, "days": day_fixtures, "weeks": weeks, "months": months,
-            "atRisk": {"eligible_count": len(eligible), "at_risk_count": len(at_risk), "cohort_total_value": sum(x["amount_vnd"] for x in cohort), "cohort_transaction_count": len(cohort), "reference_payment_value": sum(x["amount_vnd"] for x in all_primary) / len(all_primary), "identification_coverage": sum(x["customer_id"] is not None for x in all_primary) / len(all_primary), "ratio_2_customer_ids": sorted(exact)},
+            "atRisk": {"eligible_count": len(eligible), "at_risk_count": len(at_risk), "cohort_total_value": sum(x["amount_vnd"] for x in cohort), "cohort_transaction_count": len(cohort), "reference_payment_value": sum(x["amount_vnd"] for x in cohort) / len(cohort), "identification_coverage": sum(x["customer_id"] is not None for x in all_primary) / len(all_primary), "ratio_2_customer_ids": sorted(exact)},
             "anomalies": [{"localDate": "2026-11-29", "expectedDirection": "down"}, {"localDate": "2026-11-14", "expectedDirection": "up"}]}
 
 
