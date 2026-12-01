@@ -43,8 +43,30 @@ describe('SameWeekdayChart', () => {
       screen.getByText('9 ngày Thứ Hai gần nhất · Giá trị thanh toán ghi nhận (triệu đồng)')
     ).toBeInTheDocument();
 
+    // Dense (>= 8 bars) renders both compact 1-decimal label (for <320px container) and 2-decimal label
+    expect(screen.getByText('8,8')).toBeInTheDocument();
+    expect(screen.getByText('8,79')).toBeInTheDocument();
+    expect(screen.getByText('8,8').parentElement).toHaveClass('font-bold');
+
     fireEvent.click(prevBar);
     expect(onSelectDate).toHaveBeenCalledWith('2026-11-23');
+  });
+
+  it('renders only 2-decimal labels when fewer than 8 bars are shown', () => {
+    const base = ledgerMonth.sameWeekday!;
+    render(
+      <SameWeekdayChart
+        data={{
+          ...base,
+          points: base.points.slice(-5),
+        }}
+        selectedDate="2026-11-30"
+        onSelectDate={() => {}}
+      />
+    );
+
+    expect(screen.getByText('8,79')).toBeInTheDocument();
+    expect(screen.queryByText('8,8')).not.toBeInTheDocument();
   });
 
   it('hides median line when baselineMedian is null and shows excludedDates footnote', () => {

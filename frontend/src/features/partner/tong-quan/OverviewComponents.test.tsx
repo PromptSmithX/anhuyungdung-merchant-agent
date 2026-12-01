@@ -21,6 +21,7 @@ describe('Partner Tổng quan components data binding', () => {
     );
 
     expect(screen.getByTestId('revenue-today-amount')).toHaveTextContent('8.793.000đ');
+    expect(screen.getByTestId('revenue-today-amount')).not.toHaveClass('truncate');
     expect(screen.getByTestId('revenue-today-count')).toHaveTextContent('66');
     expect(screen.getByText('giao dịch')).toBeInTheDocument();
     expect(screen.getByText('Tổng tài sản')).toBeInTheDocument();
