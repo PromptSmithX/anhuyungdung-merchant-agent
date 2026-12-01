@@ -109,6 +109,7 @@ export interface GroundedDraft {
   limitations: string[];
   referencedPriorEvidence: CompactEvidence[];
   recommendations: Array<{ text: string; evidenceIds: string[]; promoResult: PromoResult | null }>;
+  usedEvidenceIds: string[];
 }
 
 function numbers(text: string): string[] {
@@ -354,11 +355,25 @@ export function validateAndGround(value: unknown, input: GroundingInput):
       draft, answerText: lines.filter(Boolean).join('\n\n'), assumptions, limitations,
       referencedPriorEvidence: input.priorEvidence.filter((item) => used.has(item.evidenceId)),
       recommendations,
+      usedEvidenceIds: [...used],
     },
   };
 }
 
-export function composeFallback(evidence: ToolEvidence[], _userText: string): string {
+function pickBucketScope(userText: string): 'top' | 'bottom' | 'both' {
+  const normalized = userText.normalize('NFC').toLocaleLowerCase('vi-VN');
+  const wantsTop =
+    /(?<![\p{L}\p{N}])(?:cao|nhiều|lớn|mạnh|đông|tốt)(?![\p{L}\p{N}])[^.!?\n]{0,30}(?<![\p{L}\p{N}])nhất(?![\p{L}\p{N}])/u.test(normalized) ||
+    /(?<![\p{L}\p{N}])(?:cao điểm|bán chạy|nổi bật|top|peak|highest|most|busiest|best)(?![\p{L}\p{N}])/u.test(normalized);
+  const wantsBottom =
+    /(?<![\p{L}\p{N}])(?:thấp|ít|nhỏ|yếu|chậm|ế|vắng|kém)(?![\p{L}\p{N}])[^.!?\n]{0,30}(?<![\p{L}\p{N}])nhất(?![\p{L}\p{N}])/u.test(normalized) ||
+    /(?<![\p{L}\p{N}])(?:thấp điểm|bottom|lowest|least|slowest|quietest|worst)(?![\p{L}\p{N}])/u.test(normalized);
+  if (wantsTop && wantsBottom) return 'both';
+  if (wantsTop) return 'top';
+  return 'bottom';
+}
+
+export function composeFallback(evidence: ToolEvidence[], userText: string): string {
   const baselineWindows = evidence.flatMap((item) => {
     if (item.toolName !== 'get_kpis') return [];
     const data = item.result.data as { comparison?: { baselineWindow: {
@@ -398,8 +413,16 @@ export function composeFallback(evidence: ToolEvidence[], _userText: string): st
       end.setUTCDate(end.getUTCDate() - 1);
       const label = (date: string) => `${date.slice(8, 10)}/${date.slice(5, 7)}`;
       const prefix = `${label(window.startLocalDate)}–${label(end.toISOString())}`;
-      if (item.normalizedArgs.group_by !== 'none' && values.bottom_buckets) {
-        lines.push(`${prefix}:\n${values.bottom_buckets}`);
+      if (item.normalizedArgs.group_by !== 'none' && (values.top_buckets || values.bottom_buckets)) {
+        const scope = pickBucketScope(userText);
+        if (scope === 'both' && values.top_buckets && values.bottom_buckets) {
+          lines.push(`${prefix} (cao nhất):\n${values.top_buckets}\n${prefix} (thấp nhất):\n${values.bottom_buckets}`);
+        } else {
+          const buckets = scope === 'top'
+            ? (values.top_buckets ?? values.bottom_buckets)
+            : (values.bottom_buckets ?? values.top_buckets);
+          lines.push(`${prefix}:\n${buckets}`);
+        }
       } else {
         lines.push(`${prefix}: ${format(values.payment_value!, 'vnd')}; ` +
           `${format(values.transaction_count!, 'count', 'transaction_count')}.`);
