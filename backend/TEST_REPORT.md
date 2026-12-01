@@ -1,6 +1,8 @@
 # Test report
 
-The local run passed 129 Vitest tests and seven Python data tests after the fixture correction. TypeScript typechecking passed. Live model evaluation was not run; the no-key runner produces NOT RUN rows.
+Final local run (dev, 01/12/2026): `pnpm typecheck` clean, **153 Vitest tests** and **7 Python data tests** pass; clean local D1 migrate + seed succeeds; `frontend/` unchanged.
+
+Live evaluation ran against the local Worker (`wrangler dev --local`, seeded D1) with `OPENAI_MODEL=gpt-6.1-terra` via the OpenAI Responses API.
 
 | ID | Status | Evidence |
 | --- | --- | --- |
@@ -29,6 +31,16 @@ The local run passed 129 Vitest tests and seven Python data tests after the fixt
 | D03 | PASS | `tests/persistence/context.test.ts`, `tests/agent/acceptance.test.ts` |
 | D04 | PASS | `tests/persistence/context.test.ts` |
 | D05 | PASS | `tests/integration/data.test.ts` |
-| Q01–Q30 live | NOT RUN | No configured model key; no live claims made. |
+| Q01–Q30 live | PASS 30/30 (human review); 29/30 auto | `reports/eval-2026-12-01T06-38-13-796Z.md` (run 3). Auto FAIL on Q11 is a checker false positive: the answer says "số giao dịch không đồng nghĩa số đơn hàng" (a denial). |
 
 The seeded D1 hero flow is covered by `tests/integration/hero.test.ts`. The harness tests local behavior only and is not an authenticated deployment interface.
+
+## Live evaluation history (gpt-6.1-terra, local Worker + seeded D1)
+
+| Run | Report | Auto | Human review | Notes |
+| --- | --- | --- | --- | --- |
+| 1 | `reports/eval-2026-12-01T06-02-58-050Z.md` | 24/30 | — | Q16 hard error (negated causal phrase rejected by grounding → LOOP_EXHAUSTED); duplicated units ("đ đ"); claimed reference day incomplete; anomaly answer without figures; over-strict checker. Fixed in W7. |
+| 2 | `reports/eval-2026-12-01T06-25-30-771Z.md` | 25/30 | 28/30 | Q01 fell back once to the deterministic summary (3/3 OK on rerun); Q29 lacked a draft offer; unit lost after count placeholder. Fixed in W7 round 3. |
+| 3 | `reports/eval-2026-12-01T06-38-13-796Z.md` | 29/30 | 30/30 | Latency 3.3–29.4 s per turn (all under the 60 s budget); typical 2–20k tokens per turn. |
+
+Not measured: production latency/SLA, cost per merchant, accuracy beyond this 30-question bank. These are synthetic-data results, not claims of real business impact.
