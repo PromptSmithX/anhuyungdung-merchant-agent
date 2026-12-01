@@ -115,6 +115,20 @@ function primitive(value: unknown): number | string | boolean | null {
     (typeof value === 'number' && Number.isFinite(value)) ? value : null;
 }
 
+const displayNumber = (value: number) => new Intl.NumberFormat('vi-VN', {
+  maximumFractionDigits: 2,
+}).format(value);
+
+function bucketList(buckets: KpiData['series'], group: unknown): string {
+  return buckets.map((bucket) => {
+    const average = (group === 'hour' || group === 'weekday_hour') &&
+      bucket.avgTransactionCountPerObservedDay !== null
+      ? `; ${displayNumber(bucket.avgTransactionCountPerObservedDay)} giao dịch/ngày` : '';
+    return `- ${bucket.label} — ${displayNumber(bucket.paymentValue)} đ ` +
+      `(${displayNumber(bucket.transactionCount)} giao dịch)${average}`;
+  }).join('\n');
+}
+
 export function compactEvidence(evidence: ToolEvidence): CompactEvidence {
   const d = evidence.result.data as Record<string, any> | null;
   const c = evidence.result.coverage as Record<string, unknown>;
@@ -129,6 +143,13 @@ export function compactEvidence(evidence: ToolEvidence): CompactEvidence {
       growth_rate_payment_value: d.comparison?.growthRate.paymentValue,
       absolute_difference_payment_value: d.comparison?.absoluteDifference.paymentValue,
       top_bucket: d.highlights.top[0]?.label, bottom_bucket: d.highlights.bottom[0]?.label,
+      top_buckets: bucketList(d.highlights.top, evidence.normalizedArgs.group_by),
+      bottom_buckets: bucketList(d.highlights.bottom, evidence.normalizedArgs.group_by),
+      top_bucket_value: d.highlights.top[0]?.paymentValue,
+      top_bucket_count: d.highlights.top[0]?.transactionCount,
+      bottom_bucket_value: d.highlights.bottom[0]?.paymentValue,
+      bottom_bucket_count: d.highlights.bottom[0]?.transactionCount,
+      bottom_bucket_avg_count_per_day: d.highlights.bottom[0]?.avgTransactionCountPerObservedDay,
       q0: slot?.q0, A: slot?.A, slot_label: slot?.slotLabel,
     };
   } else if (evidence.toolName === 'customers_at_risk' && d) {
@@ -136,12 +157,21 @@ export function compactEvidence(evidence: ToolEvidence): CompactEvidence {
       N: d.atRiskCount, A: d.referencePaymentValue, at_risk_count: d.atRiskCount,
       eligible_count: d.eligibleCount, reference_payment_value: d.referencePaymentValue,
       identification_coverage: c.identificationCoverage,
+      top_item_alias: d.items[0]?.displayAlias,
+      top_item_value: d.items[0]?.historicalPaymentValue,
+      items: (d.items as AtRiskData['items']).map((item) =>
+        `- ${item.displayAlias} — đã chi ${displayNumber(item.historicalPaymentValue)} đ, ` +
+        `${displayNumber(item.recencyDays)} ngày chưa thấy giao dịch ` +
+        `(chu kỳ ~${displayNumber(item.medianIntervalDays)} ngày)`).join('\n'),
     };
   } else if (evidence.toolName === 'detect_anomaly' && d) {
     values = {
       target_date: d.targetDate, is_anomaly: d.isAnomaly, observed: d.observed,
       baseline_median: d.baselineMedian, z_score: d.zScore, relative_difference: d.relativeDifference,
       direction: d.direction, metric: d.metric,
+      contributing_hours: (d.contributingHours as Array<{ label: string; difference: number }>)
+        .map((hour) => `- ${hour.label}: chênh lệch ${displayNumber(hour.difference)} ` +
+          (d.metric === 'payment_value' ? 'đ' : 'giao dịch')).join('\n'),
       top_contributing_hour: d.contributingHours?.[0]?.label ?? null,
       top_contributing_hour_difference: d.contributingHours?.[0]?.difference ?? null,
     };
@@ -182,6 +212,33 @@ function bounded(value: unknown, key = ''): unknown {
     return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, bounded(v, k)]));
   }
   return value;
+}
+
+export function projectedData(item: ToolEvidence): Record<string, unknown> {
+  const projected = compactEvidence(item);
+  const data: Record<string, unknown> = { ...projected.keyValues };
+  if (item.toolName === 'customers_at_risk') {
+    data.cohort_ref = item.evidenceId;
+    data.items = bounded((item.result.data as AtRiskData | null)?.items ?? []);
+  }
+  if (item.toolName === 'get_kpis' && item.result.data) {
+    const kpi = item.result.data as KpiData;
+    data.series = bounded(kpi.series, 'series');
+    data.highlights = bounded(kpi.highlights);
+    data.comparison = bounded(kpi.comparison);
+  }
+  if (item.toolName === 'detect_anomaly' && item.result.data) {
+    const anomaly = item.result.data as { contributingHours: unknown; absoluteDifference: number };
+    data.contributingHours = bounded(anomaly.contributingHours);
+    data.absoluteDifference = anomaly.absoluteDifference;
+  }
+  if (item.toolName === 'simulate_promo' && item.result.data) {
+    const promo = item.result.data as PromoResult;
+    data.scenario_ref = promo.scenario.scenarioId;
+    data.outputs = promo.outputs;
+    data.assumptions = promo.scenario.params;
+  }
+  return data;
 }
 
 export function createToolRegistry(
@@ -345,16 +402,9 @@ export function createToolRegistry(
       createdAt: new Date().toISOString(),
     };
     evidence.push(item);
-    const projected = compactEvidence(item);
-    const data: Record<string, unknown> = { ...projected.keyValues };
-    if (tool === 'customers_at_risk') {
-      data.cohort_ref = item.evidenceId;
-      data.items = bounded((result.data as AtRiskData | null)?.items ?? []);
-    }
-    if (tool === 'get_kpis') data.series = bounded((result.data as KpiData | null)?.series ?? [], 'series');
+    const data = projectedData(item);
     if (tool === 'simulate_promo' && result.data) {
       const promo = result.data as PromoResult;
-      data.scenario_ref = promo.scenario.scenarioId;
       scenarios.set(promo.scenario.scenarioId, promo.scenario);
     }
     return {

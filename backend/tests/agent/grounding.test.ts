@@ -17,6 +17,24 @@ const draft = {
 const input = { evidence: [], priorEvidence: [prior], userText: 'Xin xem thanh toán.' };
 
 describe('grounding', () => {
+  it('includes transaction units with or without an explicit suffix', () => {
+    const countEvidence: CompactEvidence = { ...prior, keyValues: { transaction_count: 66 } };
+    for (const suffix of ['', ' giao dịch']) {
+      const result = validateAndGround({
+        ...draft, explanation: `Từ {{ev_1.transaction_count}}${suffix}.`, metricRefs: [],
+      }, { ...input, priorEvidence: [countEvidence] });
+      expect(result.ok && result.value.answerText).toBe('Từ 66 giao dịch.');
+    }
+  });
+
+  it('accepts rounded prior rates while rejecting invented counts', () => {
+    const evidence: CompactEvidence = {
+      ...prior, keyValues: { growth_rate_payment_value: 0.12345 },
+    };
+    const args = { ...input, priorEvidence: [evidence] };
+    expect(validateAndGround({ ...draft, explanation: 'Tăng 12,35%.', metricRefs: [] }, args).ok).toBe(true);
+    expect(validateAndGround({ ...draft, explanation: 'Có 45 khách.', metricRefs: [] }, args).ok).toBe(false);
+  });
   it.each([
     ['Chưa có dữ liệu cho thấy khách ngừng mua do giá cao.', true],
     ['Chưa thể kết luận doanh thu giảm do giá cao.', true],
