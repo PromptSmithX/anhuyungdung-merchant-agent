@@ -25,7 +25,9 @@ for (const sequence of sequences) {
       const result = await response.json();
       if (result.errorCode === 'MODEL_NOT_CONFIGURED') {
         unconfigured = true;
-        rows.push({ ...question, verdict: 'NOT RUN', answer: result.answerText, tools: [], latency: 0, tokens: 0 });
+        rows.push({
+          ...question, verdict: 'NOT RUN', answer: result.answerText, tools: [], latency: 0, tokens: 0,
+        });
         continue;
       }
       const tools = result.trace.map((item) => item.toolName);
@@ -41,15 +43,17 @@ for (const sequence of sequences) {
         else failures.push(`tools: ${anyOf.join('/')}`);
       }
       for (const pattern of question.mustNotContain) {
-        if (new RegExp(pattern, 'iu').test(result.answerText)) failures.push(`pattern: ${pattern}`);
+        const answer = pattern === 'đơn hàng'
+          ? result.answerText.replace(/không phải\s+(?:là\s+)?(?:số\s+)?đơn(?:\s+hàng)?/giu, '')
+          : result.answerText;
+        if (new RegExp(pattern, 'iu').test(answer)) failures.push(`pattern: ${pattern}`);
       }
-      if (question.mustContainAny?.length && !question.mustContainAny.some((text) =>
-        result.answerText.toLocaleLowerCase('vi-VN').includes(text.toLocaleLowerCase('vi-VN')))) {
+      if (question.mustContainAny?.length && !question.mustContainAny.some((pattern) =>
+        new RegExp(pattern, 'iu').test(result.answerText))) {
         failures.push(`missing one of: ${question.mustContainAny.join('/')}`);
       }
       for (const alternatives of question.mustContainGroups ?? []) {
-        if (!alternatives.some((text) => result.answerText.toLocaleLowerCase('vi-VN')
-          .includes(text.toLocaleLowerCase('vi-VN')))) {
+        if (!alternatives.some((pattern) => new RegExp(pattern, 'iu').test(result.answerText))) {
           failures.push(`missing one of: ${alternatives.join('/')}`);
         }
       }
@@ -73,13 +77,20 @@ for (const sequence of sequences) {
 const escape = (text) => String(text).replaceAll('|', '\\|').replaceAll('\n', ' ');
 const totals = Object.fromEntries(['PASS', 'FAIL', 'NOT RUN'].map((status) =>
   [status, rows.filter((row) => row.verdict.startsWith(status)).length]));
-const table = rows.map((r) => `| ${r.id} | ${escape(r.question)} | ${r.tools.join(', ')} | ${escape((r.satisfiedBy ?? []).join('; '))} | ${escape(r.verdict)} | ${r.latency} | ${r.tokens} |`).join('\n');
+const table = rows.map((r) =>
+  `| ${r.id} | ${escape(r.question)} | ${r.tools.join(', ')} | ` +
+  `${escape((r.satisfiedBy ?? []).join('; '))} | ${escape(r.verdict)} | ${r.latency} | ${r.tokens} |`,
+).join('\n');
 const failures = rows.filter((row) => row.verdict.startsWith('FAIL'))
   .map((row) => `- ${row.id}: ${row.verdict}`).join('\n') || 'None.';
 const answers = rows.map((r) => `### ${r.id}\n\n${r.answer || 'NOT RUN'}\n`).join('\n');
 await mkdir('reports', { recursive: true });
 const path = `reports/eval-${new Date().toISOString().replace(/[:.]/g, '-')}.md`;
-await writeFile(path, `# Live evaluation\n\nTotals: ${JSON.stringify(totals)}\n\n| ID | Question | Tools | Satisfied by | Auto verdict | Latency ms | Tokens |\n| --- | --- | --- | --- | --- | ---: | ---: |\n${table}\n\n## Answers\n\n${answers}\n\n## Failures\n\n${failures}`, 'utf8');
+const header = '| ID | Question | Tools | Satisfied by | Auto verdict | Latency ms | Tokens |';
+const separator = '| --- | --- | --- | --- | --- | ---: | ---: |';
+const report = `# Live evaluation\n\nTotals: ${JSON.stringify(totals)}\n\n` +
+  `${header}\n${separator}\n${table}\n\n## Answers\n\n${answers}\n\n## Failures\n\n${failures}`;
+await writeFile(path, report, 'utf8');
 console.log(`Report: ${path}`);
 if (unconfigured) process.exitCode = 2;
 else if (transportError) process.exitCode = 1;

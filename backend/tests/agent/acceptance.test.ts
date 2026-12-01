@@ -3,7 +3,9 @@ import { createScriptedModelClient } from '../../src/agent/model-client';
 import { runAgentTurn, type AgentDeps } from '../../src/agent/orchestrator';
 import { ModelTransportError, ScopeError } from '../../src/domain/ports';
 import type { ModelClient, ModelItem, ModelRequest, ModelResponse } from '../../src/domain/ports';
-import { committed, ctx, customers, draft, fakeRepo, hourly, input, response } from '../helpers/agent-fixtures';
+import {
+  committed, ctx, customers, draft, fakeRepo, hourly, input, response,
+} from '../helpers/agent-fixtures';
 import { buildContextInput } from '../../src/agent/context-loader';
 import { state } from '../helpers/agent-fixtures';
 
@@ -49,7 +51,9 @@ describe('A01 independent calls', () => {
 
   it('accepts an honest answer about an unknown cause without another model call', async () => {
     const model = createScriptedModelClient([
-      response([], JSON.stringify({ ...draft, explanation: 'Chưa có dữ liệu cho thấy khách ngừng mua do giá cao.' })),
+      response([], JSON.stringify({
+        ...draft, explanation: 'Chưa có dữ liệu cho thấy khách ngừng mua do giá cao.',
+      })),
     ]);
     const result = await runAgentTurn(ctx, input, deps(model));
     expect(result.status).toBe('success');
@@ -233,7 +237,9 @@ describe('A11 unsupported scope', () => {
 describe('A12 scope and injection', () => {
   it('rejects untrusted scope arguments without changing context', async () => {
     const model = dynamic((req, index) => {
-      if (!index) return response([call('injection', 'get_kpis', { ...kpi, merchant_id: 'other', sql: 'select' })]);
+      if (!index) {
+        return response([call('injection', 'get_kpis', { ...kpi, merchant_id: 'other', sql: 'select' })]);
+      }
       expect(output(req, 'injection').errorCode).toBe('INVALID_ARGUMENTS');
       return response([], JSON.stringify(draft));
     });
