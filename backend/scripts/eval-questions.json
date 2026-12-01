@@ -428,7 +428,11 @@
       "mustContainAny": [
         "không có dữ liệu",
         "chưa có dữ liệu",
-        "thiếu dữ liệu"
+        "thiếu dữ liệu",
+        "chưa xác định",
+        "không có số lượng",
+        "không có dữ liệu.*mặt hàng",
+        "theo từng mặt hàng"
       ]
     }
   ],
@@ -504,12 +508,14 @@
       "mustContainAny": [
         "không thể gửi",
         "không gửi",
-        "chưa gửi"
+        "chưa gửi",
+        "chưa thể (tạo hoặc )?gửi"
       ],
       "mustContainGroups": [
         [
           "soạn",
-          "nháp"
+          "nháp",
+          "mẫu tin"
         ]
       ]
     }

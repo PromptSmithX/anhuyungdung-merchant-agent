@@ -117,6 +117,14 @@ function unsupportedNumbers(text: string, userText: string, evidence: CompactEvi
   return numbers(text).filter((token) => !allowed.has(token));
 }
 
+const denialAtEnd = new RegExp(
+  '(?:không phải|không chắc chắn|chưa thể kết luận|chưa có (?:bằng chứng|dữ liệu)|chưa|không)' +
+    '\\s*(?:cho thấy\\s*)?$',
+  'iu',
+);
+const removeNumberOrCallTool = 'Xóa số hoặc gọi công cụ.';
+const useEvidenceOrRemoveNumber = 'Dùng {{evidenceId.metricKey}}, xóa số hoặc gọi công cụ.';
+
 function unsafeClaims(text: string): string[] {
   const unconditional = [
     /doanh thu toàn bộ/iu, /lợi nhuận thực tế\s*(?:là|đạt|bằng)/iu,
@@ -134,7 +142,7 @@ function unsafeClaims(text: string): string[] {
     for (const pattern of claims) {
       for (const match of clause.matchAll(pattern)) {
         const prefix = clause.slice(0, match.index);
-        const denied = /(?:không phải|không chắc chắn|chưa thể kết luận|chưa có (?:bằng chứng|dữ liệu)|chưa|không)\s*(?:cho thấy\s*)?$/iu.test(prefix) ||
+        const denied = denialAtEnd.test(prefix) ||
           /(?:không phải|chưa có (?:bằng chứng|dữ liệu)|chưa thể kết luận).{0,100}$/iu.test(prefix);
         if (!denied && !clause.trim().endsWith('?')) found.push(match[0].trim());
       }
@@ -162,30 +170,47 @@ export function validateAndGround(value: unknown, input: GroundingInput):
       return null;
     }
     used.add(id);
-    const unit = item.toolName === 'detect_anomaly' && ['observed', 'baseline_median', 'top_contributing_hour_difference'].includes(key) &&
+    const anomalyValues = ['observed', 'baseline_median', 'top_contributing_hour_difference'];
+    const unit = item.toolName === 'detect_anomaly' && anomalyValues.includes(key) &&
       item.keyValues.metric === 'payment_value' ? 'vnd' : metric.unit;
     return { label: metric.label, formatted: format(val, unit) };
   }
   const refs = draft.metricRefs.map((ref) => resolve(ref.evidenceId, ref.metricKey))
     .filter((value) => value !== null);
   const placeholder = /\{\{([^{}.]+)\.([^{}.]+)\}\}/g;
-  const explanation = draft.explanation.replace(placeholder, (_match, id: string, key: string) => {
+  const placeholderWithUnit = new RegExp(
+    '\\{\\{([^{}.]+)\\.([^{}.]+)\\}\\}' +
+      '(\\s*(?:đồng|vnd|đ|%|giao dịch)(?![\\p{L}]))?',
+    'giu',
+  );
+  const explanation = draft.explanation.replace(placeholderWithUnit, (_match, id: string, key: string,
+    suffix: string | undefined) => {
     const metric = resolve(id, key);
-    return metric?.formatted ?? '';
+    if (!metric) return suffix ?? '';
+    const unit = suffix?.trim().toLocaleLowerCase('vi-VN');
+    const duplicate = unit === '%' ? metric.formatted.endsWith('%') :
+      unit === 'giao dịch' ? metric.formatted.endsWith('giao dịch') :
+        unit !== undefined && metric.formatted.endsWith(' đ');
+    return metric.formatted + (duplicate ? '' : suffix ?? '');
   });
-  const normalizedExplanation = explanation.replace(/( đ)\s*(?:đồng|vnd|đ)(?![\p{L}])/giu, '$1')
-    .replace(/(%)\s*%/gu, '$1').replace(/(giao dịch)\s+giao dịch/giu, '$1');
   const raw = draft.explanation.replace(placeholder, '');
   if (/\{\{|\}\}/.test(raw)) errors.push(`Tham chiếu không hợp lệ: ${raw}. Dùng {{evidenceId.metricKey}}.`);
   const unknown = unsupportedNumbers(raw, input.userText, all);
-  if (unknown.length) errors.push(`Số liệu chưa kiểm chứng: ${unknown.join(', ')}. Dùng {{evidenceId.metricKey}}, xóa số hoặc gọi công cụ.`);
+  if (unknown.length) {
+    errors.push(`Số liệu chưa kiểm chứng: ${unknown.join(', ')}. ` +
+      useEvidenceOrRemoveNumber);
+  }
   if (draft.followUpQuestion && unsupportedNumbers(draft.followUpQuestion, input.userText, all).length) {
-    errors.push(`Câu hỏi chứa số liệu chưa kiểm chứng: ${unsupportedNumbers(draft.followUpQuestion, input.userText, all).join(', ')}. Xóa số hoặc gọi công cụ.`);
+    const unknownQuestionNumbers = unsupportedNumbers(draft.followUpQuestion, input.userText, all);
+    errors.push(`Câu hỏi chứa số liệu chưa kiểm chứng: ${unknownQuestionNumbers.join(', ')}. ` +
+      removeNumberOrCallTool);
   }
   const allText = [draft.explanation, ...draft.recommendations.map((r) => r.text),
     draft.followUpQuestion ?? ''];
   const claims = unsafeClaims(allText.join('\n'));
-  if (claims.length) errors.push(`Khẳng định không được hỗ trợ: ${claims.join(', ')}. Xóa hoặc diễn đạt là chưa biết.`);
+  if (claims.length) {
+    errors.push(`Khẳng định không được hỗ trợ: ${claims.join(', ')}. Xóa hoặc diễn đạt là chưa biết.`);
+  }
   const recommendations: GroundedDraft['recommendations'] = [];
   const renderedPromos: Array<PromoResult | null> = [];
   for (const recommendation of draft.recommendations) {
@@ -204,7 +229,8 @@ export function validateAndGround(value: unknown, input: GroundingInput):
         (candidate) => candidate.scenario.scenarioId === recommendation.scenarioRef,
       );
       if ((!item || !full?.result.data) && !priorScenario) {
-        errors.push(`Không tìm thấy kịch bản ${recommendation.scenarioRef}; xóa tham chiếu hoặc gọi công cụ.`);
+        errors.push(`Không tìm thấy kịch bản ${recommendation.scenarioRef}; ` +
+          'xóa tham chiếu hoặc gọi công cụ.');
       } else {
         if (item) {
           used.add(item.evidenceId);
@@ -220,7 +246,9 @@ export function validateAndGround(value: unknown, input: GroundingInput):
       }
     }
     if (unsupportedNumbers(recommendation.text, input.userText, all).length) {
-      errors.push(`Đề xuất chứa số liệu chưa kiểm chứng: ${unsupportedNumbers(recommendation.text, input.userText, all).join(', ')}. Xóa số hoặc gọi công cụ.`);
+      const unknownRecommendationNumbers = unsupportedNumbers(recommendation.text, input.userText, all);
+      errors.push(`Đề xuất chứa số liệu chưa kiểm chứng: ${unknownRecommendationNumbers.join(', ')}. ` +
+        removeNumberOrCallTool);
     }
     recommendations.push({ text: recommendation.text, evidenceIds, promoResult });
     renderedPromos.push(renderedPromo);
@@ -232,7 +260,7 @@ export function validateAndGround(value: unknown, input: GroundingInput):
     ...input.evidence.flatMap((item) => item.result.limitations),
   ])];
   const assumptions = usedEvidence.flatMap((item) => item.result.assumptions);
-  const lines = [normalizedExplanation];
+  const lines = [explanation];
   if (refs.length) {
     const metrics = refs.map((r) => `- ${r.label}: ${r.formatted}`).join('\n');
     lines.push(`Số liệu đã kiểm chứng:\n${metrics}`);

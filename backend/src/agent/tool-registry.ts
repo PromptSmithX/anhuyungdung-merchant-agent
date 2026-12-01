@@ -47,9 +47,11 @@ const properties: Record<ToolName, Record<string, Field>> = {
     illustrative_margin: { type: 'boolean' },
   },
 };
+const anomalyDescription = 'Detect payment anomalies; this does not establish causes or orders. ' +
+  'Pass lookback_weeks null (default 8) unless requested; values below 6 cannot meet the minimum baseline.';
 const descriptions: Record<ToolName, string> = {
   get_kpis: 'Analyze payment values and transactions, not orders, SKU sales or total profit.',
-  detect_anomaly: 'Detect payment anomalies; this does not establish causes or orders. Pass lookback_weeks null (default 8) unless requested; values below 6 cannot meet the minimum baseline.',
+  detect_anomaly: anomalyDescription,
   customers_at_risk: 'Find customers with long payment gaps; not churn causes or orders.',
   simulate_promo: 'Simulate conditional promotion economics, not actual or guaranteed profit.',
 };

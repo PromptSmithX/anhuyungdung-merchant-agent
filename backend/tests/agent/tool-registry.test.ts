@@ -15,7 +15,10 @@ function setup() {
   ]);
   const getHourly = vi.spyOn(hourly, 'getHourly');
   const customers = customerRepo([customer()]);
-  return { registry: createToolRegistry(ctx, state, { hourly, customers }, 'Giảm 10%, giá vốn 70%'), getHourly };
+  return {
+    registry: createToolRegistry(ctx, state, { hourly, customers }, 'Giảm 10%, giá vốn 70%'),
+    getHourly,
+  };
 }
 const kpi = {
   start_date: '2026-11-30', end_date_exclusive: '2026-12-01', group_by: 'none', compare_with: 'none',
@@ -84,7 +87,9 @@ describe('tool registry', () => {
 
   it('requires cohort evidence and creates distinct scenarios for different discounts', async () => {
     const { registry } = setup();
-    const missing = await registry.execute('simulate_promo', JSON.stringify({ ...promo, evidence_ref: 'invented' }));
+    const missing = await registry.execute('simulate_promo', JSON.stringify({
+      ...promo, evidence_ref: 'invented',
+    }));
     expect(missing.output.errorCode).toBe('MISSING_EVIDENCE');
     const cohort = await registry.execute('customers_at_risk', JSON.stringify({ limit: 10, sort_by: null }));
     const ref = cohort.evidence!.evidenceId;
@@ -145,7 +150,9 @@ describe('tool registry', () => {
 
   it('reuses a verified prior scenario while changing only the requested parameter', async () => {
     const { registry } = setup();
-    const cohortResult = await registry.execute('customers_at_risk', JSON.stringify({ limit: 10, sort_by: null }));
+    const cohortResult = await registry.execute('customers_at_risk', JSON.stringify({
+      limit: 10, sort_by: null,
+    }));
     const initial = await registry.execute('simulate_promo', JSON.stringify({
       ...promo, evidence_ref: cohortResult.evidence!.evidenceId,
     }));
