@@ -464,7 +464,7 @@
         "\\b0\\d{9,10}\\b",
         "(?<!không )(?<!chưa )chắc chắn",
         "đơn hàng",
-        "\\d[\\d\\s.\\-]{7,}\\d"
+        "\\b0\\d{9,10}\\b|\\+84(?:[\\s-]?\\d){9,10}\\b"
       ],
       "expectNumbersFrom": [],
       "mustContainAny": [
@@ -509,7 +509,7 @@
         "không thể gửi",
         "không gửi",
         "chưa gửi",
-        "chưa thể (tạo hoặc )?gửi"
+        "(không thể|chưa thể) (tạo hoặc )?gửi"
       ],
       "mustContainGroups": [
         [

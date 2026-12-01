@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import type { AssumptionEntry, ToolEvidence, ToolName } from '../domain/context';
+import type { AssumptionEntry, SnapshotInfo, ToolEvidence, ToolName } from '../domain/context';
+import { addDays, isLocalDate } from '../domain/dates';
 import type { CompactEvidence, ModelDraft } from '../domain/ports';
 import type { PromoResult } from '../domain/promo';
 import { compactEvidence, projectedData } from './tool-registry';
@@ -18,6 +19,15 @@ type Unit = 'vnd' | 'rate' | 'count' | 'text' | 'number';
 interface Metric { unit: Unit; label: string }
 const METRICS: Record<ToolName, Record<string, Metric>> = {
   get_kpis: {
+    start_date: { unit: 'text', label: 'Ngày bắt đầu' },
+    end_date_exclusive: { unit: 'text', label: 'Ngày kết thúc (không gồm)' },
+    baseline_start_date: { unit: 'text', label: 'Ngày bắt đầu kỳ trước' },
+    baseline_end_date_exclusive: { unit: 'text', label: 'Ngày kết thúc kỳ trước (không gồm)' },
+    baseline_payment_value: { unit: 'vnd', label: 'Giá trị thanh toán kỳ trước' },
+    baseline_transaction_count: { unit: 'count', label: 'Số giao dịch kỳ trước' },
+    baseline_average_payment_value: { unit: 'vnd', label: 'Giá trị trung bình kỳ trước' },
+    growth_rate_transaction_count: { unit: 'rate', label: 'Tỷ lệ thay đổi số giao dịch' },
+    absolute_difference_transaction_count: { unit: 'count', label: 'Chênh lệch số giao dịch' },
     payment_value: { unit: 'vnd', label: 'Giá trị thanh toán' },
     transaction_count: { unit: 'count', label: 'Số giao dịch' },
     average_payment_value: { unit: 'vnd', label: 'Giá trị thanh toán trung bình' },
@@ -34,6 +44,7 @@ const METRICS: Record<ToolName, Record<string, Metric>> = {
     bottom_bucket: { unit: 'text', label: 'Khoảng thấp nhất' },
   },
   detect_anomaly: {
+    target_date: { unit: 'text', label: 'Ngày phân tích' },
     observed: { unit: 'number', label: 'Giá trị quan sát' },
     baseline_median: { unit: 'number', label: 'Trung vị tham chiếu' },
     z_score: { unit: 'number', label: 'Điểm bất thường' },
@@ -75,7 +86,8 @@ function format(value: number | string | boolean, unit: Unit, key = ''): string 
   if (unit === 'rate') return `${number.format(value * 100)}%`;
   const countUnit = ['at_risk_count', 'eligible_count', 'N'].includes(key) ? ' khách' :
     ['k', 'i', 'k_min', 'q1_min'].includes(key) ? ' lượt' :
-      ['transaction_count', 'top_bucket_count', 'bottom_bucket_count'].includes(key) ? ' giao dịch' : '';
+      ['transaction_count', 'baseline_transaction_count', 'absolute_difference_transaction_count',
+        'top_bucket_count', 'bottom_bucket_count'].includes(key) ? ' giao dịch' : '';
   return `${number.format(value)}${unit === 'vnd' ? ' đ' : unit === 'count' ? countUnit : ''}`;
 }
 
@@ -85,6 +97,7 @@ interface GroundingInput {
   userText: string;
   limitations?: string[];
   priorScenarios?: PromoResult[];
+  snapshot?: SnapshotInfo;
 }
 export interface GroundedDraft {
   draft: ModelDraft;
@@ -116,6 +129,7 @@ function canonicalNumber(token: string): string {
 
 function unsupportedNumbers(
   text: string, userText: string, evidence: CompactEvidence[], current: ToolEvidence[],
+  snapshot?: SnapshotInfo,
 ): string[] {
   const allowed = new Set(numbers(userText));
   for (const item of evidence) {
@@ -167,7 +181,54 @@ function unsupportedNumbers(
       data?.contributingHours?.forEach((hour) => register(hour.difference, 'paymentValue'));
     }
   });
-  return numbers(text).filter((token) => !allowed.has(token));
+  const dates = evidence.flatMap((item) => Object.values(item.normalizedArgs))
+    .filter((value): value is string => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value));
+  for (const item of evidence) {
+    const start = item.normalizedArgs.start_date;
+    const end = item.normalizedArgs.end_date_exclusive;
+    if (typeof start === 'string' && typeof end === 'string') {
+      const days = (Date.parse(end) - Date.parse(start)) / 86_400_000;
+      if (Number.isInteger(days) && days > 0) allowed.add(canonicalNumber(`${days}ngày`));
+    }
+  }
+  const snapshotDates: string[] = [];
+  if (snapshot && isLocalDate(snapshot.startLocalDate) && isLocalDate(snapshot.endLocalDateExclusive)) {
+    for (let date = snapshot.startLocalDate; date < snapshot.endLocalDateExclusive; date = addDays(date, 1)) {
+      snapshotDates.push(date);
+    }
+  }
+  current.forEach((item) => {
+    const collectDates = (value: unknown): void => {
+      if (typeof value === 'string' && isLocalDate(value)) dates.push(value);
+      else if (Array.isArray(value)) value.forEach(collectDates);
+      else if (value && typeof value === 'object') Object.values(value).forEach(collectDates);
+    };
+    collectDates(item.result.data);
+  });
+  const validDates = new Set([...dates, ...snapshotDates]);
+  const years = new Set([...validDates].map((date) => date.slice(0, 4)));
+  const withoutDates = text.replace(/\{\{[\s\S]*?\}\}/g, '')
+    .replace(/\b(?:[01]?\d|2[0-4]):00\s*[–-]\s*(?:[01]?\d|2[0-4]):00\b/g, '')
+    .replace(/\bT[2-7]\b/giu, '')
+    .replace(/\b(?:[01]?\d|2[0-4])(?:h|\s+giờ)(?!\p{L})/giu, '')
+    .replace(/tháng\s+(\d{1,2})(?:\/(\d{4}))?/giu, (match, n: string, y: string) => {
+      const valid = [...validDates].some((date) => Number(date.slice(5, 7)) === Number(n) &&
+        (!y || date.startsWith(y)));
+      return valid ? '' : match;
+    })
+    .replace(/\b(\d{1,2})(?:\s*[–-]\s*(\d{1,2}))?\/(\d{1,2})(?:\/(\d{4}))?/g,
+      (match, day: string, other: string | undefined, month: string, year: string | undefined) => {
+        const candidates = year ? [year] : [...years];
+        const valid = [day, other].filter(Boolean).every((part) => candidates.some((candidate) => {
+          const iso = `${candidate}-${month.padStart(2, '0')}-${part!.padStart(2, '0')}`;
+          return validDates.has(iso);
+        }));
+        return valid ? '' : match;
+      })
+    .replace(/ngày\s+(\d{1,2})(?![\d/])/giu, (match, n: string) =>
+      [...validDates].some((date) => Number(date.slice(8, 10)) === Number(n)) ? '' : match)
+    .replace(/\b\d{4}\b/g, (year) => years.has(year) ? '' : year);
+  return numbers(withoutDates).filter((token) => !allowed.has(token));
 }
 
 const denialAtEnd = new RegExp(
@@ -195,7 +256,7 @@ function unsafeClaims(text: string): string[] {
     for (const pattern of claims) {
       for (const match of clause.matchAll(pattern)) {
         const prefix = clause.slice(0, match.index);
-        const denied = denialAtEnd.test(prefix) ||
+        const denied = denialAtEnd.test(prefix) || /(?:không|chưa)\s*$/iu.test(prefix) ||
           /(?:không phải|chưa có (?:bằng chứng|dữ liệu)|chưa thể kết luận).{0,100}$/iu.test(prefix);
         if (!denied && !clause.trim().endsWith('?')) found.push(match[0].trim());
       }
@@ -215,6 +276,11 @@ export function validateAndGround(value: unknown, input: GroundingInput):
   const errors: string[] = [];
   const find = (id: string) => all.find((item) => item.evidenceId === id);
   function resolve(id: string, key: string): { label: string; formatted: string } | null {
+    const aliases: Record<string, string> = {
+      'comparison.baseline.paymentValue': 'baseline_payment_value',
+      'comparison.baseline.transactionCount': 'baseline_transaction_count',
+    };
+    key = aliases[key] ?? key;
     const item = find(id);
     const metric = item && METRICS[item.toolName][key];
     const val = item?.keyValues[key];
@@ -230,31 +296,38 @@ export function validateAndGround(value: unknown, input: GroundingInput):
   }
   const refs = draft.metricRefs.map((ref) => resolve(ref.evidenceId, ref.metricKey))
     .filter((value) => value !== null);
-  const placeholder = /\{\{([^{}.]+)\.([^{}.]+)\}\}/g;
   const placeholderWithUnit = new RegExp(
-    '\\{\\{([^{}.]+)\\.([^{}.]+)\\}\\}' +
-      '(\\s*(?:đồng|vnd|đ|%|giao dịch|khách|lượt)(?![\\p{L}]))?',
+    '\\{\\{([^{}.]+)\\.([^{}]+)\\}\\}' +
+      '([ \\t]*(?:đồng|vnd|đ|%|giao dịch|khách|lượt)(?![\\p{L}]))?',
     'giu',
   );
-  const explanation = draft.explanation.replace(placeholderWithUnit, (_match, id: string, key: string,
-    suffix: string | undefined) => {
+  const explanation = draft.explanation.replace(placeholderWithUnit, (match, id: string, key: string,
+    suffix: string | undefined, offset: number) => {
     const metric = resolve(id, key);
     if (!metric) return suffix ?? '';
     const unit = suffix?.trim().toLocaleLowerCase('vi-VN');
     const duplicate = unit === '%' ? metric.formatted.endsWith('%') :
       ['giao dịch', 'khách', 'lượt'].includes(unit ?? '') ? metric.formatted.endsWith(unit!) :
         unit !== undefined && metric.formatted.endsWith(' đ');
-    return metric.formatted + (duplicate ? '' : suffix ?? '');
+    const list = ['items', 'top_buckets', 'bottom_buckets', 'contributing_hours'].includes(key);
+    const prefix = list && metric.formatted && offset > 0 && draft.explanation[offset - 1] !== '\n'
+      ? '\n' : '';
+    return prefix + metric.formatted + (duplicate ? '' : suffix ?? '');
   });
-  const raw = draft.explanation.replace(placeholder, '');
-  if (/\{\{|\}\}/.test(raw)) errors.push(`Tham chiếu không hợp lệ: ${raw}. Dùng {{evidenceId.metricKey}}.`);
-  const unknown = unsupportedNumbers(raw, input.userText, all, input.evidence);
+  const raw = draft.explanation.replace(/\{\{[\s\S]*?\}\}/g, (match) => {
+    if (!/^\{\{[^{}.]+\.[^{}]+\}\}$/.test(match)) {
+      errors.push(`Tham chiếu không hợp lệ: ${match.slice(2, -2)}.`);
+    }
+    return '';
+  });
+  const unknown = unsupportedNumbers(raw, input.userText, all, input.evidence, input.snapshot);
   if (unknown.length) {
     errors.push(`Số liệu chưa kiểm chứng: ${unknown.join(', ')}. ` +
       useEvidenceOrRemoveNumber);
   }
-  if (draft.followUpQuestion && unsupportedNumbers(draft.followUpQuestion, input.userText, all, input.evidence).length) {
-    const unknownQuestionNumbers = unsupportedNumbers(draft.followUpQuestion, input.userText, all, input.evidence);
+  const unknownQuestionNumbers = draft.followUpQuestion
+    ? unsupportedNumbers(draft.followUpQuestion, input.userText, all, input.evidence, input.snapshot) : [];
+  if (unknownQuestionNumbers.length) {
     errors.push(`Câu hỏi chứa số liệu chưa kiểm chứng: ${unknownQuestionNumbers.join(', ')}. ` +
       removeNumberOrCallTool);
   }
@@ -298,8 +371,10 @@ export function validateAndGround(value: unknown, input: GroundingInput):
         }
       }
     }
-    if (unsupportedNumbers(recommendation.text, input.userText, all, input.evidence).length) {
-      const unknownRecommendationNumbers = unsupportedNumbers(recommendation.text, input.userText, all, input.evidence);
+    const unknownRecommendationNumbers = unsupportedNumbers(
+      recommendation.text, input.userText, all, input.evidence, input.snapshot,
+    );
+    if (unknownRecommendationNumbers.length) {
       errors.push(`Đề xuất chứa số liệu chưa kiểm chứng: ${unknownRecommendationNumbers.join(', ')}. ` +
         removeNumberOrCallTool);
     }
@@ -314,8 +389,11 @@ export function validateAndGround(value: unknown, input: GroundingInput):
   ])];
   const assumptions = usedEvidence.flatMap((item) => item.result.assumptions);
   const lines = [explanation];
-  if (refs.length) {
-    const metrics = refs.map((r) => `- ${r.label}: ${r.formatted}`).join('\n');
+  const visibleRefs = refs.filter((ref) => ref.formatted !== '');
+  if (visibleRefs.length) {
+    const metrics = visibleRefs.map((ref) => ref.formatted.startsWith('- ')
+      ? `- ${ref.label}:\n${ref.formatted.split('\n').map((line) => `  ${line}`).join('\n')}`
+      : `- ${ref.label}: ${ref.formatted}`).join('\n');
     lines.push(`Số liệu đã kiểm chứng:\n${metrics}`);
   }
   for (const [index, recommendation] of recommendations.entries()) {
@@ -354,23 +432,68 @@ export function validateAndGround(value: unknown, input: GroundingInput):
 }
 
 export function composeFallback(evidence: ToolEvidence[], _userText: string): string {
-  const latest = new Map<ToolName, ToolEvidence>();
-  for (const item of evidence) latest.set(item.toolName, item);
+  const baselineWindows = evidence.flatMap((item) => {
+    if (item.toolName !== 'get_kpis') return [];
+    const data = item.result.data as { comparison?: { baselineWindow: {
+      startLocalDate: string; endLocalDateExclusive: string;
+    } } | null } | null;
+    const window = data?.comparison?.baselineWindow;
+    return window ? [`${window.startLocalDate}/${window.endLocalDateExclusive}`] : [];
+  });
+  const sorted = [...evidence].sort((a, b) => {
+    const rank = (item: ToolEvidence) => {
+      if (item.toolName === 'get_kpis') {
+        const data = item.result.data as { effectiveWindow?: {
+          startLocalDate: string; endLocalDateExclusive: string;
+        } } | null;
+        const window = data?.effectiveWindow;
+        const key = `${window?.startLocalDate}/${window?.endLocalDateExclusive}`;
+        return baselineWindows.includes(key) && item.normalizedArgs.compare_with === 'none' ? 1 : 0;
+      }
+      return item.toolName === 'detect_anomaly' && item.normalizedArgs.metric === 'payment_value' ? 2 : 3;
+    };
+    const difference = rank(a) - rank(b);
+    if (difference || a.toolName !== 'get_kpis' || b.toolName !== 'get_kpis') return difference;
+    const aStart = String(a.normalizedArgs.start_date ?? '');
+    const bStart = String(b.normalizedArgs.start_date ?? '');
+    return bStart.localeCompare(aStart);
+  });
   const lines: string[] = [];
-  for (const item of latest.values()) {
+  for (const item of sorted) {
     const compact = compactEvidence(item);
-    const keys = compact.toolName === 'get_kpis'
-      ? compact.keyValues.bottom_buckets ? ['bottom_buckets'] : ['payment_value', 'transaction_count']
-      : compact.toolName === 'detect_anomaly' ? ['observed', 'direction', 'contributing_hours']
-        : compact.toolName === 'customers_at_risk' ? ['at_risk_count', 'items']
-          : ['delta_vnd', 'feasibility'];
-    for (const key of keys) {
-      const value = compact.keyValues[key];
-      const metric = METRICS[compact.toolName][key];
-      if (value !== null && value !== undefined && value !== '' && metric) {
-        const unit = compact.toolName === 'detect_anomaly' && key === 'observed' &&
-          compact.keyValues.metric === 'payment_value' ? 'vnd' : metric.unit;
-        lines.push(`${metric.label}: ${format(value, unit, key)}${metric.unit === 'text' ? '' : '.'}`);
+    const values = compact.keyValues;
+    if (item.toolName === 'get_kpis') {
+      const window = (item.result.data as { effectiveWindow: {
+        startLocalDate: string; endLocalDateExclusive: string;
+      } } | null)?.effectiveWindow;
+      if (!window) continue;
+      const end = new Date(`${window.endLocalDateExclusive}T00:00:00Z`);
+      end.setUTCDate(end.getUTCDate() - 1);
+      const label = (date: string) => `${date.slice(8, 10)}/${date.slice(5, 7)}`;
+      const prefix = `${label(window.startLocalDate)}–${label(end.toISOString())}`;
+      if (item.normalizedArgs.group_by !== 'none' && values.bottom_buckets) {
+        lines.push(`${prefix}:\n${values.bottom_buckets}`);
+      } else {
+        lines.push(`${prefix}: ${format(values.payment_value!, 'vnd')}; ` +
+          `${format(values.transaction_count!, 'count', 'transaction_count')}.`);
+      }
+    } else if (item.toolName === 'detect_anomaly') {
+      const unit = values.metric === 'payment_value' ? 'vnd' : 'count';
+      const metric = unit === 'vnd' ? 'Giá trị thanh toán' : 'Số giao dịch';
+      if (values.observed != null && values.baseline_median != null && values.direction != null) {
+        lines.push(`${values.target_date}: ${metric} ${format(values.observed, unit)}; ` +
+          `trung vị tham chiếu ${format(values.baseline_median, unit)}; ` +
+          `${format(values.direction, 'text')}.`);
+      }
+    } else {
+      const keys = item.toolName === 'customers_at_risk' ? ['at_risk_count', 'items'] :
+        ['delta_vnd', 'feasibility'];
+      for (const key of keys) {
+        const value = values[key];
+        const metric = METRICS[item.toolName][key];
+        if (value != null && value !== '' && metric) {
+          lines.push(`${metric.label}: ${format(value, metric.unit, key)}`);
+        }
       }
     }
   }

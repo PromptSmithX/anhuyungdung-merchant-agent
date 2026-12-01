@@ -190,7 +190,7 @@ export async function runAgentTurn(
     const grounded = validateAndGround(draft, {
       evidence: registry.evidence, priorEvidence: state.priorEvidence.filter(
         (item) => item.artifactVersion === ctx.snapshot.version,
-      ), userText: input.text, limitations, priorScenarios,
+      ), userText: input.text, limitations, priorScenarios, snapshot: ctx.snapshot,
     });
     if (grounded.ok) {
       const value = grounded.value;
@@ -232,5 +232,8 @@ export async function runAgentTurn(
     return { ...result, diagnostics: { groundingErrors, usedFallback: true } };
   }
   const result = errorResult(input, unavailable ? 'MODEL_UNAVAILABLE' : 'LOOP_EXHAUSTED', true, start);
-  return { ...result, diagnostics: { groundingErrors, usedFallback: false }, trace, usage: { ...usage, latencyMs: Date.now() - start } };
+  return {
+    ...result, diagnostics: { groundingErrors, usedFallback: false }, trace,
+    usage: { ...usage, latencyMs: Date.now() - start },
+  };
 }
