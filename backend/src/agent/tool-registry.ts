@@ -1,0 +1,381 @@
+import type { RequestContext, ServiceResult, ToolEvidence, ToolName } from '../domain/context';
+import type {
+  CompactEvidence, ConversationState, CustomerStatsRepo, FunctionToolDef, HourlyRepo,
+} from '../domain/ports';
+import type { PromoInput, PromoResult, PromoScenario } from '../domain/promo';
+import {
+  getKpis, KPI_SERVICE_VERSION, type KpiCoverage, type KpiData, type KpiInput,
+} from '../services/payment-analytics';
+import { detectAnomaly, ANOMALY_SERVICE_VERSION, type AnomalyInput } from '../services/anomaly-detection';
+import {
+  getCustomersAtRisk, CUSTOMERS_SERVICE_VERSION, type AtRiskData, type AtRiskInput,
+} from '../services/customer-analytics';
+import { marginFromCost, simulatePromotion, PROMO_SERVICE_VERSION } from '../services/promotion-simulation';
+import { deriveSlotBaseline } from '../services/slot-baseline';
+
+type Field = { type: string | string[]; enum?: (string | null)[]; items?: Field; pattern?: string };
+const nullableNumber: Field = { type: ['number', 'null'] };
+const nullableInteger: Field = { type: ['integer', 'null'] };
+const nullableString: Field = { type: ['string', 'null'] };
+const date: Field = { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$' };
+const promoFields = [
+  'discount_rate', 'gross_margin_rate', 'cost_ratio', 'baseline_return_rate', 'redemption_rate',
+  'fixed_cost_vnd', 'duration_days', 'expected_purchase_count',
+] as const;
+const properties: Record<ToolName, Record<string, Field>> = {
+  get_kpis: {
+    start_date: date, end_date_exclusive: date,
+    group_by: { type: 'string', enum: ['none', 'day', 'hour', 'weekday_hour'] },
+    compare_with: { type: 'string', enum: ['none', 'previous_period', 'same_weekday_previous_week'] },
+    hour_start: nullableInteger, hour_end_exclusive: nullableInteger,
+  },
+  detect_anomaly: {
+    target_date: date, metric: { type: 'string', enum: ['payment_value', 'transaction_count'] },
+    lookback_weeks: nullableInteger, hour_end_exclusive: nullableInteger,
+  },
+  customers_at_risk: {
+    limit: nullableInteger,
+    sort_by: { type: ['string', 'null'], enum: ['risk_ratio', 'historical_payment_value', null] },
+  },
+  simulate_promo: {
+    mode: { type: ['string', 'null'], enum: ['targeted_retention', 'happy_hour', null] },
+    evidence_ref: nullableString, scenario_ref: nullableString,
+    discount_rate: nullableNumber, gross_margin_rate: nullableNumber, cost_ratio: nullableNumber,
+    baseline_return_rate: nullableNumber, redemption_rate: nullableNumber, fixed_cost_vnd: nullableNumber,
+    duration_days: nullableNumber, expected_purchase_count: nullableNumber,
+    merchant_provided_fields: { type: 'array', items: { type: 'string', enum: [...promoFields] } },
+    illustrative_margin: { type: 'boolean' },
+  },
+};
+const descriptions: Record<ToolName, string> = {
+  get_kpis: 'Analyze payment values and transactions, not orders, SKU sales or total profit.',
+  detect_anomaly: 'Detect payment anomalies; this does not establish causes or orders.',
+  customers_at_risk: 'Find customers with long payment gaps; not churn causes or orders.',
+  simulate_promo: 'Simulate conditional promotion economics, not actual or guaranteed profit.',
+};
+const versions: Record<ToolName, string> = {
+  get_kpis: KPI_SERVICE_VERSION, detect_anomaly: ANOMALY_SERVICE_VERSION,
+  customers_at_risk: CUSTOMERS_SERVICE_VERSION, simulate_promo: PROMO_SERVICE_VERSION,
+};
+export const TOOL_DEFINITIONS: FunctionToolDef[] = (Object.keys(properties) as ToolName[]).map((name) => ({
+  type: 'function', name, description: descriptions[name], strict: true,
+  parameters: {
+    type: 'object', additionalProperties: false, properties: properties[name],
+    required: Object.keys(properties[name]),
+  },
+}));
+
+function validField(value: unknown, field: Field): boolean {
+  const types = Array.isArray(field.type) ? field.type : [field.type];
+  const matches = types.some((type) => {
+    if (type === 'null') return value === null;
+    if (type === 'array') return Array.isArray(value);
+    if (type === 'integer') return typeof value === 'number' && Number.isInteger(value);
+    if (type === 'number') return typeof value === 'number' && Number.isFinite(value);
+    return typeof value === type;
+  });
+  if (!matches || (field.enum && !field.enum.includes(value as string | null))) return false;
+  if (field.pattern && (typeof value !== 'string' || !new RegExp(field.pattern).test(value))) return false;
+  return !Array.isArray(value) || !field.items || value.every((item) => validField(item, field.items!));
+}
+
+function parseArgs(name: ToolName, raw: string): Record<string, unknown> | null {
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+    const args = value as Record<string, unknown>;
+    const fields = properties[name];
+    if (Object.keys(args).length !== Object.keys(fields).length) return null;
+    const valid = Object.entries(fields).every(([key, field]) =>
+      Object.hasOwn(args, key) && validField(args[key], field));
+    if (!valid) {
+      return null;
+    }
+    return args;
+  } catch {
+    return null;
+  }
+}
+
+function canonical(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
+  if (value && typeof value === 'object') {
+    const object = value as Record<string, unknown>;
+    const entries = Object.keys(object).sort()
+      .map((key) => `${JSON.stringify(key)}:${canonical(object[key])}`);
+    return `{${entries.join(',')}}`;
+  }
+  return JSON.stringify(value);
+}
+
+function primitive(value: unknown): number | string | boolean | null {
+  return typeof value === 'string' || typeof value === 'boolean' ||
+    (typeof value === 'number' && Number.isFinite(value)) ? value : null;
+}
+
+export function compactEvidence(evidence: ToolEvidence): CompactEvidence {
+  const d = evidence.result.data as Record<string, any> | null;
+  const c = evidence.result.coverage as Record<string, unknown>;
+  let values: Record<string, unknown> = {};
+  if (evidence.toolName === 'get_kpis' && d) {
+    const slot = deriveSlotBaseline(d as KpiData, evidence.result.coverage as unknown as KpiCoverage);
+    values = {
+      start_date: d.effectiveWindow.startLocalDate,
+      end_date_exclusive: d.effectiveWindow.endLocalDateExclusive,
+      payment_value: d.totals.paymentValue, transaction_count: d.totals.transactionCount,
+      average_payment_value: d.totals.averagePaymentValue,
+      growth_rate_payment_value: d.comparison?.growthRate.paymentValue,
+      absolute_difference_payment_value: d.comparison?.absoluteDifference.paymentValue,
+      top_bucket: d.highlights.top[0]?.label, bottom_bucket: d.highlights.bottom[0]?.label,
+      q0: slot?.q0, A: slot?.A, slot_label: slot?.slotLabel,
+    };
+  } else if (evidence.toolName === 'customers_at_risk' && d) {
+    values = {
+      N: d.atRiskCount, A: d.referencePaymentValue, at_risk_count: d.atRiskCount,
+      eligible_count: d.eligibleCount, reference_payment_value: d.referencePaymentValue,
+      identification_coverage: c.identificationCoverage,
+    };
+  } else if (evidence.toolName === 'detect_anomaly' && d) {
+    values = {
+      target_date: d.targetDate, is_anomaly: d.isAnomaly, observed: d.observed,
+      baseline_median: d.baselineMedian, z_score: d.zScore, relative_difference: d.relativeDifference,
+      direction: d.direction, metric: d.metric,
+    };
+  } else if (evidence.toolName === 'simulate_promo' && d) {
+    values = {
+      scenario_id: d.scenario.scenarioId, delta_vnd: d.outputs.deltaVnd, m_min: d.outputs.mMin,
+      k_min: d.outputs.kMin, k: d.outputs.k, i: d.outputs.i, q1_min: d.outputs.q1Min,
+      feasibility: d.feasibility,
+    };
+  }
+  return {
+    evidenceId: evidence.evidenceId, toolName: evidence.toolName, toolVersion: evidence.toolVersion,
+    artifactVersion: evidence.artifactVersion, normalizedArgs: evidence.normalizedArgs,
+    status: evidence.result.status,
+    keyValues: Object.fromEntries(Object.entries(values).map(([key, value]) => [key, primitive(value)])),
+  };
+}
+
+export interface RegistryDeps { hourly: HourlyRepo; customers: CustomerStatsRepo }
+export interface ToolExecution {
+  output: Record<string, unknown>;
+  args: Record<string, unknown> | null;
+  evidence: ToolEvidence | null;
+  reusedFrom: string | null;
+}
+
+function failure(errorCode: string, message: string, args: Record<string, unknown> | null): ToolExecution {
+  return { output: { ok: false, errorCode, message }, args, evidence: null, reusedFrom: null };
+}
+
+function bounded(value: unknown, key = ''): unknown {
+  if (Array.isArray(value)) {
+    const max = key === 'series' ? 31 : 20;
+    if (value.length > max && key === 'series') return { bucket_count: value.length };
+    return value.slice(0, max).map((item) => bounded(item));
+  }
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, bounded(v, k)]));
+  }
+  return value;
+}
+
+export function createToolRegistry(
+  ctx: RequestContext,
+  state: ConversationState,
+  deps: RegistryDeps,
+  userText = '',
+) {
+  const evidence: ToolEvidence[] = [];
+  const referencedPriorEvidence: CompactEvidence[] = [];
+  const memo = new Map<string, Promise<ToolExecution>>();
+  const scenarios = new Map<string, PromoScenario>();
+
+  function resolveEvidence(id: string, tool: ToolName): CompactEvidence | null {
+    const current = evidence.find((item) => item.evidenceId === id && item.toolName === tool &&
+      item.merchantId === ctx.merchantId && item.sessionId === ctx.sessionId &&
+      item.artifactVersion === ctx.snapshot.version);
+    const prior = state.priorEvidence.find((item) => item.evidenceId === id && item.toolName === tool &&
+      item.artifactVersion === ctx.snapshot.version);
+    const found = current ? compactEvidence(current) : prior;
+    if (!found || !['success', 'partial'].includes(found.status)) return null;
+    if (!current && !referencedPriorEvidence.some((item) => item.evidenceId === id)) {
+      referencedPriorEvidence.push(found);
+    }
+    return found;
+  }
+
+  function resolveScenario(id: string): PromoScenario | null {
+    const local = scenarios.get(id);
+    if (local) return local;
+    const stored = state.scenarios.find((item) => item.scenarioId === id);
+    if (!stored || !stored.scenario || typeof stored.scenario !== 'object' ||
+      !Array.isArray(stored.evidence)) {
+      return null;
+    }
+    const verified = (stored.evidence as CompactEvidence[]).some((item) =>
+      item.toolName === 'simulate_promo' && item.keyValues?.scenario_id === id &&
+      item.artifactVersion === ctx.snapshot.version &&
+      ['success', 'partial', 'insufficient_data', 'not_feasible'].includes(item.status));
+    if (!verified) return null;
+    for (const item of stored.evidence as CompactEvidence[]) {
+      if (item.toolName === 'simulate_promo' && item.keyValues?.scenario_id === id &&
+        item.artifactVersion === ctx.snapshot.version &&
+        !referencedPriorEvidence.some((prior) => prior.evidenceId === item.evidenceId)) {
+        referencedPriorEvidence.push(item);
+      }
+    }
+    // Persistence stores a PromoResult snapshot; older in-memory callers may provide the scenario directly.
+    const snapshot = stored.scenario as PromoScenario | PromoResult;
+    const scenario = 'scenario' in snapshot ? snapshot.scenario : snapshot;
+    return scenario.scenarioId === id ? scenario : null;
+  }
+
+  async function execute(name: string, raw: string): Promise<ToolExecution> {
+    if (!Object.hasOwn(properties, name)) return failure('UNKNOWN_TOOL', 'Công cụ không tồn tại.', null);
+    const tool = name as ToolName;
+    const args = parseArgs(tool, raw);
+    if (!args) return failure('INVALID_ARGUMENTS', 'Tham số công cụ không hợp lệ.', null);
+    if (tool === 'simulate_promo') {
+      args.merchant_provided_fields = [...new Set(args.merchant_provided_fields as string[])].sort();
+    }
+    const key = canonical([tool, versions[tool], ctx.merchantId, ctx.snapshot.version, args]);
+    const existing = memo.get(key);
+    if (existing) {
+      const result = await existing;
+      return { ...result, reusedFrom: result.evidence?.evidenceId ?? null };
+    }
+    const promise = run(tool, args);
+    memo.set(key, promise);
+    return promise;
+  }
+
+  async function run(tool: ToolName, args: Record<string, unknown>): Promise<ToolExecution> {
+    let result: ServiceResult<unknown, any>;
+    if (tool === 'get_kpis') {
+      const input: KpiInput = {
+        startDate: args.start_date as string, endDateExclusive: args.end_date_exclusive as string,
+        groupBy: args.group_by as KpiInput['groupBy'],
+        compareWith: args.compare_with as KpiInput['compareWith'],
+        hourStart: args.hour_start as number | null,
+        hourEndExclusive: args.hour_end_exclusive as number | null,
+      };
+      result = await getKpis(ctx, input, { hourly: deps.hourly, merchant: state.merchant });
+    } else if (tool === 'detect_anomaly') {
+      const input: AnomalyInput = {
+        targetDate: args.target_date as string, metric: args.metric as AnomalyInput['metric'],
+        lookbackWeeks: args.lookback_weeks as number | null,
+        hourEndExclusive: args.hour_end_exclusive as number | null,
+      };
+      result = await detectAnomaly(ctx, input, { hourly: deps.hourly, merchant: state.merchant });
+    } else if (tool === 'customers_at_risk') {
+      const input: AtRiskInput = {
+        limit: args.limit as number | null, sortBy: args.sort_by as AtRiskInput['sortBy'],
+      };
+      result = await getCustomersAtRisk(ctx, input, { ...deps, merchant: state.merchant });
+    } else {
+      const base = typeof args.scenario_ref === 'string' ? resolveScenario(args.scenario_ref) : null;
+      if (args.scenario_ref && !base) return failure('MISSING_EVIDENCE', 'Không tìm thấy kịch bản.', args);
+      const mode = (args.mode ?? base?.mode) as PromoInput['mode'];
+      const ref = args.evidence_ref as string | null;
+      let source: PromoInput['evidence'] = null;
+      if (ref) {
+        const item = resolveEvidence(ref, mode === 'happy_hour' ? 'get_kpis' : 'customers_at_risk');
+        if (!item) return failure('MISSING_EVIDENCE', 'Cần dữ liệu phù hợp trước khi mô phỏng.', args);
+        const v = item.keyValues;
+        if (mode === 'targeted_retention' && typeof v.N === 'number' && typeof v.A === 'number') {
+          source = { kind: 'cohort', evidenceId: ref, N: v.N, A: v.A };
+        } else if (mode === 'happy_hour' && typeof v.q0 === 'number' && typeof v.A === 'number' &&
+          typeof v.slot_label === 'string') {
+          source = { kind: 'time_slot', evidenceId: ref, q0: v.q0, A: v.A, slotLabel: v.slot_label };
+        }
+        if (!source) return failure('MISSING_EVIDENCE', 'Dữ liệu chưa đủ để mô phỏng.', args);
+      } else if (!base) {
+        return failure('MISSING_EVIDENCE', 'Cần dữ liệu phù hợp trước khi mô phỏng.', args);
+      }
+      const overrides: PromoInput['overrides'] = {};
+      const mappings = {
+        discount_rate: 'd', gross_margin_rate: 'm', baseline_return_rate: 'b', redemption_rate: 'r',
+        fixed_cost_vnd: 'F', duration_days: 'H', expected_purchase_count: 'q1',
+      } as const;
+      const supplied = args.merchant_provided_fields as string[];
+      for (const field of supplied) {
+        const value = args[field];
+        if (typeof value !== 'number' || !merchantStatedValue(userText, field, value)) {
+          return failure('INVALID_ARGUMENTS', 'Thông tin chủ cửa hàng cung cấp chưa được xác nhận.', args);
+        }
+      }
+      for (const [field, param] of Object.entries(mappings)) {
+        const value = args[field];
+        if (typeof value === 'number') {
+          overrides[param as keyof typeof overrides] = {
+            value, source: supplied.includes(field) ? 'merchant_provided' : 'assumed', rationale: null,
+          };
+        }
+      }
+      if (typeof args.cost_ratio === 'number') {
+        if (args.gross_margin_rate !== null) {
+          return failure('INVALID_ARGUMENTS', 'Chỉ cung cấp một cách tính biên lợi nhuận.', args);
+        }
+        const margin = marginFromCost({ costRatio: args.cost_ratio });
+        if ('error' in margin) return failure('INVALID_ARGUMENTS', margin.error, args);
+        overrides.m = {
+          value: margin.m, source: supplied.includes('cost_ratio') ? 'merchant_provided' : 'assumed',
+          rationale: 'Biên lợi nhuận suy ra từ tỷ lệ giá vốn.',
+        };
+      }
+      result = simulatePromotion({
+        scenarioId: crypto.randomUUID(), mode, base, evidence: source, overrides,
+        illustrativeMargin: args.illustrative_margin as boolean,
+      }, ctx);
+    }
+    if (result.status === 'error') {
+      const code = result.errorCode === 'INVALID_INPUT' ? 'INVALID_ARGUMENTS' :
+        result.errorCode ?? 'TOOL_ERROR';
+      return failure(code, result.limitations.join(' ') || 'Công cụ gặp lỗi.', args);
+    }
+    const item: ToolEvidence = {
+      evidenceId: `ev_${crypto.randomUUID()}`, toolName: tool, toolVersion: versions[tool],
+      merchantId: ctx.merchantId, sessionId: ctx.sessionId, conversationId: state.conversationId,
+      artifactVersion: ctx.snapshot.version, normalizedArgs: args, result,
+      createdAt: new Date().toISOString(),
+    };
+    evidence.push(item);
+    const projected = compactEvidence(item);
+    const data: Record<string, unknown> = { ...projected.keyValues };
+    if (tool === 'customers_at_risk') {
+      data.cohort_ref = item.evidenceId;
+      data.items = bounded((result.data as AtRiskData | null)?.items ?? []);
+    }
+    if (tool === 'get_kpis') data.series = bounded((result.data as KpiData | null)?.series ?? [], 'series');
+    if (tool === 'simulate_promo' && result.data) {
+      const promo = result.data as PromoResult;
+      data.scenario_ref = promo.scenario.scenarioId;
+      scenarios.set(promo.scenario.scenarioId, promo.scenario);
+    }
+    return {
+      output: {
+        evidence_id: item.evidenceId, status: result.status, data,
+        assumptions: result.assumptions, limitations: result.limitations, error_code: result.errorCode,
+      },
+      args, evidence: item, reusedFrom: null,
+    };
+  }
+  return { execute, evidence, referencedPriorEvidence, resolveEvidence, resolveScenario };
+}
+
+function merchantStatedValue(text: string, field: string, value: number): boolean {
+  const rate = field.endsWith('_rate') || field === 'cost_ratio';
+  const matches = text.matchAll(/\d+(?:[.,]\d+)*(?:\s*(?:%|phần trăm))?/giu);
+  for (const match of matches) {
+    const token = match[0];
+    const percent = /%|phần trăm/iu.test(token);
+    if (rate !== percent) continue;
+    const numeric = token.replace(/\s*(?:%|phần trăm)/iu, '');
+    const normalized = numeric.includes(',') ? numeric.replace(/\./g, '').replace(',', '.') :
+      numeric.replace(/\.(?=\d{3}(?:\D|$))/g, '');
+    const parsed = Number(normalized);
+    if (Number.isFinite(parsed) && Math.abs((percent ? parsed / 100 : parsed) - value) < 1e-9) return true;
+  }
+  return false;
+}
