@@ -28,6 +28,7 @@ function errorResult(
   input: TurnInput | null | undefined, code: string, retryable: boolean, start: number,
 ): TurnResult {
   return {
+    diagnostics: { groundingErrors: [], usedFallback: false },
     status: 'error', conversationId: input?.conversationId ?? '',
     userMessageId: null, assistantMessageId: null,
     answerText: retryable ? 'Chưa thể hoàn tất lúc này, vui lòng thử lại.' : 'Không thể xử lý yêu cầu này.',
@@ -93,6 +94,7 @@ export async function runAgentTurn(
   const trace: TraceEntry[] = [];
   const limitations: string[] = [];
   const usage = { modelCalls: 0, toolCalls: 0, inputTokens: 0, outputTokens: 0, latencyMs: 0 };
+  const groundingErrors: string[][] = [];
   let repaired = false;
   let transportRetried = false;
   let unavailable = false;
@@ -202,8 +204,10 @@ export async function runAgentTurn(
         recommendations: value.recommendations, trace,
         compactEvidence: registry.evidence.map(compactEvidence), usage,
       };
-      return deps.commitVerifiedTurn(ctx, input, state, outcome);
+      const result = await deps.commitVerifiedTurn(ctx, input, state, outcome);
+      return { ...result, diagnostics: { groundingErrors, usedFallback: false } };
     }
+    groundingErrors.push(grounded.errors);
     if (repaired) break;
     repaired = true;
     transcript.push({
@@ -217,13 +221,16 @@ export async function runAgentTurn(
       ...limitations, ...registry.evidence.flatMap((e) => e.result.limitations),
     ])];
     usage.latencyMs = Date.now() - start;
-    return deps.commitVerifiedTurn(ctx, input, state, {
-      status: 'partial', answerText: [fallback, ...allLimitations].join('\n'), followUpQuestion: null,
+    const result = await deps.commitVerifiedTurn(ctx, input, state, {
+      status: 'partial',
+      answerText: [fallback, ...allLimitations.map((item) => `Lưu ý: ${item}`)].join('\n'),
+      followUpQuestion: null,
       limitations: allLimitations, assumptions: registry.evidence.flatMap((e) => e.result.assumptions),
       evidence: registry.evidence, compactEvidence: registry.evidence.map(compactEvidence),
       referencedPriorEvidence: registry.referencedPriorEvidence, recommendations: [], trace, usage,
     });
+    return { ...result, diagnostics: { groundingErrors, usedFallback: true } };
   }
   const result = errorResult(input, unavailable ? 'MODEL_UNAVAILABLE' : 'LOOP_EXHAUSTED', true, start);
-  return { ...result, trace, usage: { ...usage, latencyMs: Date.now() - start } };
+  return { ...result, diagnostics: { groundingErrors, usedFallback: false }, trace, usage: { ...usage, latencyMs: Date.now() - start } };
 }
