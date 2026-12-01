@@ -1,0 +1,24 @@
+{
+  "artifactVersion": "snap-2026-11-30-v1",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "startLocalDate": "2026-06-04",
+  "endLocalDateExclusive": "2026-12-01",
+  "referenceLocalDate": "2026-11-30",
+  "dataAsOf": "2026-11-30T17:00:00Z",
+  "primaryMerchantId": "m_annhien",
+  "secondaryMerchantId": "m_isolation",
+  "coveredHours": "For each merchant every local hour in [opening_hour, closing_hour) of every date in the window has a row (zero rows = observed, no payment). Hours outside opening hours are absent (closed, not 'unavailable'). Dates listed in coverageGaps have NO rows for the listed hours (data unavailable).",
+  "coverageGaps": [
+    {
+      "merchantId": "m_annhien",
+      "localDate": "2026-09-10",
+      "hours": [
+        11,
+        12,
+        13
+      ],
+      "reason": "synthetic ingestion gap"
+    }
+  ],
+  "seed": 20261201
+}

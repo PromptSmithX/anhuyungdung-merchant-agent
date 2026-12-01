@@ -1,0 +1,144 @@
+{
+  "anomalies": [
+    {
+      "expectedDirection": "down",
+      "localDate": "2026-11-29"
+    },
+    {
+      "expectedDirection": "up",
+      "localDate": "2026-11-14"
+    }
+  ],
+  "atRisk": {
+    "at_risk_count": 48,
+    "cohort_total_value": 98306000,
+    "cohort_transaction_count": 1956,
+    "eligible_count": 444,
+    "identification_coverage": 0.673496452489888,
+    "ratio_2_customer_ids": [
+      "c_0eb5d1a6",
+      "c_48c6f52b",
+      "c_a6f29a35",
+      "c_ef029889"
+    ],
+    "reference_payment_value": 50258.69120654397
+  },
+  "days": {
+    "2026-11-14": {
+      "payment_value": 18932000,
+      "per_hour_value": {
+        "10": 0,
+        "11": 364000,
+        "12": 239000,
+        "13": 0,
+        "14": 2169000,
+        "15": 2110000,
+        "16": 3130000,
+        "17": 6134000,
+        "18": 1604000,
+        "19": 487000,
+        "20": 122000,
+        "6": 362000,
+        "7": 520000,
+        "8": 905000,
+        "9": 786000
+      },
+      "transaction_count": 108
+    },
+    "2026-11-23": {
+      "payment_value": 8222000,
+      "per_hour_value": {
+        "10": 3268000,
+        "11": 213000,
+        "12": 0,
+        "13": 0,
+        "14": 0,
+        "15": 176000,
+        "16": 784000,
+        "17": 992000,
+        "18": 824000,
+        "19": 754000,
+        "20": 172000,
+        "6": 339000,
+        "7": 552000,
+        "8": 30000,
+        "9": 118000
+      },
+      "transaction_count": 159
+    },
+    "2026-11-29": {
+      "payment_value": 5119000,
+      "per_hour_value": {
+        "10": 75000,
+        "11": 3066000,
+        "12": 0,
+        "13": 0,
+        "14": 92000,
+        "15": 0,
+        "16": 2000,
+        "17": 4000,
+        "18": 7000,
+        "19": 3000,
+        "20": 107000,
+        "6": 421000,
+        "7": 610000,
+        "8": 496000,
+        "9": 236000
+      },
+      "transaction_count": 134
+    },
+    "2026-11-30": {
+      "payment_value": 8793000,
+      "per_hour_value": {
+        "10": 0,
+        "11": 368000,
+        "12": 242000,
+        "13": 0,
+        "14": 0,
+        "15": 769000,
+        "16": 2725000,
+        "17": 1936000,
+        "18": 1049000,
+        "19": 660000,
+        "20": 0,
+        "6": 388000,
+        "7": 413000,
+        "8": 243000,
+        "9": 0
+      },
+      "transaction_count": 66
+    }
+  },
+  "months": {
+    "2026-10": {
+      "payment_value": 289190000,
+      "transaction_count": 2338
+    },
+    "2026-11": {
+      "payment_value": 270883000,
+      "transaction_count": 2889
+    }
+  },
+  "totals": {
+    "m_annhien": {
+      "identified_count": 10157,
+      "payment_value": 1549755000,
+      "transaction_count": 15081
+    },
+    "m_isolation": {
+      "identified_count": 684,
+      "payment_value": 58783000,
+      "transaction_count": 980
+    }
+  },
+  "weeks": {
+    "2026-11-16": {
+      "payment_value": 63505000,
+      "transaction_count": 535
+    },
+    "2026-11-23": {
+      "payment_value": 60031000,
+      "transaction_count": 1243
+    }
+  }
+}
