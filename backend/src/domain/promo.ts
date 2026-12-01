@@ -42,7 +42,7 @@ export interface PromoResult {
     kMin: number | null;
     q1Min: number | null;
   };
-  feasibility: 'profitable' | 'loss' | 'break_even' | 'unknown_missing_margin' | 'not_feasible';
+  feasibility: 'profitable' | 'loss' | 'break_even' | 'unknown_missing_margin' | 'unknown_missing_volume' | 'not_feasible';
   thresholds: {
     marginThresholdReachable: boolean | null;
     purchaseThresholdReachable: boolean | null;
