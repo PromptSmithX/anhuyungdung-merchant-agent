@@ -17,6 +17,68 @@ const draft = {
 const input = { evidence: [], priorEvidence: [prior], userText: 'Xin xem thanh toán.' };
 
 describe('grounding', () => {
+  it('accepts dates throughout the snapshot while rejecting invented dates and counts', () => {
+    const explanation = 'T2 ngày 15/08/2026, 01–30/11, 01/10–30/11, ngày 4, ' +
+      'tháng 8/2026, năm 2026, 08:00–09:00, 8h và 9 giờ.';
+    const args = { ...input, snapshot: ctx.snapshot };
+    expect(validateAndGround({ ...draft, explanation, metricRefs: [] }, args).ok).toBe(true);
+    expect(validateAndGround({ ...draft, explanation: 'Ngày 10/01/2025.', metricRefs: [] }, args).ok)
+      .toBe(false);
+    expect(validateAndGround({ ...draft, explanation: 'Có 98765 khách.', metricRefs: [] }, args).ok)
+      .toBe(false);
+  });
+
+  it('accepts normalized period durations and user-stated durations', () => {
+    const period = { ...prior, normalizedArgs: {
+      start_date: '2026-11-01', end_date_exclusive: '2026-12-01',
+    } };
+    const result = validateAndGround({
+      ...draft, explanation: 'Trong 30 ngày và 7 ngày.', metricRefs: [],
+    }, { ...input, userText: '7 ngày', priorEvidence: [period], snapshot: ctx.snapshot });
+    expect(result.ok).toBe(true);
+  });
+
+  it('accepts comparison aliases and preserves the entire explanation', () => {
+    const comparison = { ...prior, keyValues: { baseline_payment_value: 1250000 } };
+    const explanation = 'Kỳ trước là {{ev_1.comparison.baseline.paymentValue}}. Đây chỉ là mô phỏng.';
+    const result = validateAndGround({ ...draft, explanation, metricRefs: [] }, {
+      ...input, priorEvidence: [comparison],
+    });
+    expect(result.ok && result.value.answerText).toBe('Kỳ trước là 1.250.000 đ. Đây chỉ là mô phỏng.');
+  });
+
+  it('renders list placeholders and verified lists on separate lines', () => {
+    const list = { ...prior, toolName: 'customers_at_risk' as const, keyValues: { items: '- Khách A' } };
+    const result = validateAndGround({
+      ...draft, explanation: 'Danh sách: {{ev_1.items}}',
+      metricRefs: [{ evidenceId: 'ev_1', metricKey: 'items' }],
+    }, { ...input, priorEvidence: [list] });
+    expect(result.ok && result.value.answerText).toContain('Danh sách: \n- Khách A');
+    expect(result.ok && result.value.answerText).toContain('- Danh sách khách:\n  - Khách A');
+  });
+
+  it('omits the verified block for an empty list', () => {
+    const list = { ...prior, toolName: 'customers_at_risk' as const, keyValues: { items: '' } };
+    const result = validateAndGround({
+      ...draft, explanation: 'Chưa có khách.', metricRefs: [{ evidenceId: 'ev_1', metricKey: 'items' }],
+    }, { ...input, priorEvidence: [list] });
+    expect(result.ok && result.value.answerText).not.toContain('Số liệu đã kiểm chứng:');
+  });
+
+  it('does not scan invalid placeholder identifiers as numbers', () => {
+    const result = validateAndGround({
+      ...draft, explanation: '{{ev_12345.unknown}}', metricRefs: [],
+    }, input);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.errors).toHaveLength(1);
+  });
+
+  it.each(['không chắc chắn có lãi', 'chưa chắc có lãi', 'không đảm bảo có lãi'])(
+    'accepts a negated guarantee: %s', (explanation) => {
+      expect(validateAndGround({ ...draft, explanation, metricRefs: [] }, input).ok).toBe(true);
+    },
+  );
+
   it('includes transaction units with or without an explicit suffix', () => {
     const countEvidence: CompactEvidence = { ...prior, keyValues: { transaction_count: 66 } };
     for (const suffix of ['', ' giao dịch']) {

@@ -129,6 +129,10 @@ function bucketList(buckets: KpiData['series'], group: unknown): string {
   }).join('\n');
 }
 
+function displayDate(value: string | undefined): string | undefined {
+  return value ? `${value.slice(8, 10)}/${value.slice(5, 7)}` : undefined;
+}
+
 export function compactEvidence(evidence: ToolEvidence): CompactEvidence {
   const d = evidence.result.data as Record<string, any> | null;
   const c = evidence.result.coverage as Record<string, unknown>;
@@ -136,8 +140,15 @@ export function compactEvidence(evidence: ToolEvidence): CompactEvidence {
   if (evidence.toolName === 'get_kpis' && d) {
     const slot = deriveSlotBaseline(d as KpiData, evidence.result.coverage as unknown as KpiCoverage);
     values = {
-      start_date: d.effectiveWindow.startLocalDate,
-      end_date_exclusive: d.effectiveWindow.endLocalDateExclusive,
+      start_date: displayDate(d.effectiveWindow.startLocalDate),
+      end_date_exclusive: displayDate(d.effectiveWindow.endLocalDateExclusive),
+      baseline_start_date: displayDate(d.comparison?.baselineWindow.startLocalDate),
+      baseline_end_date_exclusive: displayDate(d.comparison?.baselineWindow.endLocalDateExclusive),
+      baseline_payment_value: d.comparison?.baseline.paymentValue,
+      baseline_transaction_count: d.comparison?.baseline.transactionCount,
+      baseline_average_payment_value: d.comparison?.baseline.averagePaymentValue,
+      growth_rate_transaction_count: d.comparison?.growthRate.transactionCount,
+      absolute_difference_transaction_count: d.comparison?.absoluteDifference.transactionCount,
       payment_value: d.totals.paymentValue, transaction_count: d.totals.transactionCount,
       average_payment_value: d.totals.averagePaymentValue,
       growth_rate_payment_value: d.comparison?.growthRate.paymentValue,
@@ -166,7 +177,7 @@ export function compactEvidence(evidence: ToolEvidence): CompactEvidence {
     };
   } else if (evidence.toolName === 'detect_anomaly' && d) {
     values = {
-      target_date: d.targetDate, is_anomaly: d.isAnomaly, observed: d.observed,
+      target_date: displayDate(d.targetDate), is_anomaly: d.isAnomaly, observed: d.observed,
       baseline_median: d.baselineMedian, z_score: d.zScore, relative_difference: d.relativeDifference,
       direction: d.direction, metric: d.metric,
       contributing_hours: (d.contributingHours as Array<{ label: string; difference: number }>)
