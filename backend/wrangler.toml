@@ -1,0 +1,21 @@
+# Moni AI backend — local development only. No routes, no deploy config.
+name = "moni-ai-backend"
+main = "src/worker.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "moni-ai-local"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[vars]
+OPENAI_MODEL = "gpt-5-mini"
+DEMO_MERCHANT_ID = "m_annhien"
+ARTIFACT_VERSION = "snap-2026-11-30-v1"
+DEMO_DATA_AS_OF = "2026-11-30T17:00:00Z"
+MAX_AGENT_ROUNDS = "5"
+MAX_TOOL_CALLS = "8"
+DEV_HARNESS = "0"
