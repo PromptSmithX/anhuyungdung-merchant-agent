@@ -149,7 +149,7 @@ export function SameWeekdayChart({
               className="absolute left-0 right-0 border-t border-dashed border-text-muted/60 pointer-events-none z-20"
               style={{ bottom: `${medianPct}%` }}
             >
-              <span className="absolute right-0 top-0.5 text-micro font-medium text-text-muted bg-surface/90 px-1 rounded-xs">
+              <span className="absolute left-0 bottom-0.5 text-micro font-medium text-text-muted bg-surface/95 px-1.5 py-0.5 rounded-full border border-border/50 leading-none">
                 Trung vị
               </span>
             </div>
