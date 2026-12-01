@@ -9,6 +9,7 @@ import type {
   ToolName,
 } from './context';
 import type { PromoResult } from './promo';
+import type { EntryContext, UiCard } from '../api/dto';
 
 // ---------- Analytics repositories (read-only) ----------
 
@@ -194,6 +195,8 @@ export interface TurnInput {
   conversationId: string;
   clientRequestId: string;
   text: string;
+  /** Validated Context Bridge payload (api/dto.ts EntryContextSchema). Untrusted hint, never evidence. */
+  entryContext?: EntryContext;
 }
 
 export interface ModelDraft {
@@ -220,6 +223,8 @@ export interface TurnResult {
   retryable: boolean;
   errorCode: string | null;
   usage: { modelCalls: number; toolCalls: number; inputTokens: number; outputTokens: number; latencyMs: number };
+  /** Bounded UI projection of verified evidence (api/dto.ts UiCardSchema); persisted with the turn. */
+  uiCards?: UiCard[];
   /** Observable diagnostics only (no chain-of-thought): grounding errors per rejected draft, fallback flag. */
   diagnostics?: { groundingErrors: string[][]; usedFallback: boolean };
 }
