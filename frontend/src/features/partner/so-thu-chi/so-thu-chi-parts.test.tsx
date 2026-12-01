@@ -37,7 +37,7 @@ describe('SameWeekdayChart', () => {
     const prevBar = screen.getByRole('button', { name: /23\/11:/ });
     expect(prevBar).toHaveAttribute('aria-pressed', 'false');
 
-    expect(screen.getByText('Trung vị')).toBeInTheDocument();
+    expect(screen.getByText('Trung vị 8,14 triệu')).toBeInTheDocument();
     expect(screen.getByText('Thứ Hai')).toBeInTheDocument();
     expect(
       screen.getByText('9 ngày Thứ Hai gần nhất · Giá trị thanh toán ghi nhận (triệu đồng)')
@@ -61,7 +61,7 @@ describe('SameWeekdayChart', () => {
       />
     );
 
-    expect(screen.queryByText('Trung vị')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Trung vị/)).not.toBeInTheDocument();
     expect(screen.getByText(/Đã loại 1 ngày thiếu dữ liệu: 28\/09/)).toBeInTheDocument();
   });
 

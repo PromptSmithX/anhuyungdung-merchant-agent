@@ -146,13 +146,10 @@ export function SameWeekdayChart({
         <div className="relative h-36 border-b border-border pb-1">
           {medianPct !== null && (
             <div
+              aria-hidden="true"
               className="absolute left-0 right-0 border-t border-dashed border-text-muted/60 pointer-events-none z-20"
               style={{ bottom: `${medianPct}%` }}
-            >
-              <span className="absolute left-0 bottom-0.5 text-micro font-medium text-text-muted bg-surface/95 px-1.5 py-0.5 rounded-full border border-border/50 leading-none">
-                Trung vị
-              </span>
-            </div>
+            />
           )}
 
           <div className="grid grid-flow-col auto-cols-fr gap-1 items-end h-full relative z-10">
@@ -176,7 +173,7 @@ export function SameWeekdayChart({
                 >
                   <span
                     className={cn(
-                      'text-micro tabular leading-none whitespace-nowrap tracking-tight',
+                      'text-micro tabular leading-none whitespace-nowrap tracking-tighter',
                       isSelected ? 'text-brand font-semibold' : 'text-text-muted font-medium'
                     )}
                   >
@@ -214,6 +211,17 @@ export function SameWeekdayChart({
             );
           })}
         </div>
+
+        {/* Chú giải đường trung vị */}
+        {data.baselineMedian !== null && data.baselineMedian !== undefined && (
+          <div className="flex items-center gap-1.5 pt-2 text-caption text-text-muted tabular">
+            <span
+              aria-hidden="true"
+              className="w-4 border-t border-dashed border-text-muted/60 shrink-0"
+            />
+            <span>Trung vị {formatMillions(data.baselineMedian)} triệu</span>
+          </div>
+        )}
       </div>
 
       {data.excludedDates.length > 0 && (
