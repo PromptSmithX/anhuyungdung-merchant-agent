@@ -1,7 +1,21 @@
 // features/chat/index.ts — public API
 export const chatRenderers = {};
+export { decodeEntryContext as decodeMoniEntryContext } from '@/contracts';
+export type { DataSource as MoniDataSource } from '@/data';
+export type { EntryContext as MoniEntryContext } from '@/contracts';
 export { useChatStream } from './hooks/useChatStream';
 export type { ChatItem, ChatStatus } from './hooks/useChatStream';
+export { useMoniChat } from './hooks/useMoniChat';
+export type {
+  MoniChatItem,
+  MoniUserItem,
+  MoniAssistantItem,
+  MoniErrorItem,
+  MoniChatStatus,
+  ConversationSummary,
+  UseMoniChatOptions,
+} from './hooks/useMoniChat';
+export { useTypingReveal } from './hooks/useTypingReveal';
 export { ChatBubble } from './components/ChatBubble';
 export type { ChatBubbleProps } from './components/ChatBubble';
 export { ToolCallIndicator } from './components/ToolCallIndicator';
@@ -12,17 +26,42 @@ export { FallbackToolCard } from './components/FallbackToolCard';
 export type { FallbackToolCardProps } from './components/FallbackToolCard';
 export { SuggestionChips } from './components/SuggestionChips';
 export type { SuggestionChipsProps } from './components/SuggestionChips';
-export { DEFAULT_SUGGESTIONS, getToolDetailRoute } from './constants';
+export {
+  DEFAULT_SUGGESTIONS,
+  MONI_SUGGESTIONS,
+  CONVERSATION_STORAGE_KEY,
+  CHAT_MERCHANT_PLACEHOLDER,
+  formatShortLocalDate,
+  formatFullLocalDate,
+  getEntryContextChipLabel,
+  getEntryContextDefaultQuestion,
+  getToolDetailRoute,
+} from './constants';
 export { Composer } from './components/Composer';
 export type { ComposerProps } from './components/Composer';
 export { MessageList } from './components/MessageList';
 export type { MessageListProps } from './components/MessageList';
 export { ChatWelcome } from './components/ChatWelcome';
 export type { ChatWelcomeProps } from './components/ChatWelcome';
+export { HistoryPanel } from './components/HistoryPanel';
+export type { HistoryPanelProps } from './components/HistoryPanel';
 export { AgentAvatar } from './components/AgentAvatar';
+export type { AgentAvatarProps } from './components/AgentAvatar';
 export { MarkdownText } from './components/MarkdownText';
 export type { MarkdownTextProps } from './components/MarkdownText';
 export { ToolRegistryProvider } from './components/ToolRegistryProvider';
 export type { ToolRegistryProviderProps } from './components/ToolRegistryProvider';
 export { ToolRegistryContext, useToolRegistry } from './toolRegistryContext';
 export type { ToolRenderer, ToolRendererMap, ToolRendererProps } from './toolRegistryContext';
+export { KpiCard } from './cards/KpiCard';
+export type { KpiCardProps, KpiUiCard } from './cards/KpiCard';
+export { KpiSeriesCard } from './cards/KpiSeriesCard';
+export type { KpiSeriesCardProps, KpiSeriesUiCard } from './cards/KpiSeriesCard';
+export { SameWeekdayCard } from './cards/SameWeekdayCard';
+export type { SameWeekdayCardProps, SameWeekdayUiCard } from './cards/SameWeekdayCard';
+export { AtRiskSummaryCard } from './cards/AtRiskSummaryCard';
+export type { AtRiskSummaryCardProps, AtRiskSummaryUiCard } from './cards/AtRiskSummaryCard';
+export { PromoScenarioCard } from './cards/PromoScenarioCard';
+export type { PromoScenarioCardProps } from './cards/PromoScenarioCard';
+export { UiCardSlot } from './cards/UiCardSlot';
+export type { UiCardSlotProps } from './cards/UiCardSlot';

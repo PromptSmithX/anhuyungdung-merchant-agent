@@ -1,0 +1,457 @@
+// Public HTTP contract between the Worker (/api/*) and the React app.
+// LEAD-OWNED. Workers must not rename or remove fields; additive changes go through the lead.
+// Mirrored 1:1 in frontend/src/contracts/merchant-api.ts — keep both files identical below the header.
+// Conventions: camelCase; money in integer VND; rates are fractions (0.25 = 25%);
+// dates are local YYYY-MM-DD in the snapshot timezone; "endDateExclusive" is exclusive.
+// HTTP 200 for business results (incl. partial / insufficient_data / not_feasible);
+// non-2xx bodies are ApiError.
+
+import { z } from 'zod';
+
+// ---------- primitives ----------
+
+export const LocalDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'YYYY-MM-DD');
+export const ResultStatusSchema = z.enum([
+  'success',
+  'partial',
+  'insufficient_data',
+  'not_feasible',
+  'error',
+]);
+export const SourceTypeSchema = z.enum(['observed', 'merchant_provided', 'assumed', 'derived']);
+export const WindowSchema = z.object({
+  startLocalDate: LocalDateSchema,
+  endLocalDateExclusive: LocalDateSchema,
+});
+
+export const ApiErrorSchema = z.object({
+  errorCode: z.string(), // INVALID_INPUT | UNAUTHORIZED | NOT_FOUND | CONFLICT | RATE_LIMITED | MODEL_ERROR | UNAVAILABLE | ...
+  message: z.string(), // Vietnamese, merchant-readable
+  retryable: z.boolean(),
+  requestId: z.string(),
+});
+export type ApiError = z.infer<typeof ApiErrorSchema>;
+
+/** Every dashboard response is wrapped in this envelope; `data` is null when status is error/insufficient. */
+export function envelopeSchema<T extends z.ZodTypeAny>(data: T) {
+  return z.object({
+    status: ResultStatusSchema,
+    dataAsOf: z.string(), // ISO UTC
+    artifactVersion: z.string(),
+    coverage: z.record(z.unknown()),
+    limitations: z.array(z.string()),
+    errorCode: z.string().nullable(),
+    requestId: z.string(),
+    data: data.nullable(),
+  });
+}
+
+// ---------- snapshot / session ----------
+
+export const SnapshotMetaSchema = z.object({
+  artifactVersion: z.string(),
+  timezone: z.string(),
+  startLocalDate: LocalDateSchema,
+  endLocalDateExclusive: LocalDateSchema,
+  referenceLocalDate: LocalDateSchema, // demo "hôm nay" — NEVER use Date.now() for queries
+  dataAsOf: z.string(),
+  isSimulated: z.literal(true),
+  label: z.string(), // e.g. "Dữ liệu mô phỏng · đến 30/11/2026"
+});
+export type SnapshotMeta = z.infer<typeof SnapshotMetaSchema>;
+
+export const MerchantMetaSchema = z.object({
+  displayName: z.string(),
+  category: z.string(),
+  openingHour: z.number().int(),
+  closingHour: z.number().int(),
+});
+
+/** POST /api/session (no body). Sets an HttpOnly signed cookie; idempotent if cookie is valid. */
+export const SessionResponseSchema = z.object({
+  merchant: MerchantMetaSchema,
+  snapshot: SnapshotMetaSchema,
+  requestId: z.string(),
+});
+export type SessionResponse = z.infer<typeof SessionResponseSchema>;
+
+// ---------- entry context (Context Bridge: portlet -> chat) ----------
+
+export const EntrySourceSchema = z.enum([
+  'overview',
+  'growth',
+  'ledger',
+  'ledger_chart',
+  'heatmap',
+  'customers',
+  'weekly_report',
+]);
+export const LedgerPeriodSchema = z.enum(['today', 'week', 'month', 'custom']);
+
+export const EntryContextSchema = z.object({
+  source: EntrySourceSchema,
+  targetDate: LocalDateSchema.optional(),
+  period: LedgerPeriodSchema.optional(),
+  startDate: LocalDateSchema.optional(),
+  endDateExclusive: LocalDateSchema.optional(),
+  isoWeekday: z.number().int().min(1).max(7).optional(),
+  hourStart: z.number().int().min(0).max(23).optional(),
+  hourEndExclusive: z.number().int().min(1).max(24).optional(),
+  artifactVersion: z.string(),
+});
+export type EntryContext = z.infer<typeof EntryContextSchema>;
+
+// ---------- insight (template-built, never LLM) ----------
+
+export const InsightSchema = z.object({
+  insightKey: z.string(), // stable per (kind,targetDate,artifactVersion): typing animation runs once per key
+  tone: z.enum(['positive', 'constructive', 'neutral', 'limited']),
+  segments: z.array(z.object({ text: z.string(), bold: z.boolean() })).min(1),
+  ctaLabel: z.string(), // e.g. "Khám phá cùng Moni"
+  suggestedQuestion: z.string(), // prefilled in chat composer when opened from this card
+  entryContext: EntryContextSchema,
+});
+export type Insight = z.infer<typeof InsightSchema>;
+
+// ---------- KPI building blocks ----------
+
+export const KpiTotalsSchema = z.object({
+  paymentValue: z.number(),
+  transactionCount: z.number().int(),
+  averagePaymentValue: z.number().nullable(), // null ≠ 0
+});
+
+export const SameWeekdaySchema = z.object({
+  targetDate: LocalDateSchema,
+  isoWeekday: z.number().int().min(1).max(7),
+  weekdayLabel: z.string(), // "Thứ Hai" … "Chủ Nhật"
+  metric: z.literal('payment_value'),
+  points: z
+    .array(
+      z.object({
+        date: LocalDateSchema,
+        paymentValue: z.number(),
+        transactionCount: z.number().int(),
+        role: z.enum(['baseline', 'target']),
+      }),
+    )
+    .max(9), // ascending by date; target is last; never dates after targetDate
+  excludedDates: z.array(z.object({ date: LocalDateSchema, reason: z.string() })),
+  baselineMedian: z.number().nullable(), // dashed line label: "Trung vị", never "trung bình"
+  relativeDifference: z.number().nullable(), // fraction vs median
+  isAnomaly: z.boolean(),
+  direction: z.enum(['up', 'down', 'none']),
+});
+export type SameWeekday = z.infer<typeof SameWeekdaySchema>;
+
+export const HeatmapCellStateSchema = z.enum(['observed', 'zero', 'no_coverage', 'closed']);
+export const HeatmapSchema = z.object({
+  window: WindowSchema,
+  rows: z.array(z.object({ isoWeekday: z.number().int().min(1).max(7), label: z.string() })), // T2..CN
+  columns: z.array(
+    z.object({
+      hourStart: z.number().int(),
+      hourEndExclusive: z.number().int(),
+      label: z.string(), // "08h–11h"
+    }),
+  ),
+  cells: z.array(
+    z.object({
+      isoWeekday: z.number().int().min(1).max(7),
+      hourStart: z.number().int(),
+      hourEndExclusive: z.number().int(),
+      state: HeatmapCellStateSchema, // zero = observed with no payment; no_coverage = data gap; closed = outside hours
+      paymentValue: z.number(), // sum over observed days in window
+      transactionCount: z.number().int(),
+      observedDays: z.number().int(), // denominator: days with full slot coverage
+      avgPaymentValuePerObservedDay: z.number().nullable(),
+      avgTransactionCountPerObservedDay: z.number().nullable(),
+      intensity: z.number().min(0).max(1).nullable(), // server-normalised for colour ramp; null when not observed
+    }),
+  ),
+  peak: z.object({ isoWeekday: z.number().int(), hourStart: z.number().int() }).nullable(),
+  valueBasis: z.literal('avg_payment_value_per_observed_day'),
+});
+export type Heatmap = z.infer<typeof HeatmapSchema>;
+
+export const CustomerAttentionSchema = z.object({
+  atRiskCount: z.number().int(),
+  eligibleCount: z.number().int(),
+  identificationCoverage: z.number().nullable(), // fraction of transactions with identifiable payer
+  identifiedCount: z.number().int(),
+  transactionCount: z.number().int(),
+  windowDays: z.number().int(), // 180 — fixed cohort snapshot, does NOT follow ledger filter
+  snapshotWindow: WindowSchema,
+  referencePaymentValue: z.number().nullable(),
+  rule: z.string(), // Vietnamese explanation of recency > 2× median interval
+});
+export type CustomerAttention = z.infer<typeof CustomerAttentionSchema>;
+
+// ---------- GET /api/merchant/overview ----------
+
+export const RecentPaymentSchema = z.object({
+  transactionAt: z.string(), // ISO UTC
+  localDate: LocalDateSchema,
+  localTime: z.string(), // "16:42"
+  amount: z.number(),
+  channelLabel: z.string(), // e.g. "Nhận tiền qua QR"
+});
+
+export const OverviewDataSchema = z.object({
+  snapshot: SnapshotMetaSchema,
+  today: z.object({
+    date: LocalDateSchema, // = snapshot.referenceLocalDate
+    totals: KpiTotalsSchema,
+    observedHours: z.number().int(),
+    expectedHours: z.number().int(),
+  }),
+  month: z.object({
+    label: z.string(), // "tháng 11"
+    window: WindowSchema,
+    totals: KpiTotalsSchema,
+    previousMonthGrowthRate: z.number().nullable(), // only if comparable (same day-span); else null
+    bars: z
+      .array(z.object({ month: z.string(), label: z.string(), paymentValue: z.number(), partial: z.boolean() }))
+      .max(6), // e.g. T08..T11
+  }),
+  insight: InsightSchema.nullable(),
+  recentPayments: z.object({
+    supported: z.boolean(), // false => show "Chưa hỗ trợ xem danh sách giao dịch trong bản demo"
+    items: z.array(RecentPaymentSchema).max(5),
+  }),
+});
+export const OverviewResponseSchema = envelopeSchema(OverviewDataSchema);
+export type OverviewData = z.infer<typeof OverviewDataSchema>;
+export type OverviewResponse = z.infer<typeof OverviewResponseSchema>;
+
+// ---------- GET /api/merchant/ledger ----------
+// query: period=today|week|month|custom; startDate & endDateExclusive required iff custom (≤180 days,
+// inside snapshot); selectedDate optional (defaults to last observed date in window) — drives sameWeekday+insight.
+
+export const LedgerQuerySchema = z.object({
+  period: LedgerPeriodSchema,
+  startDate: LocalDateSchema.optional(),
+  endDateExclusive: LocalDateSchema.optional(),
+  selectedDate: LocalDateSchema.optional(),
+});
+export type LedgerQuery = z.infer<typeof LedgerQuerySchema>;
+
+export const LedgerDataSchema = z.object({
+  snapshot: SnapshotMetaSchema,
+  period: LedgerPeriodSchema,
+  window: WindowSchema,
+  label: z.string(), // "Doanh thu hôm nay (30/11)" | "Doanh thu tuần này (24/11 – 30/11)" | ...
+  totals: KpiTotalsSchema,
+  daily: z.array(
+    z.object({
+      date: LocalDateSchema,
+      paymentValue: z.number(),
+      transactionCount: z.number().int(),
+      observed: z.boolean(),
+    }),
+  ),
+  selectedDate: LocalDateSchema,
+  sameWeekday: SameWeekdaySchema.nullable(),
+  insight: InsightSchema.nullable(),
+  heatmap: HeatmapSchema.nullable(),
+  customers: CustomerAttentionSchema.nullable(),
+});
+export const LedgerResponseSchema = envelopeSchema(LedgerDataSchema);
+export type LedgerData = z.infer<typeof LedgerDataSchema>;
+export type LedgerResponse = z.infer<typeof LedgerResponseSchema>;
+
+// ---------- GET /api/merchant/ledger/insight?targetDate=YYYY-MM-DD ----------
+
+export const LedgerInsightDataSchema = z.object({
+  targetDate: LocalDateSchema,
+  sameWeekday: SameWeekdaySchema.nullable(),
+  insight: InsightSchema.nullable(),
+});
+export const LedgerInsightResponseSchema = envelopeSchema(LedgerInsightDataSchema);
+export type LedgerInsightData = z.infer<typeof LedgerInsightDataSchema>;
+export type LedgerInsightResponse = z.infer<typeof LedgerInsightResponseSchema>;
+
+// ---------- chat: promo scenario (mirrors backend/src/domain/promo.ts) ----------
+
+export const ScenarioParamSchema = z.object({
+  value: z.number().nullable(),
+  unit: z.enum(['customers', 'vnd', 'rate', 'days', 'count']),
+  source: SourceTypeSchema,
+  rationale: z.string(),
+});
+export const PromoParamKeySchema = z.enum(['N', 'A', 'b', 'r', 'd', 'm', 'F', 'H', 'q0', 'q1']);
+export const PromoResultSchema = z.object({
+  scenario: z.object({
+    scenarioId: z.string(),
+    previousScenarioId: z.string().nullable(),
+    mode: z.enum(['targeted_retention', 'happy_hour']),
+    formulaVersion: z.string(),
+    evidenceRefs: z.array(z.string()),
+    params: z.record(PromoParamKeySchema, ScenarioParamSchema),
+  }),
+  outputs: z.object({
+    k: z.number().nullable(),
+    i: z.number().nullable(),
+    delta: z.number().nullable(),
+    deltaVnd: z.number().nullable(),
+    mMin: z.number().nullable(),
+    kMin: z.number().nullable(),
+    q1Min: z.number().nullable(),
+  }),
+  feasibility: z.enum(['profitable', 'loss', 'break_even', 'unknown_missing_margin', 'not_feasible']),
+  thresholds: z.object({
+    marginThresholdReachable: z.boolean().nullable(),
+    purchaseThresholdReachable: z.boolean().nullable(),
+  }),
+  unresolvedParameters: z.array(PromoParamKeySchema),
+  formulas: z.array(z.string()),
+});
+export type PromoResultDTO = z.infer<typeof PromoResultSchema>;
+
+// ---------- chat: UI cards (bounded projection of verified evidence, built server-side) ----------
+
+const CardBase = { evidenceId: z.string(), title: z.string() };
+
+export const UiCardSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('kpi'),
+    ...CardBase,
+    window: WindowSchema,
+    hourScope: z.object({ hourStart: z.number().int(), hourEndExclusive: z.number().int() }).nullable(),
+    totals: KpiTotalsSchema,
+    comparison: z
+      .object({
+        label: z.string(), // "so với Thứ Hai trước"
+        paymentValueGrowthRate: z.number().nullable(),
+        transactionCountGrowthRate: z.number().nullable(),
+      })
+      .nullable(),
+  }),
+  z.object({
+    kind: z.literal('kpi_series'),
+    ...CardBase,
+    window: WindowSchema,
+    groupBy: z.enum(['day', 'hour', 'weekday', 'weekday_hour']),
+    metric: z.enum(['payment_value', 'transaction_count']),
+    bars: z
+      .array(
+        z.object({
+          key: z.string(),
+          label: z.string(),
+          value: z.number().nullable(),
+          highlight: z.enum(['top', 'bottom']).nullable(),
+        }),
+      )
+      .max(31), // server merges/limits; never more
+    truncated: z.boolean(),
+  }),
+  z.object({
+    kind: z.literal('same_weekday'),
+    ...CardBase,
+    data: SameWeekdaySchema,
+  }),
+  z.object({
+    kind: z.literal('at_risk_summary'),
+    ...CardBase,
+    atRiskCount: z.number().int(),
+    eligibleCount: z.number().int(),
+    identificationCoverage: z.number().nullable(),
+    referencePaymentValue: z.number().nullable(),
+    aliases: z.array(z.string()).max(5), // display aliases only, never customer IDs
+  }),
+  z.object({
+    kind: z.literal('promo_scenario'),
+    ...CardBase,
+    result: PromoResultSchema,
+  }),
+]);
+export type UiCard = z.infer<typeof UiCardSchema>;
+
+export const AssumptionEntrySchema = z.object({
+  parameter: z.string(),
+  value: z.union([z.number(), z.string()]).nullable(),
+  unit: z.string(),
+  source: SourceTypeSchema,
+  rationale: z.string(),
+});
+
+// ---------- chat: turn ----------
+
+/** POST /api/conversations/:id/messages response. TurnResult minus trace/usage/diagnostics, plus uiCards. */
+export const ChatTurnSchema = z.object({
+  status: z.enum(['success', 'partial', 'insufficient_data', 'error']),
+  conversationId: z.string(),
+  userMessageId: z.string().nullable(),
+  assistantMessageId: z.string().nullable(),
+  answerText: z.string(), // plain text / light markdown — never rendered as HTML
+  uiCards: z.array(UiCardSchema).max(6),
+  scenarioSnapshots: z.array(PromoResultSchema),
+  assumptions: z.array(AssumptionEntrySchema),
+  limitations: z.array(z.string()),
+  followUpQuestion: z.string().nullable(),
+  persisted: z.boolean(), // false => do NOT show as saved; keep user bubble with retry
+  retryable: z.boolean(),
+  errorCode: z.string().nullable(),
+  requestId: z.string(),
+  dataAsOf: z.string(),
+  artifactVersion: z.string(),
+});
+export type ChatTurn = z.infer<typeof ChatTurnSchema>;
+
+export const SendTurnBodySchema = z.object({
+  clientRequestId: z.string().uuid(), // generated once per submit; retries reuse it with the same text
+  text: z.string().trim().min(1).max(2000),
+  entryContext: EntryContextSchema.optional(),
+});
+export type SendTurnBody = z.infer<typeof SendTurnBodySchema>;
+
+// ---------- conversations ----------
+
+/** POST /api/conversations body. Returns a server UUID; the DB row is created on the first committed turn. */
+export const CreateConversationBodySchema = z.object({ entryContext: EntryContextSchema.optional() });
+export const CreateConversationResponseSchema = z.object({
+  conversationId: z.string().uuid(),
+  requestId: z.string(),
+});
+
+/** GET /api/conversations?cursor&limit — only the caller's session + merchant. */
+export const ConversationListResponseSchema = z.object({
+  items: z.array(
+    z.object({
+      conversationId: z.string(),
+      title: z.string(), // first user message, truncated
+      lastMessageAt: z.string(),
+      messageCount: z.number().int(),
+    }),
+  ),
+  nextCursor: z.string().nullable(),
+  requestId: z.string(),
+});
+export type ConversationListResponse = z.infer<typeof ConversationListResponseSchema>;
+
+export const ChatMessageDTOSchema = z.object({
+  messageId: z.string(),
+  role: z.enum(['user', 'assistant']),
+  sequenceNo: z.number().int(),
+  createdAt: z.string(),
+  text: z.string(),
+  clientRequestId: z.string().nullable(),
+  turn: ChatTurnSchema.nullable(), // assistant only: immutable snapshot replayed from history
+});
+export type ChatMessageDTO = z.infer<typeof ChatMessageDTOSchema>;
+
+/** GET /api/conversations/:id/messages?cursor&limit — unknown/foreign id => 404. Ascending sequence. */
+export const MessageHistoryResponseSchema = z.object({
+  conversationId: z.string(),
+  messages: z.array(ChatMessageDTOSchema),
+  nextCursor: z.string().nullable(),
+  requestId: z.string(),
+});
+export type MessageHistoryResponse = z.infer<typeof MessageHistoryResponseSchema>;
+
+// ---------- GET /health ----------
+export const HealthResponseSchema = z.object({
+  ok: z.boolean(),
+  artifactVersion: z.string(),
+  db: z.enum(['ok', 'error']),
+});

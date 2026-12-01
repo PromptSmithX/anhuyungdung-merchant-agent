@@ -1,5 +1,30 @@
 import { z } from 'zod';
-import type { DataSource } from '../DataSource';
+import {
+  ChatMessageDTOSchema,
+  ChatTurnSchema,
+  ConversationListResponseSchema,
+  EntryContextSchema,
+  LedgerInsightResponseSchema,
+  LedgerQuerySchema,
+  LedgerResponseSchema,
+  LocalDateSchema,
+  MessageHistoryResponseSchema,
+  OverviewResponseSchema,
+  SendTurnBodySchema,
+  SessionResponseSchema,
+  type ChatMessageDTO,
+  type ChatTurn,
+  type ConversationListResponse,
+  type EntryContext,
+  type LedgerInsightResponse,
+  type LedgerQuery,
+  type LedgerResponse,
+  type MessageHistoryResponse,
+  type OverviewResponse,
+  type SendTurnBody,
+  type SessionResponse,
+} from '@/contracts';
+import { MerchantApiError, type DataSource } from '../DataSource';
 import {
   StoreSummarySchema,
   type StoreSummary,
@@ -35,6 +60,21 @@ interface ChatScriptsFile {
   };
 }
 
+interface MockChatTurnsFile {
+  turns: Array<{
+    match: string[];
+    turn: ChatTurn;
+  }>;
+  fallback: ChatTurn;
+}
+
+interface MockConversationRecord {
+  conversationId: string;
+  title: string;
+  lastMessageAt: string;
+  messages: ChatMessageDTO[];
+}
+
 // Eager load all fixtures using Vite glob import
 const fixtureModules = import.meta.glob('./fixtures/**/*.json', {
   eager: true,
@@ -56,6 +96,17 @@ function getRawFixture(relPath: string): unknown {
   return extractModuleData(mod);
 }
 
+function newUuid(): string {
+  if (typeof globalThis.crypto?.randomUUID === 'function') {
+    return globalThis.crypto.randomUUID();
+  }
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
 export class MockDataSource implements DataSource {
   private minDelay: number;
   private maxDelay: number;
@@ -64,6 +115,10 @@ export class MockDataSource implements DataSource {
   // In-memory campaign state
   private approvedCampaigns = new Map<string, CampaignDraft>();
   private campaignStatuses = new Map<string, CampaignStatus>();
+
+  // In-memory P0 chat state
+  private knownConversationIds = new Set<string>();
+  private conversations = new Map<string, MockConversationRecord>();
 
   constructor(options: MockDataSourceOptions = {}) {
     this.minDelay = options.minDelay ?? 300;
@@ -216,7 +271,7 @@ export class MockDataSource implements DataSource {
   ): Promise<CampaignStatus> {
     await this.delay();
     const validatedDraft = CampaignDraftSchema.parse(draft);
-    
+
     // Store in memory
     const updatedDraft: CampaignDraft = {
       ...validatedDraft,
@@ -231,5 +286,254 @@ export class MockDataSource implements DataSource {
   // Helper for tests or components to inspect state
   getStoredCampaign(storeId: string, campaignId: string): CampaignDraft | undefined {
     return this.approvedCampaigns.get(`${storeId}:${campaignId}`);
+  }
+
+  // ---- Moni P0 merchant API ----
+
+  async createSession(): Promise<SessionResponse> {
+    await this.delay();
+    const raw = getRawFixture('./fixtures/merchant-api/session.json');
+    if (!raw) {
+      throw new MerchantApiError('NOT_FOUND', 'Không tìm thấy fixture session', 404, false, null);
+    }
+    return SessionResponseSchema.parse(raw);
+  }
+
+  async getOverview(signal?: AbortSignal): Promise<OverviewResponse> {
+    await this.delay(this.minDelay, this.maxDelay, signal);
+    const raw = getRawFixture('./fixtures/merchant-api/overview.json');
+    if (!raw) {
+      throw new MerchantApiError('NOT_FOUND', 'Không tìm thấy fixture overview', 404, false, null);
+    }
+    return OverviewResponseSchema.parse(raw);
+  }
+
+  async getLedger(query: LedgerQuery, signal?: AbortSignal): Promise<LedgerResponse> {
+    const validated = LedgerQuerySchema.parse(query);
+    await this.delay(this.minDelay, this.maxDelay, signal);
+
+    const raw = getRawFixture(`./fixtures/merchant-api/ledger-${validated.period}.json`);
+    if (!raw) {
+      throw new MerchantApiError(
+        'NOT_FOUND',
+        `Không tìm thấy fixture ledger-${validated.period}`,
+        404,
+        false,
+        null
+      );
+    }
+
+    const ledger = LedgerResponseSchema.parse(raw);
+    if (
+      ledger.data &&
+      validated.selectedDate &&
+      validated.selectedDate !== ledger.data.snapshot.referenceLocalDate
+    ) {
+      const rawInsight = getRawFixture(
+        `./fixtures/merchant-api/ledger-insight-${validated.selectedDate}.json`
+      );
+      if (rawInsight) {
+        const parsedInsight = LedgerInsightResponseSchema.parse(rawInsight);
+        if (parsedInsight.data) {
+          return LedgerResponseSchema.parse({
+            ...ledger,
+            data: {
+              ...ledger.data,
+              selectedDate: validated.selectedDate,
+              sameWeekday: parsedInsight.data.sameWeekday,
+              insight: parsedInsight.data.insight,
+            },
+          });
+        }
+      }
+    }
+
+    return ledger;
+  }
+
+  async getLedgerInsight(targetDate: string, signal?: AbortSignal): Promise<LedgerInsightResponse> {
+    const validDate = LocalDateSchema.parse(targetDate);
+    await this.delay(this.minDelay, this.maxDelay, signal);
+
+    const raw = getRawFixture(`./fixtures/merchant-api/ledger-insight-${validDate}.json`);
+    if (raw) {
+      return LedgerInsightResponseSchema.parse(raw);
+    }
+
+    const rawToday = getRawFixture('./fixtures/merchant-api/ledger-today.json');
+    if (rawToday) {
+      const todayLedger = LedgerResponseSchema.parse(rawToday);
+      if (todayLedger.data && todayLedger.data.selectedDate === validDate) {
+        return LedgerInsightResponseSchema.parse({
+          status: 'success',
+          dataAsOf: todayLedger.dataAsOf,
+          artifactVersion: todayLedger.artifactVersion,
+          coverage: todayLedger.coverage,
+          limitations: todayLedger.limitations,
+          errorCode: null,
+          requestId: newUuid(),
+          data: {
+            targetDate: validDate,
+            sameWeekday: todayLedger.data.sameWeekday,
+            insight: todayLedger.data.insight,
+          },
+        });
+      }
+    }
+
+    return LedgerInsightResponseSchema.parse({
+      status: 'insufficient_data',
+      dataAsOf: '2026-11-30T17:00:00Z',
+      artifactVersion: 'snap-2026-11-30-v1',
+      coverage: {},
+      limitations: ['Chưa có dữ liệu chi tiết cho ngày này trong bản mô phỏng.'],
+      errorCode: null,
+      requestId: newUuid(),
+      data: null,
+    });
+  }
+
+  async createConversation(
+    entryContext?: EntryContext
+  ): Promise<{ conversationId: string; requestId: string }> {
+    if (entryContext !== undefined) {
+      EntryContextSchema.parse(entryContext);
+    }
+    await this.delay();
+    const conversationId = newUuid();
+    this.knownConversationIds.add(conversationId);
+    return {
+      conversationId,
+      requestId: newUuid(),
+    };
+  }
+
+  async listConversations(cursor?: string | null): Promise<ConversationListResponse> {
+    void cursor;
+    await this.delay();
+    const items = Array.from(this.conversations.values())
+      .filter((conv) => conv.messages.length > 0)
+      .sort((a, b) => b.lastMessageAt.localeCompare(a.lastMessageAt))
+      .map((conv) => ({
+        conversationId: conv.conversationId,
+        title: conv.title,
+        lastMessageAt: conv.lastMessageAt,
+        messageCount: conv.messages.length,
+      }));
+
+    return ConversationListResponseSchema.parse({
+      items,
+      nextCursor: null,
+      requestId: newUuid(),
+    });
+  }
+
+  async getMessages(
+    conversationId: string,
+    cursor?: string | null
+  ): Promise<MessageHistoryResponse> {
+    void cursor;
+    await this.delay();
+
+    const record = this.conversations.get(conversationId);
+    if (!record && !this.knownConversationIds.has(conversationId)) {
+      throw new MerchantApiError(
+        'NOT_FOUND',
+        'Không tìm thấy cuộc trò chuyện',
+        404,
+        false,
+        newUuid()
+      );
+    }
+
+    return MessageHistoryResponseSchema.parse({
+      conversationId,
+      messages: record?.messages ?? [],
+      nextCursor: null,
+      requestId: newUuid(),
+    });
+  }
+
+  async sendTurn(
+    conversationId: string,
+    body: SendTurnBody,
+    signal?: AbortSignal
+  ): Promise<ChatTurn> {
+    const validatedBody = SendTurnBodySchema.parse(body);
+    await this.delay(this.minDelay, this.maxDelay, signal);
+
+    const existing = this.conversations.get(conversationId);
+    if (existing) {
+      const existingUserIndex = existing.messages.findIndex(
+        (m) => m.role === 'user' && m.clientRequestId === validatedBody.clientRequestId
+      );
+      if (existingUserIndex >= 0) {
+        const nextAssistant = existing.messages[existingUserIndex + 1];
+        if (nextAssistant?.role === 'assistant' && nextAssistant.turn) {
+          return nextAssistant.turn;
+        }
+      }
+    }
+
+    const rawTurns = getRawFixture('./fixtures/merchant-api/chat-turns.json') as
+      | MockChatTurnsFile
+      | undefined;
+    if (!rawTurns) {
+      throw new MerchantApiError('NOT_FOUND', 'Không tìm thấy fixture chat-turns', 404, false, null);
+    }
+
+    const lower = validatedBody.text.toLowerCase();
+    const matched = rawTurns.turns.find((entry) =>
+      entry.match.some((kw) => lower.includes(kw.toLowerCase()))
+    );
+    const templateTurn = matched ? matched.turn : rawTurns.fallback;
+
+    const userMessageId = newUuid();
+    const assistantMessageId = newUuid();
+    const requestId = newUuid();
+    const parsedTurn = ChatTurnSchema.parse({
+      ...templateTurn,
+      conversationId,
+      userMessageId,
+      assistantMessageId,
+      requestId,
+    });
+
+    const record: MockConversationRecord = existing ?? {
+      conversationId,
+      title: validatedBody.text.slice(0, 60),
+      lastMessageAt: new Date().toISOString(),
+      messages: [],
+    };
+    this.knownConversationIds.add(conversationId);
+
+    const baseSeq = record.messages.length + 1;
+    const userTs = new Date().toISOString();
+    const assistantTs = new Date(Date.now() + 1).toISOString();
+
+    const userMsg = ChatMessageDTOSchema.parse({
+      messageId: userMessageId,
+      role: 'user',
+      sequenceNo: baseSeq,
+      createdAt: userTs,
+      text: validatedBody.text,
+      clientRequestId: validatedBody.clientRequestId,
+      turn: null,
+    });
+    const assistantMsg = ChatMessageDTOSchema.parse({
+      messageId: assistantMessageId,
+      role: 'assistant',
+      sequenceNo: baseSeq + 1,
+      createdAt: assistantTs,
+      text: parsedTurn.answerText,
+      clientRequestId: null,
+      turn: parsedTurn,
+    });
+
+    record.messages.push(userMsg, assistantMsg);
+    record.lastMessageAt = assistantTs;
+    this.conversations.set(conversationId, record);
+
+    return parsedTurn;
   }
 }

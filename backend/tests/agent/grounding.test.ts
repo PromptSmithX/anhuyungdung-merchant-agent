@@ -26,7 +26,8 @@ describe('grounding', () => {
   });
   it('does not read the first letter of a following word as a currency unit', () => {
     const result = validateAndGround({
-      ...draft, explanation: 'Ngày 30/11 đạt {{ev_1.payment_value}}, từ 04/06 đến 30/11.',
+      ...draft,
+      explanation: 'Ngày 30/11 đạt {{ev_1.payment_value}}, từ 04/06 đến 15h, 15 điểm và 20đoạn.',
     }, input);
     expect(result.ok).toBe(true);
   });

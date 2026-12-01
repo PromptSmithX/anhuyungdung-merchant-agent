@@ -7,7 +7,31 @@ import type {
   ChatEvent,
   CampaignDraft,
   CampaignStatus,
+  SessionResponse,
+  OverviewResponse,
+  LedgerQuery,
+  LedgerResponse,
+  LedgerInsightResponse,
+  EntryContext,
+  ConversationListResponse,
+  MessageHistoryResponse,
+  SendTurnBody,
+  ChatTurn,
 } from '@/contracts';
+
+/** Typed failure from the Moni merchant API (non-2xx ApiError body, network failure, or schema mismatch). */
+export class MerchantApiError extends Error {
+  constructor(
+    readonly errorCode: string,
+    message: string,
+    readonly httpStatus: number | null,
+    readonly retryable: boolean,
+    readonly requestId: string | null,
+  ) {
+    super(message);
+    this.name = 'MerchantApiError';
+  }
+}
 
 export interface DataSource {
   getStores(): Promise<StoreSummary[]>;
@@ -25,4 +49,23 @@ export interface DataSource {
     storeId: string,
     draft: CampaignDraft
   ): Promise<CampaignStatus>;
+
+  // ---- Moni P0 merchant API (contracts/merchant-api.ts). Lead-owned signatures. ----
+  // All methods parse responses with the Zod schemas and throw MerchantApiError on failure.
+  /** POST /api/session — establishes the signed session cookie; returns snapshot metadata. */
+  createSession(): Promise<SessionResponse>;
+  /** GET /api/merchant/overview */
+  getOverview(signal?: AbortSignal): Promise<OverviewResponse>;
+  /** GET /api/merchant/ledger */
+  getLedger(query: LedgerQuery, signal?: AbortSignal): Promise<LedgerResponse>;
+  /** GET /api/merchant/ledger/insight?targetDate= */
+  getLedgerInsight(targetDate: string, signal?: AbortSignal): Promise<LedgerInsightResponse>;
+  /** POST /api/conversations */
+  createConversation(entryContext?: EntryContext): Promise<{ conversationId: string; requestId: string }>;
+  /** GET /api/conversations */
+  listConversations(cursor?: string | null): Promise<ConversationListResponse>;
+  /** GET /api/conversations/:id/messages */
+  getMessages(conversationId: string, cursor?: string | null): Promise<MessageHistoryResponse>;
+  /** POST /api/conversations/:id/messages — final validated turn (no streaming in P0). */
+  sendTurn(conversationId: string, body: SendTurnBody, signal?: AbortSignal): Promise<ChatTurn>;
 }

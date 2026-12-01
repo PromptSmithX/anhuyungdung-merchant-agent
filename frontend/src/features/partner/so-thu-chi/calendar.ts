@@ -10,8 +10,11 @@ export interface CalendarDay {
   isWeekend: boolean; // T7 hoặc CN (dayIndex 5 hoặc 6)
 }
 
-/** Ngày tham chiếu mặc định của bài toán: 27/11/2026 (Thứ 6) */
-export const DEFAULT_REFERENCE_DATE = '2026-11-27';
+/**
+ * Ngày tham chiếu mặc định dùng làm fallback cho fixture/gallery: 30/11/2026 (Thứ 2).
+ * Runtime luôn truyền `snapshot.referenceLocalDate` từ API/session, không dùng giá trị này hay Date.now().
+ */
+export const DEFAULT_REFERENCE_DATE = '2026-11-30';
 
 /**
  * Chuyển đổi thành chuỗi YYYY-MM-DD theo giờ địa phương
