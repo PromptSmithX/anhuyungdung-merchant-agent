@@ -4,23 +4,25 @@ import { LEDGER_PERIOD_OPTIONS, type LedgerPeriod } from './data';
 export interface PeriodChipsProps {
   selectedPeriod: LedgerPeriod;
   onSelectPeriod: (period: LedgerPeriod) => void;
+  customLabel?: string;
   className?: string;
 }
 
 /**
  * Hàng chip khoảng thời gian trên nền trắng: "Hôm nay", "Tuần này", "Tháng này", "Tùy chỉnh".
- * Chip thường: nền xám nhạt bo full chữ đen.
- * Chip chọn: nền hồng rất nhạt, viền hồng 2px, chữ hồng.
+ * Chip thường: nền trắng/xám nhạt bo full chữ xám.
+ * Chip chọn: nền hồng rất nhạt, viền hồng, chữ hồng (Stitch style).
  */
 export function PeriodChips({
   selectedPeriod,
   onSelectPeriod,
+  customLabel,
   className,
 }: PeriodChipsProps) {
   return (
     <div
       className={cn(
-        'w-full bg-surface px-4 pt-2 pb-2.5 flex items-center justify-between gap-2 select-none',
+        'w-full bg-surface px-3 pt-2 pb-2.5 flex items-center gap-1.5 overflow-x-auto scrollbar-none select-none',
         className
       )}
       role="tablist"
@@ -28,6 +30,8 @@ export function PeriodChips({
     >
       {LEDGER_PERIOD_OPTIONS.map((option) => {
         const isSelected = selectedPeriod === option.id;
+        const displayLabel =
+          option.id === 'custom' && customLabel ? customLabel : option.label;
         return (
           <button
             key={option.id}
@@ -36,13 +40,13 @@ export function PeriodChips({
             aria-selected={isSelected}
             onClick={() => onSelectPeriod(option.id)}
             className={cn(
-              'flex-1 py-1.5 px-2 rounded-full text-title text-center whitespace-nowrap transition-all cursor-pointer select-none leading-normal',
+              'flex-1 min-w-fit py-1.5 px-2.5 rounded-full text-caption text-center whitespace-nowrap transition-colors motion-reduce:transition-none cursor-pointer select-none leading-normal',
               isSelected
-                ? 'bg-brand-soft border-2 border-brand-border text-brand font-normal shadow-xs'
-                : 'bg-bg text-text font-normal border-2 border-transparent hover:bg-border/60 active:scale-95'
+                ? 'bg-brand-soft border border-brand text-brand font-semibold shadow-xs'
+                : 'bg-surface border border-border text-text-muted font-medium hover:bg-bg'
             )}
           >
-            {option.label}
+            {displayLabel}
           </button>
         );
       })}
