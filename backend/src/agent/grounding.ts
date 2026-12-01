@@ -231,34 +231,30 @@ function unsupportedNumbers(
   return numbers(withoutDates).filter((token) => !allowed.has(token));
 }
 
-const denialAtEnd = new RegExp(
-  '(?:không phải|không chắc chắn|chưa thể kết luận|chưa có (?:bằng chứng|dữ liệu)|chưa|không)' +
-    '\\s*(?:cho thấy\\s*)?$',
-  'iu',
-);
 const removeNumberOrCallTool = 'Xóa số hoặc gọi công cụ.';
 const useEvidenceOrRemoveNumber = 'Dùng {{evidenceId.metricKey}}, xóa số hoặc gọi công cụ.';
 
+function qualifiedClaim(sentence: string, index: number): boolean {
+  const prefix = sentence.slice(0, index);
+  return sentence.trim().endsWith('?') ||
+    /(?:không(?!\s+mua)|chưa|có thể|liệu)(?![\p{L}])/iu.test(prefix);
+}
+
 function unsafeClaims(text: string): string[] {
-  const unconditional = [
-    /doanh thu toàn bộ/iu, /lợi nhuận thực tế\s*(?:là|đạt|bằng)/iu,
-    /\d+\s*(?:đơn hàng|đơn|sản phẩm|sku)/iu,
-    /(?:sản phẩm|sku).{0,20}(?:bán chạy|bán chậm|doanh thu)/iu,
-    /(?:\+84|\b0)(?:[\s.-]?\d){9,10}\b/u,
-  ];
-  const claims = [
+  const patterns = [
+    /doanh thu toàn bộ/giu, /lợi nhuận thực tế\s*(?:là|đạt|bằng)/giu,
+    /\d+\s*(?:đơn hàng|đơn|sản phẩm|sku)/giu,
+    /(?:sản phẩm|sku).{0,20}(?:bán chạy|bán chậm|doanh thu)/giu,
+    /(?:\+84|\b0)(?:[\s.-]?\d){9,10}\b/gu,
     /vì khách|nguyên nhân là|do giá cao/giu,
     /(?:chắc chắn|đảm bảo).{0,40}(?:có lãi|sinh lời|tăng doanh thu)/giu,
     /(?:tăng|giảm|biến động).{0,30}(?:do|vì|bởi vì)\s/giu,
   ];
-  const found = unconditional.flatMap((pattern) => text.match(pattern)?.[0] ?? []);
-  for (const clause of text.split(/(?<=[.!?;])|\n/u)) {
-    for (const pattern of claims) {
-      for (const match of clause.matchAll(pattern)) {
-        const prefix = clause.slice(0, match.index);
-        const denied = denialAtEnd.test(prefix) || /(?:không|chưa)\s*$/iu.test(prefix) ||
-          /(?:không phải|chưa có (?:bằng chứng|dữ liệu)|chưa thể kết luận).{0,100}$/iu.test(prefix);
-        if (!denied && !clause.trim().endsWith('?')) found.push(match[0].trim());
+  const found: string[] = [];
+  for (const sentence of text.split(/(?<=[.!?;])|\n/u)) {
+    for (const pattern of patterns) {
+      for (const match of sentence.matchAll(pattern)) {
+        if (!qualifiedClaim(sentence, match.index)) found.push(match[0].trim());
       }
     }
   }
@@ -312,8 +308,10 @@ export function validateAndGround(value: unknown, input: GroundingInput):
     const list = ['items', 'top_buckets', 'bottom_buckets', 'contributing_hours'].includes(key);
     const prefix = list && metric.formatted && offset > 0 && draft.explanation[offset - 1] !== '\n'
       ? '\n' : '';
-    return prefix + metric.formatted + (duplicate ? '' : suffix ?? '');
-  });
+    const rest = draft.explanation.slice(offset + match.length);
+    const ending = list && metric.formatted && rest.trim() ? '\n\n' : '';
+    return prefix + metric.formatted + (duplicate ? '' : suffix ?? '') + ending;
+  }).replace(/\n\n[ \t]+(?=\S)/gu, '\n\n');
   const raw = draft.explanation.replace(/\{\{[\s\S]*?\}\}/g, (match) => {
     if (!/^\{\{[^{}.]+\.[^{}]+\}\}$/.test(match)) {
       errors.push(`Tham chiếu không hợp lệ: ${match.slice(2, -2)}.`);

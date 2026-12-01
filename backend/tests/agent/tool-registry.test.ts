@@ -115,9 +115,21 @@ describe('tool registry', () => {
     const first = await registry.execute('simulate_promo', JSON.stringify(args));
     const second = await registry.execute('simulate_promo', JSON.stringify(args));
     expect(first.evidence?.result.data).toMatchObject({
-      scenario: { params: { q0: { value: 5 }, A: { value: 100 } } },
+      scenario: { params: { q0: { value: 35, rationale: expect.stringContaining('× 7 ngày') },
+        A: { value: 100 } } },
     });
     expect(second.reusedFrom).toBe(first.evidence?.evidenceId);
+  });
+
+  it('scales the happy-hour baseline to the requested duration', async () => {
+    const { registry } = setup();
+    const result = await registry.execute('get_kpis', JSON.stringify(kpi));
+    const simulation = await registry.execute('simulate_promo', JSON.stringify({
+      ...promo, mode: 'happy_hour', evidence_ref: result.evidence!.evidenceId, duration_days: 3,
+    }));
+    expect(simulation.evidence?.result.data).toMatchObject({
+      scenario: { params: { q0: { value: 15, rationale: expect.stringContaining('× 3 ngày') } } },
+    });
   });
 
   it('does not accept missing hours as a zero baseline for happy hour', async () => {

@@ -11,7 +11,7 @@ import {
   getCustomersAtRisk, CUSTOMERS_SERVICE_VERSION, type AtRiskData, type AtRiskInput,
 } from '../services/customer-analytics';
 import { marginFromCost, simulatePromotion, PROMO_SERVICE_VERSION } from '../services/promotion-simulation';
-import { deriveSlotBaseline } from '../services/slot-baseline';
+import { deriveSlotBaseline, trialSlotBaseline } from '../services/slot-baseline';
 
 type Field = { type: string | string[]; enum?: (string | null)[]; items?: Field; pattern?: string };
 const nullableNumber: Field = { type: ['number', 'null'] };
@@ -346,11 +346,12 @@ export function createToolRegistry(
       };
       result = await getCustomersAtRisk(ctx, input, { ...deps, merchant: state.merchant });
     } else {
-      const base = typeof args.scenario_ref === 'string' ? resolveScenario(args.scenario_ref) : null;
+      let base = typeof args.scenario_ref === 'string' ? resolveScenario(args.scenario_ref) : null;
       if (args.scenario_ref && !base) return failure('MISSING_EVIDENCE', 'Không tìm thấy kịch bản.', args);
       const mode = (args.mode ?? base?.mode) as PromoInput['mode'];
       const ref = args.evidence_ref as string | null;
       let source: PromoInput['evidence'] = null;
+      let slotEstimate: ReturnType<typeof trialSlotBaseline> | null = null;
       if (ref) {
         const item = resolveEvidence(ref, mode === 'happy_hour' ? 'get_kpis' : 'customers_at_risk');
         if (!item) return failure('MISSING_EVIDENCE', 'Cần dữ liệu phù hợp trước khi mô phỏng.', args);
@@ -359,7 +360,10 @@ export function createToolRegistry(
           source = { kind: 'cohort', evidenceId: ref, N: v.N, A: v.A };
         } else if (mode === 'happy_hour' && typeof v.q0 === 'number' && typeof v.A === 'number' &&
           typeof v.slot_label === 'string') {
-          source = { kind: 'time_slot', evidenceId: ref, q0: v.q0, A: v.A, slotLabel: v.slot_label };
+          slotEstimate = trialSlotBaseline(v.q0, Number(args.duration_days ?? base?.params.H.value ?? 7),
+            v.slot_label);
+          source = { kind: 'time_slot', evidenceId: ref, q0: slotEstimate.q0, A: v.A,
+            slotLabel: v.slot_label };
         }
         if (!source) return failure('MISSING_EVIDENCE', 'Dữ liệu chưa đủ để mô phỏng.', args);
       } else if (!base) {
@@ -396,10 +400,25 @@ export function createToolRegistry(
           rationale: 'Biên lợi nhuận suy ra từ tỷ lệ giá vốn.',
         };
       }
+      if (!source && base?.mode === 'happy_hour' && typeof args.duration_days === 'number') {
+        const previousDays = base.params.H.value;
+        const previousCount = base.params.q0.value;
+        if (previousDays && previousCount !== null) {
+          slotEstimate = trialSlotBaseline(previousCount / previousDays, args.duration_days, 'đã chọn');
+          base = { ...base, params: { ...base.params, q0: {
+            ...base.params.q0, value: slotEstimate.q0, rationale: slotEstimate.rationale,
+          } } };
+        }
+      }
       result = simulatePromotion({
         scenarioId: crypto.randomUUID(), mode, base, evidence: source, overrides,
         illustrativeMargin: args.illustrative_margin as boolean,
       }, ctx);
+      if (slotEstimate && result.data) {
+        (result.data as PromoResult).scenario.params.q0.rationale = slotEstimate.rationale;
+        const assumption = result.assumptions.find((entry) => entry.parameter === 'q0');
+        if (assumption) assumption.rationale = slotEstimate.rationale;
+      }
     }
     if (result.status === 'error') {
       const code = result.errorCode === 'INVALID_INPUT' ? 'INVALID_ARGUMENTS' :
