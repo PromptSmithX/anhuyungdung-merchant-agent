@@ -1,6 +1,6 @@
 # Test report
 
-Final local run (dev, 01/12/2026): `pnpm typecheck` clean, **153 Vitest tests** and **7 Python data tests** pass; clean local D1 migrate + seed succeeds; `frontend/` unchanged.
+Final local run (dev, 01/12/2026): `pnpm typecheck` clean, **194 Vitest tests** and **7 Python data tests** pass; clean local D1 migrate + seed succeeds; `frontend/` unchanged.
 
 Live evaluation ran against the local Worker (`wrangler dev --local`, seeded D1) with `OPENAI_MODEL=gpt-6.1-terra` via the OpenAI Responses API.
 
@@ -31,7 +31,7 @@ Live evaluation ran against the local Worker (`wrangler dev --local`, seeded D1)
 | D03 | PASS | `tests/persistence/context.test.ts`, `tests/agent/acceptance.test.ts` |
 | D04 | PASS | `tests/persistence/context.test.ts` |
 | D05 | PASS | `tests/integration/data.test.ts` |
-| Q01–Q30 live | PARTIAL — run 3: 29/30 auto, ~22/30 on full human review | `reports/eval-2026-12-01T06-38-13-796Z.md`. Q07, Q09, Q13, Q14, Q23 fell back to the raw deterministic summary; Q05/Q15/Q24 weak. Fix in progress (W8). |
+| Q01–Q30 live | PASS — run 6: 30/30 auto, 30/30 content-correct on full human review (4 presentation nits) | `reports/eval-2026-12-01T08-08-24-139Z.md`. 0 fallbacks, 0 errors. Nits: stray "." after rendered lists (Q08, Q12); a sibling call's stale limitation shown (Q22, Q23); double negative wording (Q10). |
 
 The seeded D1 hero flow is covered by `tests/integration/hero.test.ts`. The harness tests local behavior only and is not an authenticated deployment interface.
 
@@ -44,3 +44,6 @@ The seeded D1 hero flow is covered by `tests/integration/hero.test.ts`. The harn
 | 3 | `reports/eval-2026-12-01T06-38-13-796Z.md` | 29/30 | ~22/30 | **Correction:** an earlier note claimed 30/30 after a partial read. Full review: Q07/Q09/Q13/Q14/Q23 raw fallback (grounding rejected numbers that came from tool lists/buckets not exposed to the verifier); unit lost after count placeholders ("từ 66."); Q05 compares averages instead of week totals; Q15 skipped payment totals; Q24 ignored the computed 5% scenario. Latency 3.3–29.4 s. |
 
 Not measured: production latency/SLA, cost per merchant, accuracy beyond this 30-question bank. These are synthetic-data results, not claims of real business impact.
+| 4 | `reports/eval-2026-12-01T07-23-06-569Z.md` | 26/30 | ~25/30 | After W8 (verifier sees projected tool outputs, list metrics, units, diagnostics). Remaining: dates treated as unverified numbers, missing baseline metrics, Q03 fallback showed previous month. |
+| 5 | `reports/eval-2026-12-01T07-46-19-046Z.md` | 27/30 | 28/30 | After W9 (date-aware grounding, comparison metrics, labeled fallbacks). Q16 regressed to an error (negated causal phrase); Q23 Happy Hour q0 used a per-day count. |
+| 6 | `reports/eval-2026-12-01T08-08-24-139Z.md` | 30/30 | 30/30 content-correct | After W10 (negation-aware claim checks + scope fallback, q0 = daily slot count × trial days). Latency 4.2–31.9 s per turn. Every answer read in full by the lead. |
