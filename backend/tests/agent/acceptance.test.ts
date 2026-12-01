@@ -8,6 +8,7 @@ import {
 } from '../helpers/agent-fixtures';
 import { buildContextInput } from '../../src/agent/context-loader';
 import { state } from '../helpers/agent-fixtures';
+import { fixture, row } from '../helpers/hourly-fixture';
 
 const kpi = {
   start_date: '2026-11-30', end_date_exclusive: '2026-12-01', group_by: 'none', compare_with: 'none',
@@ -42,6 +43,113 @@ function dynamic(handler: (req: ModelRequest, index: number) => ModelResponse): 
 }
 
 describe('A01 independent calls', () => {
+  it('accepts hourly bucket figures on the first draft like Q07', async () => {
+    const model = dynamic((req, index) => {
+      if (!index) return response([call('hours', 'get_kpis', { ...kpi, group_by: 'hour' })]);
+      const result = output(req, 'hours');
+      const bucket = result.data.highlights.bottom[0];
+      return response([], JSON.stringify({
+        ...draft,
+        explanation: `${bucket.label}: ${bucket.transactionCount} giao dịch, ` +
+          `${bucket.paymentValue} đ. {{${result.evidence_id}.bottom_buckets}}`,
+      }));
+    });
+    const result = await runAgentTurn(ctx, input, deps(model));
+    expect(result.diagnostics).toEqual({ groundingErrors: [], usedFallback: false });
+    expect(model.requests).toHaveLength(2);
+  });
+
+  it('accepts displayed customer aliases, values and recency like Q13 and Q14', async () => {
+    const model = dynamic((req, index) => {
+      if (!index) return response([call('customers', 'customers_at_risk', cohort)]);
+      const result = output(req, 'customers');
+      const item = result.data.items[0];
+      return response([], JSON.stringify({
+        ...draft,
+        explanation: `${item.displayAlias} đã chi ${item.historicalPaymentValue} đ, ` +
+          `${item.recencyDays} ngày. {{${result.evidence_id}.items}}`,
+      }));
+    });
+    const result = await runAgentTurn(ctx, input, deps(model));
+    expect(result.diagnostics).toEqual({ groundingErrors: [], usedFallback: false });
+    expect(result.answerText).toContain('chu kỳ');
+  });
+
+  it('records rejected drafts and renders a useful customer fallback', async () => {
+    const model = createScriptedModelClient([
+      response([call('customers', 'customers_at_risk', cohort)]),
+      response([], JSON.stringify({ ...draft, explanation: 'Có 98765 khách.' })),
+      response([], JSON.stringify({ ...draft, explanation: 'Có 98765 khách.' })),
+    ]);
+    const result = await runAgentTurn(ctx, input, deps(model));
+    expect(result.diagnostics?.usedFallback).toBe(true);
+    expect(result.diagnostics?.groundingErrors).toHaveLength(2);
+    expect(result.answerText).toContain('Moni tóm tắt theo số liệu đã kiểm chứng:');
+    expect(result.answerText).toContain('chu kỳ');
+  });
+
+  it('renders the most recent hourly buckets in a fallback like Q07', async () => {
+    const model = createScriptedModelClient([
+      response([call('total', 'get_kpis', kpi)]),
+      response([call('hours', 'get_kpis', { ...kpi, group_by: 'hour' })]),
+      response([], '{'),
+      response([], '{'),
+    ]);
+    const result = await runAgentTurn(ctx, input, deps(model));
+    expect(result.diagnostics?.usedFallback).toBe(true);
+    expect(result.answerText).toContain('08:00');
+    expect(result.answerText).toContain('giao dịch/ngày');
+    expect(result.answerText).not.toContain('Giá trị thanh toán: 500');
+  });
+
+  it('accepts anomaly differences from the projected result like Q09', async () => {
+    const model = dynamic((req, index) => {
+      if (!index) {
+        return response([call('anomaly', 'detect_anomaly', {
+          target_date: '2026-11-30', metric: 'payment_value', lookback_weeks: 8,
+          hour_end_exclusive: null,
+        })]);
+      }
+      const result = output(req, 'anomaly');
+      const hour = result.data.contributingHours[0];
+      return response([], JSON.stringify({
+        ...draft, explanation: `${hour.label}: chênh lệch ${Math.abs(hour.difference)} đ. ` +
+          `{{${result.evidence_id}.contributing_hours}}`,
+      }));
+    });
+    const dependencies = deps(model);
+    const dates = ['2026-10-05', '2026-10-12', '2026-10-19', '2026-10-26',
+      '2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23', '2026-11-30'];
+    dependencies.hourly = fixture(dates.flatMap((date, index) => [
+      row(date, 8, index === 8 ? 50 : 100 + index * 10, 1),
+      row(date, 9, 100, 1),
+    ]));
+    const result = await runAgentTurn(ctx, input, dependencies);
+    expect(result.diagnostics).toEqual({ groundingErrors: [], usedFallback: false });
+  });
+
+  it('accepts hourly and promotion figures together like Q23', async () => {
+    const model = dynamic((req, index) => {
+      if (index === 0) return response([call('hours', 'get_kpis', { ...kpi, group_by: 'hour' })]);
+      if (index === 1) {
+        return response([call('promo', 'simulate_promo', {
+          ...promo, mode: 'happy_hour', evidence_ref: output(req, 'hours').evidence_id,
+          baseline_return_rate: null, redemption_rate: null, expected_purchase_count: 8,
+        })]);
+      }
+      const hours = output(req, 'hours');
+      const simulation = output(req, 'promo');
+      const bucket = hours.data.highlights.bottom[0];
+      expect(simulation.evidence_id).toBeTruthy();
+      return response([], JSON.stringify({
+        ...draft,
+        explanation: `${bucket.label}: ${bucket.transactionCount} giao dịch. ` +
+          `{{${hours.evidence_id}.bottom_buckets}} {{${simulation.evidence_id}.feasibility}}`,
+      }));
+    });
+    const result = await runAgentTurn(ctx, input, deps(model));
+    expect(result.diagnostics).toEqual({ groundingErrors: [], usedFallback: false });
+  });
   it('provides a complete reference day in developer context', () => {
     const context = JSON.stringify(buildContextInput(state(), ctx));
     expect(context).toContain('đã đầy đủ đến hết ngày');
