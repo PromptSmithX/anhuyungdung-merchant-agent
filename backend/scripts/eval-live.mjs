@@ -59,13 +59,15 @@ for (const sequence of sequences) {
       }
       for (const path of question.expectNumbersFrom) {
         const value = path.split('.').reduce((current, key) => current?.[key], fixtures);
-        const digits = String(value).replace(/\D/g, '');
-        if (value == null || !result.answerText.replace(/\D/g, '').includes(digits)) {
+        const formatted = typeof value === 'number' ? new Intl.NumberFormat('vi-VN').format(value) : '';
+        if (value == null || !(result.answerText.includes(formatted) ||
+          result.answerText.includes(String(value)))) {
           failures.push(`number: ${path}`);
         }
       }
       rows.push({ ...question, verdict: failures.length ? `FAIL: ${failures.join(', ')}` : 'PASS',
-        answer: result.answerText, diagnostics: result.diagnostics, tools, satisfiedBy, latency: Date.now() - start,
+        answer: result.answerText, diagnostics: result.diagnostics, tools, satisfiedBy,
+        latency: Date.now() - start,
         tokens: result.usage.inputTokens + result.usage.outputTokens });
     } catch (error) {
       transportError = true;
@@ -83,7 +85,8 @@ const table = rows.map((r) =>
 ).join('\n');
 const failures = rows.filter((row) => row.verdict.startsWith('FAIL'))
   .map((row) => `- ${row.id}: ${row.verdict}`).join('\n') || 'None.';
-const answers = rows.map((r) => `### ${r.id}\n\n${r.answer || 'NOT RUN'}\n\nDiagnostics: ${JSON.stringify(r.diagnostics ?? null)}\n`).join('\n');
+const answers = rows.map((r) => `### ${r.id}\n\n${r.answer || 'NOT RUN'}\n\n` +
+  `Diagnostics: ${JSON.stringify(r.diagnostics ?? null)}\n`).join('\n');
 await mkdir('reports', { recursive: true });
 const path = `reports/eval-${new Date().toISOString().replace(/[:.]/g, '-')}.md`;
 const header = '| ID | Question | Tools | Satisfied by | Auto verdict | Latency ms | Tokens |';
