@@ -87,10 +87,10 @@ export function RevenueTodayCard({
         <div aria-busy="true" aria-label="Đang tải doanh thu hôm nay" className="flex flex-col gap-3">
           <div className="grid grid-cols-2 items-center divide-x divide-border/80">
             <div className="pr-3">
-              <Skeleton variant="text" className="h-8 w-36" />
+              <Skeleton variant="text" className="h-8 w-36 max-w-full" />
             </div>
             <div className="pl-3 flex justify-end">
-              <Skeleton variant="text" className="h-8 w-24" />
+              <Skeleton variant="text" className="h-8 w-24 max-w-full" />
             </div>
           </div>
           <div className="rounded-xl border border-border p-3 grid grid-cols-2 divide-x divide-border">
@@ -119,24 +119,26 @@ export function RevenueTodayCard({
       ) : (
         <>
           {/* Hàng 2: Số tiền | vạch dọc | Số giao dịch */}
-          <div className="grid grid-cols-2 items-center divide-x divide-border/80">
-            <div className="pr-3 min-w-0">
-              <span
-                data-testid="revenue-today-amount"
-                className="text-display font-bold text-text tabular tracking-tight leading-none block truncate"
-              >
-                {isHidden ? '••••••••' : formatCurrency(amount)}
-              </span>
-            </div>
+          <div className="@container">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 @xs:flex-nowrap @xs:gap-x-0 @xs:divide-x @xs:divide-border/80">
+              <div className="min-w-0 @xs:min-w-1/2 @xs:pr-3">
+                <span
+                  data-testid="revenue-today-amount"
+                  className="text-banner-title @xs:text-display font-bold text-text tabular tracking-tight leading-none block whitespace-nowrap"
+                >
+                  {isHidden ? '••••••••' : formatCurrency(amount)}
+                </span>
+              </div>
 
-            <div className="pl-3 min-w-0 flex items-baseline justify-end gap-1">
-              <span
-                data-testid="revenue-today-count"
-                className="text-display font-bold text-text tabular tracking-tight leading-none"
-              >
-                {isHidden ? '•••' : formatNumber(transactionCount)}
-              </span>
-              <span className="text-body text-text-muted whitespace-nowrap">giao dịch</span>
+              <div className="min-w-0 flex items-baseline justify-end gap-1 shrink-0 @xs:flex-1 @xs:pl-3">
+                <span
+                  data-testid="revenue-today-count"
+                  className="text-banner-title @xs:text-display font-bold text-text tabular tracking-tight leading-none"
+                >
+                  {isHidden ? '•••' : formatNumber(transactionCount)}
+                </span>
+                <span className="text-body text-text-muted whitespace-nowrap">giao dịch</span>
+              </div>
             </div>
           </div>
 

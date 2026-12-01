@@ -18,8 +18,8 @@ export interface SameWeekdayChartProps {
 const MAX_BARS = 9;
 const BAR_SCALE_PCT = 78;
 
-function formatMillions(paymentValue: number): string {
-  return formatNumber(paymentValue / 1_000_000, 2);
+function formatMillions(paymentValue: number, decimals = 2): string {
+  return formatNumber(paymentValue / 1_000_000, decimals);
 }
 
 /**
@@ -109,6 +109,7 @@ export function SameWeekdayChart({
   }
 
   const points = data.points.slice(-MAX_BARS);
+  const isDense = points.length >= 8;
   const maxValue = Math.max(
     ...points.map((p) => p.paymentValue),
     data.baselineMedian ?? 0,
@@ -141,7 +142,7 @@ export function SameWeekdayChart({
         {points.length} ngày {data.weekdayLabel} gần nhất · Giá trị thanh toán ghi nhận (triệu đồng)
       </p>
 
-      <div className="relative pt-2">
+      <div className="relative pt-2 @container">
         {/* Vùng biểu đồ cột + đường trung vị */}
         <div className="relative h-36 border-b border-border pb-1">
           {medianPct !== null && (
@@ -156,7 +157,10 @@ export function SameWeekdayChart({
             {points.map((point) => {
               const isSelected = point.date === selectedDate;
               const ddMm = formatDdMm(point.date);
-              const millionsLabel = formatMillions(point.paymentValue);
+              const millionsLabel = formatMillions(point.paymentValue, 2);
+              const compactMillionsLabel = isDense
+                ? formatMillions(point.paymentValue, 1)
+                : millionsLabel;
               const barPct =
                 point.paymentValue <= 0
                   ? 0
@@ -172,12 +176,20 @@ export function SameWeekdayChart({
                   className="group flex flex-col items-center justify-end h-full min-w-0 gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-xs"
                 >
                   <span
+                    aria-hidden="true"
                     className={cn(
                       'text-micro tabular leading-none whitespace-nowrap tracking-tighter',
-                      isSelected ? 'text-brand font-semibold' : 'text-text-muted font-medium'
+                      isSelected ? 'text-brand font-bold' : 'text-text-muted font-medium'
                     )}
                   >
-                    {millionsLabel}
+                    {isDense ? (
+                      <>
+                        <span className="inline @xs:hidden">{compactMillionsLabel}</span>
+                        <span className="hidden @xs:inline">{millionsLabel}</span>
+                      </>
+                    ) : (
+                      millionsLabel
+                    )}
                   </span>
                   <div
                     className={cn(
