@@ -56,6 +56,25 @@ describe('grounding', () => {
     if (result.ok) expect(result.value.answerText).toBe(expected);
   });
 
+  it('preserves a unit written after a placeholder that does not contain one', () => {
+    const countEvidence: CompactEvidence = {
+      ...prior, keyValues: { transaction_count: 66 },
+    };
+    const result = validateAndGround({
+      ...draft, explanation: 'Từ {{ev_1.transaction_count}} giao dịch.', metricRefs: [],
+    }, { ...input, priorEvidence: [countEvidence] });
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.value.answerText).toBe('Từ 66 giao dịch.');
+  });
+
+  it('keeps ordinary repeated words outside placeholders untouched', () => {
+    const result = validateAndGround({
+      ...draft, explanation: 'Theo giao dịch giao dịch qua MoMo.', metricRefs: [],
+    }, input);
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.value.answerText).toBe('Theo giao dịch giao dịch qua MoMo.');
+  });
+
   it('resolves anomaly figures and the leading hour', () => {
     const anomaly: CompactEvidence = {
       ...prior, evidenceId: 'ev_a', toolName: 'detect_anomaly',
