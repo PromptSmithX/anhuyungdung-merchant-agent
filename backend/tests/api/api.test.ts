@@ -290,6 +290,10 @@ describe('Public HTTP API', () => {
     expect(todayLedger.weeks).toBeNull();
     expect(todayLedger.months).toBeNull();
     expect(todayLedger.selectedBucketKey).toBeNull();
+    expect(todayLedger.heatmap?.window).toEqual({
+      startLocalDate: '2026-11-01',
+      endLocalDateExclusive: '2026-12-01',
+    });
 
     // 14-day clipping at snapshot start
     const clippedTodayLedger = LedgerResponseSchema.parse(
@@ -322,6 +326,16 @@ describe('Public HTTP API', () => {
     expect(weekLedger.weeks![6]!.key).toBe('2026-11-30');
     expect(weekLedger.weeks![6]!.partial).toBe(true);
     expect(weekLedger.selectedBucketKey).toBe('2026-11-23');
+    expect(weekLedger.heatmap?.window).toEqual({
+      startLocalDate: '2026-11-23',
+      endLocalDateExclusive: '2026-11-30',
+    });
+    expect(weekLedger.window).toEqual({
+      startLocalDate: '2026-11-30',
+      endLocalDateExclusive: '2026-12-01',
+    });
+    expect(weekLedger.totals).toEqual(todayLedger.totals);
+    expect(weekLedger.heatmap?.cells.find((c) => c.isoWeekday === 7 && c.hourStart === 6)?.observedDays).toBe(1);
 
     const monthLedger = LedgerResponseSchema.parse(
       await (
@@ -338,6 +352,10 @@ describe('Public HTTP API', () => {
     expect(monthLedger.months![5]!.partial).toBe(false);
     expect(monthLedger.months![5]!.monthLabel).toBe('tháng 11');
     expect(monthLedger.selectedBucketKey).toBe('2026-11');
+    expect(monthLedger.heatmap?.window).toEqual({
+      startLocalDate: '2026-11-01',
+      endLocalDateExclusive: '2026-12-01',
+    });
 
     const customLedger = LedgerResponseSchema.parse(
       await (
@@ -354,6 +372,7 @@ describe('Public HTTP API', () => {
     expect(customLedger.weeks).toBeNull();
     expect(customLedger.months).toBeNull();
     expect(customLedger.selectedBucketKey).toBeNull();
+    expect(customLedger.heatmap?.window).toEqual(customLedger.window);
 
     // v2 GET /api/merchant/ledger/insight for recent_day, week, month + validation errors
     const recentRef = LedgerInsightResponseSchema.parse(

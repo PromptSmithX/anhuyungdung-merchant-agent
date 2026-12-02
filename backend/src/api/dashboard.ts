@@ -659,13 +659,35 @@ export async function handleLedger(
   }
 
   const merchant = await requireMerchant(ctx, deps);
-  const heatmapWindow: Window =
+  let heatmapWindow: Window =
     period === 'today'
       ? {
           startLocalDate: presets.this_month.startLocalDate,
           endLocalDateExclusive: presets.this_month.endLocalDateExclusive,
         }
       : window;
+  const heatmapBucketKey =
+    period === 'week'
+      ? getNewestCompleteWeekKey(ctx.snapshot)
+      : period === 'month'
+        ? getNewestCompleteMonthKey(ctx.snapshot)
+        : null;
+  if (heatmapBucketKey) {
+    const bucketWindow =
+      period === 'week'
+        ? {
+            startLocalDate: heatmapBucketKey,
+            endLocalDateExclusive: addDays(heatmapBucketKey, 7),
+          }
+        : calendarMonthRange(Number(heatmapBucketKey.slice(0, 4)), Number(heatmapBucketKey.slice(5, 7)));
+    heatmapWindow = {
+      startLocalDate:
+        bucketWindow.startLocalDate < ctx.snapshot.startLocalDate
+          ? ctx.snapshot.startLocalDate
+          : bucketWindow.startLocalDate,
+      endLocalDateExclusive: bucketWindow.endLocalDateExclusive,
+    };
+  }
 
   const [ledgerKpi, heatmapRes, customersRes, anomalyRes, comparisonBuckets] = await Promise.all([
     getKpis(

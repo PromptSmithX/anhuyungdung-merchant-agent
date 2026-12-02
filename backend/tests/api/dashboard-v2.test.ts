@@ -9,8 +9,8 @@ import {
   formatWeekRangeLabel,
   selectGoldenHour,
 } from '../../src/api/dashboard-v2';
-import { handleLedgerInsight, handleOverview, type DashboardDeps } from '../../src/api/dashboard';
-import { LedgerInsightResponseSchema, OverviewResponseSchema } from '../../src/api/dto';
+import { handleLedger, handleLedgerInsight, handleOverview, type DashboardDeps } from '../../src/api/dashboard';
+import { LedgerInsightResponseSchema, LedgerResponseSchema, OverviewResponseSchema } from '../../src/api/dto';
 import type { RequestContext, SnapshotInfo } from '../../src/domain/context';
 import type { CustomerStatsRow, HourlyRow, MerchantProfile } from '../../src/domain/ports';
 
@@ -431,6 +431,26 @@ describe('dashboard v2 helpers', () => {
     const endRes = await buildMonthBuckets(endMonthCtx, merchant, makeHourlyRepo([]));
     expect(endRes.months.map((m) => m.partial)).toEqual([true, false, false]);
     expect(endRes.selectedBucketKey).toBe('2026-11');
+  });
+
+  it.each([
+    { period: 'week', key: '2026-11-02', start: '2026-11-02', end: '2026-11-09', kpiStart: '2026-11-09' },
+    { period: 'month', key: '2026-10', start: '2026-10-01', end: '2026-11-01', kpiStart: '2026-11-01' },
+  ])('uses the selected complete $period for heatmaps during a partial period', async ({ period, key, start, end, kpiStart }) => {
+    const ctx = makeCtx({
+      startLocalDate: '2026-09-10',
+      endLocalDateExclusive: '2026-11-12',
+      referenceLocalDate: '2026-11-11',
+    });
+    const response = await handleLedger(
+      ctx,
+      new URL(`http://localhost/api/merchant/ledger?period=${period}`),
+      makeDeps([]),
+    );
+    const { data } = LedgerResponseSchema.parse(await response.json());
+    expect(data?.selectedBucketKey).toBe(key);
+    expect(data?.heatmap?.window).toEqual({ startLocalDate: start, endLocalDateExclusive: end });
+    expect(data?.window).toEqual({ startLocalDate: kpiStart, endLocalDateExclusive: '2026-11-12' });
   });
 
   it('clips 14-day recentDays window at snapshot start and marks observed from hour coverage', async () => {
