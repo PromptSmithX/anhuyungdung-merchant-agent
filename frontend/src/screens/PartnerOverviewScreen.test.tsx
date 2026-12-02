@@ -194,23 +194,20 @@ describe('PartnerOverviewScreen (Tổng quan v2)', () => {
     expect(await screen.findByTestId('ledger-route')).toBeInTheDocument();
   });
 
-  it('Rút tiền về ngân hàng: header, Từ Ví MoMo và Từ Túi Thần Tài điều hướng đúng URL', async () => {
-    const r1 = renderScreen();
+  it('Rút tiền về ngân hàng: header điều hướng tới /doi-tac/rut-tien', async () => {
+    renderScreen();
     fireEvent.click(screen.getByRole('button', { name: /Rút tiền về ngân hàng/ }));
     expect(await screen.findByTestId('withdraw-route')).toHaveTextContent(/^\/doi-tac\/rut-tien$/);
-    r1.unmount();
+  });
 
-    const r2 = renderScreen();
-    fireEvent.click(screen.getByRole('button', { name: /Từ Ví MoMo/ }));
-    expect(await screen.findByTestId('withdraw-route')).toHaveTextContent(
-      '/doi-tac/rut-tien?source=vi-momo'
-    );
-    r2.unmount();
-
+  it.each([
+    { name: /Từ Ví MoMo/, source: 'vi-momo' },
+    { name: /Từ Túi Thần Tài/, source: 'tui-than-tai' },
+  ])('Rút tiền về ngân hàng: chọn nguồn $source điều hướng đúng URL', async ({ name, source }) => {
     renderScreen();
-    fireEvent.click(screen.getByRole('button', { name: /Từ Túi Thần Tài/ }));
-    expect(await screen.findByTestId('withdraw-route')).toHaveTextContent(
-      '/doi-tac/rut-tien?source=tui-than-tai'
+    fireEvent.click(screen.getByRole('button', { name }));
+    expect((await screen.findByTestId('withdraw-route')).textContent).toBe(
+      `/doi-tac/rut-tien?source=${source}`
     );
   });
 
