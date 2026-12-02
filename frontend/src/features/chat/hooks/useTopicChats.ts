@@ -12,15 +12,18 @@ import {
   getTopicConfig,
 } from '../constants';
 import {
+  createInitialLiveState,
   extractRetryableError,
   generateClientRequestId,
   isNotFoundError,
   mapHistoryToItems,
+  reduceLiveEvent,
 } from './chatHelpers';
 import type {
   ConversationSummary,
   MoniChatItem,
   MoniChatStatus,
+  MoniLiveState,
   MoniUserItem,
 } from './useMoniChat';
 
@@ -29,6 +32,7 @@ export interface TopicChatState {
   status: MoniChatStatus;
   historyError: string | null;
   conversationId: string | null;
+  live: MoniLiveState | null;
 }
 
 export type TopicChatsMap = Record<ChatTopic, TopicChatState>;
@@ -132,6 +136,7 @@ function createInitialTopicMap(entry?: EntryConversationCacheItem | null): Topic
       status: 'idle' as MoniChatStatus,
       historyError: null,
       conversationId: entry && entry.topic === topic ? entry.conversationId : null,
+      live: null,
     },
   ]);
   return Object.fromEntries(entries) as TopicChatsMap;
@@ -295,12 +300,26 @@ export function useTopicChats({
         }
 
         const convId = conversationIdRef.current[topic]!;
-        const turn = await ds.sendTurn(
+        let streamedAnyDelta = false;
+        updateTopicState(topic, (prev) => ({
+          ...prev,
+          live: createInitialLiveState(),
+        }));
+
+        const turn = await ds.sendTurnStream(
           convId,
           {
             clientRequestId: params.clientRequestId,
             text: params.text,
             ...(effectiveEntryContext ? { entryContext: effectiveEntryContext } : {}),
+          },
+          (event) => {
+            if (controller.signal.aborted || !isActiveEntry()) return;
+            if (event.type === 'answer_delta') streamedAnyDelta = true;
+            updateTopicState(topic, (prev) => ({
+              ...prev,
+              live: reduceLiveEvent(prev.live, event),
+            }));
           },
           controller.signal
         );
@@ -310,6 +329,7 @@ export function useTopicChats({
         if (turn.persisted === false) {
           updateTopicState(topic, (prev) => ({
             ...prev,
+            live: null,
             items: prev.items.map((it) =>
               it.kind === 'user' && it.clientRequestId === params.clientRequestId
                 ? {
@@ -336,6 +356,7 @@ export function useTopicChats({
             : `assistant-${params.clientRequestId}`;
           return {
             ...prev,
+            live: null,
             conversationId: convId,
             items: [
               ...updated,
@@ -344,6 +365,7 @@ export function useTopicChats({
                 id: assistantId,
                 turn,
                 isFresh: true,
+                wasStreamed: streamedAnyDelta,
               },
             ],
           };
@@ -356,6 +378,7 @@ export function useTopicChats({
         if (retryable) {
           updateTopicState(topic, (prev) => ({
             ...prev,
+            live: null,
             items: prev.items.map((it) =>
               it.kind === 'user' && it.clientRequestId === params.clientRequestId
                 ? { ...it, state: 'failed', retryable: true, errorMessage: message }
@@ -365,6 +388,7 @@ export function useTopicChats({
         } else {
           updateTopicState(topic, (prev) => ({
             ...prev,
+            live: null,
             items: [
               ...prev.items.map((it) =>
                 it.kind === 'user' && it.clientRequestId === params.clientRequestId
@@ -389,7 +413,7 @@ export function useTopicChats({
         ) {
           delete abortRef.current[topic];
           inFlightRef.current[topic] = false;
-          updateTopicState(topic, (prev) => ({ ...prev, status: 'idle' }));
+          updateTopicState(topic, (prev) => ({ ...prev, live: null, status: 'idle' }));
         }
       }
     },
@@ -618,11 +642,11 @@ export function useTopicChats({
       const convId = conversationIdRef.current[topic];
       if (!convId) {
         inFlightRef.current[topic] = false;
-        updateTopicState(topic, (prev) => ({ ...prev, status: 'idle' }));
+        updateTopicState(topic, (prev) => ({ ...prev, live: null, status: 'idle' }));
         return;
       }
 
-      updateTopicState(topic, (prev) => ({ ...prev, status: 'loading-history' }));
+      updateTopicState(topic, (prev) => ({ ...prev, live: null, status: 'loading-history' }));
       try {
         const history = await ds.getMessages(convId);
         if (activeEntryKeyRef.current !== targetEntryKey) return;
@@ -675,6 +699,7 @@ export function useTopicChats({
         status: 'idle',
         historyError: null,
         conversationId: null,
+        live: null,
       }));
     },
     [resolvedEntryKey, updateTopicState]
@@ -716,6 +741,7 @@ export function useTopicChats({
         ...prev,
         status: 'loading-history',
         historyError: null,
+        live: null,
       }));
 
       try {
@@ -729,6 +755,7 @@ export function useTopicChats({
           status: 'idle',
           historyError: null,
           conversationId: history.conversationId,
+          live: null,
         }));
       } catch (err) {
         if (activeEntryKeyRef.current !== targetEntryKey) return;
@@ -742,12 +769,14 @@ export function useTopicChats({
             status: 'idle',
             historyError: err instanceof Error ? err.message : 'Không thể tải cuộc trò chuyện.',
             conversationId: null,
+            live: null,
           }));
         } else {
           updateTopicState(topic, (prev) => ({
             ...prev,
             status: 'idle',
             historyError: err instanceof Error ? err.message : 'Không thể tải cuộc trò chuyện.',
+            live: null,
           }));
         }
       }

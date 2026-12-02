@@ -6,16 +6,12 @@ export function MobileFrameGallery() {
       <div>
         <h3 className="text-subheading font-bold text-text mb-1">MobileFrame</h3>
         <p className="text-caption text-text-muted">
-          Khung mô phỏng màn hình thiết bị di động (max 430px, căn giữa, status bar 44pt, QR đồng hành trên desktop).
+          Khung mô phỏng màn hình thiết bị di động (max 430px, căn giữa, status bar 44pt).
         </p>
       </div>
 
       <div className="border border-border rounded-lg overflow-hidden p-4 bg-bg">
-        <MobileFrame
-          showCompanionQr={true}
-          companionQrTitle="Mở MoMo Merchant"
-          companionQrSubtitle="Quét mã QR để kiểm tra trên điện thoại thật"
-        >
+        <MobileFrame>
           <div className="p-4 flex flex-col gap-3">
             <div className="p-3 bg-surface rounded-md border border-border shadow-card">
               <h4 className="text-body font-bold text-text">Khung ứng dụng di động</h4>

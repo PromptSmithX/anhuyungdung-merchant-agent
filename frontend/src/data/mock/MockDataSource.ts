@@ -13,6 +13,7 @@ import {
   SendTurnBodySchema,
   SessionResponseSchema,
   type ChatMessageDTO,
+  type ChatStep,
   type ChatTurn,
   type ChatStreamEvent,
   type ConversationListResponse,
@@ -478,27 +479,22 @@ export class MockDataSource implements DataSource {
     });
   }
 
-  async sendTurn(
-    conversationId: string,
-    body: SendTurnBody,
-    signal?: AbortSignal
-  ): Promise<ChatTurn> {
-    const validatedBody = SendTurnBodySchema.parse(body);
-    await this.delay(this.minDelay, this.maxDelay, signal);
-
+  private findExistingTurn(conversationId: string, clientRequestId: string): ChatTurn | null {
     const existing = this.conversations.get(conversationId);
-    if (existing) {
-      const existingUserIndex = existing.messages.findIndex(
-        (m) => m.role === 'user' && m.clientRequestId === validatedBody.clientRequestId
-      );
-      if (existingUserIndex >= 0) {
-        const nextAssistant = existing.messages[existingUserIndex + 1];
-        if (nextAssistant?.role === 'assistant' && nextAssistant.turn) {
-          return nextAssistant.turn;
-        }
+    if (!existing) return null;
+    const existingUserIndex = existing.messages.findIndex(
+      (m) => m.role === 'user' && m.clientRequestId === clientRequestId
+    );
+    if (existingUserIndex >= 0) {
+      const nextAssistant = existing.messages[existingUserIndex + 1];
+      if (nextAssistant?.role === 'assistant' && nextAssistant.turn) {
+        return nextAssistant.turn;
       }
     }
+    return null;
+  }
 
+  private buildTemplateTurn(conversationId: string, text: string): ChatTurn {
     const rawTurns = getRawFixture('./fixtures/merchant-api/chat-turns.json') as
       | MockChatTurnsFile
       | undefined;
@@ -506,26 +502,31 @@ export class MockDataSource implements DataSource {
       throw new MerchantApiError('NOT_FOUND', 'Không tìm thấy fixture chat-turns', 404, false, null);
     }
 
-    const lower = validatedBody.text.toLowerCase();
+    const lower = text.toLowerCase();
     const matched = rawTurns.turns.find((entry) =>
       entry.match.some((kw) => lower.includes(kw.toLowerCase()))
     );
     const templateTurn = matched ? matched.turn : rawTurns.fallback;
 
-    const userMessageId = newUuid();
-    const assistantMessageId = newUuid();
-    const requestId = newUuid();
-    const parsedTurn = ChatTurnSchema.parse({
+    return ChatTurnSchema.parse({
       ...templateTurn,
       conversationId,
-      userMessageId,
-      assistantMessageId,
-      requestId,
+      userMessageId: newUuid(),
+      assistantMessageId: newUuid(),
+      requestId: newUuid(),
     });
+  }
 
+  private persistMockTurn(
+    conversationId: string,
+    text: string,
+    clientRequestId: string,
+    turn: ChatTurn
+  ): void {
+    const existing = this.conversations.get(conversationId);
     const record: MockConversationRecord = existing ?? {
       conversationId,
-      title: validatedBody.text.slice(0, 60),
+      title: text.slice(0, 60),
       lastMessageAt: new Date().toISOString(),
       messages: [],
     };
@@ -536,40 +537,216 @@ export class MockDataSource implements DataSource {
     const assistantTs = new Date(Date.now() + 1).toISOString();
 
     const userMsg = ChatMessageDTOSchema.parse({
-      messageId: userMessageId,
+      messageId: turn.userMessageId ?? newUuid(),
       role: 'user',
       sequenceNo: baseSeq,
       createdAt: userTs,
-      text: validatedBody.text,
-      clientRequestId: validatedBody.clientRequestId,
+      text,
+      clientRequestId,
       turn: null,
     });
     const assistantMsg = ChatMessageDTOSchema.parse({
-      messageId: assistantMessageId,
+      messageId: turn.assistantMessageId ?? newUuid(),
       role: 'assistant',
       sequenceNo: baseSeq + 1,
       createdAt: assistantTs,
-      text: parsedTurn.answerText,
+      text: turn.answerText,
       clientRequestId: null,
-      turn: parsedTurn,
+      turn,
     });
 
     record.messages.push(userMsg, assistantMsg);
     record.lastMessageAt = assistantTs;
     this.conversations.set(conversationId, record);
+  }
 
+  private buildMockSteps(turn: ChatTurn): ChatStep[] {
+    const card = turn.uiCards[0];
+    switch (card?.kind) {
+      case 'kpi':
+        return [
+          {
+            stepId: 'mock-step-1',
+            toolName: 'get_kpis',
+            label: 'Xem tiền khách trả qua MoMo · 30/11',
+            detail: '8.793.000 đ · 66 lượt trả',
+            status: 'done',
+            durationMs: 380,
+          },
+          {
+            stepId: 'mock-step-2',
+            toolName: 'detect_anomaly',
+            label: 'Kiểm tra ngày 30/11 có gì bất thường',
+            detail: 'Cao hơn 8,1% so với trung vị',
+            status: 'done',
+            durationMs: 420,
+          },
+        ];
+      case 'kpi_series':
+        return [
+          {
+            stepId: 'mock-step-1',
+            toolName: 'get_kpis',
+            label: 'Xem tiền khách trả qua MoMo theo khung giờ',
+            detail: 'Cao nhất 09h–12h · 78,3 tr',
+            status: 'done',
+            durationMs: 410,
+          },
+        ];
+      case 'promo_scenario':
+        return [
+          {
+            stepId: 'mock-step-1',
+            toolName: 'get_kpis',
+            label: 'Xem tiền khách trả khung 18h–21h',
+            detail: '12,4 lượt/ngày',
+            status: 'done',
+            durationMs: 360,
+          },
+          {
+            stepId: 'mock-step-2',
+            toolName: 'simulate_promo',
+            label: 'Tính thử khuyến mãi giảm 10%',
+            detail: 'Chưa đủ biên lợi nhuận',
+            status: 'done',
+            durationMs: 440,
+          },
+        ];
+      case 'heatmap':
+        return [
+          {
+            stepId: 'mock-step-1',
+            toolName: 'get_kpis',
+            label: 'Xem tiền khách trả theo thứ và giờ',
+            detail: 'Cao nhất Thứ Bảy 15h–18h',
+            status: 'done',
+            durationMs: 420,
+          },
+        ];
+      case 'at_risk_summary':
+        return [
+          {
+            stepId: 'mock-step-1',
+            toolName: 'customers_at_risk',
+            label: 'Tìm khách lâu chưa quay lại',
+            detail: '48 khách cần quan tâm',
+            status: 'done',
+            durationMs: 450,
+          },
+        ];
+      case 'same_weekday':
+        return [
+          {
+            stepId: 'mock-step-1',
+            toolName: 'detect_anomaly',
+            label: 'So sánh doanh thu cùng thứ các tuần trước',
+            detail: 'Đã đối chiếu 8 tuần gần nhất',
+            status: 'done',
+            durationMs: 400,
+          },
+        ];
+      default:
+        return [
+          {
+            stepId: 'mock-step-1',
+            toolName: 'get_kpis',
+            label: 'Xem số liệu cửa hàng gần đây',
+            detail: null,
+            status: 'done',
+            durationMs: 350,
+          },
+        ];
+    }
+  }
+
+  async sendTurn(
+    conversationId: string,
+    body: SendTurnBody,
+    signal?: AbortSignal
+  ): Promise<ChatTurn> {
+    const validatedBody = SendTurnBodySchema.parse(body);
+    await this.delay(this.minDelay, this.maxDelay, signal);
+
+    const existing = this.findExistingTurn(conversationId, validatedBody.clientRequestId);
+    if (existing) return existing;
+
+    const parsedTurn = this.buildTemplateTurn(conversationId, validatedBody.text);
+    this.persistMockTurn(
+      conversationId,
+      validatedBody.text,
+      validatedBody.clientRequestId,
+      parsedTurn
+    );
     return parsedTurn;
   }
 
-  // Lead stub (Wave 0): non-streaming fallback. Worker F replaces with the real implementation.
   async sendTurnStream(
     conversationId: string,
     body: SendTurnBody,
     onEvent: (event: ChatStreamEvent) => void,
     signal?: AbortSignal
   ): Promise<ChatTurn> {
-    const turn = await this.sendTurn(conversationId, body, signal);
-    onEvent({ type: 'final', turn });
-    return turn;
+    const validatedBody = SendTurnBodySchema.parse(body);
+    if (signal?.aborted) {
+      throw new DOMException('Aborted', 'AbortError');
+    }
+
+    const existing = this.findExistingTurn(conversationId, validatedBody.clientRequestId);
+    if (existing) {
+      onEvent({ type: 'final', turn: existing });
+      return existing;
+    }
+
+    const baseTurn = this.buildTemplateTurn(conversationId, validatedBody.text);
+    const plannedSteps = this.buildMockSteps(baseTurn);
+    const stepGap = Math.min(400, this.maxDelay);
+    const checkGap = Math.min(350, this.maxDelay);
+    const chunkGap = Math.min(30, this.minDelay);
+
+    onEvent({ type: 'turn_started', requestId: baseTurn.requestId });
+
+    for (const step of plannedSteps) {
+      onEvent({
+        type: 'step',
+        step: {
+          ...step,
+          status: 'running',
+          detail: null,
+          durationMs: null,
+        },
+      });
+      await this.delay(stepGap, stepGap, signal);
+      onEvent({
+        type: 'step',
+        step,
+      });
+    }
+
+    onEvent({ type: 'checking' });
+    await this.delay(checkGap, checkGap, signal);
+
+    const chunks =
+      baseTurn.answerText.match(/^\s+|\S+\s*/g) ??
+      (baseTurn.answerText ? [baseTurn.answerText] : []);
+    for (const chunk of chunks) {
+      if (signal?.aborted) {
+        throw new DOMException('Aborted', 'AbortError');
+      }
+      onEvent({ type: 'answer_delta', text: chunk });
+      await this.delay(chunkGap, chunkGap, signal);
+    }
+
+    const finalTurn = ChatTurnSchema.parse({
+      ...baseTurn,
+      steps: plannedSteps,
+    });
+    this.persistMockTurn(
+      conversationId,
+      validatedBody.text,
+      validatedBody.clientRequestId,
+      finalTurn
+    );
+    onEvent({ type: 'final', turn: finalTurn });
+    return finalTurn;
   }
 }
