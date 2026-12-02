@@ -114,7 +114,7 @@ export class ApiDataSource implements DataSource {
 
   private async requestJson<T>(
     path: string,
-    schema: z.ZodType<T>,
+    schema: z.ZodType<T, z.ZodTypeDef, unknown>,
     options: {
       method?: 'GET' | 'POST';
       body?: unknown;
