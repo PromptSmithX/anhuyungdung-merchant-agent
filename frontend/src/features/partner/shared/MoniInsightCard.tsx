@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Insight } from '@/contracts';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/ui';
-import { IconMoniSparkle, IconSend } from '@/ui/icons';
+import { IconSend, MoniMascot } from '@/ui/icons';
 import { hasPlayedInsightKey, markInsightKeyPlayed } from './playedInsightKeys';
 
 export interface MoniInsightCardProps {
@@ -151,8 +151,8 @@ export function MoniInsightCard({
           className
         )}
       >
-        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-brand via-partner-purple to-link text-brand-fg flex items-center justify-center shrink-0 opacity-75">
-          <IconMoniSparkle size={20} />
+        <div className="w-10 h-10 flex items-center justify-center shrink-0 opacity-75">
+          <MoniMascot size={40} expression="curious" aria-hidden />
         </div>
         <p className="text-caption text-danger leading-snug flex-1">{error}</p>
       </div>
@@ -201,7 +201,7 @@ export function MoniInsightCard({
       )}
     >
       <div className="flex items-start gap-3">
-        {/* Avatar Moni 40px gradient hồng -> tím -> xanh, phát sáng dịu khi đang gõ */}
+        {/* Linh vật Moni 40px, phát sáng dịu khi đang gõ */}
         <div className="relative w-10 h-10 shrink-0">
           {isTyping && (
             <span
@@ -210,8 +210,8 @@ export function MoniInsightCard({
               className="absolute inset-0 rounded-full ring-4 ring-brand/25 animate-pulse motion-reduce:hidden"
             />
           )}
-          <div className="relative w-10 h-10 rounded-full bg-gradient-to-br from-brand via-partner-purple to-link text-brand-fg flex items-center justify-center shadow-xs">
-            <IconMoniSparkle size={20} />
+          <div className="relative w-10 h-10 flex items-center justify-center">
+            <MoniMascot size={40} expression="happy" cycle track aria-hidden />
           </div>
         </div>
 

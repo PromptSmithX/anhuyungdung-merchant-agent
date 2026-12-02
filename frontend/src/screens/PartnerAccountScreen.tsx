@@ -9,6 +9,7 @@ import {
   PartnerProfileCard,
   AccountMenuSection,
   ACCOUNT_MENU_SECTIONS,
+  MoniFloatingButton,
   chatHref,
 } from '@/features/partner';
 
@@ -27,6 +28,12 @@ export function PartnerAccountScreen() {
       activePath="/doi-tac/tai-khoan"
       scrollRef={scrollRef}
       frameOverlay={toastHost}
+      overlay={
+        <MoniFloatingButton
+          to={chatHref({ source: 'overview', artifactVersion: DEFAULT_ARTIFACT_VERSION })}
+          onNavigate={navigate}
+        />
+      }
     >
       <PartnerHeader
         mode="title"
@@ -46,7 +53,7 @@ export function PartnerAccountScreen() {
         }
       />
 
-      <div className="px-3 pt-3 pb-8 flex flex-col gap-3 select-none">
+      <div className="px-3 pt-3 pb-20 flex flex-col gap-3 select-none">
         {/* Thẻ hồ sơ đối tác */}
         <PartnerProfileCard
           merchant={MOCK_MERCHANT}

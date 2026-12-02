@@ -465,6 +465,19 @@ describe('Màn hình Sổ thu chi v2 (PartnerLedgerScreen)', () => {
       artifactVersion: 'snap-2026-11-30-v1',
     });
     r5.unmount();
+
+    // 6. Floating Moni button -> topic=simulation
+    const r6 = renderScreen();
+    const floatingBtn = screen.getByRole('link', { name: 'Mở chat với Moni AI' });
+    fireEvent.click(floatingBtn);
+    routeEl = await screen.findByTestId('chat-route');
+    url = new URL(routeEl.textContent ?? '', 'http://localhost');
+    expect(url.searchParams.get('topic')).toBe('simulation');
+    expect(decodeEntryContext(url.searchParams.get('ctx'))).toEqual({
+      source: 'ledger',
+      artifactVersion: 'snap-2026-11-30-v1',
+    });
+    r6.unmount();
   });
 
   it('giữ nội dung insight cũ khi insight mới đang tải (không flash) và hiển thị lỗi kèm nút Thử lại chỉ trong thẻ insight khi insight thất bại', async () => {

@@ -14,6 +14,7 @@ import {
   WITHDRAW_SOURCES,
   WithdrawSourceCard,
   WithdrawToastBanner,
+  MoniFloatingButton,
   chatHref,
   parseAmountDigits,
   parseWithdrawSourceParam,
@@ -120,11 +121,12 @@ export function PartnerWithdrawScreen() {
           }
         />
 
-        <div
-          ref={scrollRef}
-          data-scroll="true"
-          className="flex-1 min-h-0 overflow-y-auto scrollbar-none bg-bg px-3 pt-2 pb-6 flex flex-col gap-3"
-        >
+        <div className="relative flex-1 min-h-0 flex flex-col">
+          <div
+            ref={scrollRef}
+            data-scroll="true"
+            className="flex-1 min-h-0 overflow-y-auto scrollbar-none bg-bg px-3 pt-2 pb-20 flex flex-col gap-3"
+          >
           {toastMessage && (
             <WithdrawToastBanner
               message={toastMessage}
@@ -332,6 +334,12 @@ export function PartnerWithdrawScreen() {
           <div className="flex justify-center py-2">
             <SimulatedDataBadge />
           </div>
+          </div>
+
+          <MoniFloatingButton
+            to={chatHref({ source: 'overview', artifactVersion: DEFAULT_ARTIFACT_VERSION })}
+            onNavigate={navigate}
+          />
         </div>
 
         {/* Fixed Bottom Action CTA */}

@@ -2,7 +2,7 @@ import { ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatCurrency, formatNumber } from '@/lib/format';
 import { Button, Skeleton } from '@/ui';
-import { IconMoniSparkle } from '@/ui/icons';
+import { MoniMascot } from '@/ui/icons';
 import type { DataSource } from '@/data';
 import { useOverview } from '../hooks/useOverview';
 import { MoniInsightCard, chatHref } from '../shared';
@@ -42,7 +42,7 @@ export function HomeMoniBriefCard({ onNavigate, dataSource, className }: HomeMon
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <IconMoniSparkle size={20} className="shrink-0" />
+          <MoniMascot size={24} expression="happy" track aria-hidden className="shrink-0" />
           <h2 className="text-banner-sub font-bold text-text truncate">Trợ lý AI · Moni</h2>
         </div>
         <button

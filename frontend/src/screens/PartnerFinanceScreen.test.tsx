@@ -163,5 +163,14 @@ describe('PartnerFinanceScreen — Unit tests and prototype alignment', () => {
 
       expect(screen.getByText('Dữ liệu mô phỏng')).toBeInTheDocument();
     });
+
+    it('nút nổi Moni điều hướng tới /chat với topic=finance_perks', () => {
+      renderScreen();
+
+      const floatingBtn = screen.getByRole('link', { name: 'Mở chat với Moni AI' });
+      fireEvent.click(floatingBtn);
+      const chatLoc = screen.getByTestId('chat-route').textContent ?? '';
+      expect(chatLoc).toMatch(/^\/chat\?ctx=.*topic=finance_perks/);
+    });
   });
 });
