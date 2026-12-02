@@ -332,6 +332,7 @@ export async function runAgentTurn(
         recommendations: value.recommendations, trace,
         compactEvidence: registry.evidence.map(compactEvidence), usage,
         referencedEvidenceIds: value.usedEvidenceIds,
+        cardNotes: value.cardNotes,
       };
       const result = await deps.commitVerifiedTurn(ctx, input, state, outcome);
       return { ...result, diagnostics: { groundingErrors, usedFallback: false } };

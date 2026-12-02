@@ -329,6 +329,61 @@ describe('buildUiCards', () => {
       expect(cards[0].profile?.hourShare).toHaveLength(1);
     }
     expect(cards[1]?.kind).toBe('promo_scenario');
+    if (cards[1]?.kind === 'promo_scenario') {
+      expect(cards[1].title).toBe('Ưu đãi cho khách lâu chưa quay lại');
+      expect(cards[1].view?.headline).toBe('Ưu đãi cho khách lâu chưa quay lại');
+      expect(cards[1].view?.usesDefaults).toBe(true);
+    }
+    for (const c of cards) expect(UiCardSchema.safeParse(c).success).toBe(true);
+  });
+
+  it('builds promo_scenario view for happy_hour with slot from referenced get_kpis and attaches cardNotes as explanation', async () => {
+    const hourly = fixture([
+      row('2026-11-30', 14, 250_000, 5),
+      row('2026-11-30', 15, 250_000, 5),
+    ]);
+    const kpiRes = await getKpis(
+      ctx,
+      {
+        startDate: '2026-11-30',
+        endDateExclusive: '2026-12-01',
+        groupBy: 'none',
+        compareWith: 'none',
+        hourStart: 14,
+        hourEndExclusive: 17,
+      },
+      { hourly, merchant: { ...merchant, openingHour: 6, closingHour: 21 } },
+    );
+    const promoRes = simulatePromotion(
+      {
+        scenarioId: 'sc_hh_card',
+        mode: 'happy_hour',
+        base: null,
+        evidence: { kind: 'time_slot', evidenceId: 'ev_slot', q0: 70, A: 50000, slotLabel: '14:00–17:00' },
+        overrides: {},
+        illustrativeMargin: false,
+      },
+      ctx,
+    );
+    const cards = buildUiCards(
+      [
+        makeEvidence('ev_slot', 'get_kpis', { group_by: 'none' }, kpiRes),
+        makeEvidence('ev_hh', 'simulate_promo', { evidence_ref: 'ev_slot' }, promoRes),
+      ],
+      undefined,
+      new Map([['ev_slot', 'Khung 14h–17h đang vắng khách.']]),
+    );
+    expect(cards).toHaveLength(2);
+    expect(cards[0]?.explanation).toBe('Khung 14h–17h đang vắng khách.');
+    const promoCard = cards[1];
+    expect(promoCard?.kind).toBe('promo_scenario');
+    if (promoCard?.kind === 'promo_scenario') {
+      expect(promoCard.explanation).toBeUndefined();
+      expect(promoCard.title).toBe('Thử nghiệm Happy Hour');
+      expect(promoCard.view?.planRows[0]).toEqual({ label: 'Khung giờ thử nghiệm', value: '14h–17h' });
+      expect(promoCard.view?.periodLabel).toBe('Tính thử 1 ngày');
+      expect(promoCard.view?.deltaGrossProfitVnd).toBe(10000);
+    }
     for (const c of cards) expect(UiCardSchema.safeParse(c).success).toBe(true);
   });
 
@@ -436,6 +491,7 @@ describe('uiCards persistence & replay', () => {
               explanation: `Hôm nay bán {{${evId}.payment_value}}.`,
               metricRefs: [{ evidenceId: evId, metricKey: 'payment_value' }],
               recommendations: [],
+              cardNotes: [{ evidenceId: evId, text: `Hôm nay bán được {{${evId}.payment_value}}.` }],
               followUpQuestion: null,
             }),
             refusal: null,
@@ -460,6 +516,8 @@ describe('uiCards persistence & replay', () => {
     expect(result.persisted).toBe(true);
     expect(result.uiCards).toHaveLength(1);
     expect(result.uiCards?.[0]?.kind).toBe('kpi');
+    expect(result.uiCards?.[0]?.explanation).toBe('Hôm nay bán được 500 đ.');
+    expect(result.answerText).toBe('Hôm nay bán 500 đ.');
 
     const replayed = await repo.findCommittedTurn(ctx, 'conv-ui', 'req-ui-1');
     expect(replayed?.uiCards).toEqual(result.uiCards);
