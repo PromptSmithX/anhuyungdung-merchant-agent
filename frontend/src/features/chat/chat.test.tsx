@@ -1,7 +1,7 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, cleanup, waitFor, act, fireEvent, within } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Router, Routes } from 'react-router-dom';
 import { dataSource, MerchantApiError, type DataSource } from '@/data';
 import {
   ChatTurnSchema,
@@ -84,6 +84,21 @@ function createFakeDataSource(overrides: Partial<DataSource> = {}): DataSource {
     sendTurn: vi.fn().mockResolvedValue(fixtureTurn1),
     ...overrides,
   };
+}
+
+const topicNavigator = {
+  createHref: () => '/chat',
+  go: vi.fn(),
+  push: vi.fn(),
+  replace: vi.fn(),
+};
+
+function TopicScreen({ search, dataSource }: { search: string; dataSource: DataSource }) {
+  return (
+    <Router location={`/chat${search}`} navigator={topicNavigator}>
+      <ChatScreen dataSource={dataSource} />
+    </Router>
+  );
 }
 
 beforeEach(() => {
@@ -203,7 +218,7 @@ describe('pickFollowUpSuggestions', () => {
     );
   });
 
-  it('uses static fallback for an empty latest list and preserves jump targets after filtering', () => {
+  it('uses static fallback for an empty latest list and filters asked questions', () => {
     const items = [
       assistant(fixtureTurnHeatmap),
       user(`  ${fallback[0].text.toUpperCase()}  `),
@@ -521,7 +536,7 @@ describe('useMoniChat', () => {
   });
 });
 
-describe('ChatScreen v2 (5 topic tabs)', () => {
+describe('ChatScreen v2 (URL topic context)', () => {
   it('resolves topic from ?topic, ?ep, and ?ctx.source, and derives golden-hour label', async () => {
     const ctxGolden = encodeEntryContext({
       source: 'overview',
@@ -539,9 +554,6 @@ describe('ChatScreen v2 (5 topic tabs)', () => {
         </Routes>
       </MemoryRouter>
     );
-
-    const tab0 = screen.getByRole('tab', { name: 'Khung giờ 9h–12h' });
-    expect(tab0).toHaveAttribute('aria-selected', 'true');
 
     await waitFor(() => {
       expect(fakeDs.sendTurn).toHaveBeenCalledTimes(1);
@@ -565,10 +577,6 @@ describe('ChatScreen v2 (5 topic tabs)', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByRole('tab', { name: 'Heatmap Thứ × Giờ' })).toHaveAttribute(
-      'aria-selected',
-      'true'
-    );
     await waitFor(() => {
       expect(screen.getByText('Thứ Bảy · 15h–18h')).toBeInTheDocument();
     });
@@ -598,22 +606,13 @@ describe('ChatScreen v2 (5 topic tabs)', () => {
       artifactVersion: 'snap-2026-11-30-v1',
     });
 
-    render(
+    const initialSearch = `?ctx=${ctxToken}&q=${encodeURIComponent('Ngày 23/11 bán thế nào?')}`;
+    const view = (search: string) => (
       <React.StrictMode>
-        <MemoryRouter
-          initialEntries={[`/chat?ctx=${ctxToken}&q=${encodeURIComponent('Ngày 23/11 bán thế nào?')}`]}
-        >
-          <Routes>
-            <Route path="/chat" element={<ChatScreen dataSource={fakeDs} />} />
-          </Routes>
-        </MemoryRouter>
+        <TopicScreen search={search} dataSource={fakeDs} />
       </React.StrictMode>
     );
-
-    expect(screen.getByRole('tab', { name: 'Mô phỏng phương án' })).toHaveAttribute(
-      'aria-selected',
-      'true'
-    );
+    const { rerender } = render(view(initialSearch));
 
     await waitFor(() => {
       expect(sentBodies).toHaveLength(1);
@@ -632,8 +631,8 @@ describe('ChatScreen v2 (5 topic tabs)', () => {
     const stored = JSON.parse(sessionStorage.getItem(TOPIC_CONVERSATIONS_STORAGE_KEY) || '{}');
     expect(stored.simulation).toBe('conv-1');
 
-    // Switching to another tab sends once for that tab with its default source + artifactVersion
-    fireEvent.click(screen.getByRole('tab', { name: 'Tuần trước' }));
+    // Changing the URL sends once for that topic with its default source + artifactVersion
+    rerender(view('?topic=weekly_report'));
     await waitFor(() => {
       expect(sentBodies).toHaveLength(2);
     });
@@ -642,8 +641,8 @@ describe('ChatScreen v2 (5 topic tabs)', () => {
       artifactVersion: 'snap-2026-11-30-v1',
     });
 
-    // Reopening the first tab never re-sends
-    fireEvent.click(screen.getByRole('tab', { name: 'Mô phỏng phương án' }));
+    // Returning to the first URL topic never re-sends
+    rerender(view(initialSearch));
     expect(sentBodies).toHaveLength(2);
   });
 
@@ -699,40 +698,49 @@ describe('ChatScreen v2 (5 topic tabs)', () => {
     expect(screen.getByText('Moni AI · Phân tích Heatmap')).toBeInTheDocument();
   });
 
-  it('switches only via chips, ignores horizontal panel drags, and keeps mounted panels without dots', async () => {
+  it('shows no topic chip buttons or inactive panels', async () => {
     const fakeDs = createFakeDataSource();
-    const { container } = render(
-      <MemoryRouter initialEntries={['/chat']}>
-        <ChatScreen dataSource={fakeDs} />
-      </MemoryRouter>
-    );
+    const { container } = render(<TopicScreen search="?topic=golden_hour" dataSource={fakeDs} />);
     await waitFor(() => expect(fakeDs.sendTurn).toHaveBeenCalledTimes(1));
 
-    const goldenPanel = screen.getByRole('tabpanel', { name: 'Khung giờ vàng' });
-    goldenPanel.scrollTop = 120;
+    expect(screen.queryByRole('tablist')).toBeNull();
+    expect(screen.queryByRole('tab')).toBeNull();
+    expect(screen.queryByRole('tabpanel', { hidden: true })).toBeNull();
+    for (const label of ['Khung giờ vàng', 'Tuần trước', 'Mô phỏng phương án', 'Heatmap Thứ × Giờ', 'Khách cần quan tâm']) {
+      expect(screen.queryByRole('button', { name: label })).toBeNull();
+    }
+    expect(container.querySelector('#topic-chip-bar')).toBeNull();
+    const conversation = screen.getByRole('region', { name: 'Cuộc trò chuyện với Moni' });
+    expect(conversation).toHaveClass('overflow-y-auto', 'overflow-x-hidden');
+    expect(screen.getAllByRole('region', { name: 'Cuộc trò chuyện với Moni' })).toHaveLength(1);
+  });
+
+  it('switches the rendered conversation when URL search params change and preserves each topic draft and cache', async () => {
+    const fakeDs = createFakeDataSource({
+      sendTurn: vi.fn().mockResolvedValueOnce(fixtureTurn1).mockResolvedValueOnce(fixtureTurnHeatmap),
+    });
+    const view = (search: string) => <TopicScreen search={search} dataSource={fakeDs} />;
+    const { rerender } = render(view('?topic=golden_hour'));
+    await waitFor(() => expect(screen.getByText('Moni AI · Khung giờ tăng trưởng')).toBeInTheDocument());
     fireEvent.change(screen.getByLabelText('Hỏi Moni về cửa hàng'), { target: { value: 'Câu hỏi đang viết' } });
-    fireEvent.click(screen.getByRole('tab', { name: 'Tuần trước' }));
-    const weeklyPanel = screen.getByRole('tabpanel', { name: 'Tuần trước' });
-    expect(screen.getByRole('tab', { name: 'Tuần trước' })).toHaveAttribute('aria-selected', 'true');
-    expect(goldenPanel).toHaveAttribute('hidden');
-    expect(weeklyPanel).not.toHaveAttribute('hidden');
-    expect(screen.getAllByRole('tabpanel', { hidden: true })).toHaveLength(5);
-    expect(screen.getAllByRole('tabpanel')).toHaveLength(1);
 
-    fireEvent.pointerDown(weeklyPanel, { clientX: 300, clientY: 200 });
-    fireEvent.pointerUp(weeklyPanel, { clientX: 150, clientY: 210 });
-    fireEvent.pointerDown(weeklyPanel, { clientX: 120, clientY: 200 });
-    fireEvent.pointerUp(weeklyPanel, { clientX: 270, clientY: 205 });
-    expect(screen.getByRole('tab', { name: 'Tuần trước' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.queryByLabelText('Chuyển chủ đề nhanh')).toBeNull();
-    expect(container.querySelector('[data-dot], .chat-dot, #chat-swipe-track, #chat-swipe-viewport')).toBeNull();
-    await waitFor(() => expect(fakeDs.sendTurn).toHaveBeenCalledTimes(2));
-
-    fireEvent.click(screen.getByRole('tab', { name: 'Khung giờ vàng' }));
-    expect(screen.getByRole('tabpanel')).toBe(goldenPanel);
-    expect(goldenPanel.scrollTop).toBe(120);
-    expect(screen.getByLabelText('Hỏi Moni về cửa hàng')).toHaveValue('Câu hỏi đang viết');
+    rerender(view('?topic=heatmap'));
+    await waitFor(() => expect(screen.getByText('Moni AI · Phân tích Heatmap')).toBeInTheDocument());
+    expect(screen.getByText('Thứ Bảy · 15h–18h')).toBeInTheDocument();
+    expect(screen.queryByText('Moni AI · Khung giờ tăng trưởng')).toBeNull();
+    expect(screen.getByLabelText('Hỏi Moni về cửa hàng')).toHaveValue('');
+    fireEvent.change(screen.getByLabelText('Hỏi Moni về cửa hàng'), { target: { value: 'Bản nháp heatmap' } });
     expect(fakeDs.sendTurn).toHaveBeenCalledTimes(2);
+
+    rerender(view('?topic=golden_hour'));
+    expect(screen.getByText('Moni AI · Khung giờ tăng trưởng')).toBeInTheDocument();
+    expect(screen.queryByText('Moni AI · Phân tích Heatmap')).toBeNull();
+    expect(screen.getByLabelText('Hỏi Moni về cửa hàng')).toHaveValue('Câu hỏi đang viết');
+    rerender(view('?topic=heatmap'));
+    expect(screen.getByLabelText('Hỏi Moni về cửa hàng')).toHaveValue('Bản nháp heatmap');
+    expect(fakeDs.sendTurn).toHaveBeenCalledTimes(2);
+    expect(fakeDs.createConversation).toHaveBeenCalledTimes(2);
+    expect(fakeDs.getMessages).not.toHaveBeenCalled();
   });
 
   it('uses the latest turn suggestions, filters asked questions, and shares them with the composer', async () => {
@@ -782,59 +790,31 @@ describe('ChatScreen v2 (5 topic tabs)', () => {
     expect(screen.queryAllByRole('menuitem')).toHaveLength(0);
   });
 
-  it('falls back to static chips when the turn list is empty, fills the composer, and keeps topic jumps', async () => {
+  it.each(['heatmap', 'customers'] as const)('formerly-jump suggestion fills the current %s composer and sends in the same conversation', async (topic) => {
+    const turn = topic === 'heatmap' ? fixtureTurnHeatmap : fixtureTurnCustomers;
+    const config = getTopicConfig(topic);
+    const question = config.suggestions.at(-1)!.text;
     const fakeDs = createFakeDataSource({
-      sendTurn: vi.fn().mockResolvedValue({ ...fixtureTurnHeatmap, suggestedQuestions: [] }),
+      sendTurn: vi.fn().mockResolvedValue({ ...turn, suggestedQuestions: [] }),
     });
-
-    render(
-      <MemoryRouter initialEntries={['/chat?topic=heatmap']}>
-        <Routes>
-          <Route path="/chat" element={<ChatScreen dataSource={fakeDs} />} />
-        </Routes>
-      </MemoryRouter>
-    );
-
-    await waitFor(() => {
-      expect(screen.getByText('Gợi ý hỏi tiếp')).toBeInTheDocument();
-    });
+    render(<TopicScreen search={`?topic=${topic}`} dataSource={fakeDs} />);
+    const suggestion = await screen.findByRole('button', { name: question });
+    expect(suggestion).not.toHaveClass('jump-slide-btn');
+    fireEvent.click(suggestion);
+    const input = screen.getByLabelText('Hỏi Moni về cửa hàng');
+    expect(input).toHaveValue(question);
+    expect(input).toHaveFocus();
+    expect(screen.getByText(config.agentLabel)).toBeInTheDocument();
+    expect(screen.queryByText('Moni AI · Mô phỏng phương án')).toBeNull();
+    expect(fakeDs.createConversation).toHaveBeenCalledTimes(1);
     expect(fakeDs.sendTurn).toHaveBeenCalledTimes(1);
 
-    const input = screen.getByLabelText('Hỏi Moni về cửa hàng') as HTMLInputElement;
-    const suggestBtn = screen.getByRole('button', {
-      name: 'Nên làm gì vào khung giờ 14h–17h?',
-    });
-    fireEvent.click(suggestBtn);
-
-    expect(input.value).toBe('Nên làm gì vào khung giờ 14h–17h?');
-    expect(document.activeElement).toBe(input);
-    expect(fakeDs.sendTurn).toHaveBeenCalledTimes(1);
-
-    // Jump-slide-btn switches to simulation tab and fills its composer
-    const jumpBtn = screen.getByRole('button', {
-      name: 'Thử mô phỏng chương trình Happy Hour.',
-    });
-    expect(jumpBtn.className).toContain('jump-slide-btn');
-    fireEvent.click(jumpBtn);
-
-    expect(screen.getByRole('tab', { name: 'Mô phỏng phương án' })).toHaveAttribute(
-      'aria-selected',
-      'true'
-    );
-    expect(input.value).toBe('Thử mô phỏng chương trình Happy Hour.');
-    expect(document.activeElement).toBe(input);
-
-    // Wait for simulation tab's auto-send to settle, then send a free-text message on active tab
-    await waitFor(() => {
-      expect(fakeDs.sendTurn).toHaveBeenCalledTimes(2);
-    });
-
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Gửi câu hỏi' }));
-    });
-    await waitFor(() => {
-      expect(fakeDs.sendTurn).toHaveBeenCalledTimes(3);
-    });
+    fireEvent.click(screen.getByRole('button', { name: 'Gửi câu hỏi' }));
+    await waitFor(() => expect(fakeDs.sendTurn).toHaveBeenCalledTimes(2));
+    const calls = vi.mocked(fakeDs.sendTurn).mock.calls;
+    expect(calls[1][0]).toBe(calls[0][0]);
+    expect(calls[1][1].text).toBe(question);
+    expect(fakeDs.createConversation).toHaveBeenCalledTimes(1);
   });
 
   it('keeps user bubble with retry on persisted=false and handles non-retryable error', async () => {
@@ -944,7 +924,7 @@ describe('ChatScreen v2 (5 topic tabs)', () => {
     expect(screen.getByText('Previous Page')).toBeInTheDocument();
   });
 
-  it('ignores invalid ?ctx=bad silently and opens HistoryPanel lazily', async () => {
+  it('ignores invalid ?ctx=bad and lets history select and reset the active topic', async () => {
     const fakeDs = createFakeDataSource({
       getMessages: vi.fn().mockResolvedValue({
         conversationId: '22222222-2222-4222-8222-222222222222',
@@ -974,18 +954,15 @@ describe('ChatScreen v2 (5 topic tabs)', () => {
     });
 
     render(
-      <MemoryRouter initialEntries={['/chat?ctx=not-valid-base64-json']}>
+      <MemoryRouter initialEntries={['/chat?topic=heatmap&ctx=not-valid-base64-json']}>
         <Routes>
           <Route path="/chat" element={<ChatScreen dataSource={fakeDs} />} />
         </Routes>
       </MemoryRouter>
     );
 
-    expect(screen.getByRole('tab', { name: 'Khung giờ vàng' })).toHaveAttribute(
-      'aria-selected',
-      'true'
-    );
     expect(fakeDs.listConversations).not.toHaveBeenCalled();
+    await waitFor(() => expect(fakeDs.sendTurn).toHaveBeenCalledTimes(1));
 
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Lịch sử trò chuyện' }));
@@ -1003,9 +980,28 @@ describe('ChatScreen v2 (5 topic tabs)', () => {
     await waitFor(() => {
       expect(screen.getByText('8,79 tr')).toBeInTheDocument();
     });
+    expect(screen.getByText('Moni AI · Phân tích Heatmap')).toBeInTheDocument();
+    expect(JSON.parse(sessionStorage.getItem(TOPIC_CONVERSATIONS_STORAGE_KEY) || '{}').heatmap)
+      .toBe('22222222-2222-4222-8222-222222222222');
+
+    fireEvent.change(screen.getByLabelText('Hỏi Moni về cửa hàng'), { target: { value: 'Bản nháp' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Lịch sử trò chuyện' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cuộc trò chuyện mới' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByLabelText('Hỏi Moni về cửa hàng')).toHaveValue('');
+    expect(screen.queryByText('8,79 tr')).toBeNull();
+    expect(JSON.parse(sessionStorage.getItem(TOPIC_CONVERSATIONS_STORAGE_KEY) || '{}').heatmap)
+      .toBeUndefined();
+    expect(fakeDs.sendTurn).toHaveBeenCalledTimes(1);
+
+    fireEvent.change(screen.getByLabelText('Hỏi Moni về cửa hàng'), { target: { value: 'Câu hỏi mới' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Gửi câu hỏi' }));
+    await waitFor(() => expect(fakeDs.sendTurn).toHaveBeenCalledTimes(2));
+    expect(screen.getByText('Moni AI · Phân tích Heatmap')).toBeInTheDocument();
+    expect(fakeDs.createConversation).toHaveBeenCalledTimes(2);
   });
 
-  it('omits entryContext for default tabs when session has no snapshot, while keeping URL ctx as-is', async () => {
+  it('omits entryContext for default URL topics when session has no snapshot, while keeping URL ctx as-is', async () => {
     const sentBodies: SendTurnBody[] = [];
     const createdContexts: Array<EntryContext | undefined> = [];
 
@@ -1035,13 +1031,8 @@ describe('ChatScreen v2 (5 topic tabs)', () => {
       artifactVersion: 'snap-url-only',
     });
 
-    render(
-      <MemoryRouter initialEntries={[`/chat?ctx=${ctxToken}`]}>
-        <Routes>
-          <Route path="/chat" element={<ChatScreen dataSource={fakeDs} />} />
-        </Routes>
-      </MemoryRouter>
-    );
+    const view = (search: string) => <TopicScreen search={search} dataSource={fakeDs} />;
+    const { rerender } = render(view(`?ctx=${ctxToken}`));
 
     await waitFor(() => {
       expect(sentBodies).toHaveLength(1);
@@ -1053,48 +1044,12 @@ describe('ChatScreen v2 (5 topic tabs)', () => {
     });
     expect(sentBodies[0].entryContext).toEqual(createdContexts[0]);
 
-    // Switching to a default tab sends no entryContext when session has no snapshot
-    fireEvent.click(screen.getByRole('tab', { name: 'Khách cần quan tâm' }));
+    // Changing to a default URL topic sends no entryContext when session has no snapshot
+    rerender(view('?topic=customers'));
     await waitFor(() => {
       expect(sentBodies).toHaveLength(2);
     });
     expect(createdContexts[1]).toBeUndefined();
     expect(sentBodies[1].entryContext).toBeUndefined();
-  });
-
-  it('scrolls active topic chip with inline: nearest', async () => {
-    const scrollCalls: Array<{ text: string | null; arg: ScrollIntoViewOptions | boolean | undefined }> = [];
-    const origScrollIntoView = Element.prototype.scrollIntoView;
-    Element.prototype.scrollIntoView = vi.fn(function (
-      this: Element,
-      arg?: ScrollIntoViewOptions | boolean
-    ) {
-      if (this.getAttribute('role') === 'tab') {
-        scrollCalls.push({ text: this.textContent, arg });
-      }
-      return origScrollIntoView?.call(this, arg);
-    });
-
-    try {
-      const fakeDs = createFakeDataSource();
-      render(
-        <MemoryRouter initialEntries={['/chat?topic=customers']}>
-          <Routes>
-            <Route path="/chat" element={<ChatScreen dataSource={fakeDs} />} />
-          </Routes>
-        </MemoryRouter>
-      );
-
-      await waitFor(() => {
-        expect(fakeDs.sendTurn).toHaveBeenCalledTimes(1);
-      });
-
-      expect(scrollCalls).toContainEqual({
-        text: 'Khách cần quan tâm',
-        arg: { behavior: 'auto', inline: 'nearest', block: 'nearest' },
-      });
-    } finally {
-      Element.prototype.scrollIntoView = origScrollIntoView;
-    }
   });
 });

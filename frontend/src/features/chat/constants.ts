@@ -19,7 +19,6 @@ export const TOPIC_CONVERSATIONS_STORAGE_KEY = 'moni.chat.topics.v1';
 
 export interface TopicFollowUpSuggestion {
   text: string;
-  jumpToTopic?: ChatTopic;
 }
 
 export interface TopicConfig {
@@ -94,7 +93,7 @@ export function getTopicConfig(
         suggestions: [
           { text: 'Nên làm gì vào khung giờ 14h–17h?' },
           { text: 'So sánh hoạt động ngày thường và cuối tuần.' },
-          { text: 'Thử mô phỏng chương trình Happy Hour.', jumpToTopic: 'simulation' },
+          { text: 'Thử mô phỏng chương trình Happy Hour.' },
         ],
       };
     case 'customers':
@@ -106,7 +105,7 @@ export function getTopicConfig(
         defaultSource: 'customers',
         suggestions: [
           { text: 'Mức ưu đãi bao nhiêu là hợp lý?' },
-          { text: 'Cần bao nhiêu khách quay lại để hòa vốn?', jumpToTopic: 'simulation' },
+          { text: 'Cần bao nhiêu khách quay lại để hòa vốn?' },
         ],
       };
   }
