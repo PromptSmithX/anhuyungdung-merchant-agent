@@ -71,8 +71,16 @@ export function AgentStepsGallery() {
         <AgentSteps mode="live" steps={[]} />
       </Block>
 
-      <Block title="Live · Đang chạy + kiểm tra số liệu">
-        <AgentSteps mode="live" steps={LIVE_STEPS} checking={true} />
+      <Block title="Live · Đang chạy bước tiếp theo">
+        <AgentSteps mode="live" steps={LIVE_STEPS} />
+      </Block>
+
+      <Block title="Live · Đã xong hết, đang soạn câu trả lời">
+        <AgentSteps mode="live" steps={FOLDED_STEPS} />
+      </Block>
+
+      <Block title="Live · Đang kiểm tra lại số liệu">
+        <AgentSteps mode="live" steps={FOLDED_STEPS} checking={true} />
       </Block>
 
       <Block title="Live · Có bước chưa lấy được">

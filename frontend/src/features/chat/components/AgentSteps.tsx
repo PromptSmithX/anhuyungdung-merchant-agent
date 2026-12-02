@@ -15,6 +15,7 @@ export interface AgentStepsProps {
   mode: 'live' | 'folded';
   steps: ChatStep[];
   checking?: boolean;
+  hasText?: boolean;
   defaultOpen?: boolean;
   className?: string;
 }
@@ -73,6 +74,18 @@ function AgentStepRow({ step }: { step: ChatStep }) {
   );
 }
 
+function LivePhaseRow({ text }: { text: string }) {
+  return (
+    <div className="moni-step-enter flex items-center gap-2 py-0.5 text-caption text-text-muted">
+      <Loader2
+        className="w-3.5 h-3.5 shrink-0 text-brand animate-spin motion-reduce:animate-none"
+        aria-hidden="true"
+      />
+      <span>{text}</span>
+    </div>
+  );
+}
+
 /**
  * Hiển thị các bước Moni đang thực hiện (chế độ live) hoặc tóm tắt thu gọn phía trên câu trả lời (chế độ folded).
  */
@@ -80,6 +93,7 @@ export function AgentSteps({
   mode,
   steps,
   checking = false,
+  hasText = false,
   defaultOpen = false,
   className,
 }: AgentStepsProps) {
@@ -87,17 +101,27 @@ export function AgentSteps({
 
   if (mode === 'live') {
     if (steps.length === 0 && !checking) {
+      if (hasText) return null;
       return (
         <div
           className={cn(
-            'rounded-md bg-brand-soft/60 border border-border px-3 py-2 text-caption text-text-muted',
+            'rounded-md bg-brand-soft/60 border border-border px-3 py-2 text-caption',
             className
           )}
         >
-          Moni đang phân tích…
+          <LivePhaseRow text="Moni đang phân tích…" />
         </div>
       );
     }
+
+    const hasRunningStep = steps.some((step) => step.status === 'running');
+    const phaseLabel = hasText
+      ? null
+      : checking
+        ? 'Moni đang kiểm tra lại số liệu…'
+        : steps.length > 0 && !hasRunningStep
+          ? 'Moni đang soạn câu trả lời…'
+          : null;
 
     return (
       <div
@@ -109,15 +133,7 @@ export function AgentSteps({
         {steps.map((step) => (
           <AgentStepRow key={step.stepId} step={step} />
         ))}
-        {checking && (
-          <div className="moni-step-enter flex items-center gap-2 py-0.5 text-caption text-text-muted">
-            <Loader2
-              className="w-3.5 h-3.5 shrink-0 text-brand animate-spin motion-reduce:animate-none"
-              aria-hidden="true"
-            />
-            <span>Moni đang kiểm tra lại số liệu…</span>
-          </div>
-        )}
+        {phaseLabel && <LivePhaseRow text={phaseLabel} />}
       </div>
     );
   }

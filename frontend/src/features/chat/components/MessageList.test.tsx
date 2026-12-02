@@ -29,13 +29,14 @@ const SAMPLE_STEPS: ChatStep[] = [
 ];
 
 describe('MessageList & AgentAvatar (Moni Mascot)', () => {
-  it('shows thinking Moni mascot in the "Moni đang phân tích…" row while sending', () => {
+  it('shows thinking Moni mascot with "Moni đang phân tích…" spinner before first step arrives', () => {
     const { container } = render(<MessageList items={[]} thinking={true} />);
 
     expect(screen.getByText('Moni đang phân tích…')).toBeInTheDocument();
     const thinkingAvatar = container.querySelector('[data-expression="thinking"]');
     expect(thinkingAvatar).toBeInTheDocument();
     expect(container.querySelector('.moni-brows-thinking')).toBeInTheDocument();
+    expect(container.querySelector('.animate-spin')).toBeInTheDocument();
     expect(screen.queryByLabelText('Moni đang trả lời')).toBeNull();
   });
 
@@ -86,6 +87,52 @@ describe('AgentSteps', () => {
     for (const rawName of ['get_kpis', 'simulate_promo', 'customers_at_risk', 'detect_anomaly']) {
       expect(container.textContent).not.toContain(rawName);
     }
+  });
+
+  it('shows "Moni đang phân tích…" with spinner when no steps yet, "Moni đang soạn câu trả lời…" when all steps are done, only checking row when checking=true, and hides phase rows once text starts', () => {
+    const { container, rerender } = render(
+      <AgentSteps mode="live" steps={[]} checking={false} hasText={false} />
+    );
+
+    expect(screen.getByText('Moni đang phân tích…')).toBeInTheDocument();
+    expect(container.querySelector('.animate-spin')).toBeInTheDocument();
+
+    // All steps done/failed, checking=false, no text -> composing answer row
+    rerender(
+      <AgentSteps
+        mode="live"
+        steps={[
+          SAMPLE_STEPS[0],
+          {
+            stepId: 's3',
+            toolName: 'customers_at_risk',
+            label: 'Tìm khách lâu chưa quay lại',
+            detail: null,
+            status: 'failed',
+            durationMs: 300,
+          },
+        ]}
+        checking={false}
+        hasText={false}
+      />
+    );
+    expect(screen.getByText('Moni đang soạn câu trả lời…')).toBeInTheDocument();
+    expect(screen.queryByText('Moni đang kiểm tra lại số liệu…')).toBeNull();
+    expect(container.querySelector('.animate-spin')).toBeInTheDocument();
+
+    // Checking=true -> only checking row (no composing row)
+    rerender(
+      <AgentSteps mode="live" steps={SAMPLE_STEPS} checking={true} hasText={false} />
+    );
+    expect(screen.getByText('Moni đang kiểm tra lại số liệu…')).toBeInTheDocument();
+    expect(screen.queryByText('Moni đang soạn câu trả lời…')).toBeNull();
+
+    // Once live text starts -> hide both phase rows
+    rerender(
+      <AgentSteps mode="live" steps={SAMPLE_STEPS} checking={true} hasText={true} />
+    );
+    expect(screen.queryByText('Moni đang kiểm tra lại số liệu…')).toBeNull();
+    expect(screen.queryByText('Moni đang soạn câu trả lời…')).toBeNull();
   });
 
   it('renders folded summary "Moni đã dùng 2 công cụ · 4,2 giây" and toggles step details', () => {
