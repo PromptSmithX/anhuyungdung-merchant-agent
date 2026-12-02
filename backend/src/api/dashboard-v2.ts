@@ -112,8 +112,8 @@ export async function buildCustomerAttention(
 
 /**
  * Pick the 3-hour slot with the largest positive growthRate vs yesterday among comparable slots
- * (full hourly-row coverage on both days) where both values are > 0; break ties by the larger
- * absolute increase (then earlier hourStart).
+ * (every hour of the slot has a row with transactionCount > 0 on both days) where both values are
+ * > 0; break ties by the larger absolute increase (then earlier hourStart).
  */
 export function selectGoldenHour(input: {
   date: string;
@@ -123,6 +123,8 @@ export function selectGoldenHour(input: {
   yesterdayValues: number[];
   todayObservedHours?: number[];
   yesterdayObservedHours?: number[];
+  todayTradingHours?: number[];
+  yesterdayTradingHours?: number[];
 }): GoldenHour | null {
   const {
     date,
@@ -132,6 +134,8 @@ export function selectGoldenHour(input: {
     yesterdayValues,
     todayObservedHours,
     yesterdayObservedHours,
+    todayTradingHours,
+    yesterdayTradingHours,
   } = input;
   let bestIdx = -1;
   let bestGrowth = 0;
@@ -144,6 +148,9 @@ export function selectGoldenHour(input: {
     const todayCov = todayObservedHours ? (todayObservedHours[i] ?? 0) : slotLength;
     const prevCov = yesterdayObservedHours ? (yesterdayObservedHours[i] ?? 0) : slotLength;
     if (todayCov !== slotLength || prevCov !== slotLength) continue;
+    const todayTrading = todayTradingHours ? (todayTradingHours[i] ?? 0) : slotLength;
+    const prevTrading = yesterdayTradingHours ? (yesterdayTradingHours[i] ?? 0) : slotLength;
+    if (todayTrading !== slotLength || prevTrading !== slotLength) continue;
 
     const todayVal = todayValues[i] ?? 0;
     const prevVal = yesterdayValues[i] ?? 0;
@@ -185,6 +192,14 @@ export function selectGoldenHour(input: {
   };
 }
 
+function countTradingHours(hourTxMap: Map<number, number>): number {
+  let count = 0;
+  for (const tx of hourTxMap.values()) {
+    if (tx > 0) count++;
+  }
+  return count;
+}
+
 /** Compute today's golden-hour comparison vs yesterday across opening-hour 3h slots. */
 export async function buildGoldenHour(
   ctx: RequestContext,
@@ -211,8 +226,8 @@ export async function buildGoldenHour(
 
   const todayValues = new Array<number>(slots.length).fill(0);
   const yesterdayValues = new Array<number>(slots.length).fill(0);
-  const todayHours = Array.from({ length: slots.length }, () => new Set<number>());
-  const yesterdayHours = Array.from({ length: slots.length }, () => new Set<number>());
+  const todayHourTx = Array.from({ length: slots.length }, () => new Map<number, number>());
+  const yesterdayHourTx = Array.from({ length: slots.length }, () => new Map<number, number>());
 
   for (const r of rows) {
     const idx = Math.floor((r.localHour - merchant.openingHour) / 3);
@@ -221,10 +236,13 @@ export async function buildGoldenHour(
     if (r.localHour < slot.hourStart || r.localHour >= slot.hourEndExclusive) continue;
     if (r.localDate === ref) {
       todayValues[idx] = (todayValues[idx] ?? 0) + r.paymentValue;
-      todayHours[idx]!.add(r.localHour);
+      todayHourTx[idx]!.set(r.localHour, (todayHourTx[idx]!.get(r.localHour) ?? 0) + r.transactionCount);
     } else if (r.localDate === comparisonDate) {
       yesterdayValues[idx] = (yesterdayValues[idx] ?? 0) + r.paymentValue;
-      yesterdayHours[idx]!.add(r.localHour);
+      yesterdayHourTx[idx]!.set(
+        r.localHour,
+        (yesterdayHourTx[idx]!.get(r.localHour) ?? 0) + r.transactionCount,
+      );
     }
   }
 
@@ -234,8 +252,10 @@ export async function buildGoldenHour(
     slots,
     todayValues,
     yesterdayValues,
-    todayObservedHours: todayHours.map((s) => s.size),
-    yesterdayObservedHours: yesterdayHours.map((s) => s.size),
+    todayObservedHours: todayHourTx.map((m) => m.size),
+    yesterdayObservedHours: yesterdayHourTx.map((m) => m.size),
+    todayTradingHours: todayHourTx.map(countTradingHours),
+    yesterdayTradingHours: yesterdayHourTx.map(countTradingHours),
   });
 }
 

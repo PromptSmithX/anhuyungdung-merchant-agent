@@ -174,9 +174,9 @@ describe('dashboard v2 helpers', () => {
       });
     };
 
-    // Today (2026-11-30): all hours 6..20 observed.
+    // Today (2026-11-30): all hours 6..20 observed with transactionCount > 0.
     // Yesterday (2026-11-29): slot 15-18 is missing hour 15 (only 16 & 17 -> 6,000 vs today 5,430,000 = +90,400%).
-    // Slot 9-12 has full coverage both days (today 1,500,000 vs yesterday 1,000,000 = +50%) and includes an explicit 0 row.
+    // Slot 9-12 has full trading coverage both days (today 1,500,000 vs yesterday 1,000,000 = +50%).
     for (let h = 6; h < 21; h++) {
       if (h === 15) {
         pushRow('2026-11-30', h, 769_000);
@@ -187,9 +187,12 @@ describe('dashboard v2 helpers', () => {
         pushRow('2026-11-29', h, 4_000);
         pushRow('2026-11-30', h, 1_936_000);
       } else if (h === 9) {
-        pushRow('2026-11-29', h, 0);
+        pushRow('2026-11-29', h, 200_000);
         pushRow('2026-11-30', h, 500_000);
-      } else if (h === 10 || h === 11) {
+      } else if (h === 10) {
+        pushRow('2026-11-29', h, 300_000);
+        pushRow('2026-11-30', h, 500_000);
+      } else if (h === 11) {
         pushRow('2026-11-29', h, 500_000);
         pushRow('2026-11-30', h, 500_000);
       } else {
@@ -265,6 +268,92 @@ describe('dashboard v2 helpers', () => {
     const body = OverviewResponseSchema.parse(await res.json());
     expect(body.data!.goldenHour).toBeNull();
     expect(body.data!.insight?.insightKey).toBe('same_weekday:overview:2026-11-30:snap-2026-11-30-v1');
+  });
+
+  it('excludes any slot where yesterday or today has an hour with 0 transactions, keeping its bucket entry', async () => {
+    const rows: HourlyRow[] = [];
+    const pushRow = (
+      localDate: string,
+      localHour: number,
+      paymentValue: number,
+      transactionCount = paymentValue > 0 ? 1 : 0,
+    ) => {
+      rows.push({
+        localDate,
+        localHour,
+        paymentValue,
+        transactionCount,
+        identifiedCount: 0,
+        identifiedPaymentValue: 0,
+      });
+    };
+
+    // Every hour 6..20 has a row on both days, mirroring the seeded 29/11 abnormal pattern:
+    // - Slot 15-18 yesterday has explicit 0-transaction row at hour 15 (+90,400% if not excluded).
+    // - Slot 18-21 today has explicit 0-transaction row at hour 20 (+1,360% if not excluded).
+    // - Slot 9-12 has transactionCount > 0 in all 3 hours both days (+50% growth) -> selected.
+    for (let h = 6; h < 21; h++) {
+      if (h === 15) {
+        pushRow('2026-11-29', h, 0, 0);
+        pushRow('2026-11-30', h, 769_000, 7);
+      } else if (h === 16) {
+        pushRow('2026-11-29', h, 2_000, 2);
+        pushRow('2026-11-30', h, 2_725_000, 14);
+      } else if (h === 17) {
+        pushRow('2026-11-29', h, 4_000, 4);
+        pushRow('2026-11-30', h, 1_936_000, 17);
+      } else if (h === 18) {
+        pushRow('2026-11-29', h, 7_000, 4);
+        pushRow('2026-11-30', h, 1_049_000, 10);
+      } else if (h === 19) {
+        pushRow('2026-11-29', h, 3_000, 3);
+        pushRow('2026-11-30', h, 660_000, 5);
+      } else if (h === 20) {
+        pushRow('2026-11-29', h, 107_000, 1);
+        pushRow('2026-11-30', h, 0, 0);
+      } else if (h >= 9 && h < 12) {
+        pushRow('2026-11-29', h, 200_000, 2);
+        pushRow('2026-11-30', h, 300_000, 3);
+      } else {
+        pushRow('2026-11-29', h, 200_000, 2);
+        pushRow('2026-11-30', h, 100_000, 1);
+      }
+    }
+
+    const gh = await buildGoldenHour(makeCtx(), merchant, makeHourlyRepo(rows));
+    expect(gh).not.toBeNull();
+    expect(gh!.hourStart).toBe(9);
+    expect(gh!.hourEndExclusive).toBe(12);
+    expect(gh!.growthRate).toBeCloseTo(0.5, 10);
+    expect(gh!.buckets[3]).toEqual({
+      hourStart: 15,
+      hourEndExclusive: 18,
+      label: '15–18h',
+      paymentValue: 5_430_000,
+      highlight: false,
+    });
+    expect(gh!.buckets[4]).toEqual({
+      hourStart: 18,
+      hourEndExclusive: 21,
+      label: '18–21h',
+      paymentValue: 1_709_000,
+      highlight: false,
+    });
+
+    // When all positive-growth slots have an hour with 0 transactions (leaving only negative-growth
+    // slot 6-9 comparable), goldenHour is null and overview falls back to same-weekday insight.
+    const noPositiveComparableRows = rows.map((r) =>
+      r.localDate === '2026-11-29' && r.localHour === 9
+        ? { ...r, paymentValue: 0, transactionCount: 0 }
+        : r,
+    );
+    const overviewRes = await handleOverview(makeCtx(), makeDeps(noPositiveComparableRows));
+    expect(overviewRes.status).toBe(200);
+    const overviewBody = OverviewResponseSchema.parse(await overviewRes.json());
+    expect(overviewBody.data!.goldenHour).toBeNull();
+    expect(overviewBody.data!.insight?.insightKey).toBe(
+      'same_weekday:overview:2026-11-30:snap-2026-11-30-v1',
+    );
   });
 
   it('formats week labels (same-month vs cross-month), clips at snapshot start, and picks selectedBucketKey', async () => {

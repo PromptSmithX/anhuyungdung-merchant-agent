@@ -147,13 +147,10 @@ describe('Public HTTP API', () => {
     const timestamps = parsed.data!.recentPayments.items.map((p) => p.transactionAt);
     expect(timestamps).toEqual([...timestamps].sort().reverse());
 
-    // v2: goldenHour + golden_hour insight + 180-day CustomerAttention
-    expect(parsed.data!.goldenHour).not.toBeNull();
-    expect(parsed.data!.goldenHour!.comparisonDate).toBe('2026-11-29');
-    expect(parsed.data!.goldenHour!.comparisonLabel).toBe('so với hôm qua');
-    expect(parsed.data!.goldenHour!.buckets.filter((b) => b.highlight)).toHaveLength(1);
-    expect(parsed.data!.insight?.insightKey).toBe('golden_hour:overview:2026-11-30:snap-2026-11-30-v1');
-    expect(parsed.data!.insight?.tone).toBe('positive');
+    // v2: goldenHour is null when no comparable slot has positive growth -> same_weekday fallback + 180-day CustomerAttention
+    expect(parsed.data!.goldenHour).toBeNull();
+    expect(parsed.data!.insight?.insightKey).toBe('same_weekday:overview:2026-11-30:snap-2026-11-30-v1');
+    expect(parsed.data!.insight?.entryContext.source).toBe('overview');
     expect(parsed.data!.customers?.atRiskCount).toBe(48);
     expect(parsed.data!.customers?.eligibleCount).toBe(444);
     expect(parsed.data!.customers?.cohortPaymentValue).toBe(98306000);
