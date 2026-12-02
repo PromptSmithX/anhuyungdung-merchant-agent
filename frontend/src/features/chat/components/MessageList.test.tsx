@@ -135,37 +135,45 @@ describe('AgentSteps', () => {
     expect(screen.queryByText('Moni đang soạn câu trả lời…')).toBeNull();
   });
 
-  it('renders folded summary "Moni đã dùng 2 công cụ · 4,2 giây" and toggles step details', () => {
-    render(<AgentSteps mode="folded" steps={SAMPLE_STEPS} />);
+  it('renders folded summary with elapsedMs (17200 -> 17 giây, 4200 -> 4,2 giây) and toggles step details', () => {
+    const { rerender } = render(
+      <AgentSteps mode="folded" steps={SAMPLE_STEPS} elapsedMs={17200} />
+    );
 
-    const toggleBtn = screen.getByRole('button', {
-      name: /Moni đã dùng 2 công cụ · 4,2 giây/,
+    const toggle17 = screen.getByRole('button', {
+      name: 'Moni đã dùng 2 công cụ · 17 giây',
     });
-    expect(toggleBtn).toHaveAttribute('aria-expanded', 'false');
+    expect(toggle17).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByText('Xem tiền khách trả qua MoMo · 30/11')).toBeNull();
 
-    fireEvent.click(toggleBtn);
-    expect(toggleBtn).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(toggle17);
+    expect(toggle17).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByText('Xem tiền khách trả qua MoMo · 30/11')).toBeInTheDocument();
     expect(screen.getByText('8.793.000 đ · 66 lượt trả')).toBeInTheDocument();
+
+    rerender(<AgentSteps mode="folded" steps={SAMPLE_STEPS} elapsedMs={4200} />);
+    expect(
+      screen.getByRole('button', { name: 'Moni đã dùng 2 công cụ · 4,2 giây' })
+    ).toBeInTheDocument();
   });
 
-  it('omits duration when unknown and renders nothing when steps is empty', () => {
+  it('omits duration when elapsedMs is absent or rounds to 0s (never uses step durationMs or shows 0 giây), and renders nothing when steps is empty', () => {
     const { container, rerender } = render(
-      <AgentSteps
-        mode="folded"
-        steps={[{ ...SAMPLE_STEPS[0], durationMs: null }]}
-      />
+      <AgentSteps mode="folded" steps={SAMPLE_STEPS} />
     );
-    expect(screen.getByRole('button', { name: 'Moni đã dùng 1 công cụ' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Moni đã dùng 2 công cụ' })).toBeInTheDocument();
 
-    rerender(<AgentSteps mode="folded" steps={[]} />);
+    rerender(<AgentSteps mode="folded" steps={SAMPLE_STEPS} elapsedMs={20} />);
+    expect(screen.getByRole('button', { name: 'Moni đã dùng 2 công cụ' })).toBeInTheDocument();
+    expect(container.textContent).not.toContain('0 giây');
+
+    rerender(<AgentSteps mode="folded" steps={[]} elapsedMs={5000} />);
     expect(container.firstChild).toBeNull();
   });
 });
 
 describe('MessageList live steps, streaming text & folded history', () => {
-  it('shows live steps in thinking area, then streams answer text with caret above without cards, and shows folded steps on history turns', () => {
+  it('shows live steps in thinking area, then streams answer text with caret above without cards, shows elapsedMs on live turn, and omits duration on history turns', () => {
     const { rerender } = render(
       <MessageList
         items={[]}
@@ -190,10 +198,32 @@ describe('MessageList live steps, streaming text & folded history', () => {
 
     expect(screen.getByText('Hôm nay cửa hàng bán tốt.')).toBeInTheDocument();
     expect(screen.getByLabelText('Đang trả lời')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Moni đã dùng 2 công cụ · 4,2 giây/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Moni đã dùng 2 công cụ' })).toBeInTheDocument();
     expect(screen.queryByText('8,79 tr')).toBeNull();
 
-    // History turn with steps renders folded line
+    // Live final assistant turn with elapsedMs
+    rerender(
+      <MessageList
+        items={[
+          {
+            kind: 'assistant',
+            id: 'live-1',
+            turn: { ...fixtureTurn, steps: SAMPLE_STEPS },
+            isFresh: true,
+            wasStreamed: true,
+            elapsedMs: 17200,
+          },
+        ]}
+        thinking={false}
+        live={null}
+      />
+    );
+    expect(
+      screen.getByRole('button', { name: 'Moni đã dùng 2 công cụ · 17 giây' })
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText('Đang trả lời')).toBeNull();
+
+    // History turn with steps (no elapsedMs) renders folded line without duration
     rerender(
       <MessageList
         items={[
@@ -209,7 +239,7 @@ describe('MessageList live steps, streaming text & folded history', () => {
       />
     );
 
-    expect(screen.getByRole('button', { name: /Moni đã dùng 2 công cụ · 4,2 giây/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Moni đã dùng 2 công cụ' })).toBeInTheDocument();
     expect(screen.queryByLabelText('Đang trả lời')).toBeNull();
   });
 });

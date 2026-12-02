@@ -88,11 +88,11 @@ export function AgentStepsGallery() {
       </Block>
 
       <Block title="Thu gọn (mặc định đóng)">
-        <AgentSteps mode="folded" steps={FOLDED_STEPS} />
+        <AgentSteps mode="folded" steps={FOLDED_STEPS} elapsedMs={17200} />
       </Block>
 
       <Block title="Thu gọn (mở chi tiết)">
-        <AgentSteps mode="folded" steps={FOLDED_STEPS} defaultOpen={true} />
+        <AgentSteps mode="folded" steps={FOLDED_STEPS} elapsedMs={4200} defaultOpen={true} />
       </Block>
     </div>
   );
