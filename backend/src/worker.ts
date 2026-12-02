@@ -76,10 +76,10 @@ function localHost(request: Request): boolean {
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, execCtx?: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === '/health' || url.pathname === '/api' || url.pathname.startsWith('/api/')) {
-      return handleApiRequest(request, env);
+      return handleApiRequest(request, env, execCtx);
     }
     if (url.pathname.startsWith('/dev/')) {
       if (env.DEV_HARNESS !== '1' || !localHost(request)) return new Response('Not found', { status: 404 });

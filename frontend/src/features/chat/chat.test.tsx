@@ -8,6 +8,8 @@ import {
   CHAT_TOPICS,
   encodeEntryContext,
   type ChatEvent,
+  type ChatStep,
+  type ChatStreamEvent,
   type ChatTurn,
   type ConversationListResponse,
   type EntryContext,
@@ -51,7 +53,7 @@ function createFakeDataSource(overrides: Partial<DataSource> = {}): DataSource {
 
   let convSeq = 0;
 
-  return {
+  const fake: DataSource = {
     getStores: notUsed,
     getTool: notUsed,
     streamChat: notUsed,
@@ -86,8 +88,15 @@ function createFakeDataSource(overrides: Partial<DataSource> = {}): DataSource {
       requestId: 'req-hist-1',
     } satisfies MessageHistoryResponse),
     sendTurn: vi.fn().mockResolvedValue(fixtureTurn1),
-    ...overrides,
+    // Default: non-streaming — delegates to (possibly overridden) sendTurn and emits only `final`.
+    sendTurnStream: vi.fn().mockImplementation(async (conversationId, body, onEvent, signal) => {
+      const turn = await fake.sendTurn(conversationId, body, signal);
+      onEvent({ type: 'final', turn });
+      return turn;
+    }),
+    ...(overrides as Record<string, unknown>),
   };
+  return fake;
 }
 
 const topicNavigator = {
@@ -616,6 +625,109 @@ describe('useMoniChat', () => {
       expect(fakeDs.getMessages).toHaveBeenCalledWith(convId);
       expect(screen.getByTestId('status').textContent).toBe('idle');
       expect(screen.getByTestId('items').textContent).toBe('user,assistant');
+    });
+  });
+
+  it('streams steps, checking, answer_delta, and final into live state then clears live to null', async () => {
+    let emitEvent!: (event: ChatStreamEvent) => void;
+    let resolveStream!: (turn: ChatTurn) => void;
+
+    const stepRunning: ChatStep = {
+      stepId: 'step-1',
+      toolName: 'get_kpis',
+      label: 'Xem tiền khách trả qua MoMo · 30/11',
+      detail: null,
+      status: 'running',
+      durationMs: null,
+    };
+    const stepDone: ChatStep = {
+      ...stepRunning,
+      detail: '8.793.000 đ',
+      status: 'done',
+      durationMs: 420,
+    };
+    const finalTurn: ChatTurn = {
+      ...fixtureTurn1,
+      answerText: 'Hôm nay bán tốt.',
+      steps: [stepDone],
+    };
+
+    const fakeDs = createFakeDataSource({
+      sendTurnStream: vi.fn((_convId, _body, onEvent) => {
+        emitEvent = onEvent;
+        return new Promise<ChatTurn>((resolve) => {
+          resolveStream = resolve;
+        });
+      }),
+    });
+
+    let now = 1_000_000;
+    vi.spyOn(Date, 'now').mockImplementation(() => now);
+
+    function Probe() {
+      const { items, live, status, send } = useMoniChat({ dataSource: fakeDs });
+      return (
+        <div>
+          <button onClick={() => void send('Hôm nay sao?')}>Send</button>
+          <span data-testid="status">{status}</span>
+          <span data-testid="live">{live ? JSON.stringify(live) : 'null'}</span>
+          <span data-testid="items">{items.map((i) => i.kind).join(',')}</span>
+          <span data-testid="elapsed">
+            {items.find((i) => i.kind === 'assistant')?.elapsedMs ?? 'none'}
+          </span>
+        </div>
+      );
+    }
+
+    render(<Probe />);
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('Send'));
+    });
+    await waitFor(() => expect(emitEvent).toBeDefined());
+
+    act(() => {
+      emitEvent({ type: 'turn_started', requestId: 'req-s1' });
+      emitEvent({ type: 'step', step: stepRunning });
+    });
+    expect(JSON.parse(screen.getByTestId('live').textContent!)).toEqual({
+      steps: [stepRunning],
+      checking: false,
+      text: '',
+    });
+
+    act(() => {
+      now += 6000;
+      emitEvent({ type: 'step', step: stepDone });
+      emitEvent({ type: 'checking' });
+    });
+    expect(JSON.parse(screen.getByTestId('live').textContent!)).toEqual({
+      steps: [stepDone],
+      checking: true,
+      text: '',
+    });
+
+    act(() => {
+      now += 11200;
+      emitEvent({ type: 'answer_delta', text: 'Hôm nay ' });
+      emitEvent({ type: 'answer_delta', text: 'bán tốt.' });
+    });
+    expect(JSON.parse(screen.getByTestId('live').textContent!)).toEqual({
+      steps: [stepDone],
+      checking: false,
+      text: 'Hôm nay bán tốt.',
+    });
+
+    await act(async () => {
+      emitEvent({ type: 'final', turn: finalTurn });
+      resolveStream(finalTurn);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('status').textContent).toBe('idle');
+      expect(screen.getByTestId('live').textContent).toBe('null');
+      expect(screen.getByTestId('items').textContent).toBe('user,assistant');
+      expect(screen.getByTestId('elapsed').textContent).toBe('17200');
     });
   });
 });
@@ -1748,5 +1860,110 @@ describe('ChatScreen v3 (static-intro topics ep06 / ep07)', () => {
     rerender(view(`?topic=weekly_report&q=${encodeURIComponent('Tóm tắt tuần trước')}`, 'entry-wr-with-q'));
     await waitFor(() => expect(fakeDs.sendTurn).toHaveBeenCalledTimes(1));
     expect(fakeDs.createConversation).toHaveBeenCalledTimes(1);
+  });
+
+  it('ChatScreen renders live steps -> checking -> streamed answer -> folded steps + card, and Stop aborts the stream', async () => {
+    let emitEvent!: (event: ChatStreamEvent) => void;
+    let resolveStream!: (turn: ChatTurn) => void;
+    let capturedSignal: AbortSignal | undefined;
+
+    const step1Running: ChatStep = {
+      stepId: 'call-1',
+      toolName: 'get_kpis',
+      label: 'Xem tiền khách trả qua MoMo · 30/11',
+      detail: null,
+      status: 'running',
+      durationMs: null,
+    };
+    const step1Done: ChatStep = {
+      ...step1Running,
+      detail: '8.793.000 đ · 66 lượt trả',
+      status: 'done',
+      durationMs: 4200,
+    };
+    const finalTurn: ChatTurn = {
+      ...fixtureTurn1,
+      steps: [step1Done],
+    };
+
+    const fakeDs = createFakeDataSource({
+      sendTurnStream: vi.fn((_convId, _body, onEvent, signal) => {
+        emitEvent = onEvent;
+        capturedSignal = signal;
+        return new Promise<ChatTurn>((resolve, reject) => {
+          resolveStream = resolve;
+          signal?.addEventListener('abort', () => {
+            reject(new DOMException('Aborted', 'AbortError'));
+          });
+        });
+      }),
+    });
+
+    let now = 2_000_000;
+    vi.spyOn(Date, 'now').mockImplementation(() => now);
+
+    render(
+      <TopicScreen
+        search={`?topic=golden_hour&q=${encodeURIComponent('Hôm nay bán thế nào?')}`}
+        entryKey="stream-e2e-1"
+        dataSource={fakeDs}
+      />
+    );
+
+    await waitFor(() => expect(emitEvent).toBeDefined());
+
+    act(() => {
+      emitEvent({ type: 'turn_started', requestId: 'req-e2e' });
+      emitEvent({ type: 'step', step: step1Running });
+    });
+    expect(screen.getByText('Xem tiền khách trả qua MoMo · 30/11')).toBeInTheDocument();
+    expect(screen.getByLabelText('Đang xử lý')).toBeInTheDocument();
+
+    act(() => {
+      now += 6000;
+      emitEvent({ type: 'step', step: step1Done });
+      emitEvent({ type: 'checking' });
+    });
+    expect(screen.getByText('8.793.000 đ · 66 lượt trả')).toBeInTheDocument();
+    expect(screen.getByText('Moni đang kiểm tra lại số liệu…')).toBeInTheDocument();
+
+    act(() => {
+      now += 11200;
+      emitEvent({ type: 'answer_delta', text: 'Hôm nay (30/11), cửa hàng bán rất tốt.' });
+    });
+    expect(screen.getByText('Hôm nay (30/11), cửa hàng bán rất tốt.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Đang trả lời')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Moni đã dùng 1 công cụ' })).toBeInTheDocument();
+    expect(screen.queryByText('8,79 tr')).toBeNull();
+
+    await act(async () => {
+      emitEvent({ type: 'final', turn: finalTurn });
+      resolveStream(finalTurn);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('8,79 tr')).toBeInTheDocument();
+      expect(screen.queryByLabelText('Đang trả lời')).toBeNull();
+    });
+    const foldedBtn = screen.getByRole('button', { name: 'Moni đã dùng 1 công cụ · 17 giây' });
+    expect(foldedBtn).toHaveAttribute('aria-expanded', 'false');
+
+    // Second turn: click Stop mid-stream aborts and clears live state
+    const followUpBtn = screen.getByRole('button', { name: fixtureTurn1.suggestedQuestions[0] });
+    fireEvent.click(followUpBtn);
+    await waitFor(() => expect(capturedSignal).toBeDefined());
+
+    act(() => {
+      emitEvent({ type: 'step', step: step1Running });
+    });
+    expect(screen.getByText('Xem tiền khách trả qua MoMo · 30/11')).toBeInTheDocument();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Dừng' }));
+    });
+    expect(capturedSignal?.aborted).toBe(true);
+    await waitFor(() => {
+      expect(screen.queryByText('Xem tiền khách trả qua MoMo · 30/11')).toBeNull();
+    });
   });
 });

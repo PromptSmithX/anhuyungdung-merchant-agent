@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils';
 
 export interface MarkdownTextProps {
   content: string;
+  streaming?: boolean;
   className?: string;
 }
 
@@ -34,15 +35,30 @@ function renderInline(text: string): ReactNode[] {
  * - Xuống dòng tự nhiên
  * - Danh sách bullet `- ` hoặc `* ` có thụt lề và chấm tròn hồng MoMo
  */
-export function MarkdownText({ content, className }: MarkdownTextProps) {
+export function MarkdownText({ content, streaming = false, className }: MarkdownTextProps) {
   if (!content) return null;
 
   const lines = content.replace(/\r\n/g, '\n').split('\n');
+  let lastContentIdx = -1;
+  for (let i = lines.length - 1; i >= 0; i -= 1) {
+    if (lines[i].trim()) {
+      lastContentIdx = i;
+      break;
+    }
+  }
+
+  const caret = streaming ? (
+    <span
+      aria-label="Đang trả lời"
+      className="inline-block align-middle w-1.5 h-3.5 ml-1 bg-brand rounded-xs animate-pulse motion-reduce:animate-none"
+    />
+  ) : null;
 
   return (
     <div className={cn('flex flex-col gap-1 text-body text-text', className)}>
       {lines.map((line, idx) => {
         const trimmed = line.trim();
+        const showCaret = idx === lastContentIdx ? caret : null;
 
         // 1. Dòng rỗng -> khoảng đệm giữa các đoạn
         if (!trimmed) {
@@ -60,7 +76,10 @@ export function MarkdownText({ content, className }: MarkdownTextProps) {
                 className="w-1.5 h-1.5 rounded-full bg-brand shrink-0 mt-2"
                 aria-hidden="true"
               />
-              <span className="flex-1 min-w-0 leading-relaxed">{renderInline(itemText)}</span>
+              <span className="flex-1 min-w-0 leading-relaxed">
+                {renderInline(itemText)}
+                {showCaret}
+              </span>
             </div>
           );
         }
@@ -69,6 +88,7 @@ export function MarkdownText({ content, className }: MarkdownTextProps) {
         return (
           <p key={idx} className="leading-relaxed">
             {renderInline(line)}
+            {showCaret}
           </p>
         );
       })}

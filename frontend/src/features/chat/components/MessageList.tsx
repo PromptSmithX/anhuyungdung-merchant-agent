@@ -5,12 +5,13 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/ui/Button';
 import { Skeleton } from '@/ui/Skeleton';
 import type { ChatItem } from '../hooks/useChatStream';
-import type { MoniAssistantItem, MoniChatItem } from '../hooks/useMoniChat';
+import type { MoniAssistantItem, MoniChatItem, MoniLiveState } from '../hooks/useMoniChat';
 import { useTypingReveal } from '../hooks/useTypingReveal';
 import { PromoScenarioCard } from '../cards/PromoScenarioCard';
 import { UiCardSlot } from '../cards/UiCardSlot';
 import { dedupeUiCards } from '../cards/dedupeUiCards';
 import { AgentAvatar } from './AgentAvatar';
+import { AgentSteps } from './AgentSteps';
 import { ChatBubble } from './ChatBubble';
 import { MarkdownText } from './MarkdownText';
 import { ToolCallIndicator } from './ToolCallIndicator';
@@ -22,6 +23,7 @@ export interface MessageListProps {
   onRetry?: (clientRequestId?: string) => void;
   onStop?: () => void;
   thinking?: boolean;
+  live?: MoniLiveState | null;
   loadingHistory?: boolean;
   autoScroll?: boolean;
   className?: string;
@@ -55,8 +57,11 @@ function MoniAssistantTurn({
   item: MoniAssistantItem;
   agentLabel?: string;
 }) {
-  const { turn, isFresh } = item;
-  const { displayedText, isRevealing, skip } = useTypingReveal(turn.answerText, isFresh);
+  const { turn, isFresh, wasStreamed } = item;
+  const { displayedText, isRevealing, skip } = useTypingReveal(
+    turn.answerText,
+    isFresh && !wasStreamed
+  );
   const label = agentLabel || turn.uiCards[0]?.title || 'Moni';
   const visibleCards = dedupeUiCards(turn.uiCards);
 
@@ -75,6 +80,8 @@ function MoniAssistantTurn({
         <AgentAvatar variant="moni" size="xs" />
         <span className="text-caption font-medium text-text-muted truncate">{label}</span>
       </div>
+
+      <AgentSteps mode="folded" steps={turn.steps} elapsedMs={item.elapsedMs} />
 
       {displayedText && (
         <div
@@ -146,21 +153,26 @@ export function MessageList({
   onRetry,
   onStop,
   thinking,
+  live,
   loadingHistory,
   autoScroll = true,
   className,
 }: MessageListProps) {
   const endRef = useRef<HTMLDivElement>(null);
-  const previousContentRef = useRef<{ items: typeof items; thinking: typeof thinking } | null>(null);
+  const previousContentRef = useRef<{
+    items: typeof items;
+    thinking: typeof thinking;
+    live: typeof live;
+  } | null>(null);
 
   useEffect(() => {
     const previous = previousContentRef.current;
-    previousContentRef.current = { items, thinking };
+    previousContentRef.current = { items, thinking, live };
     // Reactivating a topic must preserve where the merchant was reading.
     if (
       !autoScroll ||
-      (previous?.items === items && previous.thinking === thinking) ||
-      (items.length === 0 && !thinking)
+      (previous?.items === items && previous.thinking === thinking && previous.live === live) ||
+      (items.length === 0 && !thinking && !live)
     ) return;
     const reduced =
       typeof window !== 'undefined' &&
@@ -169,9 +181,9 @@ export function MessageList({
     endRef.current?.scrollIntoView?.({
       block: 'end',
       inline: 'nearest',
-      behavior: reduced ? 'auto' : 'smooth',
+      behavior: reduced || live?.text ? 'auto' : 'smooth',
     });
-  }, [autoScroll, items, thinking]);
+  }, [autoScroll, items, thinking, live]);
 
   if (loadingHistory && items.length === 0) {
     return (
@@ -278,29 +290,48 @@ export function MessageList({
         }
       })}
 
-      {thinking && (
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <AgentAvatar variant="moni" size="xs" expression="thinking" />
-              <span className="text-caption font-medium text-text-muted">Moni đang phân tích…</span>
+      {thinking &&
+        (live?.text ? (
+          <div className="flex flex-col gap-3 min-w-0">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <AgentAvatar variant="moni" size="xs" expression="thinking" />
+                <span className="text-caption font-medium text-text-muted truncate">
+                  {agentLabel || 'Moni'}
+                </span>
+              </div>
+              {onStop && (
+                <Button type="button" variant="secondary" size="sm" onClick={onStop}>
+                  Dừng
+                </Button>
+              )}
             </div>
-            {onStop && (
-              <Button type="button" variant="secondary" size="sm" onClick={onStop}>
-                Dừng
-              </Button>
-            )}
+            <AgentSteps mode="folded" steps={live.steps} />
+            <MarkdownText content={live.text} streaming className="text-body text-text" />
           </div>
-          <div
-            className="inline-flex gap-1.5 items-center h-6 pl-9"
-            aria-label="Moni đang trả lời"
-          >
-            <span className="w-2 h-2 rounded-full bg-brand/60 animate-pulse motion-reduce:animate-none" />
-            <span className="w-2 h-2 rounded-full bg-brand/60 animate-pulse motion-reduce:animate-none" />
-            <span className="w-2 h-2 rounded-full bg-brand/60 animate-pulse motion-reduce:animate-none" />
+        ) : (
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <AgentAvatar variant="moni" size="xs" expression="thinking" />
+                <span className="text-caption font-medium text-text-muted truncate">
+                  {agentLabel || 'Moni'}
+                </span>
+              </div>
+              {onStop && (
+                <Button type="button" variant="secondary" size="sm" onClick={onStop}>
+                  Dừng
+                </Button>
+              )}
+            </div>
+            <AgentSteps
+              mode="live"
+              steps={live?.steps ?? []}
+              checking={live?.checking ?? false}
+              hasText={Boolean(live?.text)}
+            />
           </div>
-        </div>
-      )}
+        ))}
 
       <div ref={endRef} />
     </div>

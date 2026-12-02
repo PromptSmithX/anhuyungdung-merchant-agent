@@ -285,10 +285,26 @@
   animation: moniGlow 2.4s ease-in-out infinite;
 }
 
+@keyframes moniStepEnter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.moni-step-enter {
+  animation: moniStepEnter 180ms ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .moni-float-bob,
   .moni-eye-blink,
-  .moni-avatar-glow {
+  .moni-avatar-glow,
+  .moni-step-enter {
     animation: none !important;
   }
 }
