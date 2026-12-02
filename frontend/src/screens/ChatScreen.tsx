@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { History, ShoppingCart, X } from 'lucide-react';
-import { cn } from '@/lib/utils';
 import { ActionCapsule } from '@/patterns/ActionCapsule';
 import { MobileFrame } from '@/patterns/MobileFrame';
 import { SimulatedDataBadge } from '@/patterns/SimulatedDataBadge';
@@ -9,7 +8,6 @@ import { ErrorState } from '@/ui/ErrorState';
 import { IconArrowBack } from '@/ui/icons';
 import { MOCK_MERCHANT } from '@/features/partner';
 import {
-  CHAT_TOPICS,
   Composer,
   HistoryPanel,
   MessageList,
@@ -35,13 +33,6 @@ const INITIAL_DRAFTS: Record<ChatTopic, string> = {
   heatmap: '',
   customers: '',
 };
-
-function prefersReducedMotion(): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-    return false;
-  }
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
 
 export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
   const [searchParams] = useSearchParams();
@@ -92,36 +83,6 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
     activateTopic(activeTopic);
   }, [activateTopic, activeTopic]);
 
-  const chipRefs = useRef<Partial<Record<ChatTopic, HTMLButtonElement | null>>>({});
-  const hasMountedRef = useRef(false);
-  useEffect(() => {
-    const scrollChip = (behavior: ScrollBehavior) => {
-      const chip = chipRefs.current[activeTopic];
-      chip?.scrollIntoView?.({
-        behavior,
-        inline: 'nearest',
-        block: 'nearest',
-      });
-    };
-
-    scrollChip(!hasMountedRef.current || prefersReducedMotion() ? 'auto' : 'smooth');
-    hasMountedRef.current = true;
-
-    let cancelled = false;
-    const fonts = typeof document !== 'undefined' ? document.fonts : undefined;
-    if (fonts && fonts.status !== 'loaded' && fonts.ready) {
-      void fonts.ready.then(() => {
-        if (!cancelled) {
-          scrollChip('auto');
-        }
-      });
-    }
-
-    return () => {
-      cancelled = true;
-    };
-  }, [activeTopic]);
-
   const composerInputRef = useRef<HTMLInputElement | null>(null);
 
   const goldenHourCtx =
@@ -132,18 +93,10 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
       : null;
   const goldenHourLabel = formatGoldenHourLabel(goldenHourCtx);
 
-  const topicConfigs = useMemo(
-    () => CHAT_TOPICS.map((topic) => getTopicConfig(topic, goldenHourLabel)),
-    [goldenHourLabel]
-  );
-
+  const activeConfig = getTopicConfig(activeTopic, goldenHourLabel);
   const activeState = byTopic[activeTopic];
-  const suggestionsByTopic = Object.fromEntries(
-    topicConfigs.map((cfg) => [
-      cfg.topic,
-      pickFollowUpSuggestions(byTopic[cfg.topic].items, cfg.suggestions),
-    ])
-  );
+  const hasAssistantTurn = activeState.items.some((item) => item.kind === 'assistant');
+  const suggestions = pickFollowUpSuggestions(activeState.items, activeConfig.suggestions);
 
   const handleClose = () => {
     const historyState = window.history.state as { idx?: number } | null;
@@ -165,12 +118,6 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
 
   const fillComposerForTopic = (topic: ChatTopic, text: string) => {
     setDraftByTopic((prev) => ({ ...prev, [topic]: text }));
-    composerInputRef.current?.focus();
-  };
-
-  const handleJumpToSimulation = (text: string) => {
-    setActiveTopic('simulation');
-    setDraftByTopic((prev) => ({ ...prev, simulation: text }));
     composerInputRef.current?.focus();
   };
 
@@ -217,7 +164,7 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
 
       {/* Bottom Sheet Modal */}
       <section className="flex-1 min-h-0 relative flex flex-col bg-gradient-to-b from-surface via-surface to-brand-soft rounded-t-xl shadow-sheet overflow-hidden">
-        {/* Grab Handle, Sheet Header & 5-Topic Chip Bar */}
+        {/* Grab Handle & Sheet Header */}
         <div className="shrink-0 px-4 pt-2 pb-3 border-b border-border bg-surface flex flex-col gap-2">
           <div className="w-10 h-1 rounded-full bg-border mx-auto" aria-hidden="true" />
           <div className="flex items-center justify-between gap-2">
@@ -245,125 +192,62 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
               <X className="w-5 h-5" aria-hidden="true" />
             </button>
           </div>
-
-          {/* Horizontally Scrollable 5-Topic Switcher Chips */}
-          <div
-            id="topic-chip-bar"
-            role="tablist"
-            aria-label="Ngữ cảnh hội thoại Moni AI"
-            className="-mx-4 px-4 scroll-px-4 flex items-center gap-1.5 overflow-x-auto scrollbar-none pt-1"
-          >
-            {topicConfigs.map((cfg) => {
-              const isActive = cfg.topic === activeTopic;
-              return (
-                <button
-                  key={cfg.topic}
-                  ref={(el) => {
-                    chipRefs.current[cfg.topic] = el;
-                  }}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => setActiveTopic(cfg.topic)}
-                  className={cn(
-                    'topic-tab-btn px-3 py-1 rounded-full text-caption font-semibold shrink-0 transition-colors motion-reduce:transition-none cursor-pointer',
-                    isActive
-                      ? 'bg-brand text-brand-fg'
-                      : 'bg-bg border border-border text-text-muted hover:text-text'
-                  )}
-                >
-                  {cfg.chipLabel}
-                </button>
-              );
-            })}
-          </div>
         </div>
 
-        {/* Mounted topic panels preserve conversation state and reading position. */}
-        {topicConfigs.map((cfg) => {
-          const isActive = cfg.topic === activeTopic;
-          const topicState = byTopic[cfg.topic];
-          const hasAssistantTurn = topicState.items.some((it) => it.kind === 'assistant');
-          const suggestions = suggestionsByTopic[cfg.topic];
+        <section
+          key={activeTopic}
+          aria-label="Cuộc trò chuyện với Moni"
+          className="flex-1 min-h-0 w-full overflow-y-auto overflow-x-hidden px-4 flex flex-col"
+        >
+          {activeState.historyError && activeState.items.length === 0 ? (
+            <div className="py-4">
+              <ErrorState
+                title="Không tải được lịch sử trò chuyện"
+                message={activeState.historyError}
+                onRetry={() => retryLoadHistory(activeTopic)}
+                retryText="Thử lại"
+              />
+            </div>
+          ) : (
+            <>
+              <MessageList
+                items={activeState.items}
+                agentLabel={activeConfig.agentLabel}
+                thinking={activeState.status === 'sending'}
+                loadingHistory={activeState.status === 'loading-history'}
+                className="px-0 py-4"
+                onRetry={(clientRequestId) => void retry(activeTopic, clientRequestId)}
+                onStop={() => void stop(activeTopic)}
+              />
 
-          return (
-            <section
-              key={cfg.topic}
-              role="tabpanel"
-              aria-label={cfg.chipLabel}
-              hidden={!isActive}
-              className={cn(
-                'flex-1 min-h-0 w-full overflow-y-auto overflow-x-hidden px-4 flex-col',
-                isActive ? 'flex' : 'hidden'
-              )}
-            >
-              {topicState.historyError && topicState.items.length === 0 ? (
-                <div className="py-4">
-                  <ErrorState
-                    title="Không tải được lịch sử trò chuyện"
-                    message={topicState.historyError}
-                    onRetry={() => retryLoadHistory(cfg.topic)}
-                    retryText="Thử lại"
-                  />
+              {hasAssistantTurn && activeState.status === 'idle' && suggestions.length > 0 && (
+                <div className="pb-3 flex flex-col gap-1.5">
+                  <span className="text-caption font-semibold text-text-muted">
+                    Gợi ý hỏi tiếp
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {suggestions.map((suggestion) => (
+                      <button
+                        key={suggestion.text}
+                        type="button"
+                        onClick={() => fillComposerForTopic(activeTopic, suggestion.text)}
+                        className="suggest-chip text-left px-3 py-1 rounded-full bg-surface border border-brand-border/40 text-brand text-caption font-semibold hover:bg-brand-soft transition-colors motion-reduce:transition-none cursor-pointer"
+                      >
+                        {suggestion.text}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              ) : (
-                <>
-                  <MessageList
-                    items={topicState.items}
-                    agentLabel={cfg.agentLabel}
-                    thinking={topicState.status === 'sending'}
-                    loadingHistory={topicState.status === 'loading-history'}
-                    autoScroll={isActive}
-                    className="px-0 py-4"
-                    onRetry={(clientRequestId) => void retry(cfg.topic, clientRequestId)}
-                    onStop={() => void stop(cfg.topic)}
-                  />
-
-                  {hasAssistantTurn && topicState.status === 'idle' && suggestions.length > 0 && (
-                    <div className="pb-3 flex flex-col gap-1.5">
-                      <span className="text-caption font-semibold text-text-muted">
-                        Gợi ý hỏi tiếp
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {suggestions.map((suggestion) => {
-                          if (suggestion.jumpToTopic) {
-                            return (
-                              <button
-                                key={suggestion.text}
-                                type="button"
-                                onClick={() => handleJumpToSimulation(suggestion.text)}
-                                className="jump-slide-btn text-left px-3 py-1 rounded-full bg-brand-soft border border-brand text-brand text-caption font-semibold hover:bg-brand hover:text-brand-fg transition-colors motion-reduce:transition-none cursor-pointer"
-                              >
-                                {suggestion.text}
-                              </button>
-                            );
-                          }
-
-                          return (
-                            <button
-                              key={suggestion.text}
-                              type="button"
-                              onClick={() => fillComposerForTopic(cfg.topic, suggestion.text)}
-                              className="suggest-chip text-left px-3 py-1 rounded-full bg-surface border border-brand-border/40 text-brand text-caption font-semibold hover:bg-brand-soft transition-colors motion-reduce:transition-none cursor-pointer"
-                            >
-                              {suggestion.text}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-
-                  {topicState.items.length > 0 && (
-                    <div className="pb-3 flex justify-center">
-                      <SimulatedDataBadge label={snapshotCaption} dotColor="brand" />
-                    </div>
-                  )}
-                </>
               )}
-            </section>
-          );
-        })}
+
+              {activeState.items.length > 0 && (
+                <div className="pb-3 flex justify-center">
+                  <SimulatedDataBadge label={snapshotCaption} dotColor="brand" />
+                </div>
+              )}
+            </>
+          )}
+        </section>
 
         {/* Fixed Composer */}
         <Composer
@@ -386,7 +270,7 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
           onStop={() => void stop(activeTopic)}
           sending={activeState.status === 'sending'}
           disabled={activeState.status === 'loading-history'}
-          suggestions={suggestionsByTopic[activeTopic].map((s) => s.text)}
+          suggestions={suggestions.map((s) => s.text)}
         />
 
         {/* History Drawer */}
