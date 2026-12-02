@@ -1,6 +1,7 @@
 import { UiCardSchema, type UiCard } from '../api/dto';
 import type { ToolEvidence } from '../domain/context';
-import { addDays, isoWeekday } from '../domain/dates';
+import { addDays, daysBetween, isoWeekday } from '../domain/dates';
+import { buildHeatmapFromKpiData } from '../domain/heatmap';
 import type { VerifiedTurnOutcome } from '../domain/ports';
 import type { PromoResult } from '../domain/promo';
 import type { AnomalyData } from '../services/anomaly-detection';
@@ -58,9 +59,9 @@ function buildKpiComparison(data: KpiData): Extract<UiCard, { kind: 'kpi' }>['co
   };
 }
 
-function projectKpiCard(item: ToolEvidence): unknown | null {
+function projectKpiCards(item: ToolEvidence): unknown[] {
   const data = item.result.data as KpiData | null;
-  if (!data) return null;
+  if (!data) return [];
   const groupBy = item.normalizedArgs.group_by as
     | 'none'
     | 'day'
@@ -69,19 +70,21 @@ function projectKpiCard(item: ToolEvidence): unknown | null {
     | 'weekday_hour'
     | undefined;
   if (!groupBy || groupBy === 'none') {
-    return {
-      kind: 'kpi',
-      evidenceId: item.evidenceId,
-      title: formatKpiTitle(data.effectiveWindow),
-      window: data.effectiveWindow,
-      hourScope: data.hourScope ?? null,
-      totals: {
-        paymentValue: data.totals.paymentValue,
-        transactionCount: data.totals.transactionCount,
-        averagePaymentValue: data.totals.averagePaymentValue,
+    return [
+      {
+        kind: 'kpi',
+        evidenceId: item.evidenceId,
+        title: formatKpiTitle(data.effectiveWindow),
+        window: data.effectiveWindow,
+        hourScope: data.hourScope ?? null,
+        totals: {
+          paymentValue: data.totals.paymentValue,
+          transactionCount: data.totals.transactionCount,
+          averagePaymentValue: data.totals.averagePaymentValue,
+        },
+        comparison: buildKpiComparison(data),
       },
-      comparison: buildKpiComparison(data),
-    };
+    ];
   }
   if (groupBy === 'weekday_hour') {
     const byHour = new Map<number, { paymentValue: number; observedHours: number }>();
@@ -113,16 +116,24 @@ function projectKpiCard(item: ToolEvidence): unknown | null {
       highlight:
         bar.key === topKey ? ('top' as const) : bar.key === bottomKey ? ('bottom' as const) : null,
     }));
-    return {
-      kind: 'kpi_series',
-      evidenceId: item.evidenceId,
-      title: 'Giá trị thanh toán theo giờ (gộp các thứ)',
-      window: data.effectiveWindow,
-      groupBy,
-      metric: 'payment_value',
-      bars,
-      truncated,
-    };
+    return [
+      {
+        kind: 'kpi_series',
+        evidenceId: item.evidenceId,
+        title: 'Giá trị thanh toán theo giờ (gộp các thứ)',
+        window: data.effectiveWindow,
+        groupBy,
+        metric: 'payment_value',
+        bars,
+        truncated,
+      },
+      {
+        kind: 'heatmap',
+        evidenceId: item.evidenceId,
+        title: 'Heatmap Thứ × Giờ',
+        data: buildHeatmapFromKpiData(data),
+      },
+    ];
   }
   const truncated = data.series.length > MAX_SERIES_BARS;
   const kept = truncated ? data.series.slice(-MAX_SERIES_BARS) : data.series;
@@ -133,22 +144,24 @@ function projectKpiCard(item: ToolEvidence): unknown | null {
     hour: 'Giá trị thanh toán theo giờ',
     weekday: 'Giá trị thanh toán theo thứ',
   };
-  return {
-    kind: 'kpi_series',
-    evidenceId: item.evidenceId,
-    title: titleByGroup[groupBy],
-    window: data.effectiveWindow,
-    groupBy,
-    metric: 'payment_value',
-    bars: kept.map((bucket) => ({
-      key: bucket.key,
-      label: bucket.label,
-      value: bucket.observedHours > 0 ? bucket.paymentValue : null,
-      highlight:
-        bucket.key === topKey ? ('top' as const) : bucket.key === bottomKey ? ('bottom' as const) : null,
-    })),
-    truncated,
-  };
+  return [
+    {
+      kind: 'kpi_series',
+      evidenceId: item.evidenceId,
+      title: titleByGroup[groupBy],
+      window: data.effectiveWindow,
+      groupBy,
+      metric: 'payment_value',
+      bars: kept.map((bucket) => ({
+        key: bucket.key,
+        label: bucket.label,
+        value: bucket.observedHours > 0 ? bucket.paymentValue : null,
+        highlight:
+          bucket.key === topKey ? ('top' as const) : bucket.key === bottomKey ? ('bottom' as const) : null,
+      })),
+      truncated,
+    },
+  ];
 }
 
 function projectAnomalyCard(item: ToolEvidence): unknown | null {
@@ -206,6 +219,9 @@ function projectAtRiskCard(item: ToolEvidence): unknown | null {
       typeof coverage?.identificationCoverage === 'number' ? coverage.identificationCoverage : null,
     referencePaymentValue: data.referencePaymentValue,
     aliases: data.items.slice(0, 5).map((entry) => entry.displayAlias),
+    cohortPaymentValue: data.cohortPaymentTotal,
+    windowDays: daysBetween(data.snapshotWindow.startLocalDate, data.snapshotWindow.endLocalDateExclusive),
+    profile: data.profile,
   };
 }
 
@@ -220,12 +236,17 @@ function projectPromoCard(item: ToolEvidence): unknown | null {
   };
 }
 
-function projectCard(item: ToolEvidence): unknown | null {
-  if (item.toolName === 'get_kpis') return projectKpiCard(item);
-  if (item.toolName === 'detect_anomaly') return projectAnomalyCard(item);
-  if (item.toolName === 'customers_at_risk') return projectAtRiskCard(item);
-  if (item.toolName === 'simulate_promo') return projectPromoCard(item);
-  return null;
+function projectCards(item: ToolEvidence): unknown[] {
+  if (item.toolName === 'get_kpis') return projectKpiCards(item);
+  const single =
+    item.toolName === 'detect_anomaly'
+      ? projectAnomalyCard(item)
+      : item.toolName === 'customers_at_risk'
+        ? projectAtRiskCard(item)
+        : item.toolName === 'simulate_promo'
+          ? projectPromoCard(item)
+          : null;
+  return single ? [single] : [];
 }
 
 /** Projects verified turn evidence into bounded, schema-validated UI cards (max 6). */
@@ -241,10 +262,11 @@ export function buildUiCards(
   const cards: UiCard[] = [];
   for (const item of selected) {
     if (cards.length >= MAX_UI_CARDS) break;
-    const raw = projectCard(item);
-    if (!raw) continue;
-    const parsed = UiCardSchema.safeParse(raw);
-    if (parsed.success) cards.push(parsed.data);
+    for (const raw of projectCards(item)) {
+      if (cards.length >= MAX_UI_CARDS) break;
+      const parsed = UiCardSchema.safeParse(raw);
+      if (parsed.success) cards.push(parsed.data);
+    }
   }
   return cards;
 }

@@ -58,8 +58,20 @@ export interface CustomerStatsRow {
   intervalSampleCount: number;
 }
 
+export interface CustomerTransactionRow {
+  transactionAt: string; // ISO UTC
+  amountVnd: number;
+}
+
 export interface CustomerStatsRepo {
   getCustomerStats(q: { merchantId: string; artifactVersion: string }): Promise<CustomerStatsRow[]>;
+  /** Single bounded read of historical transactions for a set of customers inside the snapshot window. */
+  getCustomerTransactions?(q: {
+    merchantId: string;
+    customerIds: string[];
+    startUtc: string;
+    endUtcExclusive: string;
+  }): Promise<CustomerTransactionRow[]>;
 }
 
 export interface MerchantRepo {
