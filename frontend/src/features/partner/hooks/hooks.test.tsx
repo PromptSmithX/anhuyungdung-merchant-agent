@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import type { LedgerInsightQuery } from '@/contracts';
 import { MockDataSource } from '@/data';
 import { useMerchantSession } from './useMerchantSession';
 import { useOverview } from './useOverview';
@@ -72,6 +73,7 @@ describe('features/partner/hooks', () => {
     );
 
     await waitFor(() => expect(result.current.ledger?.period).toBe('today'));
+    expect(result.current.ledger?.recentDays).toHaveLength(14);
     expect(ledgerSpy).toHaveBeenCalledWith(
       { period: 'today' },
       expect.any(AbortSignal)
@@ -91,27 +93,49 @@ describe('features/partner/hooks', () => {
     rerender({ period: 'week' });
     await waitFor(() => expect(result.current.ledger?.period).toBe('week'));
     expect(result.current.ledger?.label).toContain('tuần');
+    expect(result.current.ledger?.selectedBucketKey).toBe('2026-11-23');
+    expect(result.current.ledger?.weeks?.length).toBeGreaterThan(0);
   });
 
-  it('useLedgerInsight không gọi khi targetDate = null, gọi khi có ngày', async () => {
+  it('useLedgerInsight không gọi khi query = null, gọi đúng v2 query theo kind và giữ dữ liệu cũ khi chuyển', async () => {
     const ds = new MockDataSource({ disableDelay: true });
     const insightSpy = vi.spyOn(ds, 'getLedgerInsight');
-    const { Wrapper } = createWrapper();
+    const { Wrapper, queryClient } = createWrapper();
 
     const { result, rerender } = renderHook(
-      ({ targetDate }: { targetDate: string | null }) => useLedgerInsight(targetDate, ds),
+      ({ q }: { q: LedgerInsightQuery | null }) => useLedgerInsight(q, ds),
       {
         wrapper: Wrapper,
-        initialProps: { targetDate: null as string | null },
+        initialProps: { q: null as LedgerInsightQuery | null },
       }
     );
 
     await waitFor(() => expect(result.current.snapshot).not.toBeNull());
     expect(insightSpy).not.toHaveBeenCalled();
 
-    rerender({ targetDate: '2026-11-23' });
-    await waitFor(() => expect(result.current.insightData?.targetDate).toBe('2026-11-23'));
-    expect(insightSpy).toHaveBeenCalledWith('2026-11-23', expect.any(AbortSignal));
+    rerender({ q: { kind: 'recent_day', targetDate: '2026-11-30' } });
+    await waitFor(() => expect(result.current.insightData?.kind).toBe('recent_day'));
+    expect(insightSpy).toHaveBeenCalledWith(
+      { kind: 'recent_day', targetDate: '2026-11-30' },
+      expect.any(AbortSignal)
+    );
+    expect(
+      queryClient.getQueryData([
+        'merchant',
+        'ledger-insight',
+        'snap-2026-11-30-v1',
+        'recent_day',
+        '2026-11-30',
+      ])
+    ).toBeDefined();
+
+    rerender({ q: { kind: 'week', startDate: '2026-11-23' } });
+    await waitFor(() => expect(result.current.insightData?.kind).toBe('week'));
+    expect(result.current.insightData?.label).toBe('Doanh thu tuần 23/11 – 29/11');
+
+    rerender({ q: { kind: 'month', month: '2026-11' } });
+    await waitFor(() => expect(result.current.insightData?.kind).toBe('month'));
+    expect(result.current.insightData?.label).toBe('Doanh thu tháng 11');
   });
 
   it('useOverview truyền lỗi khi createSession thất bại', async () => {

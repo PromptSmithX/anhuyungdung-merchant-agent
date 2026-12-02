@@ -3,11 +3,14 @@ import { formatNumber } from '@/lib/format';
 import type { SameWeekday } from '@/contracts';
 import { Skeleton, EmptyState, ErrorState } from '@/ui';
 import { formatDdMm } from './dateRange';
+import { HorizontalBarScrollArea } from './HorizontalBarScrollArea';
 
 export interface SameWeekdayChartProps {
   data: SameWeekday | null;
   selectedDate: string;
   onSelectDate: (date: string) => void;
+  visibleColumns?: number;
+  scrollTriggerKey?: string;
   loading?: boolean;
   error?: string | boolean | null;
   onRetry?: () => void;
@@ -29,6 +32,8 @@ export function SameWeekdayChart({
   data,
   selectedDate,
   onSelectDate,
+  visibleColumns,
+  scrollTriggerKey,
   loading = false,
   error = null,
   onRetry,
@@ -121,6 +126,9 @@ export function SameWeekdayChart({
       ? Math.max(0, Math.min(BAR_SCALE_PCT, (data.baselineMedian / maxValue) * BAR_SCALE_PCT))
       : null;
 
+  const isScrollable = typeof visibleColumns === 'number' && visibleColumns > 0;
+  const colWidthPct = isScrollable ? `${100 / visibleColumns}%` : undefined;
+
   return (
     <section
       aria-label="So sánh cùng thứ"
@@ -139,28 +147,30 @@ export function SameWeekdayChart({
       </div>
 
       <p className="text-caption text-text-muted">
-        {points.length} ngày {data.weekdayLabel} gần nhất · Giá trị thanh toán ghi nhận (triệu đồng)
+        {isScrollable
+          ? `${Math.min(visibleColumns, points.length)} ngày ${data.weekdayLabel} gần nhất · Giá trị thanh toán (triệu đồng) · Kéo biểu đồ xem tuần trước`
+          : `${points.length} ngày ${data.weekdayLabel} gần nhất · Giá trị thanh toán ghi nhận (triệu đồng)`}
       </p>
 
-      <div className="relative pt-2 @container">
-        {/* Vùng biểu đồ cột + đường trung vị */}
-        <div className="relative h-36 border-b border-border pb-1">
+      {isScrollable ? (
+        <div className="relative pt-2">
           {medianPct !== null && (
             <div
               aria-hidden="true"
-              className="absolute left-0 right-0 border-t border-dashed border-text-muted/60 pointer-events-none z-20"
-              style={{ bottom: `${medianPct}%` }}
-            />
+              className="pointer-events-none absolute left-0 right-0 h-36 z-0"
+            >
+              <div
+                className="absolute left-0 right-0 border-t border-dashed border-text-muted/60"
+                style={{ bottom: `${medianPct}%` }}
+              />
+            </div>
           )}
 
-          <div className="grid grid-flow-col auto-cols-fr gap-1 items-end h-full relative z-10">
+          <HorizontalBarScrollArea scrollTriggerKey={scrollTriggerKey}>
             {points.map((point) => {
               const isSelected = point.date === selectedDate;
               const ddMm = formatDdMm(point.date);
-              const millionsLabel = formatMillions(point.paymentValue, 2);
-              const compactMillionsLabel = isDense
-                ? formatMillions(point.paymentValue, 1)
-                : millionsLabel;
+              const millionsLabel = formatMillions(point.paymentValue, 1);
               const barPct =
                 point.paymentValue <= 0
                   ? 0
@@ -173,68 +183,147 @@ export function SameWeekdayChart({
                   onClick={() => onSelectDate(point.date)}
                   aria-pressed={isSelected}
                   aria-label={`${ddMm}: ${millionsLabel} triệu đồng`}
-                  className="group flex flex-col items-center justify-end h-full min-w-0 gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-xs"
+                  style={{ width: colWidthPct }}
+                  className="flex-none flex flex-col items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-xs cursor-pointer group"
                 >
+                  <div className="w-full h-36 px-1 pb-1.5 border-b border-border flex flex-col items-center justify-end gap-1">
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        'text-caption tabular leading-none whitespace-nowrap',
+                        isSelected ? 'text-brand font-bold' : 'text-text-muted font-medium'
+                      )}
+                    >
+                      {millionsLabel}
+                    </span>
+                    <div
+                      className={cn(
+                        'w-full rounded-t-xs transition-colors motion-reduce:transition-none',
+                        isSelected
+                          ? 'bg-brand ring-2 ring-brand-soft'
+                          : 'bg-link/40 group-hover:bg-link/60'
+                      )}
+                      style={{ height: `${barPct}%` }}
+                    />
+                  </div>
                   <span
-                    aria-hidden="true"
                     className={cn(
-                      'text-micro tabular leading-none whitespace-nowrap tracking-tighter',
-                      isSelected ? 'text-brand font-bold' : 'text-text-muted font-medium'
+                      'pt-1.5 text-pill leading-tight tabular whitespace-nowrap',
+                      isSelected ? 'text-brand font-semibold' : 'text-text-muted font-normal'
                     )}
                   >
-                    {isDense ? (
-                      <>
-                        <span className="inline @xs:hidden">{compactMillionsLabel}</span>
-                        <span className="hidden @xs:inline">{millionsLabel}</span>
-                      </>
-                    ) : (
-                      millionsLabel
-                    )}
+                    {ddMm}
                   </span>
-                  <div
-                    className={cn(
-                      'w-full rounded-t-xs transition-colors motion-reduce:transition-none',
-                      isSelected
-                        ? 'bg-brand ring-2 ring-brand-soft'
-                        : 'bg-link/40 group-hover:bg-link/60'
-                    )}
-                    style={{ height: `${barPct}%` }}
-                  />
                 </button>
               );
             })}
-          </div>
-        </div>
+          </HorizontalBarScrollArea>
 
-        {/* Trục hoành ngày dd/MM */}
-        <div className="grid grid-flow-col auto-cols-fr gap-1 text-center pt-1.5 text-micro tracking-tight text-text-muted tabular">
-          {points.map((point) => {
-            const isSelected = point.date === selectedDate;
-            return (
+          {data.baselineMedian !== null && data.baselineMedian !== undefined && (
+            <div className="flex items-center gap-1.5 pt-2 text-caption text-text-muted tabular">
               <span
-                key={point.date}
-                className={cn(
-                  'truncate',
-                  isSelected && 'font-semibold text-brand'
-                )}
-              >
-                {formatDdMm(point.date)}
-              </span>
-            );
-          })}
+                aria-hidden="true"
+                className="w-4 border-t border-dashed border-text-muted/60 shrink-0"
+              />
+              <span>Trung vị {formatMillions(data.baselineMedian, 1)} triệu</span>
+            </div>
+          )}
         </div>
+      ) : (
+        <div className="relative pt-2 @container">
+          {/* Vùng biểu đồ cột + đường trung vị */}
+          <div className="relative h-36 border-b border-border pb-1">
+            {medianPct !== null && (
+              <div
+                aria-hidden="true"
+                className="absolute left-0 right-0 border-t border-dashed border-text-muted/60 pointer-events-none z-20"
+                style={{ bottom: `${medianPct}%` }}
+              />
+            )}
 
-        {/* Chú giải đường trung vị */}
-        {data.baselineMedian !== null && data.baselineMedian !== undefined && (
-          <div className="flex items-center gap-1.5 pt-2 text-caption text-text-muted tabular">
-            <span
-              aria-hidden="true"
-              className="w-4 border-t border-dashed border-text-muted/60 shrink-0"
-            />
-            <span>Trung vị {formatMillions(data.baselineMedian)} triệu</span>
+            <div className="grid grid-flow-col auto-cols-fr gap-1 items-end h-full relative z-10">
+              {points.map((point) => {
+                const isSelected = point.date === selectedDate;
+                const ddMm = formatDdMm(point.date);
+                const millionsLabel = formatMillions(point.paymentValue, 2);
+                const compactMillionsLabel = isDense
+                  ? formatMillions(point.paymentValue, 1)
+                  : millionsLabel;
+                const barPct =
+                  point.paymentValue <= 0
+                    ? 0
+                    : Math.max(4, (point.paymentValue / maxValue) * BAR_SCALE_PCT);
+
+                return (
+                  <button
+                    key={point.date}
+                    type="button"
+                    onClick={() => onSelectDate(point.date)}
+                    aria-pressed={isSelected}
+                    aria-label={`${ddMm}: ${millionsLabel} triệu đồng`}
+                    className="group flex flex-col items-center justify-end h-full min-w-0 gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-xs"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        'text-micro tabular leading-none whitespace-nowrap tracking-tighter',
+                        isSelected ? 'text-brand font-bold' : 'text-text-muted font-medium'
+                      )}
+                    >
+                      {isDense ? (
+                        <>
+                          <span className="inline @xs:hidden">{compactMillionsLabel}</span>
+                          <span className="hidden @xs:inline">{millionsLabel}</span>
+                        </>
+                      ) : (
+                        millionsLabel
+                      )}
+                    </span>
+                    <div
+                      className={cn(
+                        'w-full rounded-t-xs transition-colors motion-reduce:transition-none',
+                        isSelected
+                          ? 'bg-brand ring-2 ring-brand-soft'
+                          : 'bg-link/40 group-hover:bg-link/60'
+                      )}
+                      style={{ height: `${barPct}%` }}
+                    />
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        )}
-      </div>
+
+          {/* Trục hoành ngày dd/MM */}
+          <div className="grid grid-flow-col auto-cols-fr gap-1 text-center pt-1.5 text-micro tracking-tight text-text-muted tabular">
+            {points.map((point) => {
+              const isSelected = point.date === selectedDate;
+              return (
+                <span
+                  key={point.date}
+                  className={cn(
+                    'truncate',
+                    isSelected && 'font-semibold text-brand'
+                  )}
+                >
+                  {formatDdMm(point.date)}
+                </span>
+              );
+            })}
+          </div>
+
+          {/* Chú giải đường trung vị */}
+          {data.baselineMedian !== null && data.baselineMedian !== undefined && (
+            <div className="flex items-center gap-1.5 pt-2 text-caption text-text-muted tabular">
+              <span
+                aria-hidden="true"
+                className="w-4 border-t border-dashed border-text-muted/60 shrink-0"
+              />
+              <span>Trung vị {formatMillions(data.baselineMedian)} triệu</span>
+            </div>
+          )}
+        </div>
+      )}
 
       {data.excludedDates.length > 0 && (
         <p className="text-caption text-text-muted">

@@ -2,8 +2,12 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { formatPercent } from '@/lib/format';
 import { LedgerResponseSchema, type Heatmap } from '@/contracts';
+import ledgerTodayRaw from '@/data/mock/fixtures/merchant-api/ledger-today.json';
+import ledgerWeekRaw from '@/data/mock/fixtures/merchant-api/ledger-week.json';
 import ledgerMonthRaw from '@/data/mock/fixtures/merchant-api/ledger-month.json';
 import { SameWeekdayChart } from './SameWeekdayChart';
+import { LedgerBarChart } from './LedgerBarChart';
+import { LedgerComparisonPortlet } from './LedgerComparisonPortlet';
 import { WeekdayHourHeatmap } from './WeekdayHourHeatmap';
 import { CustomerAttentionCard } from './CustomerAttentionCard';
 import { OffMomoRecordRow } from './OffMomoRecordRow';
@@ -11,6 +15,8 @@ import { PeriodChips } from './PeriodChips';
 import { ReportBanner } from './ReportBanner';
 import { CustomRangeSheet } from './CustomRangeSheet';
 
+const ledgerToday = LedgerResponseSchema.parse(ledgerTodayRaw).data!;
+const ledgerWeek = LedgerResponseSchema.parse(ledgerWeekRaw).data!;
 const ledgerMonth = LedgerResponseSchema.parse(ledgerMonthRaw).data!;
 
 afterEach(() => {
@@ -235,7 +241,7 @@ describe('CustomerAttentionCard', () => {
     expect(screen.getByText(/không phải xác suất rời bỏ/i)).toBeInTheDocument();
     expect(screen.getByText(/người thanh toán chưa chắc là người mua/i)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Tìm hiểu nhóm khách này' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Hỏi Moni về nhóm khách này' }));
     expect(onAsk).toHaveBeenCalledTimes(1);
   });
 
@@ -330,8 +336,8 @@ describe('OffMomoRecordRow, PeriodChips, and ReportBanner', () => {
     );
 
     expect(screen.getByRole('tab', { name: 'Hôm nay' })).toHaveAttribute('aria-selected', 'false');
-    expect(screen.getByRole('tab', { name: 'Tuần này' })).toHaveAttribute('aria-selected', 'false');
-    expect(screen.getByRole('tab', { name: 'Tháng này' })).toHaveAttribute('aria-selected', 'false');
+    expect(screen.getByRole('tab', { name: 'Tuần' })).toHaveAttribute('aria-selected', 'false');
+    expect(screen.getByRole('tab', { name: 'Tháng' })).toHaveAttribute('aria-selected', 'false');
     const customTab = screen.getByRole('tab', { name: '01/10 – 30/11' });
     expect(customTab).toHaveAttribute('aria-selected', 'true');
 
@@ -350,5 +356,89 @@ describe('OffMomoRecordRow, PeriodChips, and ReportBanner', () => {
       <ReportBanner period="custom" label="Báo cáo kỳ tùy chỉnh" onViewReport={onViewReport} />
     );
     expect(screen.getByText('Báo cáo kỳ tùy chỉnh')).toBeInTheDocument();
+  });
+});
+
+describe('LedgerBarChart & LedgerComparisonPortlet (v2)', () => {
+  it('LedgerBarChart renders 1-decimal values, partial caption "đang cập nhật", and drag-to-scroll does not trigger click', () => {
+    const onSelectKey = vi.fn();
+    const bars = (ledgerWeek.weeks ?? []).map((w) => ({
+      key: w.key,
+      axisLabel: w.label,
+      ariaLabel: `${w.rangeLabel}: ${w.paymentValue}`,
+      paymentValue: w.paymentValue,
+      partial: w.partial,
+    }));
+
+    const { container } = render(
+      <LedgerBarChart
+        title="So sánh 4 tuần gần đây"
+        badgeLabel="4 tuần"
+        subtitle="Giá trị thanh toán theo tuần"
+        bars={bars}
+        visibleColumns={4}
+        selectedKey="2026-11-23"
+        onSelectKey={onSelectKey}
+      />
+    );
+
+    expect(screen.getByText('đang cập nhật')).toBeInTheDocument();
+    // 60_031_000 -> 60 triệu (1 decimal max), 63_505_000 -> 63,5
+    expect(screen.getByText('63,5')).toBeInTheDocument();
+
+    // Partial bar is still selectable
+    const partialBtn = screen.getByRole('button', { name: /30\/11 – 06\/12/ });
+    fireEvent.click(partialBtn);
+    expect(onSelectKey).toHaveBeenCalledWith('2026-11-30');
+    onSelectKey.mockClear();
+
+    // Mouse drag-to-scroll suppresses click
+    const scrollArea = container.querySelector('[data-chart-scroll="true"]')!;
+    fireEvent.mouseDown(scrollArea, { clientX: 200 });
+    fireEvent.mouseMove(window, { clientX: 140 });
+    fireEvent.mouseUp(window);
+    fireEvent.click(partialBtn);
+    expect(onSelectKey).not.toHaveBeenCalled();
+  });
+
+  it('LedgerComparisonPortlet switches slides via tabs, dots, and swipe, while chart touch does not trigger swipe', () => {
+    if (typeof window.PointerEvent === 'undefined') {
+      (window as unknown as { PointerEvent: typeof MouseEvent }).PointerEvent = MouseEvent;
+    }
+    const onSlideChange = vi.fn();
+    const { container } = render(
+      <LedgerComparisonPortlet
+        period="today"
+        ledger={ledgerToday}
+        daySlide={0}
+        onDaySlideChange={onSlideChange}
+        selectedRecentDate="2026-11-30"
+        onSelectRecentDate={() => {}}
+        selectedSameDayDate="2026-11-30"
+        onSelectSameDayDate={() => {}}
+        selectedWeekKey={null}
+        onSelectWeekKey={() => {}}
+        selectedMonthKey={null}
+        onSelectMonthKey={() => {}}
+      />
+    );
+
+    // Dot click
+    fireEvent.click(screen.getByRole('button', { name: 'Biểu đồ cùng thứ' }));
+    expect(onSlideChange).toHaveBeenCalledWith(1);
+    onSlideChange.mockClear();
+
+    // Pointer swipe outside chart area (dx = -60, |dx| > 36)
+    const section = screen.getByLabelText('So sánh doanh thu');
+    fireEvent.pointerDown(section, { clientX: 240, clientY: 100 });
+    fireEvent.pointerUp(section, { clientX: 160, clientY: 105 });
+    expect(onSlideChange).toHaveBeenCalledWith(1);
+    onSlideChange.mockClear();
+
+    // Pointer swipe starting INSIDE chart scroll area must NOT trigger slide change
+    const scrollArea = container.querySelector('[data-chart-scroll="true"]')!;
+    fireEvent.pointerDown(scrollArea, { clientX: 240, clientY: 100 });
+    fireEvent.pointerUp(section, { clientX: 160, clientY: 105 });
+    expect(onSlideChange).not.toHaveBeenCalled();
   });
 });

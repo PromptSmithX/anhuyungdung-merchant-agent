@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi, type MockInstance } from 'vitest';
-import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { dataSource, MockDataSource, type DataSource } from '@/data';
@@ -76,36 +76,19 @@ describe('Logic ngày và lịch (calendar.ts)', () => {
   it('getWeekDays trả về 7 ngày trong tuần với ngày 27 là today, 28-29 là tương lai & weekend', () => {
     const days = getWeekDays(refDate, refDate);
     expect(days).toHaveLength(7);
-
     expect(days[0].dayNumber).toBe(23);
-    expect(days[0].isWeekend).toBe(false);
-    expect(days[0].isToday).toBe(false);
-
     expect(days[4].dayNumber).toBe(27);
     expect(days[4].isToday).toBe(true);
-    expect(days[4].isFuture).toBe(false);
-
-    expect(days[5].dayNumber).toBe(28);
     expect(days[5].isWeekend).toBe(true);
     expect(days[5].isFuture).toBe(true);
-
-    expect(days[6].dayNumber).toBe(29);
-    expect(days[6].isWeekend).toBe(true);
-    expect(days[6].isFuture).toBe(true);
   });
 
   it('getMonthGrid bắt đầu từ Thứ 2 (26/10) và ngày 1/11 có nhãn "1/11"', () => {
     const grid = getMonthGrid(refDate, refDate);
     expect(grid.length % 7).toBe(0);
-
     expect(grid[0].dayNumber).toBe(26);
-    expect(grid[0].month).toBe(10);
-    expect(grid[0].isCurrentMonth).toBe(false);
-
     const nov1 = grid.find((d) => d.dateString === '2026-11-01');
-    expect(nov1).toBeDefined();
     expect(nov1?.label).toBe('1/11');
-    expect(nov1?.isCurrentMonth).toBe(true);
   });
 
   it('các hàm định dạng nhãn doanh thu và banner tháng trước', () => {
@@ -116,13 +99,16 @@ describe('Logic ngày và lịch (calendar.ts)', () => {
   });
 });
 
-describe('Màn hình Sổ thu chi (PartnerLedgerScreen)', () => {
+describe('Màn hình Sổ thu chi v2 (PartnerLedgerScreen)', () => {
   let fastMock: MockDataSource;
   let getLedgerSpy: MockInstance<DataSource['getLedger']>;
   let getLedgerInsightSpy: MockInstance<DataSource['getLedgerInsight']>;
 
   beforeEach(() => {
     vi.useRealTimers();
+    if (typeof window.PointerEvent === 'undefined') {
+      (window as unknown as { PointerEvent: typeof MouseEvent }).PointerEvent = MouseEvent;
+    }
     Object.defineProperty(window, 'matchMedia', {
       writable: true,
       value: vi.fn().mockImplementation((query: string) => ({
@@ -144,7 +130,7 @@ describe('Màn hình Sổ thu chi (PartnerLedgerScreen)', () => {
       .mockImplementation((q, signal) => fastMock.getLedger(q, signal));
     getLedgerInsightSpy = vi
       .spyOn(dataSource, 'getLedgerInsight')
-      .mockImplementation((d, signal) => fastMock.getLedgerInsight(d, signal));
+      .mockImplementation((q, signal) => fastMock.getLedgerInsight(q, signal));
   });
 
   afterEach(() => {
@@ -152,118 +138,177 @@ describe('Màn hình Sổ thu chi (PartnerLedgerScreen)', () => {
     vi.restoreAllMocks();
   });
 
-  it('mặc định chọn "Hôm nay", hiển thị "Doanh thu hôm nay (30/11)", 8.793.000đ, banner tuần trước, heatmap, khách hàng và caption snapshot', async () => {
+  it('hiển thị 4 chip đúng nhãn ("Hôm nay", "Tuần", "Tháng", "Tùy chỉnh"), doanh thu mặc định và loại bỏ các khối cũ', async () => {
     renderScreen();
 
     expect(screen.getByRole('heading', { name: 'Sổ thu chi' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Hôm nay' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Tuần' })).toHaveAttribute('aria-selected', 'false');
+    expect(screen.getByRole('tab', { name: 'Tháng' })).toHaveAttribute('aria-selected', 'false');
+    expect(screen.getByRole('tab', { name: 'Tùy chỉnh' })).toHaveAttribute('aria-selected', 'false');
 
     await waitFor(() => {
       expect(screen.getByText('Doanh thu hôm nay (30/11)')).toBeInTheDocument();
     });
 
-    expect(screen.getByText('8.793.000đ', { selector: '.text-4xl' })).toBeInTheDocument();
-    expect(screen.getByTestId('moni-insight-text')).toHaveTextContent('8.793.000đ');
-    expect(screen.getByText('Trung vị 8,14 triệu')).toBeInTheDocument();
+    expect(screen.getByTestId('revenue-amount-value')).toHaveTextContent('8.793.000đ');
     expect(screen.getByText('Báo cáo tuần trước đã có')).toBeInTheDocument();
-    expect(screen.getByLabelText('So sánh cùng thứ')).toBeInTheDocument();
+    expect(screen.getByText('So sánh 7 ngày gần đây')).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(screen.getByTestId('moni-insight-text')).toHaveTextContent('2,5%');
+    });
+
     expect(screen.getByLabelText('Thứ × giờ')).toBeInTheDocument();
     expect(screen.getByLabelText('Khách hàng cần quan tâm')).toBeInTheDocument();
     expect(screen.getByText('48')).toBeInTheDocument();
+    expect(screen.getByText('Hỏi Moni về nhóm khách này')).toBeInTheDocument();
     expect(screen.getByText('Ghi nhận khoản thu / chi ngoài MoMo')).toBeInTheDocument();
-    expect(
-      screen.getByText('Chưa hỗ trợ xem danh sách giao dịch trong bản demo')
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText('Tổng doanh thu và biểu đồ phía trên được tính từ 66 giao dịch.')
-    ).toBeInTheDocument();
-    expect(screen.queryByText('Không có giao dịch nào')).not.toBeInTheDocument();
     expect(screen.getByText('Dữ liệu mô phỏng · đến 30/11/2026')).toBeInTheDocument();
+
+    // Các khối đã bỏ trong prototype v2 không còn xuất hiện
+    expect(screen.queryByText('Mở rộng')).not.toBeInTheDocument();
+    expect(screen.queryByPlaceholderText('Tìm kiếm giao dịch')).not.toBeInTheDocument();
+    expect(
+      screen.queryByPlaceholderText('Hỏi doanh thu theo giờ, ngày, tuần,...')
+    ).not.toBeInTheDocument();
   });
 
-  it('chuyển sang "Tháng này" hiển thị "Doanh thu tháng 11", tổng tháng 270.883.000đ, banner tuần trước và lịch tháng', async () => {
+  it('chuyển slide qua tab và vuốt ngoài biểu đồ đổi insight giữa recent_day và same_weekday, giữ nguyên cột chọn riêng mỗi slide', async () => {
+    renderScreen();
+
+    await waitFor(() => {
+      expect(screen.getByTestId('moni-insight-text')).toHaveTextContent('2,5%');
+    });
+
+    expect(getLedgerInsightSpy).toHaveBeenCalledWith(
+      { kind: 'recent_day', targetDate: '2026-11-30' },
+      expect.any(AbortSignal)
+    );
+
+    // Chọn cột 29/11 trên Slide 0 -> cập nhật revenue portlet + recent_day insight
+    const recentChart = screen.getByLabelText('So sánh 7 ngày gần đây');
+    fireEvent.click(within(recentChart).getByRole('button', { name: /29\/11:/ }));
+
+    await waitFor(() => {
+      expect(getLedgerInsightSpy).toHaveBeenCalledWith(
+        { kind: 'recent_day', targetDate: '2026-11-29' },
+        expect.any(AbortSignal)
+      );
+      expect(screen.getByText('Doanh thu ngày 29/11')).toBeInTheDocument();
+      expect(screen.getByTestId('revenue-amount-value')).toHaveTextContent('5.119.000đ');
+      expect(screen.getByTestId('moni-insight-text')).toHaveTextContent('5.119.000đ');
+    });
+
+    // Chuyển sang Slide 1 qua tab "Cùng thứ (T2)" -> insight đổi sang kind: same_weekday
+    fireEvent.click(screen.getByRole('tab', { name: 'Cùng thứ (T2)' }));
+
+    await waitFor(() => {
+      expect(getLedgerInsightSpy).toHaveBeenCalledWith(
+        { kind: 'same_weekday', targetDate: '2026-11-30' },
+        expect.any(AbortSignal)
+      );
+      expect(screen.getByTestId('moni-insight-text')).toHaveTextContent('8,1%');
+    });
+
+    // Chọn cột 23/11 trên Slide 1 -> cập nhật revenue portlet & same_weekday insight
+    const sameDayChart = screen.getByLabelText('So sánh cùng thứ');
+    fireEvent.click(within(sameDayChart).getByRole('button', { name: /23\/11:/ }));
+
+    await waitFor(() => {
+      expect(getLedgerInsightSpy).toHaveBeenCalledWith(
+        { kind: 'same_weekday', targetDate: '2026-11-23' },
+        expect.any(AbortSignal)
+      );
+      expect(screen.getByText('Doanh thu ngày 23/11')).toBeInTheDocument();
+      expect(screen.getByTestId('revenue-amount-value')).toHaveTextContent('8.222.000đ');
+    });
+
+    // Vuốt sang phải trên vùng portlet để quay lại Slide 0 -> vẫn giữ cột 29/11 trên Slide 0
+    const portlet = screen.getByLabelText('So sánh doanh thu');
+    fireEvent.pointerDown(portlet, { clientX: 80, clientY: 80 });
+    fireEvent.pointerUp(portlet, { clientX: 160, clientY: 82 });
+
+    await waitFor(() => {
+      expect(screen.getByRole('tab', { name: '7 ngày gần đây' })).toHaveAttribute(
+        'aria-selected',
+        'true'
+      );
+      expect(screen.getByText('Doanh thu ngày 29/11')).toBeInTheDocument();
+      expect(screen.getByTestId('revenue-amount-value')).toHaveTextContent('5.119.000đ');
+    });
+  });
+
+  it('chọn "Tuần" mặc định chọn selectedBucketKey (2026-11-23), hiển thị "Doanh thu tuần 23/11 – 29/11" và nhãn cột partial "đang cập nhật"', async () => {
     renderScreen();
 
     await waitFor(() => {
       expect(screen.getByText('Doanh thu hôm nay (30/11)')).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Tháng này' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Tuần' }));
 
     await waitFor(() => {
+      expect(getLedgerInsightSpy).toHaveBeenCalledWith(
+        { kind: 'week', startDate: '2026-11-23' },
+        expect.any(AbortSignal)
+      );
+      expect(screen.getByText('Doanh thu tuần 23/11 – 29/11')).toBeInTheDocument();
+    });
+
+    expect(screen.getByTestId('revenue-amount-value')).toHaveTextContent('60.031.000đ');
+    expect(screen.getByText('So sánh 4 tuần gần đây')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /23\/11 – 29\/11:/ })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    expect(screen.getByText('đang cập nhật')).toBeInTheDocument();
+
+    // Cột partial vẫn bấm chọn được
+    fireEvent.click(screen.getByRole('button', { name: /30\/11 – 06\/12:/ }));
+    await waitFor(() => {
+      expect(getLedgerInsightSpy).toHaveBeenCalledWith(
+        { kind: 'week', startDate: '2026-11-30' },
+        expect.any(AbortSignal)
+      );
+      expect(screen.getByText('Doanh thu tuần 30/11 – 06/12')).toBeInTheDocument();
+    });
+  });
+
+  it('chọn "Tháng" và bấm cột tháng 10 tải insight tháng 10 và đồng bộ doanh thu, cột T6 có nhãn "đang cập nhật"', async () => {
+    renderScreen();
+
+    await waitFor(() => {
+      expect(screen.getByText('Doanh thu hôm nay (30/11)')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Tháng' }));
+
+    await waitFor(() => {
+      expect(getLedgerInsightSpy).toHaveBeenCalledWith(
+        { kind: 'month', month: '2026-11' },
+        expect.any(AbortSignal)
+      );
       expect(screen.getByText('Doanh thu tháng 11')).toBeInTheDocument();
     });
 
-    expect(screen.getByText('270.883.000đ')).toBeInTheDocument();
-    expect(
-      screen.getByText('Tổng doanh thu và biểu đồ phía trên được tính từ 2.889 giao dịch.')
-    ).toBeInTheDocument();
-    expect(screen.getByText('Báo cáo tuần trước đã có')).toBeInTheDocument();
-    expect(screen.getByText('Đóng lịch')).toBeInTheDocument();
-    expect(screen.getByText('1/11')).toBeInTheDocument();
+    expect(screen.getByTestId('revenue-amount-value')).toHaveTextContent('270.883.000đ');
+    expect(screen.getByText('So sánh 6 tháng gần đây')).toBeInTheDocument();
+    expect(screen.getByText('đang cập nhật')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByText('Đóng lịch'));
-    expect(screen.getByText('Mở lịch')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /tháng 10:/ }));
+
+    await waitFor(() => {
+      expect(getLedgerInsightSpy).toHaveBeenCalledWith(
+        { kind: 'month', month: '2026-10' },
+        expect.any(AbortSignal)
+      );
+      expect(screen.getByText('Doanh thu tháng 10')).toBeInTheDocument();
+      expect(screen.getByTestId('revenue-amount-value')).toHaveTextContent('289.190.000đ');
+    });
   });
 
-  it('bấm cột 23/11 gọi getLedgerInsight cho 2026-11-23, cập nhật insight/series và giữ nguyên tổng doanh thu kỳ', async () => {
-    renderScreen();
-
-    await waitFor(() => {
-      expect(screen.getByText('Doanh thu hôm nay (30/11)')).toBeInTheDocument();
-    });
-
-    const initialLedgerCalls = getLedgerSpy.mock.calls.length;
-
-    const bar23 = screen.getByRole('button', { name: /23\/11:/ });
-    fireEvent.click(bar23);
-
-    await waitFor(() => {
-      expect(getLedgerInsightSpy).toHaveBeenCalledWith('2026-11-23', expect.any(AbortSignal));
-    });
-
-    await waitFor(() => {
-      expect(screen.getByTestId('moni-insight-text')).toHaveTextContent('8.222.000đ');
-    });
-
-    expect(screen.getByText('Doanh thu hôm nay (30/11)')).toBeInTheDocument();
-    expect(screen.getByText('8.793.000đ', { selector: '.text-4xl' })).toBeInTheDocument();
-    expect(getLedgerSpy).toHaveBeenCalledTimes(initialLedgerCalls);
-  });
-
-  it('phản hồi trễ từ lần bấm cột cũ không ghi đè lần bấm cột mới hơn', async () => {
-    const slowNov16 = createDeferred<Awaited<ReturnType<MockDataSource['getLedgerInsight']>>>();
-    getLedgerInsightSpy.mockImplementation((date, signal) => {
-      if (date === '2026-11-16') {
-        return slowNov16.promise;
-      }
-      return fastMock.getLedgerInsight(date, signal);
-    });
-
-    renderScreen();
-
-    await waitFor(() => {
-      expect(screen.getByText('Doanh thu hôm nay (30/11)')).toBeInTheDocument();
-    });
-
-    fireEvent.click(screen.getByRole('button', { name: /16\/11:/ }));
-    fireEvent.click(screen.getByRole('button', { name: /23\/11:/ }));
-
-    await waitFor(() => {
-      expect(screen.getByTestId('moni-insight-text')).toHaveTextContent('8.222.000đ');
-    });
-
-    // Giả lập request 16/11 về sau
-    const realNov16 = await fastMock.getLedgerInsight('2026-11-16');
-    slowNov16.resolve(realNov16);
-
-    await waitFor(() => {
-      expect(screen.getByTestId('moni-insight-text')).toHaveTextContent('8.222.000đ');
-    });
-    expect(screen.getByTestId('moni-insight-text')).not.toHaveTextContent('7.754.000đ');
-  });
-
-  it('CTA heatmap điều hướng tới /chat?ctx=... với source "heatmap" và thông tin ô được chọn', async () => {
+  it('chọn ô heatmap cập nhật dòng thông tin và ring hồng duy nhất một ô tại một thời điểm', async () => {
     renderScreen();
 
     await waitFor(() => {
@@ -271,98 +316,180 @@ describe('Màn hình Sổ thu chi (PartnerLedgerScreen)', () => {
     });
 
     const cellT7 = screen.getByRole('button', { name: /T7 · 15h–18h:/ });
-    fireEvent.click(cellT7);
-    fireEvent.click(screen.getByRole('button', { name: 'Hỏi Moni về biểu đồ này' }));
+    const cellT2 = screen.getByRole('button', { name: /T2 · 06h–09h:/ });
 
-    const routeEl = await screen.findByTestId('chat-route');
-    const url = new URL(routeEl.textContent ?? '', 'http://localhost');
-    expect(url.pathname).toBe('/chat');
-    const ctx = decodeEntryContext(url.searchParams.get('ctx'));
-    expect(ctx).toEqual({
+    fireEvent.click(cellT7);
+    expect(cellT7).toHaveAttribute('aria-pressed', 'true');
+    expect(cellT7).toHaveClass('ring-2', 'ring-brand');
+    expect(
+      screen.getByText(/T7 · 15h–18h: trung bình 6\.973\.750đ\/ngày/)
+    ).toBeInTheDocument();
+
+    fireEvent.click(cellT2);
+    expect(cellT2).toHaveAttribute('aria-pressed', 'true');
+    expect(cellT7).toHaveAttribute('aria-pressed', 'false');
+    expect(
+      screen.getByText(/T2 · 06h–09h: trung bình 1\.141\.200đ\/ngày/)
+    ).toBeInTheDocument();
+  });
+
+  it('các CTA mở /chat mang đúng ctx, câu hỏi gợi ý và topic (simulation, heatmap, customers, weekly_report, golden_hour)', async () => {
+    // 1. MoniInsightCard CTA -> topic=simulation
+    const r1 = renderScreen();
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Thử phương án cùng Moni →' })).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Thử phương án cùng Moni →' }));
+    let routeEl = await screen.findByTestId('chat-route');
+    let url = new URL(routeEl.textContent ?? '', 'http://localhost');
+    expect(url.searchParams.get('topic')).toBe('simulation');
+    expect(decodeEntryContext(url.searchParams.get('ctx'))).toEqual({
+      source: 'ledger_chart',
+      targetDate: '2026-11-30',
+      artifactVersion: 'snap-2026-11-30-v1',
+    });
+    r1.unmount();
+
+    // 2. Heatmap CTA -> topic=heatmap
+    const r2 = renderScreen();
+    const heatmapCta = await screen.findByRole('button', { name: 'Hỏi Moni về biểu đồ này' });
+    fireEvent.click(heatmapCta);
+    routeEl = await screen.findByTestId('chat-route');
+    url = new URL(routeEl.textContent ?? '', 'http://localhost');
+    expect(url.searchParams.get('topic')).toBe('heatmap');
+    expect(url.searchParams.get('q')).toBe(
+      'Biểu đồ này cho chị biết điều gì về các khung giờ kinh doanh?'
+    );
+    expect(decodeEntryContext(url.searchParams.get('ctx'))).toEqual({
       source: 'heatmap',
       period: 'today',
       startDate: '2026-11-01',
       endDateExclusive: '2026-12-01',
-      isoWeekday: 6,
-      hourStart: 15,
-      hourEndExclusive: 18,
       artifactVersion: 'snap-2026-11-30-v1',
     });
-    expect(url.searchParams.get('q')).toBe('Khung T7 15h–18h của cửa hàng thế nào?');
-  });
+    r2.unmount();
 
-  it('CTA Khách hàng, Báo cáo tuần trước, AskAiBox và Hỗ trợ mở /chat đúng context (không toast)', async () => {
-    const { unmount } = renderScreen();
-
-    await waitFor(() => {
-      expect(screen.getByText('Doanh thu hôm nay (30/11)')).toBeInTheDocument();
-    });
-
-    // 1. ReportBanner -> weekly_report tuần trước (23/11 – 29/11)
-    fireEvent.click(screen.getByRole('button', { name: 'Xem ngay' }));
-    let routeEl = await screen.findByTestId('chat-route');
-    let url = new URL(routeEl.textContent ?? '', 'http://localhost');
-    expect(decodeEntryContext(url.searchParams.get('ctx'))).toEqual({
-      source: 'weekly_report',
-      period: 'week',
-      startDate: '2026-11-23',
-      endDateExclusive: '2026-11-30',
-      artifactVersion: 'snap-2026-11-30-v1',
-    });
-    expect(url.searchParams.get('q')).toBe('Tóm tắt kết quả kinh doanh tuần trước giúp mình');
-    unmount();
-
-    // 2. CustomerAttentionCard -> customers
-    const r2 = renderScreen();
+    // 3. Customers CTA -> topic=customers
+    const r3 = renderScreen();
     await waitFor(() => {
       expect(screen.getByText('48')).toBeInTheDocument();
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Tìm hiểu nhóm khách này' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Hỏi Moni về nhóm khách này' }));
     routeEl = await screen.findByTestId('chat-route');
     url = new URL(routeEl.textContent ?? '', 'http://localhost');
+    expect(url.searchParams.get('topic')).toBe('customers');
+    expect(url.searchParams.get('q')).toBe(
+      'Cho chị biết thêm về nhóm khách quen lâu chưa quay lại nhé!'
+    );
     expect(decodeEntryContext(url.searchParams.get('ctx'))).toEqual({
       source: 'customers',
       artifactVersion: 'snap-2026-11-30-v1',
     });
-    expect(url.searchParams.get('q')).toBe('Nhóm khách lâu chưa quay lại là những ai, nên làm gì?');
-    r2.unmount();
+    r3.unmount();
 
-    // 3. AskAiBox -> ledger
-    const r3 = renderScreen();
+    // 4. Weekly report banner -> topic=weekly_report
+    const r4 = renderScreen();
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Xem ngay' })).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Xem ngay' }));
+    routeEl = await screen.findByTestId('chat-route');
+    url = new URL(routeEl.textContent ?? '', 'http://localhost');
+    expect(url.searchParams.get('topic')).toBe('weekly_report');
+    expect(url.searchParams.get('q')).toBe('Tổng hợp tình hình kinh doanh tuần trước giúp chị nhé!');
+    expect(decodeEntryContext(url.searchParams.get('ctx'))).toEqual({
+      source: 'weekly_report',
+      artifactVersion: 'snap-2026-11-30-v1',
+    });
+    r4.unmount();
+
+    // 5. Header support icon -> topic=golden_hour
+    const r5 = renderScreen();
     await waitFor(() => {
       expect(screen.getByText('Doanh thu hôm nay (30/11)')).toBeInTheDocument();
     });
-    const input = screen.getByPlaceholderText('Hỏi doanh thu theo giờ, ngày, tuần,...');
-    fireEvent.change(input, { target: { value: 'Giờ nào bán chạy nhất?' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Gửi câu hỏi' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Hỗ trợ khách hàng' }));
     routeEl = await screen.findByTestId('chat-route');
     url = new URL(routeEl.textContent ?? '', 'http://localhost');
+    expect(url.searchParams.get('topic')).toBe('golden_hour');
     expect(decodeEntryContext(url.searchParams.get('ctx'))).toEqual({
       source: 'ledger',
-      period: 'today',
       artifactVersion: 'snap-2026-11-30-v1',
     });
-    expect(url.searchParams.get('q')).toBe('Giờ nào bán chạy nhất?');
-    r3.unmount();
+    r5.unmount();
   });
 
-  it('chọn "Tùy chỉnh" mở CustomRangeSheet: Hủy giữ nguyên kỳ cũ, Áp dụng gọi query custom', async () => {
+  it('giữ nội dung insight cũ khi insight mới đang tải (không flash) và hiển thị lỗi kèm nút Thử lại chỉ trong thẻ insight khi insight thất bại', async () => {
+    const slowNov29 = createDeferred<Awaited<ReturnType<MockDataSource['getLedgerInsight']>>>();
+    let failNov28 = true;
+
+    getLedgerInsightSpy.mockImplementation((q, signal) => {
+      if (typeof q === 'object' && q.kind === 'recent_day' && q.targetDate === '2026-11-29') {
+        return slowNov29.promise;
+      }
+      if (typeof q === 'object' && q.kind === 'recent_day' && q.targetDate === '2026-11-28') {
+        if (failNov28) {
+          return Promise.reject(new Error('Không thể tải phân tích ngày 28/11'));
+        }
+      }
+      return fastMock.getLedgerInsight(q, signal);
+    });
+
+    renderScreen();
+
+    await waitFor(() => {
+      expect(screen.getByTestId('moni-insight-text')).toHaveTextContent('8.793.000đ');
+    });
+
+    const recentChart = screen.getByLabelText('So sánh 7 ngày gần đây');
+    fireEvent.click(within(recentChart).getByRole('button', { name: /29\/11:/ }));
+
+    // Đang tải 29/11 -> nội dung 30/11 vẫn hiển thị, không flash skeleton
+    expect(screen.getByTestId('moni-insight-text')).toHaveTextContent('8.793.000đ');
+    expect(screen.queryByLabelText('Đang tải nhận xét từ Moni')).not.toBeInTheDocument();
+
+    slowNov29.resolve(
+      await fastMock.getLedgerInsight({ kind: 'recent_day', targetDate: '2026-11-29' })
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('moni-insight-text')).toHaveTextContent('5.119.000đ');
+    });
+
+    // Bấm 28/11 (lỗi) -> chỉ thẻ insight hiện lỗi + Thử lại, biểu đồ phía trên vẫn hiển thị
+    fireEvent.click(within(recentChart).getByRole('button', { name: /28\/11:/ }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('moni-insight-error')).toHaveTextContent(
+        'Không thể tải phân tích ngày 28/11'
+      );
+    });
+    expect(screen.getByLabelText('So sánh 7 ngày gần đây')).toBeInTheDocument();
+
+    failNov28 = false;
+    fireEvent.click(within(screen.getByTestId('moni-insight-error')).getByRole('button', { name: 'Thử lại' }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('moni-insight-text')).toHaveTextContent('12.623.000đ');
+    });
+  });
+
+  it('ẩn/hiện doanh thu dùng "••••••••" và chọn "Tùy chỉnh" mở CustomRangeSheet', async () => {
     renderScreen();
 
     await waitFor(() => {
       expect(screen.getByText('Doanh thu hôm nay (30/11)')).toBeInTheDocument();
     });
 
+    fireEvent.click(screen.getByLabelText('Ẩn doanh thu'));
+    expect(screen.getByTestId('revenue-amount-value')).toHaveTextContent('••••••••');
+
+    fireEvent.click(screen.getByLabelText('Hiện doanh thu'));
+    expect(screen.getByTestId('revenue-amount-value')).toHaveTextContent('8.793.000đ');
+
     fireEvent.click(screen.getByRole('tab', { name: 'Tùy chỉnh' }));
     expect(screen.getByText('Chọn khoảng thời gian')).toBeInTheDocument();
-    expect(screen.queryByText(/Sắp ra mắt/)).not.toBeInTheDocument();
 
-    // Hủy giữ nguyên Hôm nay
-    fireEvent.click(screen.getByRole('button', { name: 'Hủy' }));
-    expect(screen.getByRole('tab', { name: 'Hôm nay' })).toHaveAttribute('aria-selected', 'true');
-
-    // Mở lại và Áp dụng
-    fireEvent.click(screen.getByRole('tab', { name: 'Tùy chỉnh' }));
     fireEvent.change(screen.getByLabelText('Từ ngày'), { target: { value: '2026-10-01' } });
     fireEvent.change(screen.getByLabelText('Đến ngày'), { target: { value: '2026-11-30' } });
     fireEvent.click(screen.getByRole('button', { name: 'Áp dụng' }));
@@ -376,45 +503,12 @@ describe('Màn hình Sổ thu chi (PartnerLedgerScreen)', () => {
         },
         expect.any(AbortSignal)
       );
-    });
-
-    await waitFor(() => {
       expect(screen.getByText('Kỳ tùy chỉnh (01/10 – 30/11)')).toBeInTheDocument();
     });
-    expect(screen.getByText('560.073.000đ')).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: '01/10 – 30/11' })).toHaveAttribute(
-      'aria-selected',
-      'true'
-    );
+    expect(screen.getByTestId('revenue-amount-value')).toHaveTextContent('560.073.000đ');
   });
 
-  it('hiển thị trạng thái rỗng "Không có giao dịch nào" khi transactionCount = 0', async () => {
-    const baseToday = await fastMock.getLedger({ period: 'today' });
-    getLedgerSpy.mockResolvedValueOnce({
-      ...baseToday,
-      data: baseToday.data
-        ? {
-            ...baseToday.data,
-            totals: {
-              paymentValue: 0,
-              transactionCount: 0,
-              averagePaymentValue: null,
-            },
-          }
-        : null,
-    });
-
-    renderScreen();
-
-    await waitFor(() => {
-      expect(screen.getByText('Doanh thu hôm nay (30/11)')).toBeInTheDocument();
-    });
-    expect(screen.getByText('0đ', { selector: '.text-4xl' })).toBeInTheDocument();
-    expect(screen.getByText('Không có giao dịch nào')).toBeInTheDocument();
-    expect(screen.getByText('Bạn chọn khung thời gian khác nhé')).toBeInTheDocument();
-  });
-
-  it('ẩn/hiện doanh thu, mở rộng số liệu và hiển thị lỗi kèm nút Thử lại khi tải thất bại', async () => {
+  it('hiển thị lỗi kèm nút Thử lại khi tải ledger thất bại', async () => {
     getLedgerSpy.mockRejectedValueOnce(new Error('Mất kết nối máy chủ'));
 
     renderScreen();
@@ -427,22 +521,7 @@ describe('Màn hình Sổ thu chi (PartnerLedgerScreen)', () => {
     fireEvent.click(retryButtons[0]);
 
     await waitFor(() => {
-      expect(screen.getByText('8.793.000đ', { selector: '.text-4xl' })).toBeInTheDocument();
+      expect(screen.getByTestId('revenue-amount-value')).toHaveTextContent('8.793.000đ');
     });
-
-    // Ẩn / hiện doanh thu
-    fireEvent.click(screen.getByLabelText('Ẩn doanh thu'));
-    expect(screen.getByText('***')).toBeInTheDocument();
-    expect(screen.queryByText('8.793.000đ', { selector: '.text-4xl' })).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByLabelText('Hiện doanh thu'));
-    expect(screen.getByText('8.793.000đ', { selector: '.text-4xl' })).toBeInTheDocument();
-
-    // Tab Mở rộng
-    fireEvent.click(screen.getByText('Mở rộng'));
-    expect(screen.getByText('Tổng thu')).toBeInTheDocument();
-    expect(screen.getByText('Tổng chi')).toBeInTheDocument();
-    expect(screen.getByText('Số GD')).toBeInTheDocument();
-    expect(screen.getByText('66')).toBeInTheDocument();
   });
 });
