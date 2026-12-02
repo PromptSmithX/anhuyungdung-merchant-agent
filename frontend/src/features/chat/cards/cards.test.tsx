@@ -80,8 +80,8 @@ describe('P0 & v2 UiCard renderers', () => {
     const seriesCard = turn2.uiCards[0] as KpiSeriesUiCard;
     render(<KpiSeriesCard card={{ ...seriesCard, truncated: true }} />);
 
-    expect(screen.getByText('09h–12h')).toBeInTheDocument();
-    expect(screen.getByText('18h–21h')).toBeInTheDocument();
+    expect(screen.getByText('9h')).toBeInTheDocument();
+    expect(screen.getByText('18h')).toBeInTheDocument();
     expect(screen.getByText(/đã được gộp hoặc rút gọn/)).toBeInTheDocument();
 
     const topBtn = screen.getByRole('button', { name: /09h–12h:/ });

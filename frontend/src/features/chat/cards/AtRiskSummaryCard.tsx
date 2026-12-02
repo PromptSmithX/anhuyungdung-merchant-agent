@@ -18,6 +18,20 @@ export interface AtRiskSummaryCardProps {
 
 const SHELL = 'w-full bg-surface rounded-lg shadow-card border border-border text-text';
 
+type ProfileBucket = NonNullable<AtRiskSummaryUiCard['profile']>['hourShare'][number];
+
+function bucketShare(bucket: ProfileBucket, buckets: ProfileBucket[]): number {
+  const total = buckets.reduce((sum, item) => sum + item.count, 0);
+  return bucket.share ?? (total > 0 ? bucket.count / total : 0);
+}
+
+function largestBucket(buckets: ProfileBucket[]): ProfileBucket | null {
+  return buckets.reduce<ProfileBucket | null>((top, bucket) => {
+    const share = bucketShare(bucket, buckets);
+    return share > (top ? bucketShare(top, buckets) : 0) ? bucket : top;
+  }, null);
+}
+
 export function AtRiskSummaryCard({
   card,
   loading = false,
@@ -127,11 +141,10 @@ export function AtRiskSummaryCard({
   const valueBands = profile?.valueBands ?? [];
   const recencyBands = profile?.recencyBands ?? [];
 
-  const maxHourShare = hourShare.reduce((max, b) => Math.max(max, b.share ?? 0), 0);
-  const topHourBucket =
-    maxHourShare > 0 ? hourShare.find((b) => (b.share ?? 0) === maxHourShare) ?? null : null;
-
-  const maxValueShare = valueBands.reduce((max, b) => Math.max(max, b.share ?? 0), 0);
+  const topHourBucket = largestBucket(hourShare);
+  const maxHourShare = topHourBucket ? bucketShare(topHourBucket, hourShare) : 0;
+  const topValueBucket = largestBucket(valueBands);
+  const topRecencyBucket = largestBucket(recencyBands);
   const maxRecencyCount = recencyBands.reduce((max, b) => Math.max(max, b.count), 0);
 
   const hasRecencyOrCoverage =
@@ -211,8 +224,8 @@ export function AtRiskSummaryCard({
 
           <div className="grid grid-flow-col auto-cols-fr gap-2 pt-2">
             {hourShare.map((bucket) => {
-              const share = bucket.share ?? 0;
-              const isPeak = maxHourShare > 0 && share === maxHourShare;
+              const share = bucketShare(bucket, hourShare);
+              const isPeak = bucket === topHourBucket;
               const heightPct =
                 maxHourShare > 0 ? Math.max((share / maxHourShare) * 84, share > 0 ? 12 : 0) : 0;
 
@@ -272,8 +285,8 @@ export function AtRiskSummaryCard({
 
           <div className="flex flex-col gap-2.5 tabular-nums">
             {valueBands.map((band) => {
-              const share = band.share ?? 0;
-              const isTop = maxValueShare > 0 && share === maxValueShare;
+              const share = bucketShare(band, valueBands);
+              const isTop = band === topValueBucket;
               const widthPct = Math.max(0, Math.min(100, Math.round(share * 100)));
 
               return (
@@ -306,14 +319,14 @@ export function AtRiskSummaryCard({
             <>
               <h4 className="text-body font-bold text-text">Thời gian chưa ghi nhận giao dịch</h4>
               <div className="flex flex-col gap-2.5 tabular-nums">
-                {recencyBands.map((band, idx) => {
+                {recencyBands.map((band) => {
                   const pct =
                     band.share !== null
                       ? Math.max(0, Math.min(100, Math.round(band.share * 100)))
                       : maxRecencyCount > 0
                         ? Math.round((band.count / maxRecencyCount) * 100)
                         : 0;
-                  const isHighlight = idx === recencyBands.length - 1 || band.key === 'gt_60d';
+                  const isHighlight = band === topRecencyBucket;
 
                   return (
                     <div key={band.key} className="flex flex-col gap-1">
