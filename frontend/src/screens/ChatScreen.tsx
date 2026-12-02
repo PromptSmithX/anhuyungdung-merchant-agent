@@ -262,6 +262,7 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
                 items={activeState.items}
                 agentLabel={activeConfig.agentLabel}
                 thinking={activeState.status === 'sending'}
+                live={activeState.live}
                 loadingHistory={activeState.status === 'loading-history'}
                 className={cn(
                   'px-0',

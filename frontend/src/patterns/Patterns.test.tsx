@@ -19,19 +19,18 @@ import {
 
 describe('Patterns: Khung App MoMo', () => {
   describe('MobileFrame', () => {
-    it('renders children inside mobile frame and shows companion QR on desktop', () => {
-      render(
-        <MobileFrame
-          showCompanionQr={true}
-          companionQrTitle="Mở MoMo"
-        >
+    it('renders children centered inside mobile frame without companion QR aside', () => {
+      const { container } = render(
+        <MobileFrame>
           <div>Nội dung mobile</div>
         </MobileFrame>
       );
 
       expect(screen.getByText('Nội dung mobile')).toBeInTheDocument();
-      expect(screen.getByText('Mở MoMo')).toBeInTheDocument();
       expect(screen.getByText('9:41')).toBeInTheDocument();
+      expect(screen.queryByText('Mở trên điện thoại')).toBeNull();
+      expect(screen.queryByLabelText('Khối QR trải nghiệm di động')).toBeNull();
+      expect(container.querySelector('aside')).toBeNull();
     });
   });
 

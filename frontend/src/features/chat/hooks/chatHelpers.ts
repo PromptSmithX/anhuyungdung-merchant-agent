@@ -1,6 +1,41 @@
 import { MerchantApiError } from '@/data';
-import type { ChatMessageDTO, ChatTurn } from '@/contracts';
-import type { MoniAssistantItem, MoniChatItem, MoniUserItem } from './useMoniChat';
+import type { ChatMessageDTO, ChatStreamEvent, ChatTurn } from '@/contracts';
+import type {
+  MoniAssistantItem,
+  MoniChatItem,
+  MoniLiveState,
+  MoniUserItem,
+} from './useMoniChat';
+
+export function createInitialLiveState(): MoniLiveState {
+  return { steps: [], checking: false, text: '' };
+}
+
+export function reduceLiveEvent(
+  prev: MoniLiveState | null,
+  event: ChatStreamEvent
+): MoniLiveState | null {
+  const base = prev ?? createInitialLiveState();
+  switch (event.type) {
+    case 'turn_started':
+      return base;
+    case 'step': {
+      const idx = base.steps.findIndex((s) => s.stepId === event.step.stepId);
+      const steps =
+        idx >= 0
+          ? base.steps.map((s, i) => (i === idx ? event.step : s))
+          : [...base.steps, event.step];
+      return { ...base, steps };
+    }
+    case 'checking':
+      return { ...base, checking: true };
+    case 'answer_delta':
+      return { ...base, checking: false, text: base.text + event.text };
+    case 'final':
+    case 'error':
+      return null;
+  }
+}
 
 export function generateClientRequestId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {

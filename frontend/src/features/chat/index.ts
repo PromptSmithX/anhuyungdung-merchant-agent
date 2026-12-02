@@ -16,6 +16,7 @@ export type {
   MoniAssistantItem,
   MoniErrorItem,
   MoniChatStatus,
+  MoniLiveState,
   ConversationSummary,
   UseMoniChatOptions,
 } from './hooks/useMoniChat';
@@ -63,6 +64,8 @@ export { HistoryPanel } from './components/HistoryPanel';
 export type { HistoryPanelProps } from './components/HistoryPanel';
 export { AgentAvatar } from './components/AgentAvatar';
 export type { AgentAvatarProps } from './components/AgentAvatar';
+export { AgentSteps } from './components/AgentSteps';
+export type { AgentStepsProps } from './components/AgentSteps';
 export { MarkdownText } from './components/MarkdownText';
 export type { MarkdownTextProps } from './components/MarkdownText';
 export { ToolRegistryProvider } from './components/ToolRegistryProvider';

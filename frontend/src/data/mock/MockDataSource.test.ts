@@ -219,5 +219,43 @@ describe('MockDataSource', () => {
       const list = await ds.listConversations();
       expect(list.items.some((item) => item.conversationId === created.conversationId)).toBe(true);
     });
+
+    it('sendTurnStream phát tuần tự turn_started -> step(running->done) -> checking -> answer_delta -> final và hỗ trợ abort', async () => {
+      const created = await ds.createConversation();
+      const events: Array<{ type: string }> = [];
+      let streamedText = '';
+
+      const turn = await ds.sendTurnStream(
+        created.conversationId,
+        {
+          clientRequestId: '33333333-3333-4333-8333-333333333333',
+          text: 'Hôm nay bán thế nào?',
+        },
+        (ev) => {
+          events.push(ev);
+          if (ev.type === 'answer_delta') streamedText += ev.text;
+        }
+      );
+
+      expect(turn.steps.length).toBeGreaterThanOrEqual(1);
+      expect(streamedText).toBe(turn.answerText);
+      expect(events[0].type).toBe('turn_started');
+      expect(events.some((e) => e.type === 'checking')).toBe(true);
+      expect(events[events.length - 1].type).toBe('final');
+
+      const controller = new AbortController();
+      controller.abort();
+      await expect(
+        ds.sendTurnStream(
+          created.conversationId,
+          {
+            clientRequestId: '44444444-4444-4444-8444-444444444444',
+            text: 'Khung giờ nào mạnh?',
+          },
+          () => undefined,
+          controller.signal
+        )
+      ).rejects.toMatchObject({ name: 'AbortError' });
+    });
   });
 });
