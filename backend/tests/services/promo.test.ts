@@ -305,8 +305,8 @@ describe('promotion boundaries', () => {
 });
 
 describe('buildPromoView', () => {
-  it('projects happy_hour with defaults into a per-day before/after view without "mô phỏng"', () => {
-    // q0 = 70 across 7 days => 10/day; q1 defaults to 91 => 13/day; delta = 70000 => 10000/day
+  it('projects happy_hour with defaults into a whole-period before/after view without "mô phỏng"', () => {
+    // q0 = 70 across 7 days; q1 defaults to 91; delta = 70000
     const result = simulatePromotion(
       {
         scenarioId: 'sc_hh_1',
@@ -322,7 +322,7 @@ describe('buildPromoView', () => {
     expect(() => PromoViewSchema.parse(view)).not.toThrow();
     expect(view.headline).toBe('Thử nghiệm Happy Hour');
     expect(view.badge).toBe('Đề xuất');
-    expect(view.periodLabel).toBe('Tính thử 1 ngày');
+    expect(view.periodLabel).toBe('Tính thử 7 ngày');
     expect(view.planRows).toEqual([
       { label: 'Khung giờ thử nghiệm', value: '14h–17h' },
       { label: 'Thời gian thử nghiệm', value: '7 ngày' },
@@ -330,15 +330,15 @@ describe('buildPromoView', () => {
     ]);
     expect(view.before).toEqual({
       label: 'Trước khuyến mại',
-      amountVnd: 500000,
-      sub: '10 lượt · 0% giảm',
+      amountVnd: 3500000,
+      sub: '70 lượt · 0% giảm',
     });
     expect(view.after).toEqual({
       label: 'Sau khuyến mại',
-      amountVnd: 585000,
-      sub: '13 lượt · giảm 10%',
+      amountVnd: 4095000,
+      sub: '91 lượt · giảm 10%',
     });
-    expect(view.deltaGrossProfitVnd).toBe(10000);
+    expect(view.deltaGrossProfitVnd).toBe(70000);
     expect(view.detailRows).toEqual([
       { label: 'Giá trị 1 lượt mua', value: '50.000đ' },
       { label: 'Lãi gộp tạm tính', value: '50%' },
@@ -373,18 +373,19 @@ describe('buildPromoView', () => {
     const view = buildPromoView(result, { slotLabel: '14:00–17:00' });
     expect(() => PromoViewSchema.parse(view)).not.toThrow();
     expect(view.usesDefaults).toBe(false);
+    expect(view.periodLabel).toBe('Tính thử 7 ngày');
     expect(view.before).toEqual({
       label: 'Trước khuyến mại',
-      amountVnd: 500000,
-      sub: '10 lượt · 0% giảm',
+      amountVnd: 3500000,
+      sub: '70 lượt · 0% giảm',
     });
     expect(view.after).toEqual({
       label: 'Sau khuyến mại',
-      amountVnd: 637500,
-      sub: '15 lượt · giảm 15%',
+      amountVnd: 4462500,
+      sub: '105 lượt · giảm 15%',
     });
-    // Per-day delta: (15*50000*(0.6-0.15) - 10*50000*0.6) - 70000/7 = (337500 - 300000) - 10000 = 27500
-    expect(view.deltaGrossProfitVnd).toBe(27500);
+    // Whole-period delta: (105*50000*(0.6-0.15) - 70*50000*0.6) - 70000 = (2362500 - 2100000) - 70000 = 192500
+    expect(view.deltaGrossProfitVnd).toBe(192500);
     expect(view.detailRows[1]).toEqual({ label: 'Lãi gộp chị cho biết', value: '60%' });
     expect(view.detailRows[2]).toEqual({ label: 'Chi phí làm thêm', value: '70.000đ' });
     expect(view.assumptionNotes).toEqual([]);

@@ -381,8 +381,18 @@ describe('buildUiCards', () => {
       expect(promoCard.explanation).toBeUndefined();
       expect(promoCard.title).toBe('Thử nghiệm Happy Hour');
       expect(promoCard.view?.planRows[0]).toEqual({ label: 'Khung giờ thử nghiệm', value: '14h–17h' });
-      expect(promoCard.view?.periodLabel).toBe('Tính thử 1 ngày');
-      expect(promoCard.view?.deltaGrossProfitVnd).toBe(10000);
+      expect(promoCard.view?.periodLabel).toBe('Tính thử 7 ngày');
+      expect(promoCard.view?.before).toEqual({
+        label: 'Trước khuyến mại',
+        amountVnd: 3500000,
+        sub: '70 lượt · 0% giảm',
+      });
+      expect(promoCard.view?.after).toEqual({
+        label: 'Sau khuyến mại',
+        amountVnd: 4095000,
+        sub: '91 lượt · giảm 10%',
+      });
+      expect(promoCard.view?.deltaGrossProfitVnd).toBe(70000);
     }
     for (const c of cards) expect(UiCardSchema.safeParse(c).success).toBe(true);
   });

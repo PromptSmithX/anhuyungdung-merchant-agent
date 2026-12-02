@@ -444,22 +444,21 @@ export function buildPromoView(result: PromoResult, context?: PromoViewContext):
     if (q0 > 0 && q1 > q0) {
       assumptionNotes.push(`Lượt mua tăng thêm ${formatPct((q1 - q0) / q0)} khi có ưu đãi: Moni tạm tính.`);
     } else {
-      const perDayQ1 = H > 0 ? q1 / H : q1;
-      assumptionNotes.push(`Lượt mua dự kiến ${formatCount(perDayQ1)} lượt/ngày khi có ưu đãi: Moni tạm tính.`);
+      assumptionNotes.push(
+        `Lượt mua dự kiến ${formatCount(q1)} lượt trong ${formatCount(H)} ngày khi có ưu đãi: Moni tạm tính.`,
+      );
     }
   }
   if (params.F.source === 'assumed' && F > 0 && assumptionNotes.length < 3) {
     assumptionNotes.push(`Chi phí làm thêm ${formatVnd(F)}: Moni tạm tính.`);
   }
 
+  const daysText = `${formatCount(H)} ngày`;
   if (mode === 'happy_hour') {
-    const days = H > 0 ? H : 1;
-    const perDayQ0 = q0 / days;
-    const perDayQ1 = q1 / days;
     const slot = formatSlotLabel(result, context);
     const planRows: PromoView['planRows'] = [
       ...(slot ? [{ label: 'Khung giờ thử nghiệm', value: slot }] : []),
-      { label: 'Thời gian thử nghiệm', value: `${formatCount(H)} ngày` },
+      { label: 'Thời gian thử nghiệm', value: daysText },
       { label: 'Mức ưu đãi', value: formatPct(d) },
     ];
     return {
@@ -467,25 +466,24 @@ export function buildPromoView(result: PromoResult, context?: PromoViewContext):
       badge: 'Đề xuất',
       planRows,
       goal: 'Tăng số lượt khách trả tiền trong khung giờ vắng khách.',
-      periodLabel: 'Tính thử 1 ngày',
+      periodLabel: `Tính thử ${daysText}`,
       before: {
         label: 'Trước khuyến mại',
-        amountVnd: Math.round(perDayQ0 * A),
-        sub: `${formatCount(perDayQ0)} lượt · 0% giảm`,
+        amountVnd: Math.round(q0 * A),
+        sub: `${formatCount(q0)} lượt · 0% giảm`,
       },
       after: {
         label: 'Sau khuyến mại',
-        amountVnd: Math.round(perDayQ1 * A * (1 - d)),
-        sub: `${formatCount(perDayQ1)} lượt · giảm ${formatPct(d)}`,
+        amountVnd: Math.round(q1 * A * (1 - d)),
+        sub: `${formatCount(q1)} lượt · giảm ${formatPct(d)}`,
       },
-      deltaGrossProfitVnd: outputs.delta !== null ? Math.round(outputs.delta / days) : 0,
+      deltaGrossProfitVnd: outputs.deltaVnd ?? (outputs.delta !== null ? Math.round(outputs.delta) : 0),
       detailRows,
       assumptionNotes: assumptionNotes.slice(0, 3),
       usesDefaults,
     };
   }
 
-  const daysText = `${formatCount(H)} ngày`;
   return {
     headline: 'Ưu đãi cho khách lâu chưa quay lại',
     badge: 'Đề xuất',

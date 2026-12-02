@@ -213,6 +213,27 @@ describe('grounding', () => {
     if (result.ok) expect(result.value.answerText).toBe(expected);
   });
 
+  it.each([
+    ['mua', ' mua', 'Cần ít nhất 3 lần mua.'],
+    ['lần mua', ' lần mua', 'Cần ít nhất 3 lần mua.'],
+    ['lần', ' lần', 'Cần ít nhất 3 lần mua.'],
+    ['lượt', ' lượt', 'Cần ít nhất 3 lần mua.'],
+  ])('deduplicates %s after a lần mua placeholder', (_variant, suffix, expected) => {
+    const promoEvidence: CompactEvidence = {
+      ...prior,
+      evidenceId: 'ev_promo_unit',
+      toolName: 'simulate_promo',
+      keyValues: { q1_min: 3, k: 3 },
+    };
+    const result = validateAndGround({
+      ...draft,
+      explanation: `Cần ít nhất {{ev_promo_unit.q1_min}}${suffix}.`,
+      metricRefs: [{ evidenceId: 'ev_promo_unit', metricKey: 'q1_min' }],
+    }, { ...input, priorEvidence: [promoEvidence] });
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.value.answerText).toContain(expected);
+  });
+
   it('preserves a unit written after a placeholder that does not contain one', () => {
     const countEvidence: CompactEvidence = {
       ...prior, keyValues: { transaction_count: 66 },
@@ -480,6 +501,9 @@ describe('grounding', () => {
       expect(withCards.value.answerText).not.toContain('Tính thử');
       expect(withCards.value.answerText).not.toContain('Lưu ý');
       expect(withCards.value.limitations).toContain('Lưu ý thử nghiệm.');
+      expect(withCards.value.limitations).not.toContain(
+        'Tính thử theo giả định, không phải dự báo hay kết quả thực tế.',
+      );
     }
 
     // Without cards (prior-only evidence, no current turn card-producing evidence)
@@ -495,6 +519,153 @@ describe('grounding', () => {
     if (withoutCards.ok) {
       expect(withoutCards.value.answerText).toContain('Số liệu Moni dựa vào:');
       expect(withoutCards.value.answerText).toContain('Lưu ý: Chưa đủ dữ liệu giờ đóng cửa.');
+    }
+  });
+
+  it('drops simulate_promo caveat and customers_at_risk rule note when their cards are shown, keeping coverage limitations', async () => {
+    const kpiPartial = await getKpis(
+      ctx,
+      {
+        startDate: '2026-11-30',
+        endDateExclusive: '2026-12-01',
+        groupBy: 'none',
+        compareWith: 'none',
+        hourStart: null,
+        hourEndExclusive: null,
+      },
+      // Missing hour 9 creates a data-coverage limitation
+      { hourly: fixture([row('2026-11-30', 8, 500_000, 5)]), merchant: { ...merchant, openingHour: 8, closingHour: 10 } },
+    );
+    const kpiEv: ToolEvidence = {
+      evidenceId: 'ev_kpi_cov',
+      toolName: 'get_kpis',
+      toolVersion: 'kpi-1',
+      merchantId: ctx.merchantId,
+      sessionId: ctx.sessionId,
+      conversationId: 'c',
+      artifactVersion: ctx.snapshot.version,
+      normalizedArgs: { group_by: 'none' },
+      result: kpiPartial as unknown as ToolEvidence['result'],
+      createdAt: ctx.snapshot.dataAsOf,
+    };
+    const atRiskEv: ToolEvidence = {
+      evidenceId: 'ev_risk',
+      toolName: 'customers_at_risk',
+      toolVersion: 'customers-1',
+      merchantId: ctx.merchantId,
+      sessionId: ctx.sessionId,
+      conversationId: 'c',
+      artifactVersion: ctx.snapshot.version,
+      normalizedArgs: { limit: 10, sort_by: null },
+      result: {
+        status: 'partial',
+        data: {
+          items: [],
+          eligibleCount: 5,
+          atRiskCount: 2,
+          cohortPaymentTotal: 200_000,
+          cohortTransactionCount: 2,
+          referencePaymentValue: 100_000,
+          profile: {
+            averagePaymentValue: 100_000,
+            typicalCycleDays: 7,
+            hourShare: [],
+            valueBands: [],
+            recencyBands: [],
+          },
+          ruleVersion: 'at-risk-rule-1',
+          rule: 'rule',
+          referenceLocalDate: '2026-11-30',
+          snapshotWindow: { startLocalDate: '2026-11-01', endLocalDateExclusive: '2026-12-01' },
+        },
+        dataAsOf: ctx.snapshot.dataAsOf,
+        artifactVersion: ctx.snapshot.version,
+        coverage: { identificationCoverage: 0.2, identifiedCount: 2, transactionCount: 10 },
+        assumptions: [],
+        limitations: [
+          'Đây là quy tắc ưu tiên theo kinh nghiệm, không phải xác suất rời bỏ; người thanh toán có thể không phải người mua. Giá trị thanh toán tham chiếu không phải giá giỏ hàng.',
+          'Tỷ lệ giao dịch có định danh thấp; nhóm này không đại diện cho toàn bộ khách.',
+        ],
+        errorCode: null,
+      },
+      createdAt: ctx.snapshot.dataAsOf,
+    };
+    const promoRes = simulatePromotion(
+      {
+        scenarioId: 'sc_cov',
+        mode: 'targeted_retention',
+        base: null,
+        evidence: { kind: 'cohort', evidenceId: 'ev_risk', N: 2, A: 100_000 },
+        overrides: {},
+        illustrativeMargin: false,
+      },
+      ctx,
+    );
+    const promoEv: ToolEvidence = {
+      evidenceId: 'ev_promo_cov',
+      toolName: 'simulate_promo',
+      toolVersion: 'promo-1',
+      merchantId: ctx.merchantId,
+      sessionId: ctx.sessionId,
+      conversationId: 'c',
+      artifactVersion: ctx.snapshot.version,
+      normalizedArgs: {},
+      result: promoRes,
+      createdAt: ctx.snapshot.dataAsOf,
+    };
+
+    const grounded = validateAndGround(
+      {
+        ...draft,
+        explanation: 'Chị nên thử ưu đãi cho nhóm khách này.',
+        metricRefs: [],
+        recommendations: [
+          {
+            text: 'Gửi ưu đãi cho nhóm khách ít quay lại.',
+            evidenceIds: ['ev_risk', 'ev_promo_cov'],
+            scenarioRef: 'sc_cov',
+          },
+        ],
+        cardNotes: [
+          { evidenceId: 'ev_kpi_cov', text: 'Doanh thu hiện có {{ev_kpi_cov.payment_value}}.' },
+        ],
+      },
+      {
+        evidence: [kpiEv, atRiskEv, promoEv],
+        priorEvidence: [],
+        priorScenarios: [],
+        userText: 'Chị nên thử phương án nào?',
+      },
+    );
+    expect(grounded.ok).toBe(true);
+    if (grounded.ok) {
+      expect(grounded.value.limitations).toEqual([
+        'Thiếu dữ liệu của 1 giờ trong khoảng đã chọn.',
+        'Tỷ lệ giao dịch có định danh thấp; nhóm này không đại diện cho toàn bộ khách.',
+      ]);
+    }
+
+    // Even when only the at_risk card is shown (no promo card), the rule paragraph is dropped.
+    const atRiskOnly = validateAndGround(
+      {
+        ...draft,
+        explanation: 'Có {{ev_risk.at_risk_count}} lâu chưa quay lại.',
+        metricRefs: [{ evidenceId: 'ev_risk', metricKey: 'at_risk_count' }],
+        recommendations: [],
+        cardNotes: [],
+      },
+      {
+        evidence: [atRiskEv],
+        priorEvidence: [],
+        priorScenarios: [],
+        userText: 'Khách nào lâu chưa quay lại?',
+      },
+    );
+    expect(atRiskOnly.ok).toBe(true);
+    if (atRiskOnly.ok) {
+      expect(atRiskOnly.value.limitations).toEqual([
+        'Tỷ lệ giao dịch có định danh thấp; nhóm này không đại diện cho toàn bộ khách.',
+      ]);
     }
   });
 });
