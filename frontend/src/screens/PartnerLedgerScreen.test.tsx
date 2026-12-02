@@ -275,6 +275,49 @@ describe('Màn hình Sổ thu chi v2 (PartnerLedgerScreen)', () => {
     });
   });
 
+  it.each([
+    { period: 'week' as const, tab: 'Tuần', kind: 'week', text: 'Tuần 23/11 – 29/11 đạt', cta: 'Thử phương án cho tuần tới →' },
+    { period: 'month' as const, tab: 'Tháng', kind: 'month', text: 'Tháng 11 đạt', cta: 'Khám phá phương án cho tháng tới →' },
+  ])('chuyển sang $tab giữ insight cũ mờ trong lúc tải và kết thúc loading khi insight đúng kỳ trả về', async ({ period, tab, kind, text, cta }) => {
+    const pendingLedger = createDeferred<Awaited<ReturnType<DataSource['getLedger']>>>();
+    const pendingInsight = createDeferred<Awaited<ReturnType<DataSource['getLedgerInsight']>>>();
+    getLedgerSpy.mockImplementation((q, signal) =>
+      q.period === period ? pendingLedger.promise : fastMock.getLedger(q, signal)
+    );
+    getLedgerInsightSpy.mockImplementation((q, signal) =>
+      typeof q === 'object' && q.kind === kind
+        ? pendingInsight.promise
+        : fastMock.getLedgerInsight(q, signal)
+    );
+    renderScreen();
+    await waitFor(() => expect(screen.getByTestId('moni-insight-text')).toHaveTextContent('Thứ Hai 30/11'));
+
+    fireEvent.click(screen.getByRole('tab', { name: tab }));
+    expect(screen.getByTestId('moni-insight-text')).toHaveTextContent('Thứ Hai 30/11');
+    expect(screen.getByTestId('moni-insight-card')).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByTestId('moni-insight-card')).toHaveClass('opacity-50');
+
+    pendingLedger.resolve(await fastMock.getLedger({ period }));
+    await waitFor(() => expect(getLedgerInsightSpy).toHaveBeenCalledWith(
+      period === 'month' ? { kind: 'month', month: '2026-11' } : { kind: 'week', startDate: '2026-11-23' },
+      expect.any(AbortSignal)
+    ));
+    expect(screen.getByTestId('moni-insight-text')).toHaveTextContent('Thứ Hai 30/11');
+    expect(screen.getByTestId('moni-insight-card')).toHaveAttribute('aria-busy', 'true');
+
+    pendingInsight.resolve(await fastMock.getLedgerInsight(
+      period === 'month' ? { kind: 'month', month: '2026-11' } : { kind: 'week', startDate: '2026-11-23' }
+    ));
+    await waitFor(() => {
+      expect(screen.getByTestId('moni-insight-text')).toHaveTextContent(text);
+      expect(screen.getByRole('button', { name: cta })).toBeEnabled();
+      expect(screen.getByTestId('moni-insight-card')).not.toHaveAttribute('aria-busy');
+      expect(screen.getByTestId('moni-insight-card')).not.toHaveClass('opacity-50');
+      expect(screen.getByTestId('revenue-amount-value').parentElement?.parentElement).not.toHaveClass('opacity-75');
+      expect(screen.queryByLabelText('Đang tải nhận xét từ Moni')).not.toBeInTheDocument();
+    });
+  });
+
   it('chọn "Tháng" và bấm cột tháng 10 tải insight tháng 10 và đồng bộ doanh thu, cột T6 có nhãn "đang cập nhật"', async () => {
     renderScreen();
 
@@ -295,6 +338,11 @@ describe('Màn hình Sổ thu chi v2 (PartnerLedgerScreen)', () => {
     expect(screen.getByTestId('revenue-amount-value')).toHaveTextContent('270.883.000đ');
     expect(screen.getByText('So sánh 6 tháng gần đây')).toBeInTheDocument();
     expect(screen.getByText('đang cập nhật')).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(screen.getByTestId('moni-insight-text')).toHaveTextContent('Tháng 11 đạt');
+      expect(screen.getByRole('button', { name: 'Khám phá phương án cho tháng tới →' })).toBeInTheDocument();
+    });
 
     fireEvent.click(screen.getByRole('button', { name: /tháng 10:/ }));
 

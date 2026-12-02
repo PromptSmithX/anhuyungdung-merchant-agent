@@ -6,6 +6,9 @@ describe('cn utility', () => {
     expect(cn('text-brand-fg', 'text-body')).toBe('text-brand-fg text-body');
     expect(cn('text-surface', 'text-title')).toBe('text-surface text-title');
     expect(cn('text-text', 'text-caption')).toBe('text-text text-caption');
+    expect(cn('text-label', 'text-text-muted')).toBe('text-label text-text-muted');
+    expect(cn('text-pill', 'text-brand')).toBe('text-pill text-brand');
+    expect(cn('text-micro', 'text-text-muted')).toBe('text-micro text-text-muted');
   });
 
   it('correctly resolves font size conflicts', () => {

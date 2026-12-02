@@ -21,8 +21,8 @@ export interface SameWeekdayChartProps {
 const MAX_BARS = 9;
 const BAR_SCALE_PCT = 78;
 
-function formatMillions(paymentValue: number, decimals = 2): string {
-  return formatNumber(paymentValue / 1_000_000, decimals);
+function formatMillions(paymentValue: number, decimals = 1): string {
+  return formatNumber(paymentValue / 1_000_000, decimals, decimals);
 }
 
 /**
@@ -114,7 +114,6 @@ export function SameWeekdayChart({
   }
 
   const points = data.points.slice(-MAX_BARS);
-  const isDense = points.length >= 8;
   const maxValue = Math.max(
     ...points.map((p) => p.paymentValue),
     data.baselineMedian ?? 0,
@@ -184,13 +183,13 @@ export function SameWeekdayChart({
                   aria-pressed={isSelected}
                   aria-label={`${ddMm}: ${millionsLabel} triệu đồng`}
                   style={{ width: colWidthPct }}
-                  className="flex-none flex flex-col items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-xs cursor-pointer group"
+                  className="min-w-12 flex-none flex flex-col items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-xs cursor-pointer group"
                 >
                   <div className="w-full h-36 px-1 pb-1.5 border-b border-border flex flex-col items-center justify-end gap-1">
                     <span
                       aria-hidden="true"
                       className={cn(
-                        'text-caption tabular leading-none whitespace-nowrap',
+                        'text-label tabular leading-none whitespace-nowrap',
                         isSelected ? 'text-brand font-bold' : 'text-text-muted font-medium'
                       )}
                     >
@@ -208,7 +207,7 @@ export function SameWeekdayChart({
                   </div>
                   <span
                     className={cn(
-                      'pt-1.5 text-pill leading-tight tabular whitespace-nowrap',
+                      'pt-1.5 text-caption leading-tight tabular whitespace-nowrap',
                       isSelected ? 'text-brand font-semibold' : 'text-text-muted font-normal'
                     )}
                   >
@@ -245,10 +244,7 @@ export function SameWeekdayChart({
               {points.map((point) => {
                 const isSelected = point.date === selectedDate;
                 const ddMm = formatDdMm(point.date);
-                const millionsLabel = formatMillions(point.paymentValue, 2);
-                const compactMillionsLabel = isDense
-                  ? formatMillions(point.paymentValue, 1)
-                  : millionsLabel;
+                const millionsLabel = formatMillions(point.paymentValue, 1);
                 const barPct =
                   point.paymentValue <= 0
                     ? 0
@@ -270,14 +266,7 @@ export function SameWeekdayChart({
                         isSelected ? 'text-brand font-bold' : 'text-text-muted font-medium'
                       )}
                     >
-                      {isDense ? (
-                        <>
-                          <span className="inline @xs:hidden">{compactMillionsLabel}</span>
-                          <span className="hidden @xs:inline">{millionsLabel}</span>
-                        </>
-                      ) : (
-                        millionsLabel
-                      )}
+                      {millionsLabel}
                     </span>
                     <div
                       className={cn(
@@ -319,7 +308,7 @@ export function SameWeekdayChart({
                 aria-hidden="true"
                 className="w-4 border-t border-dashed border-text-muted/60 shrink-0"
               />
-              <span>Trung vị {formatMillions(data.baselineMedian)} triệu</span>
+              <span>Trung vị {formatNumber(data.baselineMedian / 1_000_000, 2)} triệu</span>
             </div>
           )}
         </div>

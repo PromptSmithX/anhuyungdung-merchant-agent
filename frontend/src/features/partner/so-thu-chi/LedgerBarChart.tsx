@@ -18,6 +18,7 @@ export interface LedgerBarChartProps {
   subtitle: string;
   bars: LedgerChartBarItem[];
   visibleColumns: number;
+  minColumnWidth?: number;
   selectedKey: string | null;
   onSelectKey: (key: string) => void;
   scrollTriggerKey?: string;
@@ -33,7 +34,7 @@ export interface LedgerBarChartProps {
 const BAR_SCALE_PCT = 84;
 
 function formatMillionsOneDecimal(paymentValue: number): string {
-  return formatNumber(paymentValue / 1_000_000, 1);
+  return formatNumber(paymentValue / 1_000_000, 1, 1);
 }
 
 /**
@@ -49,6 +50,7 @@ export function LedgerBarChart({
   subtitle,
   bars,
   visibleColumns,
+  minColumnWidth = 48,
   selectedKey,
   onSelectKey,
   scrollTriggerKey,
@@ -164,14 +166,14 @@ export function LedgerBarChart({
                 aria-pressed={isSelected}
                 aria-label={bar.ariaLabel}
                 data-partial={bar.partial ? 'true' : undefined}
-                style={{ width: colWidthPct }}
+                style={{ width: colWidthPct, minWidth: minColumnWidth }}
                 className="flex-none flex flex-col items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-xs cursor-pointer group"
               >
                 <div className="w-full h-36 px-1 pb-1.5 border-b border-border flex flex-col items-center justify-end gap-1">
                   <span
                     aria-hidden="true"
                     className={cn(
-                      'text-caption tabular leading-none whitespace-nowrap',
+                      'text-label tabular leading-none whitespace-nowrap',
                       isSelected ? 'text-brand font-bold' : 'text-text-muted font-medium'
                     )}
                   >
@@ -193,14 +195,14 @@ export function LedgerBarChart({
                 </div>
                 <span
                   className={cn(
-                    'pt-1.5 text-pill leading-tight tabular whitespace-nowrap',
+                    'pt-1.5 text-caption leading-tight tabular whitespace-nowrap',
                     isSelected ? 'text-brand font-semibold' : 'text-text-muted font-normal'
                   )}
                 >
                   {bar.axisLabel}
                 </span>
                 {bar.partial && (
-                  <span className="text-micro text-text-muted leading-tight whitespace-nowrap">
+                  <span className="w-full px-1 text-center text-micro text-text-muted leading-tight whitespace-normal">
                     đang cập nhật
                   </span>
                 )}

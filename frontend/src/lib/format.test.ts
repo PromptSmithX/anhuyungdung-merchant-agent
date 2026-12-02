@@ -109,6 +109,8 @@ describe('lib/format', () => {
     it('hỗ trợ số thập phân có phân cách dấu phẩy', () => {
       expect(formatNumber(1234.56, 1)).toBe('1.234,6');
       expect(formatNumber(1234.56, 2)).toBe('1.234,56');
+      expect(formatNumber(60, 1, 1)).toBe('60,0');
+      expect(formatNumber(0, 1, 1)).toBe('0,0');
     });
   });
 

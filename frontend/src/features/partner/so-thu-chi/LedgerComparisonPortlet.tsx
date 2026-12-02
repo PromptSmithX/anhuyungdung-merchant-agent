@@ -40,7 +40,7 @@ const SHORT_WEEKDAY_MAP: Record<number, string> = {
 };
 
 function formatMillionsAria(paymentValue: number): string {
-  return formatNumber(paymentValue / 1_000_000, 1);
+  return formatNumber(paymentValue / 1_000_000, 1, 1);
 }
 
 /**
@@ -277,6 +277,7 @@ export function LedgerComparisonPortlet({
           subtitle="Giá trị thanh toán theo tuần (triệu đồng) · Kéo biểu đồ để xem các tuần trước"
           bars={weekBars}
           visibleColumns={4}
+          minColumnWidth={80}
           selectedKey={selectedWeekKey}
           onSelectKey={onSelectWeekKey}
           scrollTriggerKey={`week-${weekBars.length}-${ledger?.selectedBucketKey ?? ''}`}

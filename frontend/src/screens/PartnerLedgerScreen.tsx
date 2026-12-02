@@ -143,7 +143,14 @@ export function PartnerLedgerScreen() {
           : null
       : null;
 
-  const insightData = insightQuery.insightData;
+  // Placeholder content may belong to another period or bar. Only settled data
+  // for the active query can drive the revenue summary.
+  const insightData =
+    activeInsightQuery &&
+    !insightQuery.isPlaceholderData &&
+    insightQuery.insightData?.kind === activeInsightQuery.kind
+      ? insightQuery.insightData
+      : null;
 
   // Đồng bộ tiêu đề & tổng doanh thu theo lựa chọn hiện tại
   let revenueLabel = ledger?.label ?? '';
@@ -190,14 +197,21 @@ export function PartnerLedgerScreen() {
     }
   }
 
+  const isInsightFetching =
+    !ledgerErrorMessage &&
+    (isLedgerFetching ||
+      (Boolean(activeInsightQuery) && insightQuery.isFetching));
+
   const activeInsight =
     period === 'custom' && !selectedSameDayDate
       ? (matchedLedger?.insight ?? null)
-      : (insightData?.insight ?? null);
+      : (insightData?.insight ??
+        (isInsightFetching ? insightQuery.insightData?.insight : null) ??
+        null);
 
   const isInsightInitialLoading =
     isLedgerLoading ||
-    (Boolean(activeInsightQuery) && insightQuery.isLoading && !insightData);
+    (isInsightFetching && !activeInsight);
 
   const customLabel =
     period === 'custom' && customRange
@@ -298,6 +312,7 @@ export function PartnerLedgerScreen() {
       variant="overview"
       insight={activeInsight}
       loading={isInsightInitialLoading}
+      fetching={isInsightFetching}
       onCta={(ins) =>
         navigate(chatHref(ins.entryContext, ins.suggestedQuestion, 'simulation'))
       }
@@ -341,7 +356,7 @@ export function PartnerLedgerScreen() {
           onToggleMask={() => setIsMasked((prev) => !prev)}
           onViewWeeklyReport={handleViewWeeklyReport}
           loading={isLedgerLoading}
-          fetching={isLedgerFetching || insightQuery.isFetching}
+          fetching={isInsightFetching}
           error={ledgerErrorMessage}
           onRetry={() => void refetchLedger()}
         />

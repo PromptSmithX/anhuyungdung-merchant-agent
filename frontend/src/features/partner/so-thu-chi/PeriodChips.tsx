@@ -22,7 +22,7 @@ export function PeriodChips({
   return (
     <div
       className={cn(
-        'w-full flex items-center gap-2 overflow-x-auto scrollbar-none pb-0.5 select-none',
+        'w-full min-w-0 flex items-center gap-2 overflow-x-auto scrollbar-none pb-0.5 pr-3 select-none',
         className
       )}
       role="tablist"
@@ -40,7 +40,7 @@ export function PeriodChips({
             aria-selected={isSelected}
             onClick={() => onSelectPeriod(option.id)}
             className={cn(
-              'shrink-0 py-1.5 px-3.5 rounded-full text-label text-center whitespace-nowrap transition-colors motion-reduce:transition-none cursor-pointer select-none leading-normal',
+              'shrink-0 py-1 px-3 rounded-full text-label text-center whitespace-nowrap transition-colors motion-reduce:transition-none cursor-pointer select-none leading-normal',
               isSelected
                 ? 'bg-brand-soft border border-brand text-brand font-semibold'
                 : 'bg-surface border border-border text-text-muted font-medium hover:bg-surface/80'

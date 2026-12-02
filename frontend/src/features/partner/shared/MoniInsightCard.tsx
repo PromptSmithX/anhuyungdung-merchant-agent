@@ -8,6 +8,7 @@ import { hasPlayedInsightKey, markInsightKeyPlayed } from './playedInsightKeys';
 export interface MoniInsightCardProps {
   insight: Insight | null;
   loading?: boolean;
+  fetching?: boolean;
   error?: string | null;
   onCta: (insight: Insight) => void;
   variant?: 'overview' | 'inline';
@@ -55,6 +56,7 @@ function getCharAt(segments: Insight['segments'], index: number): string {
 export function MoniInsightCard({
   insight,
   loading = false,
+  fetching = false,
   error = null,
   onCta,
   variant = 'overview',
@@ -169,6 +171,7 @@ export function MoniInsightCard({
   };
 
   const handleCardClick = () => {
+    if (fetching) return;
     if (isTyping) {
       handleSkip();
       return;
@@ -182,9 +185,11 @@ export function MoniInsightCard({
     <article
       data-testid="moni-insight-card"
       data-tone={insight.tone}
+      aria-busy={fetching || undefined}
       onClick={handleCardClick}
       className={cn(
         'w-full rounded-2xl p-3.5 shadow-card transition-colors select-none cursor-pointer',
+        fetching && 'opacity-50 pointer-events-none',
         isLimited
           ? 'bg-surface border-2 border-warning/40 ring-1 ring-warning/20 hover:border-warning'
           : 'bg-surface bg-gradient-to-r from-surface via-surface to-brand-soft border-2 border-brand/40 ring-1 ring-brand-soft hover:border-brand',
@@ -234,6 +239,7 @@ export function MoniInsightCard({
           {!isTyping && (
             <button
               type="button"
+              disabled={fetching}
               onClick={(e) => {
                 e.stopPropagation();
                 onCta(insight);

@@ -78,9 +78,13 @@ export function formatPercent(value: number, includeSign = false): string {
 /**
  * Định dạng số nguyên hoặc số thập phân chuẩn vi-VN: 1.234, -5.678
  */
-export function formatNumber(value: number, maximumFractionDigits = 0): string {
+export function formatNumber(
+  value: number,
+  maximumFractionDigits = 0,
+  minimumFractionDigits = 0
+): string {
   if (isNaN(value)) return '0';
-  return value.toLocaleString('vi-VN', { maximumFractionDigits });
+  return value.toLocaleString('vi-VN', { maximumFractionDigits, minimumFractionDigits });
 }
 
 /**
