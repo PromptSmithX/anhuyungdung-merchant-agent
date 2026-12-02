@@ -32,6 +32,8 @@ const INITIAL_DRAFTS: Record<ChatTopic, string> = {
   simulation: '',
   heatmap: '',
   customers: '',
+  finance_perks: '',
+  hkd_link: '',
 };
 
 export function ChatScreen({ dataSource }: ChatScreenProps = {}) {

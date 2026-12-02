@@ -108,6 +108,26 @@ export function getTopicConfig(
           { text: 'Cần bao nhiêu khách quay lại để hòa vốn?' },
         ],
       };
+    // TEMP (lead Wave 0): placeholder configs so the contract compiles; worker M2 replaces them
+    // with the BA static-intro topics (staticIntro cards, starter text, "Hỏi tiếp Moni" suggestions).
+    case 'finance_perks':
+      return {
+        topic: 'finance_perks',
+        chipLabel: 'Đặc quyền tài chính',
+        agentLabel: 'Moni AI · Đặc quyền tài chính',
+        starterQuestion: 'Khám phá đặc quyền tài chính dành riêng cho cửa hàng của mình nhé Moni!',
+        defaultSource: 'overview',
+        suggestions: [],
+      };
+    case 'hkd_link':
+      return {
+        topic: 'hkd_link',
+        chipLabel: 'Liên kết TK HKD',
+        agentLabel: 'Moni AI · Liên kết tài khoản HKD',
+        starterQuestion: 'Hướng dẫn mình cách thêm liên kết tài khoản hộ kinh doanh nhé Moni!',
+        defaultSource: 'overview',
+        suggestions: [],
+      };
   }
 }
 
