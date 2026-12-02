@@ -21,6 +21,8 @@ export interface TopicFollowUpSuggestion {
   text: string;
 }
 
+export type StaticIntroKind = 'finance_perks' | 'hkd_link';
+
 export interface TopicConfig {
   topic: ChatTopic;
   chipLabel: string;
@@ -28,6 +30,7 @@ export interface TopicConfig {
   starterQuestion: string;
   defaultSource: EntryContext['source'];
   suggestions: readonly TopicFollowUpSuggestion[];
+  staticIntro?: StaticIntroKind;
 }
 
 export function formatGoldenHourLabel(ctx: EntryContext | null | undefined): string | null {
@@ -108,8 +111,6 @@ export function getTopicConfig(
           { text: 'Cần bao nhiêu khách quay lại để hòa vốn?' },
         ],
       };
-    // TEMP (lead Wave 0): placeholder configs so the contract compiles; worker M2 replaces them
-    // with the BA static-intro topics (staticIntro cards, starter text, "Hỏi tiếp Moni" suggestions).
     case 'finance_perks':
       return {
         topic: 'finance_perks',
@@ -117,7 +118,11 @@ export function getTopicConfig(
         agentLabel: 'Moni AI · Đặc quyền tài chính',
         starterQuestion: 'Khám phá đặc quyền tài chính dành riêng cho cửa hàng của mình nhé Moni!',
         defaultSource: 'overview',
-        suggestions: [],
+        suggestions: [
+          { text: 'Cách tăng hạn mức Vay Nhanh lên 100 triệu?' },
+          { text: 'Ví Trả Sau cửa hàng tính phí thế nào?' },
+        ],
+        staticIntro: 'finance_perks',
       };
     case 'hkd_link':
       return {
@@ -126,7 +131,11 @@ export function getTopicConfig(
         agentLabel: 'Moni AI · Liên kết tài khoản HKD',
         starterQuestion: 'Hướng dẫn mình cách thêm liên kết tài khoản hộ kinh doanh nhé Moni!',
         defaultSource: 'overview',
-        suggestions: [],
+        suggestions: [
+          { text: 'Liên kết tài khoản HKD có mất phí không?' },
+          { text: 'Cần giấy tờ gì để xác thực hộ kinh doanh?' },
+        ],
+        staticIntro: 'hkd_link',
       };
   }
 }
