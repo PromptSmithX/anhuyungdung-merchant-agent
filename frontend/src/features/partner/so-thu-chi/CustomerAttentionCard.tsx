@@ -191,7 +191,7 @@ export function CustomerAttentionCard({
         onClick={onAsk}
         className="w-full"
       >
-        Tìm hiểu nhóm khách này
+        Hỏi Moni về nhóm khách này
       </Button>
     </section>
   );

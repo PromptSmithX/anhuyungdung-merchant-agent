@@ -1,39 +1,30 @@
 import { useState, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { cn } from '@/lib/utils';
-import { formatNumber } from '@/lib/format';
-import { Skeleton, ErrorState } from '@/ui';
+import { Button } from '@/ui';
+import { IconMoniSparkle } from '@/ui/icons';
 import { useFrameToast } from '@/patterns/useFrameToast';
 import { SimulatedDataBadge } from '@/patterns/SimulatedDataBadge';
 import {
   PartnerLayout,
   PartnerHeader,
   DEFAULT_REFERENCE_DATE,
-  getWeekRange,
-  toDateString,
   addLocalDays,
   formatDdMm,
   PeriodChips,
   RevenueSummary,
-  ReportBanner,
-  ExpandNotch,
-  SameWeekdayChart,
+  LedgerComparisonPortlet,
   MoniInsightCard,
   WeekdayHourHeatmap,
   CustomerAttentionCard,
   OffMomoRecordRow,
   CustomRangeSheet,
-  AskAiBox,
-  LedgerCalendar,
-  TransactionSearch,
-  LedgerEmptyState,
   useLedger,
   useLedgerInsight,
   chatHref,
   type LedgerPeriod,
-  type AiSuggestionItem,
   type HeatmapCell,
   type CustomRangeSelection,
+  type LedgerInsightQuery,
 } from '@/features/partner';
 
 export function PartnerLedgerScreen() {
@@ -50,13 +41,18 @@ export function PartnerLedgerScreen() {
 
   const [period, setPeriod] = useState<LedgerPeriod>(initialPeriod);
   const [customRange, setCustomRange] = useState<CustomRangeSelection | null>(null);
-  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [daySlide, setDaySlide] = useState<0 | 1>(0);
+  const [selectedRecentDate, setSelectedRecentDate] = useState<string | null>(null);
+  const [selectedSameDayDate, setSelectedSameDayDate] = useState<string | null>(null);
+  const [hasChosenDayBar, setHasChosenDayBar] = useState<{
+    recent: boolean;
+    sameday: boolean;
+  }>({ recent: false, sameday: false });
+  const [selectedWeekKey, setSelectedWeekKey] = useState<string | null>(null);
+  const [selectedMonthKey, setSelectedMonthKey] = useState<string | null>(null);
   const [selectedHeatmapCell, setSelectedHeatmapCell] = useState<HeatmapCell | null>(null);
   const [isRangeSheetOpen, setIsRangeSheetOpen] = useState(false);
   const [isMasked, setIsMasked] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(false);
-  const [isMonthCollapsed, setIsMonthCollapsed] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
 
   const ledgerQueryParams =
     period === 'custom' && customRange
@@ -78,10 +74,55 @@ export function PartnerLedgerScreen() {
     refetch: refetchLedger,
   } = useLedger(ledgerQueryParams);
 
-  const insightQuery = useLedgerInsight(selectedDate);
-
   const referenceDate = snapshot?.referenceLocalDate ?? DEFAULT_REFERENCE_DATE;
   const artifactVersion = snapshot?.artifactVersion ?? 'snap-2026-11-30-v1';
+
+  // Chỉ sử dụng các trường v2 khi dữ liệu ledger đã khớp kỳ đang chọn
+  const matchedLedger = ledger && ledger.period === period ? ledger : null;
+
+  const recentDays = matchedLedger?.recentDays ?? [];
+  const defaultRecentDate =
+    recentDays.length > 0
+      ? recentDays[recentDays.length - 1].date
+      : matchedLedger?.selectedDate ?? referenceDate;
+  const activeRecentDate = selectedRecentDate ?? defaultRecentDate;
+
+  const sameWeekdayPoints = matchedLedger?.sameWeekday?.points ?? [];
+  const defaultSameDayDate =
+    sameWeekdayPoints.length > 0
+      ? sameWeekdayPoints[sameWeekdayPoints.length - 1].date
+      : matchedLedger?.selectedDate ?? referenceDate;
+  const activeSameDayDate = selectedSameDayDate ?? defaultSameDayDate;
+
+  const weeks = matchedLedger?.weeks ?? [];
+  const defaultWeekKey =
+    matchedLedger?.selectedBucketKey ??
+    (weeks.length > 0 ? weeks[weeks.length - 1].key : null);
+  const activeWeekKey = selectedWeekKey ?? defaultWeekKey;
+
+  const months = matchedLedger?.months ?? [];
+  const defaultMonthKey =
+    matchedLedger?.selectedBucketKey ??
+    (months.length > 0 ? months[months.length - 1].key : null);
+  const activeMonthKey = selectedMonthKey ?? defaultMonthKey;
+
+  let activeInsightQuery: LedgerInsightQuery | null = null;
+  if (matchedLedger) {
+    if (period === 'today') {
+      activeInsightQuery =
+        daySlide === 0
+          ? { kind: 'recent_day', targetDate: activeRecentDate }
+          : { kind: 'same_weekday', targetDate: activeSameDayDate };
+    } else if (period === 'week' && activeWeekKey) {
+      activeInsightQuery = { kind: 'week', startDate: activeWeekKey };
+    } else if (period === 'month' && activeMonthKey) {
+      activeInsightQuery = { kind: 'month', month: activeMonthKey };
+    } else if (period === 'custom' && selectedSameDayDate) {
+      activeInsightQuery = { kind: 'same_weekday', targetDate: selectedSameDayDate };
+    }
+  }
+
+  const insightQuery = useLedgerInsight(activeInsightQuery);
 
   const ledgerErrorMessage = isLedgerError
     ? ledgerError instanceof Error
@@ -91,30 +132,86 @@ export function PartnerLedgerScreen() {
       ? ledgerEnvelope.limitations[0] ?? 'Không thể tải dữ liệu sổ thu chi'
       : null;
 
-  const isUsingDateInsight = selectedDate !== null;
-  const insightErrorMessage = isUsingDateInsight
-    ? insightQuery.isError
-      ? insightQuery.error instanceof Error
-        ? insightQuery.error.message
-        : 'Không thể tải phân tích cho ngày đã chọn'
-      : insightQuery.envelope && insightQuery.envelope.status === 'error'
-        ? insightQuery.envelope.limitations[0] ?? 'Không thể tải phân tích cho ngày đã chọn'
-        : null
-    : null;
+  const insightErrorMessage =
+    !ledgerErrorMessage && activeInsightQuery
+      ? insightQuery.isError
+        ? insightQuery.error instanceof Error
+          ? insightQuery.error.message
+          : 'Không thể tải nhận xét từ Moni'
+        : insightQuery.envelope && insightQuery.envelope.status === 'error'
+          ? insightQuery.envelope.limitations[0] ?? 'Không thể tải nhận xét từ Moni'
+          : null
+      : null;
 
-  const activeSameWeekday = isUsingDateInsight
-    ? insightQuery.insightData
-      ? insightQuery.insightData.sameWeekday
-      : insightQuery.isLoading
-        ? (ledger?.sameWeekday ?? null)
-        : null
-    : (ledger?.sameWeekday ?? null);
+  // Placeholder content may belong to another period or bar. Only settled data
+  // for the active query can drive the revenue summary.
+  const insightData =
+    activeInsightQuery &&
+    !insightQuery.isPlaceholderData &&
+    insightQuery.insightData?.kind === activeInsightQuery.kind
+      ? insightQuery.insightData
+      : null;
 
-  const activeInsight = isUsingDateInsight
-    ? (insightQuery.insightData?.insight ?? null)
-    : (ledger?.insight ?? null);
+  // Đồng bộ tiêu đề & tổng doanh thu theo lựa chọn hiện tại
+  let revenueLabel = ledger?.label ?? '';
+  let revenueAmount = ledger?.totals.paymentValue ?? 0;
 
-  const activeChartDate = selectedDate ?? ledger?.selectedDate ?? referenceDate;
+  if (period === 'today') {
+    const activeChosen = daySlide === 0 ? hasChosenDayBar.recent : hasChosenDayBar.sameday;
+    const expectedKind = daySlide === 0 ? 'recent_day' : 'same_weekday';
+    if (
+      activeChosen &&
+      !insightErrorMessage &&
+      insightData &&
+      insightData.kind === expectedKind &&
+      insightData.totals
+    ) {
+      revenueLabel = insightData.label;
+      revenueAmount = insightData.totals.paymentValue;
+    } else if (matchedLedger) {
+      revenueLabel = matchedLedger.label;
+      revenueAmount = matchedLedger.totals.paymentValue;
+    }
+  } else if (period === 'week') {
+    const selectedBar = weeks.find((w) => w.key === activeWeekKey) ?? null;
+    if (!insightErrorMessage && insightData && insightData.kind === 'week' && insightData.totals) {
+      revenueLabel = insightData.label;
+      revenueAmount = insightData.totals.paymentValue;
+    } else if (selectedBar) {
+      revenueLabel = `Doanh thu tuần ${selectedBar.rangeLabel}`;
+      revenueAmount = selectedBar.paymentValue;
+    }
+  } else if (period === 'month') {
+    const selectedBar = months.find((m) => m.key === activeMonthKey) ?? null;
+    if (
+      !insightErrorMessage &&
+      insightData &&
+      insightData.kind === 'month' &&
+      insightData.totals
+    ) {
+      revenueLabel = insightData.label;
+      revenueAmount = insightData.totals.paymentValue;
+    } else if (selectedBar) {
+      revenueLabel = `Doanh thu ${selectedBar.monthLabel}`;
+      revenueAmount = selectedBar.paymentValue;
+    }
+  }
+
+  const isInsightFetching =
+    !ledgerErrorMessage &&
+    (isLedgerFetching ||
+      (Boolean(activeInsightQuery) && insightQuery.isFetching));
+
+  const activeInsight =
+    period === 'custom' && !selectedSameDayDate
+      ? (matchedLedger?.insight ?? null)
+      : (insightData?.insight ??
+        (isInsightFetching ? insightQuery.insightData?.insight : null) ??
+        null);
+
+  const isInsightInitialLoading =
+    isLedgerLoading ||
+    (isInsightFetching && !activeInsight);
 
   const customLabel =
     period === 'custom' && customRange
@@ -123,72 +220,44 @@ export function PartnerLedgerScreen() {
         )}`
       : undefined;
 
+  const resetSelections = () => {
+    setDaySlide(0);
+    setSelectedRecentDate(null);
+    setSelectedSameDayDate(null);
+    setHasChosenDayBar({ recent: false, sameday: false });
+    setSelectedWeekKey(null);
+    setSelectedMonthKey(null);
+    setSelectedHeatmapCell(null);
+  };
+
   const handleSelectPeriod = (newPeriod: LedgerPeriod) => {
     if (newPeriod === 'custom') {
       setIsRangeSheetOpen(true);
       return;
     }
     setPeriod(newPeriod);
-    setSelectedDate(null);
-    setSelectedHeatmapCell(null);
+    resetSelections();
   };
 
   const handleApplyCustomRange = (range: CustomRangeSelection) => {
     setCustomRange(range);
     setPeriod('custom');
-    setSelectedDate(null);
-    setSelectedHeatmapCell(null);
+    resetSelections();
     setIsRangeSheetOpen(false);
   };
 
-  const handleSelectChartDate = (dateString: string) => {
-    setSelectedDate(dateString);
-  };
-
-  const handleSelectCalendarDate = (dateString: string) => {
-    setSelectedDate((prev) => (prev === dateString ? null : dateString));
-  };
-
   const handleViewWeeklyReport = () => {
-    const refWeekStart = toDateString(getWeekRange(referenceDate).start);
-    const prevWeekStart = addLocalDays(refWeekStart, -7);
-    const clampedStart =
-      snapshot?.startLocalDate && prevWeekStart < snapshot.startLocalDate
-        ? snapshot.startLocalDate
-        : prevWeekStart;
-
     navigate(
       chatHref(
-        {
-          source: 'weekly_report',
-          period: 'week',
-          startDate: clampedStart,
-          endDateExclusive: refWeekStart,
-          artifactVersion,
-        },
-        'Tóm tắt kết quả kinh doanh tuần trước giúp mình'
+        { source: 'weekly_report', artifactVersion },
+        'Tổng hợp tình hình kinh doanh tuần trước giúp chị nhé!',
+        'weekly_report'
       )
     );
   };
 
   const handleAskHeatmap = () => {
     const heatmapWindow = ledger?.heatmap?.window ?? ledger?.window;
-    const weekdayLabel = selectedHeatmapCell
-      ? ledger?.heatmap?.rows.find((r) => r.isoWeekday === selectedHeatmapCell.isoWeekday)?.label ??
-        (selectedHeatmapCell.isoWeekday === 7 ? 'CN' : `T${selectedHeatmapCell.isoWeekday + 1}`)
-      : null;
-    const hourLabel = selectedHeatmapCell
-      ? ledger?.heatmap?.columns.find((c) => c.hourStart === selectedHeatmapCell.hourStart)?.label ??
-        `${String(selectedHeatmapCell.hourStart).padStart(2, '0')}h–${String(
-          selectedHeatmapCell.hourEndExclusive
-        ).padStart(2, '0')}h`
-      : null;
-
-    const question =
-      selectedHeatmapCell && weekdayLabel && hourLabel
-        ? `Khung ${weekdayLabel} ${hourLabel} của cửa hàng thế nào?`
-        : 'Khung giờ nào của cửa hàng mạnh và yếu nhất trong kỳ này?';
-
     navigate(
       chatHref(
         {
@@ -200,16 +269,10 @@ export function PartnerLedgerScreen() {
                 endDateExclusive: heatmapWindow.endLocalDateExclusive,
               }
             : {}),
-          ...(selectedHeatmapCell
-            ? {
-                isoWeekday: selectedHeatmapCell.isoWeekday,
-                hourStart: selectedHeatmapCell.hourStart,
-                hourEndExclusive: selectedHeatmapCell.hourEndExclusive,
-              }
-            : {}),
           artifactVersion,
         },
-        question
+        'Biểu đồ này cho chị biết điều gì về các khung giờ kinh doanh?',
+        'heatmap'
       )
     );
   };
@@ -218,23 +281,43 @@ export function PartnerLedgerScreen() {
     navigate(
       chatHref(
         { source: 'customers', artifactVersion },
-        'Nhóm khách lâu chưa quay lại là những ai, nên làm gì?'
+        'Cho chị biết thêm về nhóm khách quen lâu chưa quay lại nhé!',
+        'customers'
       )
     );
   };
 
-  const handleAskAi = (question: string) => {
-    navigate(chatHref({ source: 'ledger', period, artifactVersion }, question));
-  };
-
-  const handleAiSuggestion = (item: AiSuggestionItem) => {
-    navigate(
-      chatHref(
-        { source: 'ledger', period, artifactVersion },
-        `${item.line1} ${item.line2Bold}`
-      )
-    );
-  };
+  const comparisonFooter = ledgerErrorMessage ? null : insightErrorMessage ? (
+    <div
+      role="alert"
+      data-testid="moni-insight-error"
+      className="w-full bg-surface rounded-2xl p-3.5 shadow-card border border-danger/30 flex items-center gap-3"
+    >
+      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-brand via-partner-purple to-link text-brand-fg flex items-center justify-center shrink-0 opacity-75">
+        <IconMoniSparkle size={20} />
+      </div>
+      <p className="text-caption text-danger leading-snug flex-1">{insightErrorMessage}</p>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline-brand"
+        onClick={() => void insightQuery.refetch()}
+        className="shrink-0"
+      >
+        Thử lại
+      </Button>
+    </div>
+  ) : (
+    <MoniInsightCard
+      variant="overview"
+      insight={activeInsight}
+      loading={isInsightInitialLoading}
+      fetching={isInsightFetching}
+      onCta={(ins) =>
+        navigate(chatHref(ins.entryContext, ins.suggestedQuestion, 'simulation'))
+      }
+    />
+  );
 
   return (
     <PartnerLayout
@@ -250,117 +333,60 @@ export function PartnerLedgerScreen() {
           onBack={() => navigate('/')}
           onHome={() => navigate('/')}
           onSupport={() =>
-            navigate(chatHref({ source: 'ledger', period, artifactVersion }))
+            navigate(
+              chatHref({ source: 'ledger', artifactVersion }, undefined, 'golden_hour')
+            )
           }
         />
       }
     >
-      {/* Khối nền trắng trên cùng: Chips khoảng thời gian + Khối Doanh thu + Banner Tuần trước + Notch Mở rộng */}
-      <div className="w-full bg-surface pb-2 shadow-xs">
+      <div className="flex-1 flex flex-col gap-3 px-4 pt-2.5 pb-24">
+        {/* Bộ lọc thời gian */}
         <PeriodChips
           selectedPeriod={period}
           customLabel={customLabel}
           onSelectPeriod={handleSelectPeriod}
         />
 
-        {isLedgerLoading ? (
-          <div
-            aria-busy="true"
-            aria-label="Đang tải doanh thu"
-            className="w-full bg-surface px-4 pt-2.5 pb-2 flex flex-col items-center justify-center gap-2"
-          >
-            <Skeleton width={160} height={18} className="motion-reduce:animate-none" />
-            <Skeleton width={190} height={40} className="motion-reduce:animate-none" />
-          </div>
-        ) : ledgerErrorMessage ? (
-          <div className="px-4 py-2">
-            <ErrorState
-              title="Không tải được doanh thu"
-              message={ledgerErrorMessage}
-              onRetry={() => void refetchLedger()}
-              className="min-h-24 p-3"
-            />
-          </div>
-        ) : (
-          <>
-            <RevenueSummary
-              label={ledger?.label ?? ''}
-              amount={ledger?.totals.paymentValue ?? 0}
-              isMasked={isMasked}
-              onToggleMask={() => setIsMasked((prev) => !prev)}
-              className={cn(
-                isLedgerFetching && 'opacity-75 transition-opacity motion-reduce:transition-none'
-              )}
-            />
-            {isLedgerFetching && (
-              <p
-                aria-live="polite"
-                className="text-micro text-text-muted text-center pb-1"
-              >
-                Đang cập nhật số liệu...
-              </p>
-            )}
-          </>
-        )}
+        {/* Portlet Doanh thu */}
+        <RevenueSummary
+          label={revenueLabel}
+          amount={revenueAmount}
+          isMasked={isMasked}
+          onToggleMask={() => setIsMasked((prev) => !prev)}
+          onViewWeeklyReport={handleViewWeeklyReport}
+          loading={isLedgerLoading}
+          fetching={isInsightFetching}
+          error={ledgerErrorMessage}
+          onRetry={() => void refetchLedger()}
+        />
 
-        <ReportBanner
+        {/* Portlet so sánh + Moni AI insight */}
+        <LedgerComparisonPortlet
           period={period}
-          label="Báo cáo tuần trước đã có"
-          referenceDate={referenceDate}
-          onViewReport={handleViewWeeklyReport}
+          ledger={matchedLedger}
+          daySlide={daySlide}
+          onDaySlideChange={setDaySlide}
+          selectedRecentDate={activeRecentDate}
+          onSelectRecentDate={(date) => {
+            setSelectedRecentDate(date);
+            setHasChosenDayBar((prev) => ({ ...prev, recent: true }));
+          }}
+          selectedSameDayDate={activeSameDayDate}
+          onSelectSameDayDate={(date) => {
+            setSelectedSameDayDate(date);
+            setHasChosenDayBar((prev) => ({ ...prev, sameday: true }));
+          }}
+          selectedWeekKey={activeWeekKey}
+          onSelectWeekKey={(key) => setSelectedWeekKey(key)}
+          selectedMonthKey={activeMonthKey}
+          onSelectMonthKey={(key) => setSelectedMonthKey(key)}
+          loading={isLedgerLoading}
+          refetching={isLedgerFetching}
+          error={ledgerErrorMessage}
+          onRetry={() => void refetchLedger()}
+          footer={comparisonFooter}
         />
-
-        <ExpandNotch
-          isExpanded={isExpanded}
-          onToggle={() => setIsExpanded((prev) => !prev)}
-          breakdown={
-            ledger
-              ? {
-                  income: ledger.totals.paymentValue,
-                  expense: 0,
-                  transactionCount: ledger.totals.transactionCount,
-                }
-              : undefined
-          }
-        />
-      </div>
-
-      {/* Thân trang trên nền xám bg */}
-      <div className="flex-1 flex flex-col gap-3 px-4 pt-10 pb-24">
-        {/* Biểu đồ so sánh cùng thứ + Thẻ Moni AI nhận xét trong cùng một section */}
-        <section
-          aria-label="Phân tích so sánh cùng thứ"
-          className="bg-surface rounded-lg p-4 shadow-card border border-border/60 flex flex-col gap-3"
-        >
-          <SameWeekdayChart
-            data={activeSameWeekday}
-            selectedDate={activeChartDate}
-            onSelectDate={handleSelectChartDate}
-            loading={isLedgerLoading}
-            refetching={
-              isLedgerFetching || (isUsingDateInsight && insightQuery.isFetching)
-            }
-            error={ledgerErrorMessage ?? insightErrorMessage}
-            onRetry={() => {
-              if (ledgerErrorMessage) {
-                void refetchLedger();
-              } else {
-                void insightQuery.refetch();
-              }
-            }}
-            className="p-0 shadow-none border-0 bg-transparent rounded-none"
-          />
-
-          <MoniInsightCard
-            variant="inline"
-            insight={activeInsight}
-            loading={isLedgerLoading || (isUsingDateInsight && insightQuery.isLoading)}
-            error={ledgerErrorMessage ?? insightErrorMessage}
-            onCta={(ins) =>
-              navigate(chatHref(ins.entryContext, ins.suggestedQuestion))
-            }
-          />
-        </section>
 
         {/* Bản đồ nhiệt Thứ × giờ */}
         <WeekdayHourHeatmap
@@ -393,52 +419,6 @@ export function PartnerLedgerScreen() {
         <OffMomoRecordRow
           onClick={() => comingSoon('Ghi nhận khoản thu / chi ngoài MoMo')}
         />
-
-        {/* Portlet gốc: Khung hỏi AI + Lịch thu chi (tuần/tháng) */}
-        <div className="w-full bg-surface rounded-lg shadow-card border border-border/60 flex flex-col">
-          <div className="p-2">
-            <AskAiBox
-              period={period}
-              onAskAi={handleAskAi}
-              onSelectSuggestion={handleAiSuggestion}
-            />
-          </div>
-
-          {(period === 'week' || period === 'month') && (
-            <LedgerCalendar
-              period={period === 'month' ? 'month' : 'week'}
-              selectedDate={selectedDate}
-              onSelectDate={handleSelectCalendarDate}
-              referenceDate={referenceDate}
-              todayStr={referenceDate}
-              isMonthCollapsed={isMonthCollapsed}
-              onToggleMonthCollapse={() => setIsMonthCollapsed((prev) => !prev)}
-            />
-          )}
-        </div>
-
-        {/* Portlet gốc: Tìm kiếm giao dịch + trạng thái rỗng */}
-        <div className="w-full bg-surface rounded-lg shadow-card border border-border/60 p-3.5 flex flex-col">
-          <TransactionSearch
-            value={searchQuery}
-            onChange={setSearchQuery}
-            onReconcileClick={() => comingSoon('Xem đối soát')}
-          />
-          <LedgerEmptyState
-            title={
-              (ledger?.totals.transactionCount ?? 0) > 0
-                ? 'Chưa hỗ trợ xem danh sách giao dịch trong bản demo'
-                : undefined
-            }
-            description={
-              (ledger?.totals.transactionCount ?? 0) > 0
-                ? `Tổng doanh thu và biểu đồ phía trên được tính từ ${formatNumber(
-                    ledger!.totals.transactionCount
-                  )} giao dịch.`
-                : undefined
-            }
-          />
-        </div>
 
         {/* Huy hiệu Dữ liệu mô phỏng */}
         <div className="py-2 flex justify-center">

@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { LedgerResponseSchema, type Heatmap } from '@/contracts';
+import ledgerTodayRaw from '@/data/mock/fixtures/merchant-api/ledger-today.json';
+import ledgerWeekRaw from '@/data/mock/fixtures/merchant-api/ledger-week.json';
 import ledgerMonthRaw from '@/data/mock/fixtures/merchant-api/ledger-month.json';
 import ledgerCustomRaw from '@/data/mock/fixtures/merchant-api/ledger-custom.json';
 import { Button } from '@/ui';
@@ -13,6 +15,8 @@ import { TransactionSearch } from './TransactionSearch';
 import { LedgerEmptyState } from './LedgerEmptyState';
 import { RecordTransactionFab } from './RecordTransactionFab';
 import { SameWeekdayChart } from './SameWeekdayChart';
+import { LedgerBarChart } from './LedgerBarChart';
+import { LedgerComparisonPortlet } from './LedgerComparisonPortlet';
 import { WeekdayHourHeatmap } from './WeekdayHourHeatmap';
 import { CustomerAttentionCard } from './CustomerAttentionCard';
 import { OffMomoRecordRow } from './OffMomoRecordRow';
@@ -20,6 +24,8 @@ import { CustomRangeSheet, type CustomRangeSelection } from './CustomRangeSheet'
 import { addLocalDays, formatDdMm } from './dateRange';
 import type { LedgerPeriod } from './data';
 
+const ledgerToday = LedgerResponseSchema.parse(ledgerTodayRaw).data!;
+const ledgerWeek = LedgerResponseSchema.parse(ledgerWeekRaw).data!;
 const ledgerMonth = LedgerResponseSchema.parse(ledgerMonthRaw).data!;
 const ledgerCustom = LedgerResponseSchema.parse(ledgerCustomRaw).data!;
 
@@ -69,6 +75,13 @@ export function SoThuChiGallery() {
   const [isMonthCollapsed, setIsMonthCollapsed] = useState(false);
   const [isRangeSheetOpen, setIsRangeSheetOpen] = useState(false);
   const [customRange, setCustomRange] = useState<CustomRangeSelection | null>(null);
+  const [daySlide, setDaySlide] = useState<0 | 1>(0);
+  const [recentDate, setRecentDate] = useState<string>(
+    ledgerToday.recentDays?.[ledgerToday.recentDays.length - 1]?.date ??
+      ledgerToday.snapshot.referenceLocalDate
+  );
+  const [weekKey, setWeekKey] = useState<string>(ledgerWeek.selectedBucketKey ?? '2026-11-23');
+  const [monthKey, setMonthKey] = useState<string>(ledgerMonth.selectedBucketKey ?? '2026-11');
   const [lastAction, setLastAction] = useState<string>('Chưa có thao tác');
 
   const customLabel = customRange
@@ -240,21 +253,91 @@ export function SoThuChiGallery() {
         />
       </div>
 
-      {/* 9. Các thành phần hiện có: RevenueSummary, ExpandNotch, AskAiBox, LedgerCalendar, Search, FAB */}
+      {/* 9. Các thành phần v2: LedgerComparisonPortlet, LedgerBarChart, RevenueSummary */}
       <div className="flex flex-col gap-2">
-        <span className="text-caption font-semibold text-text">9. Khối tóm tắt doanh thu</span>
-        <div className="border border-border rounded-xl p-4 bg-surface">
-          <RevenueSummary
-            label={ledgerMonth.label}
-            amount={ledgerMonth.totals.paymentValue}
-            isMasked={isMasked}
-            onToggleMask={() => setIsMasked(!isMasked)}
+        <span className="text-caption font-semibold text-text">
+          9. Portlet so sánh v2 (Hôm nay 2-slide / Tuần / Tháng)
+        </span>
+        <LedgerComparisonPortlet
+          period="today"
+          ledger={ledgerToday}
+          daySlide={daySlide}
+          onDaySlideChange={setDaySlide}
+          selectedRecentDate={recentDate}
+          onSelectRecentDate={(d) => {
+            setRecentDate(d);
+            setLastAction(`Chọn ngày gần đây ${d}`);
+          }}
+          selectedSameDayDate={chartSelectedDate}
+          onSelectSameDayDate={(d) => {
+            setChartSelectedDate(d);
+            setLastAction(`Chọn cùng thứ ${d}`);
+          }}
+          selectedWeekKey={weekKey}
+          onSelectWeekKey={setWeekKey}
+          selectedMonthKey={monthKey}
+          onSelectMonthKey={setMonthKey}
+        />
+        <LedgerComparisonPortlet
+          period="week"
+          ledger={ledgerWeek}
+          daySlide={0}
+          onDaySlideChange={() => {}}
+          selectedRecentDate={recentDate}
+          onSelectRecentDate={() => {}}
+          selectedSameDayDate={chartSelectedDate}
+          onSelectSameDayDate={() => {}}
+          selectedWeekKey={weekKey}
+          onSelectWeekKey={(k) => {
+            setWeekKey(k);
+            setLastAction(`Chọn tuần ${k}`);
+          }}
+          selectedMonthKey={monthKey}
+          onSelectMonthKey={() => {}}
+        />
+        <LedgerComparisonPortlet
+          period="month"
+          ledger={ledgerMonth}
+          daySlide={0}
+          onDaySlideChange={() => {}}
+          selectedRecentDate={recentDate}
+          onSelectRecentDate={() => {}}
+          selectedSameDayDate={chartSelectedDate}
+          onSelectSameDayDate={() => {}}
+          selectedWeekKey={weekKey}
+          onSelectWeekKey={() => {}}
+          selectedMonthKey={monthKey}
+          onSelectMonthKey={(k) => {
+            setMonthKey(k);
+            setLastAction(`Chọn tháng ${k}`);
+          }}
+        />
+        <div className="bg-surface rounded-lg p-4 border border-border">
+          <LedgerBarChart
+            title="So sánh 4 tuần gần đây (rỗng)"
+            badgeLabel="0 tuần"
+            subtitle="Trạng thái rỗng"
+            bars={[]}
+            visibleColumns={4}
+            selectedKey={null}
+            onSelectKey={() => {}}
           />
         </div>
       </div>
 
       <div className="flex flex-col gap-2">
-        <span className="text-caption font-semibold text-text">10. Tab thang Mở rộng</span>
+        <span className="text-caption font-semibold text-text">10. Khối tóm tắt doanh thu v2</span>
+        <RevenueSummary
+          label={ledgerToday.label}
+          amount={ledgerToday.totals.paymentValue}
+          isMasked={isMasked}
+          onToggleMask={() => setIsMasked(!isMasked)}
+          onViewWeeklyReport={() => setLastAction('Xem báo cáo tuần trước')}
+        />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <span className="text-caption font-semibold text-text">11. Tab thang Mở rộng (legacy)</span>
         <div className="border border-border rounded-xl bg-surface pb-6">
           <ExpandNotch isExpanded={isExpanded} onToggle={() => setIsExpanded(!isExpanded)} />
         </div>
