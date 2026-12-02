@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createScriptedModelClient } from '../../src/agent/model-client';
-import { runAgentTurn } from '../../src/agent/orchestrator';
+import { runAgentTurn, type AgentStreamEvent } from '../../src/agent/orchestrator';
 import { committed, ctx, customers, draft, fakeRepo, hourly, input, response, state } from '../helpers/agent-fixtures';
+import type { ModelItem, ModelRequest, ModelResponse } from '../../src/domain/ports';
 
 describe('agent turn', () => {
   it('passes earlier user messages to suggestion filtering and commits only relevant new questions', async () => {
@@ -89,5 +90,125 @@ describe('agent turn', () => {
     expect(result.persisted).toBe(true);
     expect(commit).toHaveBeenCalledOnce();
     expect(model.requests).toHaveLength(1);
+  });
+
+  it('emits step running/done and checking events in order, populates trace labels, and matches non-streaming results', async () => {
+    const callItem = (id: string, name: string, args: unknown): ModelItem => ({
+      type: 'function_call', call_id: id, name, arguments: JSON.stringify(args),
+    });
+    const kpiArgs = {
+      start_date: '2026-11-30', end_date_exclusive: '2026-12-01',
+      group_by: 'hour', compare_with: 'none', hour_start: null, hour_end_exclusive: null,
+    };
+    const cohortArgs = { limit: 10, sort_by: null };
+    const makeModel = () => {
+      let step = 0;
+      return {
+        async generate(req: ModelRequest): Promise<ModelResponse> {
+          if (step++ === 0) {
+            return response([
+              callItem('c_kpi', 'get_kpis', kpiArgs),
+              callItem('c_cust', 'customers_at_risk', cohortArgs),
+            ]);
+          }
+          const kpiOut = JSON.parse(String(
+            req.input.find((i) => i.type === 'function_call_output' && i.call_id === 'c_kpi')?.output,
+          ));
+          return response([], JSON.stringify({
+            ...draft,
+            explanation: `Hôm nay thu {{${kpiOut.evidence_id}.payment_value}}.`,
+          }));
+        },
+      };
+    };
+
+    const events: AgentStreamEvent[] = [];
+    const withEvents = await runAgentTurn(ctx, input, {
+      model: makeModel(),
+      contextRepo: fakeRepo(),
+      buildContextInput: () => [],
+      commitVerifiedTurn: async (_ctx, _input, _state, outcome) => committed(outcome),
+      hourly: hourly(),
+      customers: customers(),
+      onEvent(event) {
+        events.push(event);
+      },
+    });
+
+    const withoutEvents = await runAgentTurn(ctx, input, {
+      model: makeModel(),
+      contextRepo: fakeRepo(),
+      buildContextInput: () => [],
+      commitVerifiedTurn: async (_ctx, _input, _state, outcome) => committed(outcome),
+      hourly: hourly(),
+      customers: customers(),
+    });
+
+    const runningSteps = events.filter((e) => e.type === 'step' && e.step.status === 'running');
+    const doneSteps = events.filter((e) => e.type === 'step' && e.step.status === 'done');
+    const checkingEvents = events.filter((e) => e.type === 'checking');
+    expect(runningSteps).toHaveLength(2);
+    expect(doneSteps).toHaveLength(2);
+    expect(checkingEvents).toHaveLength(1);
+    expect(events.at(-1)).toEqual({ type: 'checking' });
+
+    if (runningSteps[0]?.type === 'step' && doneSteps[0]?.type === 'step') {
+      expect(runningSteps[0].step.detail).toBeNull();
+      expect(runningSteps[0].step.durationMs).toBeNull();
+      expect(doneSteps.map((e) => e.type === 'step' ? e.step.stepId : '').sort()).toEqual(['c_cust', 'c_kpi']);
+    }
+
+    expect(withEvents.trace).toHaveLength(2);
+    expect(withEvents.trace[0]?.label).toContain('Xem tiền khách trả qua MoMo theo giờ · 30/11');
+    expect(withEvents.trace[0]?.detail).toBe('Cao nhất 08:00–09:00 · 4 lần trả');
+    expect(withEvents.trace[1]?.label).toBe('Tìm khách lâu chưa quay lại');
+    expect(withEvents.trace[1]?.detail).toBe('1 khách');
+
+    expect(withEvents.answerText).toBe(withoutEvents.answerText);
+    expect(withEvents.status).toBe(withoutEvents.status);
+    expect(withEvents.trace.map((t) => t.label)).toEqual(withoutEvents.trace.map((t) => t.label));
+  });
+
+  it('ignores onEvent errors, emits checking once across repair, and emits failed for budget-rejected tools', async () => {
+    const callItem = (id: string, name: string, args: unknown): ModelItem => ({
+      type: 'function_call', call_id: id, name, arguments: JSON.stringify(args),
+    });
+    const events: AgentStreamEvent[] = [];
+    let callCount = 0;
+    const model = {
+      async generate(): Promise<ModelResponse> {
+        callCount++;
+        if (callCount === 1) {
+          return response([
+            callItem('c1', 'customers_at_risk', { limit: 5, sort_by: null }),
+            callItem('c2', 'customers_at_risk', { limit: 10, sort_by: null }),
+          ]);
+        }
+        if (callCount === 2) {
+          return response([], JSON.stringify({ ...draft, explanation: 'Doanh thu hôm nay là 999.999 đ.' }));
+        }
+        return response([], JSON.stringify({ ...draft, explanation: 'Chưa đủ dữ liệu để kết luận.' }));
+      },
+    };
+    const result = await runAgentTurn(ctx, input, {
+      model,
+      contextRepo: fakeRepo(),
+      buildContextInput: () => [],
+      commitVerifiedTurn: async (_ctx, _input, _state, outcome) => committed(outcome),
+      hourly: hourly(),
+      customers: customers(),
+      config: { maxToolCalls: 1 },
+      onEvent(event) {
+        events.push(event);
+        throw new Error('listener crashed');
+      },
+    });
+    expect(result.persisted).toBe(true);
+    expect(events.filter((e) => e.type === 'checking')).toHaveLength(1);
+    const failedBudget = events.find((e) => e.type === 'step' && e.step.stepId === 'c2');
+    expect(failedBudget).toMatchObject({
+      type: 'step',
+      step: { stepId: 'c2', toolName: 'customers_at_risk', status: 'failed', detail: null },
+    });
   });
 });

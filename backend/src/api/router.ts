@@ -6,12 +6,14 @@ import {
   handleListConversations,
   handleListMessages,
   handleSendMessage,
+  handleSendMessageStream,
 } from './chat';
 import { handleLedger, handleLedgerInsight, handleOverview } from './dashboard';
 import { ApiHttpError, jsonError, withNoStore } from './errors';
 import { authenticateSession, checkOriginForPost, handleCreateSession } from './session';
 
 const CONV_MESSAGES_RE = /^\/api\/conversations\/([^/]+)\/messages$/;
+const CONV_MESSAGES_STREAM_RE = /^\/api\/conversations\/([^/]+)\/messages\/stream$/;
 
 async function handleHealth(env: Env): Promise<Response> {
   const artifactVersion = getSnapshotMeta().artifactVersion;
@@ -23,7 +25,12 @@ async function handleHealth(env: Env): Promise<Response> {
   }
 }
 
-export async function handleApiRequest(request: Request, env: Env): Promise<Response> {
+export async function handleApiRequest(
+  request: Request,
+  env: Env,
+  execCtx?: ExecutionContext,
+  depsOverride?: Partial<ReturnType<typeof createAppDeps>>,
+): Promise<Response> {
   const url = new URL(request.url);
   if (request.method === 'GET' && url.pathname === '/health') {
     return handleHealth(env);
@@ -71,6 +78,12 @@ export async function handleApiRequest(request: Request, env: Env): Promise<Resp
     }
     if (request.method === 'GET' && url.pathname === '/api/conversations') {
       return withNoStore(await handleListConversations(ctx, url, deps.contextRepo));
+    }
+
+    const streamMatch = CONV_MESSAGES_STREAM_RE.exec(url.pathname);
+    if (streamMatch && request.method === 'POST') {
+      const conversationId = decodeURIComponent(streamMatch[1]!);
+      return await handleSendMessageStream(request, ctx, conversationId, env, execCtx, depsOverride);
     }
 
     const msgMatch = CONV_MESSAGES_RE.exec(url.pathname);
