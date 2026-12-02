@@ -19,7 +19,8 @@ export function NewsPostCard({ post, onPostClick, className }: NewsPostCardProps
   const [likes, setLikes] = useState(post.likesCount);
   const [isLiked, setIsLiked] = useState(false);
 
-  const handleLike = () => {
+  const handleLike = (e: React.MouseEvent) => {
+    e.stopPropagation();
     setIsLiked((prev) => {
       const next = !prev;
       setLikes((c) => (next ? c + 1 : c - 1));
@@ -31,8 +32,10 @@ export function NewsPostCard({ post, onPostClick, className }: NewsPostCardProps
 
   return (
     <div
+      onClick={() => onPostClick?.(post)}
       className={cn(
         'snap-start w-news-card bg-surface border border-border/80 rounded-2xl p-3.5 shadow-card flex flex-col justify-between select-none',
+        onPostClick && 'cursor-pointer hover:border-brand/50 transition-colors',
         className
       )}
     >
@@ -191,7 +194,10 @@ export function NewsPostCard({ post, onPostClick, className }: NewsPostCardProps
         {/* Thanh CTA xám: nằm giữa poster và hàng reaction, bo 12, cao ~44pt, chữ ~16 medium */}
         <button
           type="button"
-          onClick={() => onPostClick?.(post)}
+          onClick={(e) => {
+            e.stopPropagation();
+            onPostClick?.(post);
+          }}
           className="w-full mt-2.5 h-11 bg-slate-100 hover:bg-slate-200 transition-colors px-3.5 rounded-xl flex items-center justify-between text-text cursor-pointer shrink-0 border border-border/30"
         >
           <span className="text-title font-medium text-text truncate">{cleanCtaText}</span>
@@ -239,7 +245,10 @@ export function NewsPostCard({ post, onPostClick, className }: NewsPostCardProps
 
           <button
             type="button"
-            onClick={() => onPostClick?.(post)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onPostClick?.(post);
+            }}
             aria-label="Bình luận bài viết"
             className="w-9 h-9 rounded-md border border-border text-text-muted hover:text-text hover:bg-slate-50 flex items-center justify-center transition-colors cursor-pointer"
           >

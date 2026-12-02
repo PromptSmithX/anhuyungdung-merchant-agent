@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { CustomerAttention, GoldenHour } from '@/contracts';
 import overviewFixture from '@/data/mock/fixtures/merchant-api/overview.json';
 import { MOCK_BANK_WITHDRAW, MOCK_OVERVIEW_ASSETS } from './data';
 import { RevenueTodayCard } from './RevenueTodayCard';
@@ -11,9 +12,11 @@ import { GrowthCarousel } from './GrowthCarousel';
 import { BusinessReserveSection } from './BusinessReserveSection';
 import { SpeakerReferralBanner } from './SpeakerReferralBanner';
 import { BusinessNewsFeed } from './BusinessNewsFeed';
+import { MoniOnboardingSheet } from './MoniOnboardingSheet';
 
 export function OverviewComponentsGallery() {
   const [lastAction, setLastAction] = useState<string>('Chưa có hành động');
+  const [onboardingOpen, setOnboardingOpen] = useState(false);
   const data = overviewFixture.data;
 
   return (
@@ -72,7 +75,7 @@ export function OverviewComponentsGallery() {
         </h4>
         <div className="flex flex-col gap-3">
           <RecentActivityCard
-            items={data.recentPayments.items.slice(0, 3)}
+            items={data.recentPayments.items}
             supported={data.recentPayments.supported}
             referenceDate={data.snapshot.referenceLocalDate}
             onSeeAll={() => setLastAction('Xem tất cả hoạt động')}
@@ -109,8 +112,8 @@ export function OverviewComponentsGallery() {
           monthRevenue={data.month.totals.paymentValue}
           previousMonthGrowthRate={data.month.previousMonthGrowthRate}
           bars={data.month.bars}
-          onFeaturedClick={() => setLastAction('Khám phá nổi bật')}
-          onLoanClick={() => setLastAction('Đăng ký vay')}
+          onHeaderClick={() => setLastAction('Tăng trưởng cùng MoMo')}
+          onFeaturedClick={() => setLastAction('Trải nghiệm ngay')}
           onAnalyzeFinance={() => setLastAction('Hỏi Moni phân tích')}
           onAddRevenue={() => setLastAction('Thêm doanh thu')}
         />
@@ -155,6 +158,32 @@ export function OverviewComponentsGallery() {
           onSeeMore={() => setLastAction('Xem thêm tin')}
           onPostClick={(p) => setLastAction(`Xem bài: ${p.id}`)}
         />
+      </div>
+      <div>
+        <h4 className="text-caption font-bold text-text-muted uppercase mb-2">
+          11. Moni AI Onboarding Sheet
+        </h4>
+        <button
+          type="button"
+          onClick={() => setOnboardingOpen(true)}
+          className="px-4 py-2 rounded-full bg-brand text-brand-fg text-caption font-semibold cursor-pointer"
+        >
+          Mở giới thiệu Moni AI
+        </button>
+        {onboardingOpen && (
+          <div className="relative h-mobile-screen mt-3 border border-border rounded-lg overflow-hidden bg-bg">
+            <MoniOnboardingSheet
+              open={onboardingOpen}
+              portal={false}
+              goldenHour={data.goldenHour as GoldenHour}
+              customers={data.customers as CustomerAttention}
+              onClose={(completed) => {
+                setOnboardingOpen(false);
+                setLastAction(completed ? 'Hoàn thành onboarding Moni AI' : 'Đóng onboarding Moni AI');
+              }}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

@@ -68,15 +68,15 @@ export function FinanceAssistantCard({
   return (
     <div
       className={cn(
-        'w-full bg-surface border border-border rounded-2xl p-4 shadow-card flex flex-col justify-between gap-2.5 select-none',
+        'w-full bg-surface border border-border rounded-2xl p-3 shadow-card flex flex-col justify-between gap-2.5 select-none',
         className
       )}
     >
       {/* Header thẻ: icon biểu đồ hồng + tiêu đề */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <IconChartPink size={20} className="shrink-0" />
-          <h3 className="text-title font-bold text-text">Trợ thủ tài chính</h3>
+      <div className="flex items-center justify-between gap-1.5">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <IconChartPink size={18} className="shrink-0" />
+          <h3 className="text-body font-bold text-text leading-tight">Trợ thủ tài chính</h3>
         </div>
         {onRefresh && (
           <button
