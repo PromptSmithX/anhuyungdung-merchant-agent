@@ -13,6 +13,7 @@ import {
   SendTurnBodySchema,
   SessionResponseSchema,
   type ChatTurn,
+  type ChatStreamEvent,
   type ConversationListResponse,
   type EntryContext,
   type LedgerInsightResponse,
@@ -305,5 +306,17 @@ export class ApiDataSource implements DataSource {
         signal,
       }
     );
+  }
+
+  // Lead stub (Wave 0): non-streaming fallback. Worker F replaces with the real implementation.
+  async sendTurnStream(
+    conversationId: string,
+    body: SendTurnBody,
+    onEvent: (event: ChatStreamEvent) => void,
+    signal?: AbortSignal
+  ): Promise<ChatTurn> {
+    const turn = await this.sendTurn(conversationId, body, signal);
+    onEvent({ type: 'final', turn });
+    return turn;
   }
 }

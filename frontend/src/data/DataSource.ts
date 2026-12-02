@@ -18,6 +18,7 @@ import type {
   MessageHistoryResponse,
   SendTurnBody,
   ChatTurn,
+  ChatStreamEvent,
 } from '@/contracts';
 import { LedgerInsightQuerySchema } from '@/contracts';
 
@@ -87,4 +88,15 @@ export interface DataSource {
   getMessages(conversationId: string, cursor?: string | null): Promise<MessageHistoryResponse>;
   /** POST /api/conversations/:id/messages — final validated turn (no streaming in P0). */
   sendTurn(conversationId: string, body: SendTurnBody, signal?: AbortSignal): Promise<ChatTurn>;
+  /**
+   * POST /api/conversations/:id/messages/stream — streams ChatStreamEvent (steps, checking, answer_delta) to onEvent
+   * as they arrive and resolves with the final ChatTurn (rejects with MerchantApiError on an `error` event / HTTP error).
+   * Implementations may fall back to sendTurn (emitting only `final`) when streaming is unavailable.
+   */
+  sendTurnStream(
+    conversationId: string,
+    body: SendTurnBody,
+    onEvent: (event: ChatStreamEvent) => void,
+    signal?: AbortSignal
+  ): Promise<ChatTurn>;
 }

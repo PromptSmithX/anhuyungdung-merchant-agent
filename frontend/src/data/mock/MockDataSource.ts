@@ -14,6 +14,7 @@ import {
   SessionResponseSchema,
   type ChatMessageDTO,
   type ChatTurn,
+  type ChatStreamEvent,
   type ConversationListResponse,
   type EntryContext,
   type LedgerInsightResponse,
@@ -558,5 +559,17 @@ export class MockDataSource implements DataSource {
     this.conversations.set(conversationId, record);
 
     return parsedTurn;
+  }
+
+  // Lead stub (Wave 0): non-streaming fallback. Worker F replaces with the real implementation.
+  async sendTurnStream(
+    conversationId: string,
+    body: SendTurnBody,
+    onEvent: (event: ChatStreamEvent) => void,
+    signal?: AbortSignal
+  ): Promise<ChatTurn> {
+    const turn = await this.sendTurn(conversationId, body, signal);
+    onEvent({ type: 'final', turn });
+    return turn;
   }
 }

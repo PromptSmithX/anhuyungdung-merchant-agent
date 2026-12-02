@@ -51,7 +51,7 @@ function createFakeDataSource(overrides: Partial<DataSource> = {}): DataSource {
 
   let convSeq = 0;
 
-  return {
+  const fake: DataSource = {
     getStores: notUsed,
     getTool: notUsed,
     streamChat: notUsed,
@@ -86,8 +86,15 @@ function createFakeDataSource(overrides: Partial<DataSource> = {}): DataSource {
       requestId: 'req-hist-1',
     } satisfies MessageHistoryResponse),
     sendTurn: vi.fn().mockResolvedValue(fixtureTurn1),
-    ...overrides,
+    // Default: non-streaming — delegates to (possibly overridden) sendTurn and emits only `final`.
+    sendTurnStream: vi.fn().mockImplementation(async (conversationId, body, onEvent, signal) => {
+      const turn = await fake.sendTurn(conversationId, body, signal);
+      onEvent({ type: 'final', turn });
+      return turn;
+    }),
+    ...(overrides as Record<string, unknown>),
   };
+  return fake;
 }
 
 const topicNavigator = {

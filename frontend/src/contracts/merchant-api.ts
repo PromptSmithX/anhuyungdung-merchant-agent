@@ -490,6 +490,27 @@ export const AssumptionEntrySchema = z.object({
 // ---------- chat: turn ----------
 
 /** POST /api/conversations/:id/messages response. TurnResult minus trace/usage/diagnostics, plus uiCards. */
+// ---------- chat streaming (SSE) ----------
+
+/** Agent tools the backend can call (mirrors backend ToolName). */
+export const AgentToolNameSchema = z.enum(['get_kpis', 'detect_anomaly', 'customers_at_risk', 'simulate_promo']);
+export type AgentToolName = z.infer<typeof AgentToolNameSchema>;
+
+/**
+ * One real tool call made by Moni during a turn, in merchant-friendly Vietnamese.
+ * label: what Moni is doing, e.g. "Xem tiền khách trả qua MoMo theo giờ · 30/11".
+ * detail: short result once done, e.g. "Cao nhất 16:00–17:00 · 14 lần trả"; null while running / unknown.
+ */
+export const ChatStepSchema = z.object({
+  stepId: z.string(), // = tool call_id; the same id is sent for running and done/failed
+  toolName: AgentToolNameSchema,
+  label: z.string(),
+  detail: z.string().nullable(),
+  status: z.enum(['running', 'done', 'failed']),
+  durationMs: z.number().int().nonnegative().nullable(),
+});
+export type ChatStep = z.infer<typeof ChatStepSchema>;
+
 export const ChatTurnSchema = z.object({
   status: z.enum(['success', 'partial', 'insufficient_data', 'error']),
   conversationId: z.string(),
@@ -503,6 +524,8 @@ export const ChatTurnSchema = z.object({
   followUpQuestion: z.string().nullable(),
   // 0–3 contextual next questions the merchant might ask (generated per turn, grounded, never repeats asked questions)
   suggestedQuestions: z.array(z.string()).max(3).default([]),
+  // real tool calls made for this turn (also returned for history replay); [] for old turns
+  steps: z.array(ChatStepSchema).default([]),
   persisted: z.boolean(), // false => do NOT show as saved; keep user bubble with retry
   retryable: z.boolean(),
   errorCode: z.string().nullable(),
@@ -518,6 +541,28 @@ export const SendTurnBodySchema = z.object({
   entryContext: EntryContextSchema.optional(),
 });
 export type SendTurnBody = z.infer<typeof SendTurnBodySchema>;
+
+/**
+ * POST /api/conversations/:id/messages/stream — same body as SendTurnBody, response is text/event-stream.
+ * Each SSE message is one line `data: <json ChatStreamEvent>` followed by a blank line.
+ * Order: turn_started → (step running → step done|failed)* → checking? → answer_delta* → final.
+ * On failure: error (instead of final), then the stream closes. answer_delta text is only sent AFTER grounding
+ * passed; concatenating all deltas equals final.turn.answerText. Idempotent replay sends final immediately.
+ */
+export const ChatStreamEventSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('turn_started'), requestId: z.string() }),
+  z.object({ type: z.literal('step'), step: ChatStepSchema }),
+  z.object({ type: z.literal('checking') }),
+  z.object({ type: z.literal('answer_delta'), text: z.string() }),
+  z.object({ type: z.literal('final'), turn: ChatTurnSchema }),
+  z.object({
+    type: z.literal('error'),
+    code: z.string(), // same codes as the JSON endpoint's ApiError (RATE_LIMITED, NOT_FOUND, UNAVAILABLE, MODEL_ERROR, ...)
+    message: z.string(),
+    retryable: z.boolean(),
+  }),
+]);
+export type ChatStreamEvent = z.infer<typeof ChatStreamEventSchema>;
 
 // ---------- conversations ----------
 
