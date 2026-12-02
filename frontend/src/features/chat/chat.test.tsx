@@ -38,6 +38,7 @@ import {
   type MoniChatItem,
 } from './index';
 import { ChatScreen } from '@/screens/ChatScreen';
+import { MOCK_MERCHANT } from '@/features/partner';
 
 const parsedSession: SessionResponse = sessionFixture as SessionResponse;
 const fixtureTurn1: ChatTurn = ChatTurnSchema.parse(chatTurnsFixture.turns[0].turn);
@@ -757,7 +758,7 @@ describe('ChatScreen v2 (URL topic context)', () => {
     expect(screen.getByText(simCfg.greeting)).toBeInTheDocument();
     expect(container.querySelector('[data-expression="wink"]')).toBeInTheDocument();
     expect(container.textContent).not.toContain('Tiệm Bánh An Nhiên');
-    expect(container.textContent).not.toContain('***');
+    expect(screen.getByText(MOCK_MERCHANT.name)).toBeInTheDocument();
     for (const q of simExpected) {
       expect(screen.getByRole('button', { name: q })).toBeInTheDocument();
     }
@@ -1715,10 +1716,10 @@ describe('ChatScreen fresh-entry navigation behavior', () => {
 });
 
 describe('ChatScreen v3 (static-intro topics ep06 / ep07)', () => {
-  it('ep06 shows finance perks card, starter bubble, 3 suggestions, "minh hoạ" label, no "***", and does NOT call createConversation or sendTurn', async () => {
+  it('ep06 shows finance perks card, starter bubble, 3 suggestions, placeholder merchant name, and does NOT call createConversation or sendTurn', async () => {
     const fakeDs = createFakeDataSource();
 
-    const { container } = render(
+    render(
       <MemoryRouter initialEntries={['/chat?ep=ep06']}>
         <Routes>
           <Route path="/chat" element={<ChatScreen dataSource={fakeDs} />} />
@@ -1747,7 +1748,7 @@ describe('ChatScreen v3 (static-intro topics ep06 / ep07)', () => {
     for (const q of config.greetingSuggestions) {
       expect(screen.getByRole('button', { name: q })).toBeInTheDocument();
     }
-    expect(container.textContent).not.toContain('***');
+    expect(screen.getByText(MOCK_MERCHANT.name)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Tính thử khoản vay ngay/ }));
     expect(screen.getByText('Finance Screen')).toBeInTheDocument();
@@ -1807,10 +1808,10 @@ describe('ChatScreen v3 (static-intro topics ep06 / ep07)', () => {
     ).toBeUndefined();
   });
 
-  it('hkd_link shows 4 steps, tip box, 3 suggestions, no "***", no API send, and CTA navigates to /doi-tac/tai-khoan', async () => {
+  it('hkd_link shows 4 steps, tip box, 3 suggestions, placeholder merchant name, no API send, and CTA navigates to /doi-tac/tai-khoan', async () => {
     const fakeDs = createFakeDataSource();
 
-    const { container } = render(
+    render(
       <MemoryRouter initialEntries={['/chat?topic=hkd_link']}>
         <Routes>
           <Route path="/chat" element={<ChatScreen dataSource={fakeDs} />} />
@@ -1836,7 +1837,7 @@ describe('ChatScreen v3 (static-intro topics ep06 / ep07)', () => {
     for (const q of config.greetingSuggestions) {
       expect(screen.getByRole('button', { name: q })).toBeInTheDocument();
     }
-    expect(container.textContent).not.toContain('***');
+    expect(screen.getByText(MOCK_MERCHANT.name)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Đi tới Tài khoản để liên kết/ }));
     expect(screen.getByText('Account Screen')).toBeInTheDocument();
