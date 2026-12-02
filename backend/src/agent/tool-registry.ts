@@ -466,9 +466,15 @@ export function createToolRegistry(
         const previousCount = base.params.q0.value;
         if (previousDays && previousCount !== null) {
           slotEstimate = trialSlotBaseline(previousCount / previousDays, args.duration_days, 'đã chọn');
+          const nextQ1 =
+            args.expected_purchase_count === null &&
+            base.params.q1.source === 'assumed' &&
+            base.params.q1.value !== null
+              ? { ...base.params.q1, value: base.params.q1.value * (args.duration_days / previousDays) }
+              : base.params.q1;
           base = { ...base, params: { ...base.params, q0: {
             ...base.params.q0, value: slotEstimate.q0, rationale: slotEstimate.rationale,
-          } } };
+          }, q1: nextQ1 } };
         }
       }
       result = simulatePromotion({

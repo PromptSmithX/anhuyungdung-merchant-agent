@@ -414,7 +414,40 @@ export type PromoResultDTO = z.infer<typeof PromoResultSchema>;
 
 // ---------- chat: UI cards (bounded projection of verified evidence, built server-side) ----------
 
-const CardBase = { evidenceId: z.string(), title: z.string() };
+const CardBase = {
+  evidenceId: z.string(),
+  title: z.string(),
+  // promo-explain: "Moni giải thích" under the card — 1–3 plain sentences written by the model,
+  // numbers already substituted from verified evidence placeholders. null/absent => no block.
+  explanation: z.string().nullable().optional(),
+};
+
+/** One label/value line in a promo view (values are display-ready strings, formatted server-side). */
+export const PromoViewRowSchema = z.object({ label: z.string(), value: z.string() });
+/** One side of the Trước/Sau khuyến mại comparison. */
+export const PromoViewSideSchema = z.object({
+  label: z.string(), // "Trước khuyến mại" | "Sau khuyến mại"
+  amountVnd: z.number(), // money for the period (FE formats with lib/format)
+  sub: z.string(), // "10 lượt · 0% giảm"
+});
+/**
+ * promo-explain: merchant-friendly projection of a PromoResult, built server-side (FE never recomputes).
+ * Mirrors the Stitch "Thử nghiệm Happy Hour" + "Trước/Sau khuyến mại" frames. Never uses the word "mô phỏng".
+ */
+export const PromoViewSchema = z.object({
+  headline: z.string(), // "Thử nghiệm Happy Hour" | "Ưu đãi cho khách lâu chưa quay lại"
+  badge: z.string(), // "Đề xuất"
+  planRows: z.array(PromoViewRowSchema).max(4), // Khung giờ / Thời gian / Mức ưu đãi / Nhóm khách
+  goal: z.string(), // shown after "Mục tiêu:"
+  periodLabel: z.string(), // "Tính thử 1 ngày" | "Tính thử 7 ngày"
+  before: PromoViewSideSchema,
+  after: PromoViewSideSchema,
+  deltaGrossProfitVnd: z.number(), // badge "+10.000đ lãi gộp" (green >= 0, red < 0)
+  detailRows: z.array(PromoViewRowSchema).max(4), // Giá trị 1 lượt / Lãi gộp tạm tính / Chi phí thêm / Lãi gộp tối thiểu để hòa vốn
+  assumptionNotes: z.array(z.string()).max(3), // "Lãi gộp 50%: Moni tạm tính."
+  usesDefaults: z.boolean(), // true when Moni filled d/m/q1 with its own defaults
+});
+export type PromoView = z.infer<typeof PromoViewSchema>;
 
 export const UiCardSchema = z.discriminatedUnion('kind', [
   z.object({
@@ -475,6 +508,7 @@ export const UiCardSchema = z.discriminatedUnion('kind', [
     kind: z.literal('promo_scenario'),
     ...CardBase,
     result: PromoResultSchema,
+    view: PromoViewSchema.nullable().optional(), // promo-explain; absent on old history
   }),
 ]);
 export type UiCard = z.infer<typeof UiCardSchema>;

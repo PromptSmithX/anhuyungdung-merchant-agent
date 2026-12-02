@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { ChatTurnSchema } from '@/contracts';
 import chatTurnsFixture from '@/data/mock/fixtures/merchant-api/chat-turns.json';
 import { KpiSeriesCard, type KpiSeriesUiCard } from './KpiSeriesCard';
+import { UiCardSlot } from './UiCardSlot';
 
 const secondTurn = ChatTurnSchema.parse(chatTurnsFixture.turns[1].turn);
 const seriesCardFixture = secondTurn.uiCards[0] as KpiSeriesUiCard;
@@ -22,6 +23,10 @@ export function KpiSeriesCardGallery() {
     <div className="flex flex-col gap-4 p-4 bg-bg max-w-md mx-auto">
       <Block title="Chuỗi khung giờ từ fixture chat-turns.json">
         <KpiSeriesCard card={seriesCardFixture} />
+      </Block>
+
+      <Block title="Kèm khối Moni giải thích (UiCardSlot)">
+        <UiCardSlot card={seriesCardFixture} />
       </Block>
 
       <Block title="15 khung giờ — tự cuộn đến đỉnh 16h">

@@ -144,9 +144,9 @@ describe('A01 independent calls', () => {
     });
     const result = await runAgentTurn(ctx, input, deps(model));
     expect(result.diagnostics).toEqual({ groundingErrors: [], usedFallback: false });
-    expect(result.answerText.startsWith(
-      'Có 1 khách. Đây chỉ là kết quả theo giả định, không phải dự báo.\n\n',
-    )).toBe(true);
+    expect(result.answerText).toBe(
+      'Có 1 khách. Đây chỉ là kết quả theo giả định, không phải dự báo.',
+    );
   });
 
   it('labels and orders Q03 fallback windows before the previous month', async () => {

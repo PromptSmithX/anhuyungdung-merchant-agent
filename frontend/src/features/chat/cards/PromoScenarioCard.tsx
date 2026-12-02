@@ -1,4 +1,4 @@
-import type { PromoResultDTO } from '@/contracts';
+import type { PromoResultDTO, PromoView } from '@/contracts';
 import { formatCurrency, formatNumber, formatPercent } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { Badge, type BadgeProps } from '@/ui/Badge';
@@ -8,6 +8,7 @@ import { Skeleton } from '@/ui/Skeleton';
 
 export interface PromoScenarioCardProps {
   result?: PromoResultDTO | null;
+  view?: PromoView | null;
   title?: string;
   loading?: boolean;
   error?: string | null;
@@ -24,8 +25,14 @@ const PARAM_ORDER: readonly ParamKey[] = ['d', 'm', 'H', 'q0', 'A', 'N', 'b', 'r
 const PARAM_META: Record<ParamKey, { label: string; shortLabel: string }> = {
   N: { label: 'Khách mục tiêu (N)', shortLabel: 'khách mục tiêu' },
   A: { label: 'Tiền trung bình mỗi lần trả (A)', shortLabel: 'tiền trung bình mỗi lần trả' },
-  b: { label: 'Tỷ lệ khách hưởng ứng (b)', shortLabel: 'tỷ lệ khách hưởng ứng' },
-  r: { label: 'Tỷ lệ khách tự quay lại (r)', shortLabel: 'tỷ lệ khách tự quay lại' },
+  b: {
+    label: 'Tỷ lệ khách tự quay lại (không ưu đãi)',
+    shortLabel: 'tỷ lệ khách tự quay lại (không ưu đãi)',
+  },
+  r: {
+    label: 'Tỷ lệ khách quay lại khi có ưu đãi',
+    shortLabel: 'tỷ lệ khách quay lại khi có ưu đãi',
+  },
   d: { label: 'Mức giảm giá (d)', shortLabel: 'mức giảm giá' },
   m: { label: 'Tỷ lệ lãi trên giá bán (m)', shortLabel: 'tỷ lệ lãi trên giá bán' },
   F: { label: 'Chi phí cố định (F)', shortLabel: 'chi phí cố định' },
@@ -73,8 +80,124 @@ function formatParamValue(param: ScenarioParam): string {
 
 const SHELL = 'w-full bg-surface rounded-lg shadow-card border border-border text-text';
 
+function PromoScenarioViewCard({
+  view,
+  title,
+  className,
+}: {
+  view: PromoView;
+  title: string;
+  className?: string;
+}) {
+  const isPositiveDelta = view.deltaGrossProfitVnd >= 0;
+  const deltaText =
+    view.deltaGrossProfitVnd > 0
+      ? `+${formatCurrency(view.deltaGrossProfitVnd)} lãi gộp`
+      : `${formatCurrency(view.deltaGrossProfitVnd)} lãi gộp`;
+
+  return (
+    <section
+      aria-label={title || view.headline}
+      className={cn('w-full min-w-0 flex flex-col gap-3 text-text', className)}
+    >
+      {/* Card A: plan */}
+      <article className={cn(SHELL, 'p-4 flex flex-col gap-2.5')}>
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="text-title font-bold text-text min-w-0 break-words">{view.headline}</h3>
+          <span className="px-2.5 py-0.5 rounded-full bg-brand-soft text-brand text-caption font-semibold shrink-0">
+            {view.badge}
+          </span>
+        </div>
+
+        {view.planRows.length > 0 && (
+          <div className="flex flex-col gap-1.5 text-label">
+            {view.planRows.map((row, idx) => (
+              <div key={`${row.label}-${idx}`} className="flex items-start justify-between gap-3">
+                <span className="text-text-muted min-w-0 break-words">{row.label}</span>
+                <span className="font-semibold text-text text-right min-w-0 break-words tabular-nums">
+                  {row.value}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="pt-2 border-t border-border text-label text-text-muted leading-relaxed break-words">
+          <span className="font-semibold text-text">Mục tiêu:</span> {view.goal}
+        </div>
+      </article>
+
+      {/* Card B: before / after */}
+      <article className={cn(SHELL, 'p-4 flex flex-col gap-3')}>
+        <div className="flex items-start justify-between gap-2">
+          <h4 className="text-title font-bold text-text min-w-0 break-words">{view.periodLabel}</h4>
+          <span
+            className={cn(
+              'inline-flex items-center px-2.5 py-0.5 rounded-full text-caption font-semibold tabular-nums shrink-0',
+              isPositiveDelta ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'
+            )}
+          >
+            {deltaText}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          <div className="rounded-md bg-bg p-3 border border-border flex flex-col gap-0.5 min-w-0">
+            <span className="text-caption text-text-muted break-words">{view.before.label}</span>
+            <span className="text-subheading font-bold text-text tabular-nums break-words">
+              {formatCurrency(view.before.amountVnd)}
+            </span>
+            <span className="text-caption text-text-muted tabular-nums break-words">
+              {view.before.sub}
+            </span>
+          </div>
+
+          <div className="rounded-md bg-success/10 p-3 border border-success/40 flex flex-col gap-0.5 min-w-0">
+            <span className="text-caption text-text-muted break-words">{view.after.label}</span>
+            <span className="text-subheading font-bold text-success tabular-nums break-words">
+              {formatCurrency(view.after.amountVnd)}
+            </span>
+            <span className="text-caption font-semibold text-success tabular-nums break-words">
+              {view.after.sub}
+            </span>
+          </div>
+        </div>
+
+        {view.detailRows.length > 0 && (
+          <div className="flex flex-col gap-1.5 text-label border-t border-border pt-2.5 tabular-nums">
+            {view.detailRows.map((row, idx) => (
+              <div key={`${row.label}-${idx}`} className="flex items-start justify-between gap-3">
+                <span className="text-text-muted min-w-0 break-words">{row.label}</span>
+                <span className="font-semibold text-text text-right shrink-0">{row.value}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </article>
+
+      {/* Assumptions box */}
+      <div className="rounded-md bg-bg border border-border p-3 flex flex-col gap-1.5">
+        <span className="text-caption font-semibold text-text">Các giả định Moni đang sử dụng</span>
+        {view.assumptionNotes.length > 0 && (
+          <ul className="flex flex-col gap-0.5 text-caption text-text-muted tabular-nums list-disc pl-4">
+            {view.assumptionNotes.slice(0, 3).map((note, idx) => (
+              <li key={idx} className="break-words">
+                {note}
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="text-caption text-text-muted italic pt-0.5">
+          Kết quả tính thử, không phải lợi nhuận thực tế hay dự báo chắc chắn.
+        </p>
+      </div>
+    </section>
+  );
+}
+
 export function PromoScenarioCard({
   result,
+  view,
   title = 'Kế hoạch thử nghiệm',
   loading = false,
   error = null,
@@ -100,6 +223,10 @@ export function PromoScenarioCard({
         <ErrorState title="Không tải được kịch bản" message={error} onRetry={onRetry} />
       </div>
     );
+  }
+
+  if (view) {
+    return <PromoScenarioViewCard view={view} title={title} className={className} />;
   }
 
   if (!result) {

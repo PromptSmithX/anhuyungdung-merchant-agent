@@ -5,11 +5,12 @@ import type {
   FunctionCallItem, ModelClient, ModelItem, ModelResponse, TraceEntry, TurnInput, TurnResult,
   VerifiedTurnOutcome,
 } from '../domain/ports';
-import { composeFallback, validateAndGround } from './grounding';
+import { composeFallback, filterTurnLimitations, validateAndGround } from './grounding';
 import { simulatePromotion } from '../services/promotion-simulation';
 import { FINAL_ANSWER_SCHEMA, SYSTEM_POLICY } from './prompt';
 import { describeToolStep } from './step-labels';
 import { createToolRegistry, compactEvidence, TOOL_DEFINITIONS, type RegistryDeps } from './tool-registry';
+import { buildUiCards } from './ui-cards';
 
 export type { AgentStreamEvent };
 
@@ -332,6 +333,7 @@ export async function runAgentTurn(
         recommendations: value.recommendations, trace,
         compactEvidence: registry.evidence.map(compactEvidence), usage,
         referencedEvidenceIds: value.usedEvidenceIds,
+        cardNotes: value.cardNotes,
       };
       const result = await deps.commitVerifiedTurn(ctx, input, state, outcome);
       return { ...result, diagnostics: { groundingErrors, usedFallback: false } };
@@ -346,9 +348,11 @@ export async function runAgentTurn(
   }
   const fallback = composeFallback(registry.evidence, input.text);
   if (fallback.answerText) {
-    const allLimitations = [...new Set([
-      ...activeLimitations(), ...registry.evidence.flatMap((e) => e.result.limitations),
-    ])];
+    const allLimitations = filterTurnLimitations(
+      activeLimitations(),
+      registry.evidence,
+      buildUiCards(registry.evidence),
+    );
     usage.latencyMs = Date.now() - start;
     const result = await deps.commitVerifiedTurn(ctx, input, state, {
       status: 'partial',
