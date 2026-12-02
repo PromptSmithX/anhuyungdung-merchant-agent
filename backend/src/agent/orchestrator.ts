@@ -33,6 +33,7 @@ function errorResult(
     userMessageId: null, assistantMessageId: null,
     answerText: retryable ? 'Chưa thể hoàn tất lúc này, vui lòng thử lại.' : 'Không thể xử lý yêu cầu này.',
     verifiedEvidence: [], scenarioSnapshots: [], assumptions: [], limitations: [], followUpQuestion: null,
+    suggestedQuestions: [],
     trace: [], persisted: false, retryable, errorCode: code,
     usage: { modelCalls: 0, toolCalls: 0, inputTokens: 0, outputTokens: 0, latencyMs: Date.now() - start },
   };
@@ -71,7 +72,7 @@ export async function runAgentTurn(
     const committed = await deps.contextRepo.findCommittedTurn(
       ctx, input.conversationId, input.clientRequestId,
     );
-    if (committed) return committed;
+    if (committed) return { ...committed, suggestedQuestions: committed.suggestedQuestions ?? [] };
     state = await deps.contextRepo.loadConversation(ctx, input.conversationId);
     if (state.merchant.merchantId !== ctx.merchantId || state.conversationId !== input.conversationId) {
       throw new ScopeError('Conversation scope mismatch');
@@ -79,6 +80,19 @@ export async function runAgentTurn(
   } catch (error) {
     return errorResult(input, error instanceof ScopeError ? 'FORBIDDEN_SCOPE' : 'CONTEXT_UNAVAILABLE',
       !(error instanceof ScopeError), start);
+  }
+  let priorUserTexts: string[] | null = state.recentMessages
+    .filter((message) => message.role === 'user').map((message) => message.content);
+  // The model sees bounded recent history, but chips must not repeat older questions either.
+  if (state.lastSequenceNo > state.recentMessages.length) {
+    try {
+      const history = await deps.contextRepo.listHistory(ctx, input.conversationId);
+      priorUserTexts = history.messages.filter((message) => message.role === 'user')
+        .map((message) => message.content);
+    } catch {
+      // If full history is unavailable, omit chips without failing the answer.
+      priorUserTexts = null;
+    }
   }
   const config = deps.config ?? {};
   const maxModels = Math.max(1, config.maxModelCalls ?? 5);
@@ -216,6 +230,7 @@ export async function runAgentTurn(
       evidence: registry.evidence, priorEvidence: state.priorEvidence.filter(
         (item) => item.artifactVersion === ctx.snapshot.version,
       ), userText: input.text, limitations: activeLimitations(), priorScenarios, snapshot: ctx.snapshot,
+      priorUserTexts: priorUserTexts ?? [],
     });
     if (grounded.ok) {
       const value = grounded.value;
@@ -224,6 +239,7 @@ export async function runAgentTurn(
       const outcome: VerifiedTurnOutcome = {
         status: value.draft.status, answerText: value.answerText,
         followUpQuestion: value.draft.followUpQuestion,
+        suggestedQuestions: priorUserTexts === null ? [] : value.suggestedQuestions,
         limitations: value.limitations, assumptions: value.assumptions, evidence: registry.evidence,
         referencedPriorEvidence: [...new Map(prior.map((item) => [item.evidenceId, item])).values()],
         recommendations: value.recommendations, trace,
@@ -242,15 +258,16 @@ export async function runAgentTurn(
     });
   }
   const fallback = composeFallback(registry.evidence, input.text);
-  if (fallback) {
+  if (fallback.answerText) {
     const allLimitations = [...new Set([
       ...activeLimitations(), ...registry.evidence.flatMap((e) => e.result.limitations),
     ])];
     usage.latencyMs = Date.now() - start;
     const result = await deps.commitVerifiedTurn(ctx, input, state, {
       status: 'partial',
-      answerText: [fallback, ...allLimitations.map((item) => `Lưu ý: ${item}`)].join('\n'),
+      answerText: [fallback.answerText, ...allLimitations.map((item) => `Lưu ý: ${item}`)].join('\n'),
       followUpQuestion: null,
+      suggestedQuestions: fallback.suggestedQuestions,
       limitations: allLimitations, assumptions: registry.evidence.flatMap((e) => e.result.assumptions),
       evidence: registry.evidence, compactEvidence: registry.evidence.map(compactEvidence),
       referencedPriorEvidence: registry.referencedPriorEvidence, recommendations: [], trace, usage,

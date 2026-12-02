@@ -39,6 +39,10 @@
         "assumptions": [],
         "limitations": [],
         "followUpQuestion": null,
+        "suggestedQuestions": [
+          "Khung giờ nào hôm nay bán chậm nhất?",
+          "Hôm nay so với Chủ Nhật tuần trước thì sao?"
+        ],
         "persisted": true,
         "retryable": false,
         "errorCode": null,
@@ -109,6 +113,10 @@
         "assumptions": [],
         "limitations": [],
         "followUpQuestion": null,
+        "suggestedQuestions": [
+          "Nên làm gì để khung 18h–21h đông khách hơn?",
+          "Thứ Bảy có khác ngày thường không?"
+        ],
         "persisted": true,
         "retryable": false,
         "errorCode": null,
@@ -243,6 +251,10 @@
           "Chưa có biên lợi nhuận nên chưa tính được lãi/lỗ."
         ],
         "followUpQuestion": "Anh/chị cho Moni biết giá vốn khoảng bao nhiêu phần trăm giá bán để tính ngưỡng hoà vốn nhé?",
+        "suggestedQuestions": [
+          "Giảm 5% thì có lời hơn không?",
+          "Có cách nào hút khách mà không cần giảm giá?"
+        ],
         "persisted": true,
         "retryable": false,
         "errorCode": null,
@@ -338,8 +350,8 @@
                   "paymentValue": 5706000,
                   "transactionCount": 50,
                   "observedDays": 5,
-                  "avgPaymentValuePerObservedDay": 1141200.0,
-                  "avgTransactionCountPerObservedDay": 10.0,
+                  "avgPaymentValuePerObservedDay": 1141200,
+                  "avgTransactionCountPerObservedDay": 10,
                   "intensity": 0.1636
                 },
                 {
@@ -350,7 +362,7 @@
                   "paymentValue": 6225000,
                   "transactionCount": 118,
                   "observedDays": 5,
-                  "avgPaymentValuePerObservedDay": 1245000.0,
+                  "avgPaymentValuePerObservedDay": 1245000,
                   "avgTransactionCountPerObservedDay": 23.6,
                   "intensity": 0.1785
                 },
@@ -362,7 +374,7 @@
                   "paymentValue": 784000,
                   "transactionCount": 7,
                   "observedDays": 5,
-                  "avgPaymentValuePerObservedDay": 156800.0,
+                  "avgPaymentValuePerObservedDay": 156800,
                   "avgTransactionCountPerObservedDay": 1.4,
                   "intensity": 0.0225
                 },
@@ -374,7 +386,7 @@
                   "paymentValue": 18448000,
                   "transactionCount": 138,
                   "observedDays": 5,
-                  "avgPaymentValuePerObservedDay": 3689600.0,
+                  "avgPaymentValuePerObservedDay": 3689600,
                   "avgTransactionCountPerObservedDay": 27.6,
                   "intensity": 0.5291
                 },
@@ -386,7 +398,7 @@
                   "paymentValue": 8761000,
                   "transactionCount": 82,
                   "observedDays": 5,
-                  "avgPaymentValuePerObservedDay": 1752200.0,
+                  "avgPaymentValuePerObservedDay": 1752200,
                   "avgTransactionCountPerObservedDay": 16.4,
                   "intensity": 0.2513
                 },
@@ -398,7 +410,7 @@
                   "paymentValue": 5438000,
                   "transactionCount": 47,
                   "observedDays": 4,
-                  "avgPaymentValuePerObservedDay": 1359500.0,
+                  "avgPaymentValuePerObservedDay": 1359500,
                   "avgTransactionCountPerObservedDay": 11.75,
                   "intensity": 0.1949
                 },
@@ -410,7 +422,7 @@
                   "paymentValue": 4743000,
                   "transactionCount": 117,
                   "observedDays": 4,
-                  "avgPaymentValuePerObservedDay": 1185750.0,
+                  "avgPaymentValuePerObservedDay": 1185750,
                   "avgTransactionCountPerObservedDay": 29.25,
                   "intensity": 0.17
                 },
@@ -422,7 +434,7 @@
                   "paymentValue": 1226000,
                   "transactionCount": 10,
                   "observedDays": 4,
-                  "avgPaymentValuePerObservedDay": 306500.0,
+                  "avgPaymentValuePerObservedDay": 306500,
                   "avgTransactionCountPerObservedDay": 2.5,
                   "intensity": 0.044
                 },
@@ -434,7 +446,7 @@
                   "paymentValue": 11540000,
                   "transactionCount": 110,
                   "observedDays": 4,
-                  "avgPaymentValuePerObservedDay": 2885000.0,
+                  "avgPaymentValuePerObservedDay": 2885000,
                   "avgTransactionCountPerObservedDay": 27.5,
                   "intensity": 0.4137
                 },
@@ -446,7 +458,7 @@
                   "paymentValue": 8211000,
                   "transactionCount": 77,
                   "observedDays": 4,
-                  "avgPaymentValuePerObservedDay": 2052750.0,
+                  "avgPaymentValuePerObservedDay": 2052750,
                   "avgTransactionCountPerObservedDay": 19.25,
                   "intensity": 0.2944
                 },
@@ -458,7 +470,7 @@
                   "paymentValue": 3733000,
                   "transactionCount": 41,
                   "observedDays": 4,
-                  "avgPaymentValuePerObservedDay": 933250.0,
+                  "avgPaymentValuePerObservedDay": 933250,
                   "avgTransactionCountPerObservedDay": 10.25,
                   "intensity": 0.1338
                 },
@@ -470,8 +482,8 @@
                   "paymentValue": 7357000,
                   "transactionCount": 132,
                   "observedDays": 4,
-                  "avgPaymentValuePerObservedDay": 1839250.0,
-                  "avgTransactionCountPerObservedDay": 33.0,
+                  "avgPaymentValuePerObservedDay": 1839250,
+                  "avgTransactionCountPerObservedDay": 33,
                   "intensity": 0.2637
                 },
                 {
@@ -482,7 +494,7 @@
                   "paymentValue": 780000,
                   "transactionCount": 7,
                   "observedDays": 4,
-                  "avgPaymentValuePerObservedDay": 195000.0,
+                  "avgPaymentValuePerObservedDay": 195000,
                   "avgTransactionCountPerObservedDay": 1.75,
                   "intensity": 0.028
                 },
@@ -494,7 +506,7 @@
                   "paymentValue": 11802000,
                   "transactionCount": 119,
                   "observedDays": 4,
-                  "avgPaymentValuePerObservedDay": 2950500.0,
+                  "avgPaymentValuePerObservedDay": 2950500,
                   "avgTransactionCountPerObservedDay": 29.75,
                   "intensity": 0.4231
                 },
@@ -506,7 +518,7 @@
                   "paymentValue": 7531000,
                   "transactionCount": 67,
                   "observedDays": 4,
-                  "avgPaymentValuePerObservedDay": 1882750.0,
+                  "avgPaymentValuePerObservedDay": 1882750,
                   "avgTransactionCountPerObservedDay": 16.75,
                   "intensity": 0.27
                 },
@@ -518,7 +530,7 @@
                   "paymentValue": 8039000,
                   "transactionCount": 50,
                   "observedDays": 4,
-                  "avgPaymentValuePerObservedDay": 2009750.0,
+                  "avgPaymentValuePerObservedDay": 2009750,
                   "avgTransactionCountPerObservedDay": 12.5,
                   "intensity": 0.2882
                 },
@@ -530,7 +542,7 @@
                   "paymentValue": 6404000,
                   "transactionCount": 211,
                   "observedDays": 4,
-                  "avgPaymentValuePerObservedDay": 1601000.0,
+                  "avgPaymentValuePerObservedDay": 1601000,
                   "avgTransactionCountPerObservedDay": 52.75,
                   "intensity": 0.2296
                 },
@@ -542,7 +554,7 @@
                   "paymentValue": 412000,
                   "transactionCount": 6,
                   "observedDays": 4,
-                  "avgPaymentValuePerObservedDay": 103000.0,
+                  "avgPaymentValuePerObservedDay": 103000,
                   "avgTransactionCountPerObservedDay": 1.5,
                   "intensity": 0.0148
                 },
@@ -554,7 +566,7 @@
                   "paymentValue": 11194000,
                   "transactionCount": 99,
                   "observedDays": 4,
-                  "avgPaymentValuePerObservedDay": 2798500.0,
+                  "avgPaymentValuePerObservedDay": 2798500,
                   "avgTransactionCountPerObservedDay": 24.75,
                   "intensity": 0.4013
                 },
@@ -566,7 +578,7 @@
                   "paymentValue": 6180000,
                   "transactionCount": 71,
                   "observedDays": 4,
-                  "avgPaymentValuePerObservedDay": 1545000.0,
+                  "avgPaymentValuePerObservedDay": 1545000,
                   "avgTransactionCountPerObservedDay": 17.75,
                   "intensity": 0.2215
                 },
@@ -578,7 +590,7 @@
                   "paymentValue": 5076000,
                   "transactionCount": 53,
                   "observedDays": 4,
-                  "avgPaymentValuePerObservedDay": 1269000.0,
+                  "avgPaymentValuePerObservedDay": 1269000,
                   "avgTransactionCountPerObservedDay": 13.25,
                   "intensity": 0.182
                 },
@@ -590,7 +602,7 @@
                   "paymentValue": 6496000,
                   "transactionCount": 122,
                   "observedDays": 4,
-                  "avgPaymentValuePerObservedDay": 1624000.0,
+                  "avgPaymentValuePerObservedDay": 1624000,
                   "avgTransactionCountPerObservedDay": 30.5,
                   "intensity": 0.2329
                 },
@@ -602,7 +614,7 @@
                   "paymentValue": 491000,
                   "transactionCount": 7,
                   "observedDays": 4,
-                  "avgPaymentValuePerObservedDay": 122750.0,
+                  "avgPaymentValuePerObservedDay": 122750,
                   "avgTransactionCountPerObservedDay": 1.75,
                   "intensity": 0.0176
                 },
@@ -614,7 +626,7 @@
                   "paymentValue": 11894000,
                   "transactionCount": 105,
                   "observedDays": 4,
-                  "avgPaymentValuePerObservedDay": 2973500.0,
+                  "avgPaymentValuePerObservedDay": 2973500,
                   "avgTransactionCountPerObservedDay": 26.25,
                   "intensity": 0.4264
                 },
@@ -626,8 +638,8 @@
                   "paymentValue": 8290000,
                   "transactionCount": 76,
                   "observedDays": 4,
-                  "avgPaymentValuePerObservedDay": 2072500.0,
-                  "avgTransactionCountPerObservedDay": 19.0,
+                  "avgPaymentValuePerObservedDay": 2072500,
+                  "avgTransactionCountPerObservedDay": 19,
                   "intensity": 0.2972
                 },
                 {
@@ -638,7 +650,7 @@
                   "paymentValue": 6345000,
                   "transactionCount": 75,
                   "observedDays": 4,
-                  "avgPaymentValuePerObservedDay": 1586250.0,
+                  "avgPaymentValuePerObservedDay": 1586250,
                   "avgTransactionCountPerObservedDay": 18.75,
                   "intensity": 0.2275
                 },
@@ -650,7 +662,7 @@
                   "paymentValue": 6651000,
                   "transactionCount": 122,
                   "observedDays": 4,
-                  "avgPaymentValuePerObservedDay": 1662750.0,
+                  "avgPaymentValuePerObservedDay": 1662750,
                   "avgTransactionCountPerObservedDay": 30.5,
                   "intensity": 0.2384
                 },
@@ -662,7 +674,7 @@
                   "paymentValue": 3235000,
                   "transactionCount": 18,
                   "observedDays": 4,
-                  "avgPaymentValuePerObservedDay": 808750.0,
+                  "avgPaymentValuePerObservedDay": 808750,
                   "avgTransactionCountPerObservedDay": 4.5,
                   "intensity": 0.116
                 },
@@ -674,9 +686,9 @@
                   "paymentValue": 27895000,
                   "transactionCount": 178,
                   "observedDays": 4,
-                  "avgPaymentValuePerObservedDay": 6973750.0,
+                  "avgPaymentValuePerObservedDay": 6973750,
                   "avgTransactionCountPerObservedDay": 44.5,
-                  "intensity": 1.0
+                  "intensity": 1
                 },
                 {
                   "isoWeekday": 6,
@@ -686,7 +698,7 @@
                   "paymentValue": 10076000,
                   "transactionCount": 86,
                   "observedDays": 4,
-                  "avgPaymentValuePerObservedDay": 2519000.0,
+                  "avgPaymentValuePerObservedDay": 2519000,
                   "avgTransactionCountPerObservedDay": 21.5,
                   "intensity": 0.3612
                 },
@@ -698,7 +710,7 @@
                   "paymentValue": 8646000,
                   "transactionCount": 76,
                   "observedDays": 5,
-                  "avgPaymentValuePerObservedDay": 1729200.0,
+                  "avgPaymentValuePerObservedDay": 1729200,
                   "avgTransactionCountPerObservedDay": 15.2,
                   "intensity": 0.248
                 },
@@ -710,7 +722,7 @@
                   "paymentValue": 6894000,
                   "transactionCount": 138,
                   "observedDays": 5,
-                  "avgPaymentValuePerObservedDay": 1378800.0,
+                  "avgPaymentValuePerObservedDay": 1378800,
                   "avgTransactionCountPerObservedDay": 27.6,
                   "intensity": 0.1977
                 },
@@ -722,7 +734,7 @@
                   "paymentValue": 372000,
                   "transactionCount": 4,
                   "observedDays": 5,
-                  "avgPaymentValuePerObservedDay": 74400.0,
+                  "avgPaymentValuePerObservedDay": 74400,
                   "avgTransactionCountPerObservedDay": 0.8,
                   "intensity": 0.0107
                 },
@@ -734,7 +746,7 @@
                   "paymentValue": 20529000,
                   "transactionCount": 163,
                   "observedDays": 5,
-                  "avgPaymentValuePerObservedDay": 4105800.0,
+                  "avgPaymentValuePerObservedDay": 4105800,
                   "avgTransactionCountPerObservedDay": 32.6,
                   "intensity": 0.5888
                 },
@@ -746,7 +758,7 @@
                   "paymentValue": 13479000,
                   "transactionCount": 107,
                   "observedDays": 5,
-                  "avgPaymentValuePerObservedDay": 2695800.0,
+                  "avgPaymentValuePerObservedDay": 2695800,
                   "avgTransactionCountPerObservedDay": 21.4,
                   "intensity": 0.3866
                 }
@@ -763,6 +775,10 @@
         "assumptions": [],
         "limitations": [],
         "followUpQuestion": null,
+        "suggestedQuestions": [
+          "Ngày thường khung 18h–21h bán thế nào?",
+          "Nên thêm món gì cho buổi tối Thứ Bảy?"
+        ],
         "persisted": true,
         "retryable": false,
         "errorCode": null,
@@ -881,6 +897,10 @@
         "assumptions": [],
         "limitations": [],
         "followUpQuestion": null,
+        "suggestedQuestions": [
+          "Nên nhắn gì để mời khách quen quay lại?",
+          "Nhóm khách này thường mua lúc mấy giờ?"
+        ],
         "persisted": true,
         "retryable": false,
         "errorCode": null,
@@ -901,6 +921,7 @@
     "assumptions": [],
     "limitations": [],
     "followUpQuestion": null,
+    "suggestedQuestions": [],
     "persisted": true,
     "retryable": false,
     "errorCode": null,

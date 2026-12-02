@@ -501,6 +501,8 @@ export const ChatTurnSchema = z.object({
   assumptions: z.array(AssumptionEntrySchema),
   limitations: z.array(z.string()),
   followUpQuestion: z.string().nullable(),
+  // 0–3 contextual next questions the merchant might ask (generated per turn, grounded, never repeats asked questions)
+  suggestedQuestions: z.array(z.string()).max(3).default([]),
   persisted: z.boolean(), // false => do NOT show as saved; keep user bubble with retry
   retryable: z.boolean(),
   errorCode: z.string().nullable(),

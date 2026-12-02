@@ -70,6 +70,7 @@ export function mapHistoryToItems(
       assumptions: [],
       limitations: [],
       followUpQuestion: null,
+      suggestedQuestions: [],
       persisted: true,
       retryable: false,
       errorCode: null,

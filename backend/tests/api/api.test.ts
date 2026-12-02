@@ -2,6 +2,7 @@ import { env } from 'cloudflare:workers';
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   ApiErrorSchema,
+  ChatTurnSchema,
   ConversationListResponseSchema,
   CreateConversationResponseSchema,
   HealthResponseSchema,
@@ -604,8 +605,9 @@ describe('Public HTTP API', () => {
     const outcome: VerifiedTurnOutcome = {
       status: 'partial',
       answerText: 'Nhóm khách có 48 người.',
-      followUpQuestion: 'Biên lợi nhuận khoảng bao nhiêu?',
-      limitations: ['Chưa có biên lợi nhuận.'],
+      followUpQuestion: 'Bán hàng còn lãi khoảng bao nhiêu ạ?',
+      suggestedQuestions: ['Nên nhắn gì để khách quay lại?', 'Làm sao biết ưu đãi có lời?'],
+      limitations: ['Chưa biết bán hàng còn lãi bao nhiêu.'],
       assumptions: [],
       evidence: [],
       referencedPriorEvidence: [],
@@ -627,17 +629,33 @@ describe('Public HTTP API', () => {
       usage: { modelCalls: 1, toolCalls: 1, inputTokens: 10, outputTokens: 10, latencyMs: 15 },
     };
     const stateA = await contextRepo.loadConversation(ctxA, seededConvId);
+    const seededRequestId = crypto.randomUUID();
     const committed = await commit(
       ctxA,
       {
         conversationId: seededConvId,
-        clientRequestId: crypto.randomUUID(),
+        clientRequestId: seededRequestId,
         text: 'Tìm nhóm khách lâu chưa quay lại',
       },
       stateA,
       outcome,
     );
     expect(committed.persisted).toBe(true);
+    expect(committed.suggestedQuestions).toEqual(outcome.suggestedQuestions);
+    const replayed = await contextRepo.findCommittedTurn(ctxA, seededConvId, seededRequestId);
+    expect(replayed?.suggestedQuestions).toEqual(outcome.suggestedQuestions);
+
+    // Replay the committed POST without calling the model.
+    const postRes = await worker.fetch(
+      new Request(`http://localhost/api/conversations/${seededConvId}/messages`, {
+        method: 'POST',
+        headers: { Cookie: cookieA, Origin: 'http://localhost', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clientRequestId: seededRequestId, text: 'Tìm nhóm khách lâu chưa quay lại' }),
+      }),
+      { ...baseEnv, OPENAI_API_KEY: 'test-unused-on-replay' },
+    );
+    expect(postRes.status).toBe(200);
+    expect(ChatTurnSchema.parse(await postRes.json()).suggestedQuestions).toEqual(outcome.suggestedQuestions);
 
     // Session A sees history (and trace/usage stripped)
     const histARes = await worker.fetch(
@@ -650,6 +668,9 @@ describe('Public HTTP API', () => {
     const histABody = MessageHistoryResponseSchema.parse(await histARes.json());
     expect(histABody.messages).toHaveLength(2);
     expect(histABody.messages[1]?.turn?.scenarioSnapshots).toHaveLength(1);
+    expect(histABody.messages[1]?.turn?.suggestedQuestions).toEqual(outcome.suggestedQuestions);
+    expect(histABody.messages[1]?.turn?.followUpQuestion).toBe(outcome.followUpQuestion);
+    expect(histABody.messages[1]?.text).not.toContain(outcome.followUpQuestion);
     expect((histABody.messages[1]?.turn as Record<string, unknown>)?.trace).toBeUndefined();
 
     // Session A lists its conversation

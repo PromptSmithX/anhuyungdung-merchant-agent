@@ -30,6 +30,7 @@ export const customers = () => customerRepo([customer()]);
 export const input = { conversationId: 'conversation', clientRequestId: 'request', text: 'Xin chào' };
 export const draft = {
   status: 'success', explanation: 'Xin chào.', metricRefs: [], recommendations: [], followUpQuestion: null,
+  suggestedQuestions: [],
 };
 export function response(output: ModelResponse['output'], outputText: string | null = null): ModelResponse {
   return { id: 'response', status: 'completed', output, outputText, refusal: null,
@@ -42,6 +43,7 @@ export function committed(outcome: VerifiedTurnOutcome): TurnResult {
     answerText: outcome.answerText, verifiedEvidence: outcome.compactEvidence, scenarioSnapshots: [],
     assumptions: outcome.assumptions, limitations: outcome.limitations,
     followUpQuestion: outcome.followUpQuestion,
+    suggestedQuestions: outcome.suggestedQuestions,
     trace: outcome.trace, persisted: true, retryable: false, errorCode: null, usage: outcome.usage,
   };
 }

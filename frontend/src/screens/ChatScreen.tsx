@@ -17,6 +17,7 @@ import {
   formatFullLocalDate,
   formatGoldenHourLabel,
   getTopicConfig,
+  pickFollowUpSuggestions,
   resolveChatTopic,
   useTopicChats,
   type ChatTopic,
@@ -122,7 +123,6 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
   }, [activeTopic]);
 
   const composerInputRef = useRef<HTMLInputElement | null>(null);
-  const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const goldenHourCtx =
     initialTopic === 'golden_hour' ||
@@ -137,9 +137,13 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
     [goldenHourLabel]
   );
 
-  const activeIndex = CHAT_TOPICS.indexOf(activeTopic);
-  const activeConfig = topicConfigs[activeIndex] ?? topicConfigs[0];
   const activeState = byTopic[activeTopic];
+  const suggestionsByTopic = Object.fromEntries(
+    topicConfigs.map((cfg) => [
+      cfg.topic,
+      pickFollowUpSuggestions(byTopic[cfg.topic].items, cfg.suggestions),
+    ])
+  );
 
   const handleClose = () => {
     const historyState = window.history.state as { idx?: number } | null;
@@ -168,34 +172,6 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
     setActiveTopic('simulation');
     setDraftByTopic((prev) => ({ ...prev, simulation: text }));
     composerInputRef.current?.focus();
-  };
-
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    const target = e.target as HTMLElement | null;
-    if (target?.closest('button, a, input, textarea, select')) {
-      swipeStartRef.current = null;
-      return;
-    }
-    swipeStartRef.current = { x: e.clientX, y: e.clientY };
-  };
-
-  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    const start = swipeStartRef.current;
-    swipeStartRef.current = null;
-    if (!start) return;
-    const dx = e.clientX - start.x;
-    const dy = e.clientY - start.y;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
-      if (dx < 0 && activeIndex < CHAT_TOPICS.length - 1) {
-        setActiveTopic(CHAT_TOPICS[activeIndex + 1]);
-      } else if (dx > 0 && activeIndex > 0) {
-        setActiveTopic(CHAT_TOPICS[activeIndex - 1]);
-      }
-    }
-  };
-
-  const handlePointerCancel = () => {
-    swipeStartRef.current = null;
   };
 
   const snapshotDate = formatFullLocalDate(session?.snapshot?.referenceLocalDate);
@@ -258,24 +234,6 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
               <h1 className="text-title font-bold text-text text-center truncate">
                 Chat với Moni AI
               </h1>
-              <div className="flex items-center gap-1.5" aria-label="Chuyển chủ đề nhanh">
-                {topicConfigs.map((cfg, idx) => {
-                  const isActive = cfg.topic === activeTopic;
-                  return (
-                    <button
-                      key={cfg.topic}
-                      type="button"
-                      data-dot={idx}
-                      aria-label={`Chủ đề ${idx + 1}: ${cfg.chipLabel}`}
-                      onClick={() => setActiveTopic(cfg.topic)}
-                      className={cn(
-                        'chat-dot h-1.5 rounded-full transition-all duration-200 motion-reduce:transition-none cursor-pointer',
-                        isActive ? 'w-4 bg-brand' : 'w-1.5 bg-border hover:bg-text-muted/40'
-                      )}
-                    />
-                  );
-                })}
-              </div>
             </div>
 
             <button
@@ -321,107 +279,91 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
           </div>
         </div>
 
-        {/* Horizontal 5-Slide Swipeable Conversation Viewport */}
-        <div
-          id="chat-swipe-viewport"
-          data-testid="chat-swipe-viewport"
-          onPointerDown={handlePointerDown}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerCancel}
-          className="flex-1 min-h-0 overflow-clip relative touch-pan-y"
-        >
-          <div
-            id="chat-swipe-track"
-            data-testid="chat-swipe-track"
-            className="flex h-full transition-transform duration-300 ease-out motion-reduce:transition-none"
-            style={{
-              width: `${topicConfigs.length * 100}%`,
-              transform: `translateX(-${(activeIndex * 100) / topicConfigs.length}%)`,
-            }}
-          >
-            {topicConfigs.map((cfg) => {
-              const isActive = cfg.topic === activeTopic;
-              const topicState = byTopic[cfg.topic];
-              const hasAssistantTurn = topicState.items.some((it) => it.kind === 'assistant');
+        {/* Mounted topic panels preserve conversation state and reading position. */}
+        {topicConfigs.map((cfg) => {
+          const isActive = cfg.topic === activeTopic;
+          const topicState = byTopic[cfg.topic];
+          const hasAssistantTurn = topicState.items.some((it) => it.kind === 'assistant');
+          const suggestions = suggestionsByTopic[cfg.topic];
 
-              return (
-                <section
-                  key={cfg.topic}
-                  role="tabpanel"
-                  aria-label={cfg.chipLabel}
-                  aria-hidden={!isActive}
-                  className="shrink-0 h-full overflow-y-auto overflow-x-hidden px-4 flex flex-col scroll-smooth motion-reduce:scroll-auto"
-                  style={{ width: `${100 / topicConfigs.length}%` }}
-                >
-                  {topicState.historyError && topicState.items.length === 0 ? (
-                    <div className="py-4">
-                      <ErrorState
-                        title="Không tải được lịch sử trò chuyện"
-                        message={topicState.historyError}
-                        onRetry={() => retryLoadHistory(cfg.topic)}
-                        retryText="Thử lại"
-                      />
+          return (
+            <section
+              key={cfg.topic}
+              role="tabpanel"
+              aria-label={cfg.chipLabel}
+              hidden={!isActive}
+              className={cn(
+                'flex-1 min-h-0 w-full overflow-y-auto overflow-x-hidden px-4 flex-col',
+                isActive ? 'flex' : 'hidden'
+              )}
+            >
+              {topicState.historyError && topicState.items.length === 0 ? (
+                <div className="py-4">
+                  <ErrorState
+                    title="Không tải được lịch sử trò chuyện"
+                    message={topicState.historyError}
+                    onRetry={() => retryLoadHistory(cfg.topic)}
+                    retryText="Thử lại"
+                  />
+                </div>
+              ) : (
+                <>
+                  <MessageList
+                    items={topicState.items}
+                    agentLabel={cfg.agentLabel}
+                    thinking={topicState.status === 'sending'}
+                    loadingHistory={topicState.status === 'loading-history'}
+                    autoScroll={isActive}
+                    className="px-0 py-4"
+                    onRetry={(clientRequestId) => void retry(cfg.topic, clientRequestId)}
+                    onStop={() => void stop(cfg.topic)}
+                  />
+
+                  {hasAssistantTurn && topicState.status === 'idle' && suggestions.length > 0 && (
+                    <div className="pb-3 flex flex-col gap-1.5">
+                      <span className="text-caption font-semibold text-text-muted">
+                        Gợi ý hỏi tiếp
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {suggestions.map((suggestion) => {
+                          if (suggestion.jumpToTopic) {
+                            return (
+                              <button
+                                key={suggestion.text}
+                                type="button"
+                                onClick={() => handleJumpToSimulation(suggestion.text)}
+                                className="jump-slide-btn text-left px-3 py-1 rounded-full bg-brand-soft border border-brand text-brand text-caption font-semibold hover:bg-brand hover:text-brand-fg transition-colors motion-reduce:transition-none cursor-pointer"
+                              >
+                                {suggestion.text}
+                              </button>
+                            );
+                          }
+
+                          return (
+                            <button
+                              key={suggestion.text}
+                              type="button"
+                              onClick={() => fillComposerForTopic(cfg.topic, suggestion.text)}
+                              className="suggest-chip text-left px-3 py-1 rounded-full bg-surface border border-brand-border/40 text-brand text-caption font-semibold hover:bg-brand-soft transition-colors motion-reduce:transition-none cursor-pointer"
+                            >
+                              {suggestion.text}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
-                  ) : (
-                    <>
-                      <MessageList
-                        items={topicState.items}
-                        agentLabel={cfg.agentLabel}
-                        thinking={topicState.status === 'sending'}
-                        loadingHistory={topicState.status === 'loading-history'}
-                        autoScroll={isActive}
-                        className="px-0 py-4"
-                        onRetry={(clientRequestId) => void retry(cfg.topic, clientRequestId)}
-                        onStop={() => void stop(cfg.topic)}
-                      />
-
-                      {hasAssistantTurn && topicState.status === 'idle' && (
-                        <div className="pb-3 flex flex-col gap-1.5">
-                          <span className="text-caption font-semibold text-text-muted">
-                            Gợi ý hỏi tiếp
-                          </span>
-                          <div className="flex flex-wrap gap-1.5">
-                            {cfg.suggestions.map((suggestion) => {
-                              if (suggestion.jumpToTopic) {
-                                return (
-                                  <button
-                                    key={suggestion.text}
-                                    type="button"
-                                    onClick={() => handleJumpToSimulation(suggestion.text)}
-                                    className="jump-slide-btn text-left px-3 py-1 rounded-full bg-brand-soft border border-brand text-brand text-caption font-semibold hover:bg-brand hover:text-brand-fg transition-colors motion-reduce:transition-none cursor-pointer"
-                                  >
-                                    {suggestion.text}
-                                  </button>
-                                );
-                              }
-
-                              return (
-                                <button
-                                  key={suggestion.text}
-                                  type="button"
-                                  onClick={() => fillComposerForTopic(cfg.topic, suggestion.text)}
-                                  className="suggest-chip text-left px-3 py-1 rounded-full bg-surface border border-brand-border/40 text-brand text-caption font-semibold hover:bg-brand-soft transition-colors motion-reduce:transition-none cursor-pointer"
-                                >
-                                  {suggestion.text}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      )}
-
-                      {topicState.items.length > 0 && (
-                        <div className="pb-3 flex justify-center">
-                          <SimulatedDataBadge label={snapshotCaption} dotColor="brand" />
-                        </div>
-                      )}
-                    </>
                   )}
-                </section>
-              );
-            })}
-          </div>
-        </div>
+
+                  {topicState.items.length > 0 && (
+                    <div className="pb-3 flex justify-center">
+                      <SimulatedDataBadge label={snapshotCaption} dotColor="brand" />
+                    </div>
+                  )}
+                </>
+              )}
+            </section>
+          );
+        })}
 
         {/* Fixed Composer */}
         <Composer
@@ -444,7 +386,7 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
           onStop={() => void stop(activeTopic)}
           sending={activeState.status === 'sending'}
           disabled={activeState.status === 'loading-history'}
-          suggestions={activeConfig.suggestions.map((s) => s.text)}
+          suggestions={suggestionsByTopic[activeTopic].map((s) => s.text)}
         />
 
         {/* History Drawer */}
