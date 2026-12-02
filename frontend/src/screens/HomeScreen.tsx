@@ -22,7 +22,7 @@ import {
   SecurityNotice,
   FeedbackBanner,
 } from '@/features/momo-shell';
-import { BriefCardContainer } from '@/features/brief';
+import { HomeMoniBriefCard } from '@/features/partner';
 import { usePromoStore } from '@/features/promo';
 import { useFrameToast } from '@/patterns/useFrameToast';
 
@@ -32,10 +32,6 @@ export function HomeScreen() {
   const { show: showToast, comingSoon, host: toastHost } = useFrameToast();
   const [isScrolled, setIsScrolled] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
-
-  const promoStatus = usePromoStore(
-    (s) => s.items['rec-vip-winback']?.status ?? 'draft'
-  );
 
   // Hỗ trợ tham số ?approved=1 để xem/chụp ảnh trạng thái sau duyệt trên trang chủ
   useEffect(() => {
@@ -172,14 +168,8 @@ export function HomeScreen() {
             {/* 3. QuickActionsGrid: Lưới 12 tiện ích 4×3 đặt trực tiếp trên nền trắng */}
             <QuickActionsGrid onActionClick={handleActionClick} />
 
-            {/* 4. Khối Trợ lý AI (BriefCard compact): 3 dòng tóm tắt + 1 insight nổi bật + nút */}
-            <div className="w-full">
-              <BriefCardContainer
-                compact
-                onNavigate={(target) => navigate(target)}
-                recommendationStatus={promoStatus}
-              />
-            </div>
+            {/* 4. Khối Trợ lý AI: doanh thu hôm nay + nhận xét Moni từ /api/merchant/overview */}
+            <HomeMoniBriefCard onNavigate={(target) => navigate(target)} />
 
             {/* 5. MoMo đề xuất (RecommendedServices phẳng) */}
             <RecommendedServices

@@ -12,3 +12,4 @@ export * from './NewsPostCard';
 export * from './BusinessNewsFeed';
 export * from './MoniOnboardingSheet';
 export * from './onboardingStorage';
+export * from './HomeMoniBriefCard';

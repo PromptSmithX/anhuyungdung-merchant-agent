@@ -13,6 +13,7 @@ import { BusinessReserveSection } from './BusinessReserveSection';
 import { SpeakerReferralBanner } from './SpeakerReferralBanner';
 import { BusinessNewsFeed } from './BusinessNewsFeed';
 import { MoniOnboardingSheet } from './MoniOnboardingSheet';
+import { HomeMoniBriefCard } from './HomeMoniBriefCard';
 
 export function OverviewComponentsGallery() {
   const [lastAction, setLastAction] = useState<string>('Chưa có hành động');
@@ -184,6 +185,13 @@ export function OverviewComponentsGallery() {
             />
           </div>
         )}
+      </div>
+
+      <div>
+        <h4 className="text-caption font-bold text-text-muted uppercase mb-2">
+          Trang chủ ví: Khối Trợ lý AI · Moni (dữ liệu overview)
+        </h4>
+        <HomeMoniBriefCard onNavigate={(target) => setLastAction(`Điều hướng: ${target}`)} />
       </div>
     </div>
   );
