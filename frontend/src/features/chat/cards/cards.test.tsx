@@ -37,6 +37,9 @@ const turn2 = ChatTurnSchema.parse(chatTurnsFixture.turns[1].turn);
 const turn3 = ChatTurnSchema.parse(chatTurnsFixture.turns[2].turn);
 const turnHeatmap = ChatTurnSchema.parse(chatTurnsFixture.turns[3].turn);
 const turnCustomers = ChatTurnSchema.parse(chatTurnsFixture.turns[4].turn);
+const turnRetention = ChatTurnSchema.parse(
+  chatTurnsFixture.turns[chatTurnsFixture.turns.length - 1].turn
+);
 const sameWeekdayData = LedgerInsightResponseSchema.parse(insightFixture).data!.sameWeekday!;
 const customersData = LedgerResponseSchema.parse(ledgerTodayFixture).data!.customers!;
 
@@ -273,23 +276,144 @@ describe('P0 & v2 UiCard renderers', () => {
     expect(screen.queryByLabelText(duplicateSeriesCard.title)).toBeNull();
   });
 
-  it('PromoScenarioCard renders params with source badges, feasibility, unresolved params, and NO approve CTA', () => {
-    const promoCard = turn3.uiCards[0];
-    const result: PromoResultDTO =
-      promoCard.kind === 'promo_scenario' ? promoCard.result : turn3.scenarioSnapshots[0];
+  it('PromoScenarioCard renders Stitch view with plan, before/after amounts, green/red delta badge, ≤3 notes, and NO mô phỏng', () => {
+    const happyCard = turn3.uiCards[0];
+    if (happyCard.kind !== 'promo_scenario' || !happyCard.view) {
+      throw new Error('Expected promo_scenario card with view in turn3');
+    }
 
-    render(<PromoScenarioCard result={result} />);
+    const { container, rerender } = render(
+      <PromoScenarioCard result={happyCard.result} view={happyCard.view} title={happyCard.title} />
+    );
+
+    expect(screen.getByText('Thử nghiệm Happy Hour')).toBeInTheDocument();
+    expect(screen.getByText('Đề xuất')).toBeInTheDocument();
+    expect(screen.getByText('Khung giờ thử nghiệm')).toBeInTheDocument();
+    expect(screen.getByText('14h–17h')).toBeInTheDocument();
+    expect(screen.getByText('Thời gian thử nghiệm')).toBeInTheDocument();
+    expect(screen.getByText('7 ngày')).toBeInTheDocument();
+    expect(screen.getByText('Mức ưu đãi')).toBeInTheDocument();
+    expect(screen.getByText('10%')).toBeInTheDocument();
+    expect(screen.getByText(/Mục tiêu:/)).toBeInTheDocument();
+
+    expect(screen.getByText('Tính thử 1 ngày')).toBeInTheDocument();
+    expect(screen.getByText('500.000đ')).toBeInTheDocument();
+    expect(screen.getByText('585.000đ')).toBeInTheDocument();
+    expect(screen.getByText('10 lượt · 0% giảm')).toBeInTheDocument();
+    expect(screen.getByText('13 lượt · giảm 10%')).toBeInTheDocument();
+
+    const positiveBadge = screen.getByText('+10.000đ lãi gộp');
+    expect(positiveBadge).toHaveClass('bg-success/10', 'text-success');
+
+    expect(screen.getByText('Các giả định Moni đang sử dụng')).toBeInTheDocument();
+    const noteItems = container.querySelectorAll('ul li');
+    expect(noteItems.length).toBeLessThanOrEqual(3);
+    expect(noteItems.length).toBeGreaterThanOrEqual(1);
+    expect(
+      screen.getByText('Kết quả tính thử, không phải lợi nhuận thực tế hay dự báo chắc chắn.')
+    ).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/mô phỏng/i);
+    expect(screen.queryByRole('button', { name: /Duyệt|Gửi|Triển khai/i })).toBeNull();
+
+    // Retention view & negative delta badge
+    const retentionCard = turnRetention.uiCards[0];
+    if (retentionCard.kind !== 'promo_scenario' || !retentionCard.view) {
+      throw new Error('Expected promo_scenario card with view in last turn');
+    }
+    rerender(
+      <PromoScenarioCard
+        result={retentionCard.result}
+        view={{ ...retentionCard.view, deltaGrossProfitVnd: -12000 }}
+        title={retentionCard.title}
+      />
+    );
+    expect(screen.getByText('Ưu đãi cho khách lâu chưa quay lại')).toBeInTheDocument();
+    expect(screen.getByText('482.486đ')).toBeInTheDocument();
+    expect(screen.getByText('651.357đ')).toBeInTheDocument();
+    const negativeBadge = screen.getByText('-12.000đ lãi gộp');
+    expect(negativeBadge).toHaveClass('bg-danger/10', 'text-danger');
+    expect(container.textContent).not.toMatch(/mô phỏng/i);
+  });
+
+  it('PromoScenarioCard legacy fallback (no view) renders params with corrected b/r labels and NO approve CTA', () => {
+    const legacyResult: PromoResultDTO = {
+      scenario: {
+        scenarioId: 'legacy-sc-1',
+        previousScenarioId: null,
+        mode: 'targeted_retention',
+        formulaVersion: 'promo-formula-1',
+        evidenceRefs: ['ev-1'],
+        params: {
+          N: { value: 48, unit: 'customers', source: 'observed', rationale: 'Khách cần quan tâm' },
+          A: { value: 50000, unit: 'vnd', source: 'observed', rationale: 'Giá trị trung bình' },
+          b: { value: 0.2, unit: 'rate', source: 'assumed', rationale: 'Moni tạm tính' },
+          r: { value: 0.3, unit: 'rate', source: 'assumed', rationale: 'Moni tạm tính' },
+          d: { value: 0.1, unit: 'rate', source: 'merchant_provided', rationale: 'Mức giảm' },
+          m: { value: null, unit: 'rate', source: 'assumed', rationale: 'Chưa có' },
+          F: { value: 0, unit: 'vnd', source: 'assumed', rationale: 'Chi phí' },
+          H: { value: 7, unit: 'days', source: 'assumed', rationale: 'Số ngày' },
+          q0: { value: null, unit: 'count', source: 'derived', rationale: 'Không dùng' },
+          q1: { value: null, unit: 'count', source: 'derived', rationale: 'Không dùng' },
+        },
+      },
+      outputs: {
+        k: 14.4,
+        i: 4.8,
+        delta: null,
+        deltaVnd: null,
+        mMin: null,
+        kMin: null,
+        q1Min: null,
+      },
+      feasibility: 'unknown_missing_margin',
+      thresholds: { marginThresholdReachable: null, purchaseThresholdReachable: null },
+      unresolvedParameters: ['m', 'b', 'r'],
+      formulas: [],
+    };
+
+    render(<PromoScenarioCard result={legacyResult} />);
 
     expect(screen.getByText('Kế hoạch thử nghiệm')).toBeInTheDocument();
-    expect(screen.getByText('Happy Hour')).toBeInTheDocument();
+    expect(screen.getByText('Giữ chân khách')).toBeInTheDocument();
     expect(screen.getByText('Thiếu tỷ lệ lãi')).toBeInTheDocument();
-    expect(screen.getByText('Tiền trung bình mỗi lần trả (A)')).toBeInTheDocument();
+    expect(screen.getByText('Tỷ lệ khách tự quay lại (không ưu đãi)')).toBeInTheDocument();
+    expect(screen.getByText('Tỷ lệ khách quay lại khi có ưu đãi')).toBeInTheDocument();
     expect(screen.getAllByText('Dữ liệu').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('Anh/chị cung cấp').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('Giả định').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/Cần thêm:/)).toBeInTheDocument();
-    expect(screen.getByText(/tỷ lệ lãi trên giá bán/)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /tỷ lệ lãi trên giá bán, tỷ lệ khách tự quay lại \(không ưu đãi\), tỷ lệ khách quay lại khi có ưu đãi/
+      )
+    ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Duyệt|Gửi|Triển khai/i })).toBeNull();
+  });
+
+  it('UiCardSlot renders "Moni giải thích" block under cards when explanation is present and hides when null/empty', () => {
+    const kpiCard = turn1.uiCards[0] as KpiUiCard;
+    const { container, rerender } = render(<UiCardSlot card={kpiCard} />);
+
+    expect(screen.getByText('Moni giải thích')).toBeInTheDocument();
+    expect(container.querySelector('[data-expression="happy"]')).toBeInTheDocument();
+    expect(screen.getByText(/Hôm nay tiền khách trả qua MoMo cao hơn Thứ Hai tuần trước/)).toBeInTheDocument();
+
+    // Also works on chart card (kpi_series) and renders markdown
+    const seriesCard = turn2.uiCards[0] as KpiSeriesUiCard;
+    rerender(
+      <UiCardSlot
+        card={{ ...seriesCard, explanation: 'Khung **09h–12h** cao nhất hôm nay.' }}
+      />
+    );
+    expect(screen.getByText('Moni giải thích')).toBeInTheDocument();
+    expect(screen.getByText('09h–12h').tagName).toBe('STRONG');
+
+    // Null or empty explanation hides the block
+    rerender(<UiCardSlot card={{ ...kpiCard, explanation: null }} />);
+    expect(screen.queryByText('Moni giải thích')).toBeNull();
+
+    rerender(<UiCardSlot card={{ ...kpiCard, explanation: '   ' }} />);
+    expect(screen.queryByText('Moni giải thích')).toBeNull();
   });
 
   it('UiCardSlot supports heatmap and ignores unknown card kinds without crashing', () => {
