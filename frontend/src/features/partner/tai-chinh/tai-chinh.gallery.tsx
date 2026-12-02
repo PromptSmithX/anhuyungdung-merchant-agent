@@ -2,8 +2,6 @@ import { useState } from 'react';
 import { FINANCE_PRODUCTS } from './data';
 import { FinanceProductCard } from './FinanceProductCard';
 import { LoanSimulator } from './LoanSimulator';
-import { PayLaterSimulator } from './PayLaterSimulator';
-import { ProfitSimulator } from './ProfitSimulator';
 import { PrivilegeConditions } from './PrivilegeConditions';
 import { FeedbackCard } from './FeedbackCard';
 import { FinanceDisclaimer } from './FinanceDisclaimer';
@@ -17,7 +15,7 @@ export function FinanceTabGallery() {
       <div>
         <h2 className="text-heading font-bold text-text">Partner Finance Gallery</h2>
         <p className="text-caption text-text-muted mt-1">
-          Các component thẻ sản phẩm, mô phỏng và tiện ích tab Tài chính
+          Các component thẻ sản phẩm, mô phỏng tiền vay và tiện ích tab Tài chính
         </p>
       </div>
 
@@ -46,10 +44,8 @@ export function FinanceTabGallery() {
 
       {/* 3. Mô phỏng */}
       <div className="flex flex-col gap-4">
-        <span className="text-caption font-semibold text-text">3. Simulators</span>
+        <span className="text-caption font-semibold text-text">3. LoanSimulator</span>
         <LoanSimulator />
-        <PayLaterSimulator />
-        <ProfitSimulator />
       </div>
 
       {/* 4. Điều kiện sở hữu đặc quyền */}

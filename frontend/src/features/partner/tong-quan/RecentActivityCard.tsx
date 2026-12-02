@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatCurrency } from '@/lib/format';
 import { Button, Skeleton } from '@/ui';
@@ -46,8 +48,12 @@ export function RecentActivityCard({
   className,
   title = 'Hoạt động gần đây',
   emptyText = 'Chưa có giao dịch hôm nay',
-  unsupportedText = 'Chưa hỗ trợ xem danh sách giao dịch trong bản demo',
+  unsupportedText = 'Danh sách giao dịch sẽ sớm có ở đây',
 }: RecentActivityCardProps) {
+  const [expanded, setExpanded] = useState(false);
+  const hasMore = items.length > 3;
+  const visibleItems = expanded || !hasMore ? items : items.slice(0, 3);
+
   return (
     <article
       className={cn(
@@ -115,37 +121,55 @@ export function RecentActivityCard({
           </p>
         </div>
       ) : (
-        <div className="flex flex-col divide-y divide-border/80">
-          {items.map((item, idx) => {
-            const datePart =
-              referenceDate && item.localDate === referenceDate
-                ? 'Hôm nay'
-                : formatDayMonth(item.localDate);
-            return (
-              <div
-                key={`${item.transactionAt}-${idx}`}
-                className="py-2.5 first:pt-0.5 last:pb-0.5 flex items-center justify-between gap-2.5"
-              >
-                <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                  <div className="w-9 h-9 rounded-full bg-brand-soft text-brand flex items-center justify-center shrink-0">
-                    <IconQr20 size={18} />
+        <>
+          <div className="flex flex-col divide-y divide-border/80">
+            {visibleItems.map((item, idx) => {
+              const datePart =
+                referenceDate && item.localDate === referenceDate
+                  ? 'Hôm nay'
+                  : formatDayMonth(item.localDate);
+              return (
+                <div
+                  key={`${item.transactionAt}-${idx}`}
+                  className="py-2.5 first:pt-0.5 last:pb-0.5 flex items-center justify-between gap-2.5"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                    <div className="w-9 h-9 rounded-full bg-brand-soft text-brand flex items-center justify-center shrink-0">
+                      <IconQr20 size={18} />
+                    </div>
+                    <div className="flex flex-col min-w-0">
+                      <span className="text-label font-semibold text-text truncate">
+                        {item.channelLabel}
+                      </span>
+                      <span className="text-caption text-text-muted tabular">
+                        {item.localTime} · {datePart}
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex flex-col min-w-0">
-                    <span className="text-label font-semibold text-text truncate">
-                      {item.channelLabel}
-                    </span>
-                    <span className="text-caption text-text-muted tabular">
-                      {item.localTime} · {datePart}
-                    </span>
-                  </div>
+                  <span className="text-label font-bold text-success tabular shrink-0">
+                    +{formatCurrency(item.amount)}
+                  </span>
                 </div>
-                <span className="text-label font-bold text-success tabular shrink-0">
-                  +{formatCurrency(item.amount)}
-                </span>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+
+          {hasMore && (
+            <button
+              type="button"
+              onClick={() => setExpanded((prev) => !prev)}
+              aria-expanded={expanded}
+              className="w-full py-1.5 rounded-full border border-border bg-bg text-brand text-caption font-semibold flex items-center justify-center gap-1 cursor-pointer hover:bg-brand-soft/60 transition-colors"
+            >
+              <span>{expanded ? 'Thu gọn' : 'Xem thêm'}</span>
+              {expanded ? (
+                <ChevronUp className="w-4 h-4" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="w-4 h-4" aria-hidden="true" />
+              )}
+            </button>
+          )}
+        </>
       )}
     </article>
   );

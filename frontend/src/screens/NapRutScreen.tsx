@@ -248,7 +248,7 @@ export function NapRutScreen() {
                 <CheckCircle2 className="w-12 h-12 text-success" aria-hidden="true" />
                 <div className="text-heading font-bold text-text">{formatCurrency(amount)}</div>
                 <div className="text-body text-text-muted">
-                  Giao dịch mô phỏng. Số dư Ví MoMo: {formatCurrency(balance)}
+                  Giao dịch thành công. Số dư Ví MoMo: {formatCurrency(balance)}
                 </div>
               </div>
             ) : (

@@ -1,8 +1,8 @@
 # Moni AI backend
 
-This backend analyzes synthetic MoMo payment aggregates and supports conditional promotion simulations. It is a backend-only development slice; it defines no UI contract and cannot dispatch messages or vouchers.
+This backend analyzes synthetic MoMo payment aggregates and supports conditional promotion simulations. It cannot dispatch messages or vouchers.
 
-The domain modules define context, dates, periods, metrics, ports and promotion types. Repositories implement scoped D1 access; services implement payment, anomaly, customer and promotion calculations. The agent modules provide model access, tool adapters, grounding, orchestration, context loading and turn persistence. `src/worker.ts` composes them for the local development harness.
+The domain modules define context, dates, periods, metrics, ports and promotion types. Repositories implement scoped D1 access; services implement payment, anomaly, customer and promotion calculations. The agent modules provide model access, tool adapters, grounding, orchestration, context loading and turn persistence, using 5 agent tools (`get_kpis`, `detect_anomaly`, `customers_at_risk`, `simulate_promo`, and `read_store_guide`, which reads 3 short store guides sent whole with no RAG). `src/worker.ts` composes them for the local development harness.
 
 ## Local setup
 
@@ -43,6 +43,7 @@ Routes:
 - `GET /api/conversations?cursor&limit` — lists conversations owned by the caller's session and merchant
 - `GET /api/conversations/:id/messages?cursor&limit` — returns UI-safe message history (404 if unknown or foreign session)
 - `POST /api/conversations/:id/messages` — runs a grounded agent turn (subject to origin guard and rate limits)
+- `POST /api/conversations/:id/messages/stream` — runs a grounded agent turn over SSE (`step`, `checking`, `answer_delta`, `final`, `error`)
 
 The manifest describes snapshot `snap-2026-11-30-v1`, Asia/Ho_Chi_Minh, from 2026-06-04 inclusive to 2026-12-01 exclusive, with reference date 2026-11-30 and data cutoff 2026-11-30T17:00:00Z. It has two synthetic merchants and an ingestion gap on 2026-09-10 at hours 11–13 for the primary merchant.
 

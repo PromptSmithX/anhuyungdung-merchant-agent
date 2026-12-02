@@ -18,10 +18,11 @@ export interface AccountMenuItem {
   id: string;
   title: string;
   icon: ComponentType<IconProps>;
+  to?: string;
   hasRedDot?: boolean;
   chip?: {
     text: string;
-    variant: 'gold';
+    variant: 'gold' | 'teal';
   };
   badge?: {
     text: string;
@@ -64,8 +65,8 @@ export const ACCOUNT_MENU_SECTIONS: AccountMenuSectionData[] = [
         title: 'Ví Trả Sau',
         icon: IconAccountPayLater,
         chip: {
-          text: 'Hạn mức tạm thời',
-          variant: 'gold',
+          text: 'Đã duyệt',
+          variant: 'teal',
         },
       },
       {
@@ -124,11 +125,13 @@ export const ACCOUNT_MENU_SECTIONS: AccountMenuSectionData[] = [
         id: 'faq',
         title: 'Câu hỏi thường gặp',
         icon: IconAccountFaq,
+        to: '/chat?topic=golden_hour',
       },
       {
         id: 'quick-support',
         title: 'Gửi yêu cầu hỗ trợ nhanh',
         icon: IconAccountLifebuoy,
+        to: '/chat?topic=golden_hour',
       },
       {
         id: 'support-history',

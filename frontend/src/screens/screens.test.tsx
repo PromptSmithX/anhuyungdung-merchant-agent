@@ -3,6 +3,7 @@ import { render, screen, waitFor, fireEvent, cleanup } from '@testing-library/re
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { usePromoStore } from '@/features/promo';
+import { dataSource } from '@/data';
 import { RecommendationDetailScreen } from './RecommendationDetailScreen';
 import { CampaignDetailScreen } from './CampaignDetailScreen';
 import { InsightsScreen } from './InsightsScreen';
@@ -75,9 +76,10 @@ describe('Miniapp Screens & Demo Flow', () => {
       expect(screen.getAllByRole('button', { name: 'Sửa %' }).length).toBe(1);
       expect(screen.getAllByRole('button', { name: 'Bỏ' }).length).toBe(1);
 
-      // Kiểm tra có card mô phỏng và phần vì sao
-      expect(screen.getByText(/Mô phỏng giảm 15%/)).toBeInTheDocument();
+      // Kiểm tra có card tính thử và phần vì sao
+      expect(screen.getByText(/Tính thử giảm 15%/)).toBeInTheDocument();
       expect(screen.getByText('Vì sao?')).toBeInTheDocument();
+      expect(screen.queryByText(/Dữ liệu mô phỏng/)).not.toBeInTheDocument();
     });
 
     it('luồng duyệt đề xuất: mở sheet xác nhận -> bấm xác nhận -> store chuyển sang approved -> hiện banner thành công và CTA', async () => {
@@ -177,9 +179,10 @@ describe('Miniapp Screens & Demo Flow', () => {
       expect(screen.getByRole('button', { name: 'Tạo chiến dịch tương tự' })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Hỏi trợ lý về kết quả' })).toBeInTheDocument();
 
-      // Bấm CTA hiện toast minh hoạ
+      // Bấm CTA hiện toast thông báo
       fireEvent.click(screen.getByRole('button', { name: 'Tạo chiến dịch tương tự' }));
       expect(screen.getByText(/Tính năng tạo chiến dịch đang được xử lý/)).toBeInTheDocument();
+      expect(screen.queryByText(/Dữ liệu mô phỏng/)).not.toBeInTheDocument();
     });
   });
 
@@ -208,6 +211,7 @@ describe('Miniapp Screens & Demo Flow', () => {
       // TabBar hiển thị
       expect(screen.getByText('Tổng quan')).toBeInTheDocument();
       expect(screen.getByText('Khách hàng')).toBeInTheDocument();
+      expect(screen.queryByText(/Dữ liệu mô phỏng/)).not.toBeInTheDocument();
     });
   });
 
@@ -254,23 +258,20 @@ describe('Miniapp Screens & Demo Flow', () => {
         },
         { timeout: 8000 }
       );
+      expect(screen.queryByText(/Dữ liệu mô phỏng/)).not.toBeInTheDocument();
     });
   });
 
-  describe('HomeScreen & Sync Approved State', () => {
-    it('hiển thị BriefCard với chip Đã duyệt và nút Xem kết quả sau khi duyệt', async () => {
-      // Giả lập trạng thái đã duyệt trong promo store
-      usePromoStore.getState().setStatus('rec-vip-winback', 'approved');
-
+  describe('HomeScreen: khối Trợ lý AI · Moni', () => {
+    it('lấy dữ liệu từ overview (doanh thu hôm nay), không gọi API tool morning_brief cũ', async () => {
+      const getTool = vi.spyOn(dataSource, 'getTool');
       renderWithProviders(<HomeScreen />);
 
-      await waitFor(
-        () => {
-          expect(screen.getByText('Đã duyệt')).toBeInTheDocument();
-          expect(screen.getByText('Xem kết quả')).toBeInTheDocument();
-        },
-        { timeout: 8000 }
-      );
+      const card = await screen.findByTestId('home-moni-brief', {}, { timeout: 8000 });
+      await waitFor(() => expect(card).toHaveTextContent('8.793.000đ'), { timeout: 8000 });
+      expect(getTool).not.toHaveBeenCalledWith(expect.anything(), 'morning_brief', expect.anything());
+      expect(getTool).not.toHaveBeenCalledWith(expect.anything(), 'morning_brief');
+      getTool.mockRestore();
     });
   });
 });

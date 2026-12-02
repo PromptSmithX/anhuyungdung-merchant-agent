@@ -2,15 +2,17 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Insight } from '@/contracts';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/ui';
-import { IconMoniSparkle, IconSend } from '@/ui/icons';
+import { IconSend, MoniMascot } from '@/ui/icons';
 import { hasPlayedInsightKey, markInsightKeyPlayed } from './playedInsightKeys';
 
 export interface MoniInsightCardProps {
   insight: Insight | null;
   loading?: boolean;
+  fetching?: boolean;
   error?: string | null;
   onCta: (insight: Insight) => void;
   variant?: 'overview' | 'inline';
+  highlighted?: boolean;
   className?: string;
 }
 
@@ -55,9 +57,11 @@ function getCharAt(segments: Insight['segments'], index: number): string {
 export function MoniInsightCard({
   insight,
   loading = false,
+  fetching = false,
   error = null,
   onCta,
   variant = 'overview',
+  highlighted = false,
   className,
 }: MoniInsightCardProps) {
   const totalChars = useMemo(
@@ -147,8 +151,8 @@ export function MoniInsightCard({
           className
         )}
       >
-        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-brand via-partner-purple to-link text-brand-fg flex items-center justify-center shrink-0 opacity-75">
-          <IconMoniSparkle size={20} />
+        <div className="w-10 h-10 flex items-center justify-center shrink-0 opacity-75">
+          <MoniMascot size={40} expression="curious" aria-hidden />
         </div>
         <p className="text-caption text-danger leading-snug flex-1">{error}</p>
       </div>
@@ -169,6 +173,7 @@ export function MoniInsightCard({
   };
 
   const handleCardClick = () => {
+    if (fetching) return;
     if (isTyping) {
       handleSkip();
       return;
@@ -182,17 +187,21 @@ export function MoniInsightCard({
     <article
       data-testid="moni-insight-card"
       data-tone={insight.tone}
+      data-highlighted={highlighted ? 'true' : undefined}
+      aria-busy={fetching || undefined}
       onClick={handleCardClick}
       className={cn(
         'w-full rounded-2xl p-3.5 shadow-card transition-colors select-none cursor-pointer',
+        fetching && 'opacity-50 pointer-events-none',
         isLimited
           ? 'bg-surface border-2 border-warning/40 ring-1 ring-warning/20 hover:border-warning'
           : 'bg-surface bg-gradient-to-r from-surface via-surface to-brand-soft border-2 border-brand/40 ring-1 ring-brand-soft hover:border-brand',
+        highlighted && 'ring-4 ring-brand/30 border-brand animate-pulse motion-reduce:animate-none',
         className
       )}
     >
       <div className="flex items-start gap-3">
-        {/* Avatar Moni 40px gradient hồng -> tím -> xanh, phát sáng dịu khi đang gõ */}
+        {/* Linh vật Moni 40px, phát sáng dịu khi đang gõ */}
         <div className="relative w-10 h-10 shrink-0">
           {isTyping && (
             <span
@@ -201,8 +210,8 @@ export function MoniInsightCard({
               className="absolute inset-0 rounded-full ring-4 ring-brand/25 animate-pulse motion-reduce:hidden"
             />
           )}
-          <div className="relative w-10 h-10 rounded-full bg-gradient-to-br from-brand via-partner-purple to-link text-brand-fg flex items-center justify-center shadow-xs">
-            <IconMoniSparkle size={20} />
+          <div className="relative w-10 h-10 flex items-center justify-center">
+            <MoniMascot size={40} expression="happy" cycle track aria-hidden />
           </div>
         </div>
 
@@ -234,6 +243,7 @@ export function MoniInsightCard({
           {!isTyping && (
             <button
               type="button"
+              disabled={fetching}
               onClick={(e) => {
                 e.stopPropagation();
                 onCta(insight);

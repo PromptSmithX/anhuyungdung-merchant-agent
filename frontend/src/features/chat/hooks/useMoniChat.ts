@@ -1,13 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { dataSource as defaultDataSource, MerchantApiError, type DataSource } from '@/data';
+import { dataSource as defaultDataSource, type DataSource } from '@/data';
 import type {
-  ChatMessageDTO,
+  ChatStep,
   ChatTurn,
   ConversationListResponse,
   EntryContext,
   SessionResponse,
 } from '@/contracts';
 import { CONVERSATION_STORAGE_KEY } from '../constants';
+import {
+  createInitialLiveState,
+  extractRetryableError,
+  generateClientRequestId,
+  isNotFoundError,
+  mapHistoryToItems,
+  reduceLiveEvent,
+} from './chatHelpers';
 
 export type MoniUserItem = {
   kind: 'user';
@@ -26,7 +34,17 @@ export type MoniAssistantItem = {
   turn: ChatTurn;
   /** True only for a turn received live in this session; false for history replay. */
   isFresh: boolean;
+  /** True when answerText was already streamed via answer_delta events. */
+  wasStreamed?: boolean;
+  /** Real wall-clock duration (ms) measured for a turn received live in this session. */
+  elapsedMs?: number;
 };
+
+export interface MoniLiveState {
+  steps: ChatStep[];
+  checking: boolean;
+  text: string;
+}
 
 export type MoniErrorItem = {
   kind: 'error';
@@ -41,15 +59,6 @@ export type MoniChatItem = MoniUserItem | MoniAssistantItem | MoniErrorItem;
 export type MoniChatStatus = 'idle' | 'sending' | 'loading-history';
 
 export type ConversationSummary = ConversationListResponse['items'][number];
-
-function generateClientRequestId(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID();
-  }
-  return '00000000-0000-4000-8000-000000000000'.replace(/[0]/g, () =>
-    Math.floor(Math.random() * 16).toString(16)
-  );
-}
 
 function readStoredConversationId(): string | null {
   try {
@@ -75,76 +84,6 @@ function removeStoredConversationId(): void {
   }
 }
 
-function isNotFoundError(err: unknown): boolean {
-  if (err instanceof MerchantApiError) {
-    return err.httpStatus === 404 || err.errorCode === 'NOT_FOUND';
-  }
-  if (err && typeof err === 'object') {
-    const maybe = err as { httpStatus?: unknown; errorCode?: unknown };
-    return maybe.httpStatus === 404 || maybe.errorCode === 'NOT_FOUND';
-  }
-  return false;
-}
-
-function extractRetryableError(err: unknown): { message: string; retryable: boolean } {
-  if (err instanceof MerchantApiError) {
-    return { message: err.message, retryable: err.retryable };
-  }
-  if (err && typeof err === 'object' && 'retryable' in err) {
-    const maybe = err as { retryable?: unknown; message?: unknown };
-    if (typeof maybe.retryable === 'boolean') {
-      return {
-        message: typeof maybe.message === 'string' ? maybe.message : 'Có lỗi xảy ra. Vui lòng thử lại.',
-        retryable: maybe.retryable,
-      };
-    }
-  }
-  return {
-    message: err instanceof Error ? err.message : 'Không thể kết nối tới Moni. Vui lòng thử lại.',
-    retryable: true,
-  };
-}
-
-function mapHistoryToItems(messages: ChatMessageDTO[], conversationId: string): MoniChatItem[] {
-  return messages.map((msg) => {
-    if (msg.role === 'user') {
-      return {
-        kind: 'user',
-        id: msg.messageId,
-        text: msg.text,
-        clientRequestId: msg.clientRequestId ?? msg.messageId,
-        state: 'sent',
-      } satisfies MoniUserItem;
-    }
-
-    const turn: ChatTurn = msg.turn ?? {
-      status: 'success',
-      conversationId,
-      userMessageId: null,
-      assistantMessageId: msg.messageId,
-      answerText: msg.text,
-      uiCards: [],
-      scenarioSnapshots: [],
-      assumptions: [],
-      limitations: [],
-      followUpQuestion: null,
-      persisted: true,
-      retryable: false,
-      errorCode: null,
-      requestId: '',
-      dataAsOf: '',
-      artifactVersion: '',
-    };
-
-    return {
-      kind: 'assistant',
-      id: msg.messageId,
-      turn,
-      isFresh: false,
-    } satisfies MoniAssistantItem;
-  });
-}
-
 export interface UseMoniChatOptions {
   dataSource?: DataSource;
 }
@@ -158,6 +97,7 @@ export function useMoniChat(options?: UseMoniChatOptions) {
     initialStoredId.current ? 'loading-history' : 'idle'
   );
   const [session, setSession] = useState<SessionResponse | null>(null);
+  const [live, setLive] = useState<MoniLiveState | null>(null);
   const [historyError, setHistoryError] = useState<string | null>(null);
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
   const [conversationsLoading, setConversationsLoading] = useState(false);
@@ -286,17 +226,35 @@ export function useMoniChat(options?: UseMoniChatOptions) {
         }
 
         const convId = conversationIdRef.current;
-        const turn = await ds.sendTurn(
+        let streamedAnyDelta = false;
+        let streamStartedAt = Date.now();
+        let finalElapsedMs: number | undefined;
+        setLive(createInitialLiveState());
+
+        const turn = await ds.sendTurnStream(
           convId,
           {
             clientRequestId: params.clientRequestId,
             text: params.text,
             ...(params.entryContext ? { entryContext: params.entryContext } : {}),
           },
+          (event) => {
+            if (controller.signal.aborted) return;
+            if (event.type === 'turn_started') {
+              streamStartedAt = Date.now();
+            } else if (event.type === 'answer_delta') {
+              streamedAnyDelta = true;
+            } else if (event.type === 'final') {
+              finalElapsedMs = Math.max(0, Date.now() - streamStartedAt);
+            }
+            setLive((prev) => reduceLiveEvent(prev, event));
+          },
           controller.signal
         );
 
         if (controller.signal.aborted) return;
+        const elapsedMs = finalElapsedMs ?? Math.max(0, Date.now() - streamStartedAt);
+        setLive(null);
 
         if (turn.persisted === false) {
           updateItems((prev) =>
@@ -328,11 +286,14 @@ export function useMoniChat(options?: UseMoniChatOptions) {
               id: assistantId,
               turn,
               isFresh: true,
+              wasStreamed: streamedAnyDelta,
+              elapsedMs,
             },
           ];
         });
       } catch (err) {
         if (controller.signal.aborted) return;
+        setLive(null);
 
         const { message, retryable } = extractRetryableError(err);
 
@@ -364,6 +325,7 @@ export function useMoniChat(options?: UseMoniChatOptions) {
         if (abortRef.current === controller && !controller.signal.aborted) {
           abortRef.current = null;
           inFlightRef.current = false;
+          setLive(null);
           setStatus('idle');
         }
       }
@@ -438,6 +400,7 @@ export function useMoniChat(options?: UseMoniChatOptions) {
     if (!controller) return;
     controller.abort();
     abortRef.current = null;
+    setLive(null);
 
     const convId = conversationIdRef.current;
     if (!convId) {
@@ -476,6 +439,7 @@ export function useMoniChat(options?: UseMoniChatOptions) {
     clearConversationPointer();
     itemsRef.current = [];
     setItems([]);
+    setLive(null);
     setHistoryError(null);
     setStatus('idle');
   }, [clearConversationPointer]);
@@ -504,6 +468,7 @@ export function useMoniChat(options?: UseMoniChatOptions) {
         inFlightRef.current = false;
       }
 
+      setLive(null);
       setStatus('loading-history');
       setHistoryError(null);
 
@@ -533,6 +498,7 @@ export function useMoniChat(options?: UseMoniChatOptions) {
   return {
     items,
     status,
+    live,
     session,
     historyError,
     conversations,

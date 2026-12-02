@@ -23,15 +23,15 @@ const PARAM_ORDER: readonly ParamKey[] = ['d', 'm', 'H', 'q0', 'A', 'N', 'b', 'r
 
 const PARAM_META: Record<ParamKey, { label: string; shortLabel: string }> = {
   N: { label: 'Khách mục tiêu (N)', shortLabel: 'khách mục tiêu' },
-  A: { label: 'Giá trị TB/giao dịch (A)', shortLabel: 'giá trị TB/giao dịch' },
-  b: { label: 'Tỉ lệ phản hồi (b)', shortLabel: 'tỉ lệ phản hồi' },
-  r: { label: 'Tỉ lệ giữ chân nền (r)', shortLabel: 'tỉ lệ giữ chân nền' },
+  A: { label: 'Tiền trung bình mỗi lần trả (A)', shortLabel: 'tiền trung bình mỗi lần trả' },
+  b: { label: 'Tỷ lệ khách hưởng ứng (b)', shortLabel: 'tỷ lệ khách hưởng ứng' },
+  r: { label: 'Tỷ lệ khách tự quay lại (r)', shortLabel: 'tỷ lệ khách tự quay lại' },
   d: { label: 'Mức giảm giá (d)', shortLabel: 'mức giảm giá' },
-  m: { label: 'Biên lợi nhuận (m)', shortLabel: 'biên lợi nhuận' },
+  m: { label: 'Tỷ lệ lãi trên giá bán (m)', shortLabel: 'tỷ lệ lãi trên giá bán' },
   F: { label: 'Chi phí cố định (F)', shortLabel: 'chi phí cố định' },
   H: { label: 'Thời gian thử nghiệm (H)', shortLabel: 'thời gian thử nghiệm' },
-  q0: { label: 'Giao dịch TB/ngày (q0)', shortLabel: 'giao dịch TB/ngày' },
-  q1: { label: 'Giao dịch kỳ vọng/ngày (q1)', shortLabel: 'giao dịch kỳ vọng' },
+  q0: { label: 'Số lần trả trung bình/ngày (q0)', shortLabel: 'số lần trả trung bình/ngày' },
+  q1: { label: 'Số lần trả kỳ vọng/ngày (q1)', shortLabel: 'số lần trả kỳ vọng/ngày' },
 };
 
 const SOURCE_META: Record<SourceType, { label: string; className: string }> = {
@@ -51,7 +51,7 @@ const FEASIBILITY_META: Record<
   profitable: { label: 'Có lãi', badge: 'success' },
   loss: { label: 'Lỗ', badge: 'danger' },
   break_even: { label: 'Hoà vốn', badge: 'warning' },
-  unknown_missing_margin: { label: 'Thiếu biên lợi nhuận', badge: 'warning' },
+  unknown_missing_margin: { label: 'Thiếu tỷ lệ lãi', badge: 'warning' },
   not_feasible: { label: 'Không khả thi', badge: 'danger' },
 };
 
@@ -107,7 +107,7 @@ export function PromoScenarioCard({
       <div className={cn(SHELL, className)}>
         <EmptyState
           title="Chưa có kịch bản thử nghiệm"
-          description="Chưa có thông số mô phỏng cho chương trình khuyến mãi này."
+          description="Chưa có thông số tính thử cho chương trình khuyến mãi này."
         />
       </div>
     );
@@ -197,7 +197,7 @@ export function PromoScenarioCard({
           )}
           {mMin !== null && (
             <div className="bg-bg rounded-md px-3 py-2 flex flex-col gap-0.5">
-              <span className="text-caption text-text-muted">Biên tối thiểu (mMin)</span>
+              <span className="text-caption text-text-muted">Tỷ lệ lãi tối thiểu (mMin)</span>
               <span className="text-body font-bold text-text tabular-nums">
                 {formatPercent(mMin * 100)}
               </span>
@@ -213,7 +213,7 @@ export function PromoScenarioCard({
           )}
           {q1Min !== null && (
             <div className="bg-bg rounded-md px-3 py-2 flex flex-col gap-0.5">
-              <span className="text-caption text-text-muted">GD tối thiểu/ngày</span>
+              <span className="text-caption text-text-muted">Số lần trả tối thiểu/ngày</span>
               <span className="text-body font-bold text-text tabular-nums">
                 {formatNumber(q1Min, 1)} lượt
               </span>

@@ -1,14 +1,15 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
-import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PartnerFinanceScreen } from './PartnerFinanceScreen';
-import {
-  calculateLoanPayment,
-  calculatePayLater,
-  calculateProfit,
-} from '@/features/partner/tai-chinh';
+import { getLoanSimulation } from '@/features/partner/tai-chinh';
 import { MOCK_MERCHANT } from '@/features/partner';
+
+function ChatLocationSpy() {
+  const loc = useLocation();
+  return <div data-testid="chat-route">{`${loc.pathname}${loc.search}`}</div>;
+}
 
 function createTestQueryClient() {
   return new QueryClient({
@@ -27,13 +28,14 @@ function renderScreen() {
       <MemoryRouter initialEntries={['/doi-tac/tai-chinh']}>
         <Routes>
           <Route path="/doi-tac/tai-chinh" element={<PartnerFinanceScreen />} />
+          <Route path="/chat" element={<ChatLocationSpy />} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>
   );
 }
 
-describe('PartnerFinanceScreen — Unit tests and calculations', () => {
+describe('PartnerFinanceScreen — Unit tests and prototype alignment', () => {
   beforeEach(() => {
     vi.useRealTimers();
   });
@@ -43,128 +45,108 @@ describe('PartnerFinanceScreen — Unit tests and calculations', () => {
     vi.restoreAllMocks();
   });
 
-  describe('Pure calculation functions in data.ts', () => {
-    it('công thức trả góp đều 50.000.000đ kỳ hạn 12 tháng ra đúng 5.143.574đ/tháng và 171.452đ/ngày', () => {
-      const res = calculateLoanPayment(50_000_000, 12);
-      expect(res.monthlyPayment).toBe(5_143_574);
-      expect(res.dailyPayment).toBe(171_452);
-    });
-
-    it('công thức trả góp đều 50.000.000đ kỳ hạn 24 tháng tính cùng lãi suất ra 3.080.795đ/tháng', () => {
-      const res = calculateLoanPayment(50_000_000, 24);
-      expect(res.monthlyPayment).toBe(3_080_795);
-      expect(res.dailyPayment).toBe(102_693);
-    });
-
-    it('mô phỏng Ví Trả Sau: số tiền 5.000.000đ + phí dịch vụ 33.000đ ra đúng 5.033.000đ', () => {
-      const res5 = calculatePayLater(5_000_000);
-      expect(res5.serviceFee).toBe(33_000);
-      expect(res5.totalPayment).toBe(5_033_000);
-
-      const res10 = calculatePayLater(10_000_000);
-      expect(res10.totalPayment).toBe(10_033_000);
-
-      const res20 = calculatePayLater(20_000_000);
-      expect(res20.totalPayment).toBe(20_033_000);
-    });
-
-    it('mô phỏng Sinh lời từ doanh thu 20.000.000đ lãi 4%/năm trong 10 ngày ra đúng 21.918đ tiền lời', () => {
-      const res10 = calculateProfit(20_000_000, 10);
-      expect(res10.profit).toBe(21_918);
-      expect(res10.totalAmount).toBe(20_021_918);
+  describe('Loan simulation values in data.ts', () => {
+    it('trả về đúng cả 4 tổ hợp theo prototype JS', () => {
+      expect(getLoanSimulation('tra-gop', 12)).toMatchObject({
+        principal: 50_000_000,
+        monthlyPayment: 5_143_574,
+        dailyPayment: 171_452,
+      });
+      expect(getLoanSimulation('tra-gop', 24)).toMatchObject({
+        principal: 50_000_000,
+        monthlyPayment: 2_890_000,
+        dailyPayment: 96_333,
+      });
+      expect(getLoanSimulation('ung-nhanh', 12)).toMatchObject({
+        principal: 5_000_000,
+        monthlyPayment: 485_000,
+        dailyPayment: 16_166,
+      });
+      expect(getLoanSimulation('ung-nhanh', 24)).toMatchObject({
+        principal: 5_000_000,
+        monthlyPayment: 265_000,
+        dailyPayment: 8_833,
+      });
     });
   });
 
   describe('Screen rendering and interactions', () => {
-    it('hiển thị đầy đủ thông tin Header và lời chào chủ cửa hàng', () => {
+    it('hiển thị header Hỗ trợ tài chính, lời chào chủ cửa hàng và nút Hỗ trợ tới chat golden_hour', () => {
       renderScreen();
 
-      expect(screen.getByRole('heading', { name: 'Hỗ trợ tài chính', level: 1 })).toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { name: 'Hỗ trợ tài chính', level: 1 })
+      ).toBeInTheDocument();
       expect(screen.getByText(MOCK_MERCHANT.name)).toBeInTheDocument();
       expect(screen.getByText('đang có những đặc quyền sau:')).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Hỗ trợ khách hàng' }));
+      const chatLoc = screen.getByTestId('chat-route').textContent ?? '';
+      expect(chatLoc).toMatch(/^\/chat\?/);
+      expect(chatLoc).toContain('topic=golden_hour');
     });
 
-    it('hiển thị đủ 3 thẻ sản phẩm trong carousel', () => {
+    it('hiển thị 2 thẻ đặc quyền Vay Nhanh và Ví Trả Sau', () => {
       renderScreen();
 
       expect(screen.getByText('Vay Nhanh')).toBeInTheDocument();
       expect(screen.getByText('Ví Trả Sau')).toBeInTheDocument();
-      expect(screen.getByText('Sinh lời từ doanh thu')).toBeInTheDocument();
+      expect(screen.queryByText('Sinh lời từ doanh thu')).not.toBeInTheDocument();
 
-      // Quyền lợi của 3 sản phẩm
       expect(screen.getByText('Không chứng minh thu nhập')).toBeInTheDocument();
-      expect(screen.getByText('Không hồ sơ, không thủ tục')).toBeInTheDocument();
-      expect(screen.getByText('Nhận tiền lời mỗi ngày')).toBeInTheDocument();
+      expect(screen.getByText('Không lãi suất đến 45 ngày')).toBeInTheDocument();
     });
 
-    it('hiển thị 3 khối tiêu đề mô phỏng và các con số ban đầu chuẩn xác', () => {
+    it('hiển thị đúng số liệu Tính thử tiền vay cho cả 4 tổ hợp (Vay trả góp / Ứng nhanh × 12 / 24 tháng)', () => {
       renderScreen();
 
-      expect(screen.getByText('Mô phỏng tiền vay')).toBeInTheDocument();
-      expect(screen.getByText('Mô phỏng tiền phải trả')).toBeInTheDocument();
-      expect(screen.getByText('Mô phỏng tiền sinh lời')).toBeInTheDocument();
+      expect(screen.getByText('Tính thử tiền vay')).toBeInTheDocument();
 
-      // Số liệu vay ban đầu (12 tháng)
-      expect(screen.getByText('5.143.574đ')).toBeInTheDocument();
-      expect(screen.getByText('171.452đ')).toBeInTheDocument();
+      // 1. Vay trả góp + 12 tháng
+      expect(screen.getByText('50.000.000đ')).toBeInTheDocument();
+      expect(screen.getByText('5.143.574đ/tháng')).toBeInTheDocument();
+      expect(screen.getByText('(Khoảng 171.452đ/ngày)')).toBeInTheDocument();
 
-      // Số liệu trả sau ban đầu (5 triệu)
-      expect(screen.getByText('5.033.000đ')).toBeInTheDocument();
+      // 2. Vay trả góp + 24 tháng
+      fireEvent.click(screen.getByRole('button', { name: '24 tháng' }));
+      expect(screen.getByText('2.890.000đ/tháng')).toBeInTheDocument();
+      expect(screen.getByText('(Khoảng 96.333đ/ngày)')).toBeInTheDocument();
 
-      // Số liệu sinh lời ban đầu (10 ngày)
-      expect(screen.getByText('20.021.918đ')).toBeInTheDocument();
-      expect(screen.getByText('+21.918đ tiền lời')).toBeInTheDocument();
+      // 3. Ứng nhanh + 24 tháng
+      fireEvent.click(screen.getByRole('tab', { name: 'Ứng nhanh' }));
+      expect(screen.getByText('5.000.000đ')).toBeInTheDocument();
+      expect(screen.getByText('265.000đ/tháng')).toBeInTheDocument();
+      expect(screen.getByText('(Khoảng 8.833đ/ngày)')).toBeInTheDocument();
+
+      // 4. Ứng nhanh + 12 tháng
+      fireEvent.click(screen.getByRole('button', { name: '12 tháng' }));
+      expect(screen.getByText('485.000đ/tháng')).toBeInTheDocument();
+      expect(screen.getByText('(Khoảng 16.166đ/ngày)')).toBeInTheDocument();
     });
 
-    it('chuyển chip kỳ hạn 24 tháng thì cập nhật số tiền phải trả', () => {
-      renderScreen();
-
-      // Ban đầu 5.143.574đ
-      expect(screen.getByText('5.143.574đ')).toBeInTheDocument();
-
-      // Bấm chip 24 tháng
-      const chip24 = screen.getByRole('button', { name: '24 tháng' });
-      fireEvent.click(chip24);
-
-      // Cập nhật thành 3.080.795đ
-      expect(screen.getByText('3.080.795đ')).toBeInTheDocument();
-      expect(screen.getByText('102.693đ')).toBeInTheDocument();
-    });
-
-    it('chuyển chip số tiền trả sau sang 10 triệu cập nhật tổng tiền phải trả', () => {
-      renderScreen();
-
-      expect(screen.getByText('5.033.000đ')).toBeInTheDocument();
-
-      const chip10tr = screen.getByRole('button', { name: '10 triệu' });
-      fireEvent.click(chip10tr);
-
-      expect(screen.getByText('10.033.000đ')).toBeInTheDocument();
-    });
-
-    it('bấm nút 👍 khảo sát hiển thị toast "Cảm ơn bạn đã góp ý"', async () => {
+    it('nút khảo sát chọn đơn (single-select) và nút đang chọn chuyển màu hồng', async () => {
       renderScreen();
 
       const thumbsUpBtn = screen.getByRole('button', { name: 'Hài lòng' });
-      fireEvent.click(thumbsUpBtn);
-
-      await waitFor(() => {
-        expect(screen.getByText('Cảm ơn bạn đã góp ý')).toBeInTheDocument();
-      });
-    });
-
-    it('bấm nút 👎 khảo sát cũng hiển thị toast "Cảm ơn bạn đã góp ý"', async () => {
-      renderScreen();
-
       const thumbsDownBtn = screen.getByRole('button', { name: 'Chưa hài lòng' });
-      fireEvent.click(thumbsDownBtn);
+
+      fireEvent.click(thumbsUpBtn);
+      expect(thumbsUpBtn).toHaveAttribute('aria-pressed', 'true');
+      expect(thumbsUpBtn).toHaveClass('border-brand', 'bg-brand-soft', 'text-brand');
+      expect(thumbsDownBtn).toHaveAttribute('aria-pressed', 'false');
 
       await waitFor(() => {
         expect(screen.getByText('Cảm ơn bạn đã góp ý')).toBeInTheDocument();
       });
+
+      fireEvent.click(thumbsDownBtn);
+      expect(thumbsDownBtn).toHaveAttribute('aria-pressed', 'true');
+      expect(thumbsDownBtn).toHaveClass('border-brand', 'bg-brand-soft', 'text-brand');
+      expect(thumbsUpBtn).toHaveAttribute('aria-pressed', 'false');
+      expect(thumbsUpBtn).not.toHaveClass('text-brand');
     });
 
-    it('hiển thị khối Điều kiện sở hữu đặc quyền, Disclaimer và SimulatedDataBadge', () => {
+    it('hiển thị khối Điều kiện sở hữu đặc quyền, Disclaimer và không hiển thị nhãn Dữ liệu mô phỏng', () => {
       renderScreen();
 
       expect(screen.getByText('Điều kiện sở hữu đặc quyền')).toBeInTheDocument();
@@ -179,7 +161,17 @@ describe('PartnerFinanceScreen — Unit tests and calculations', () => {
         screen.getByText(/Ví Trả Sau, Vay Nhanh và Túi Thần Tài là sản phẩm do các Đối tác Tài chính cung cấp/)
       ).toBeInTheDocument();
 
-      expect(screen.getByText('Dữ liệu mô phỏng')).toBeInTheDocument();
+      expect(screen.queryByText(/Dữ liệu mô phỏng/)).not.toBeInTheDocument();
+    });
+
+    it('nút nổi Moni hiển thị bong bóng và điều hướng tới /chat với topic=finance_perks', () => {
+      renderScreen();
+
+      expect(screen.getByText('Khám phá đặc quyền tài chính dành riêng cho cửa hàng')).toBeInTheDocument();
+      const floatingBtn = screen.getByRole('link', { name: 'Mở chat với Moni AI' });
+      fireEvent.click(floatingBtn);
+      const chatLoc = screen.getByTestId('chat-route').textContent ?? '';
+      expect(chatLoc).toMatch(/^\/chat\?ctx=.*topic=finance_perks/);
     });
   });
 });

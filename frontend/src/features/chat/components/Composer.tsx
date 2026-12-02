@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type RefObject } from 'react';
 import { ArrowUp, Menu, SendHorizontal, Square } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { MONI_SUGGESTIONS } from '../constants';
@@ -14,6 +14,7 @@ export interface ComposerProps {
   onChange?: (value: string) => void;
   suggestions?: readonly string[];
   placeholder?: string;
+  inputRef?: RefObject<HTMLInputElement | null>;
   className?: string;
 }
 
@@ -28,6 +29,7 @@ export function Composer({
   onChange,
   suggestions = MONI_SUGGESTIONS,
   placeholder,
+  inputRef,
   className,
 }: ComposerProps) {
   const [internalValue, setInternalValue] = useState('');
@@ -74,10 +76,14 @@ export function Composer({
                 role="menuitem"
                 disabled={isBusy}
                 onClick={() => {
-                  setValue(item);
+                  if (isBusy) return;
+                  const text = item.trim();
+                  if (!text) return;
+                  onSend(text);
+                  setValue('');
                   setMenuOpen(false);
                 }}
-                className="text-left px-2.5 py-2 rounded-md text-body text-text hover:bg-brand-soft hover:text-brand transition-colors cursor-pointer disabled:opacity-50"
+                className="text-left px-2.5 py-2 rounded-md text-body text-text hover:bg-brand-soft hover:text-brand transition-colors motion-reduce:transition-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {item}
               </button>
@@ -106,6 +112,7 @@ export function Composer({
 
             <div className="flex-1 min-w-0 h-11 bg-surface rounded-full px-4 shadow-xs border border-border flex items-center focus-within:border-brand-border transition-colors">
               <input
+                ref={inputRef}
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
                 placeholder={resolvedPlaceholder}
@@ -143,6 +150,7 @@ export function Composer({
     >
       <div className="flex items-center gap-2 pb-3">
         <input
+          ref={inputRef}
           value={value}
           onChange={(e) => setValue(e.target.value)}
           placeholder={resolvedPlaceholder}

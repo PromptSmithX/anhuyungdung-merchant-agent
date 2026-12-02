@@ -2,6 +2,7 @@ import { env } from 'cloudflare:workers';
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   ApiErrorSchema,
+  ChatTurnSchema,
   ConversationListResponseSchema,
   CreateConversationResponseSchema,
   HealthResponseSchema,
@@ -86,7 +87,7 @@ describe('Public HTTP API', () => {
     expect(setCookie).toContain('SameSite=Lax');
     expect(setCookie).not.toContain('Secure');
     const sessionBody = SessionResponseSchema.parse(await sessionRes.json());
-    expect(sessionBody.snapshot.label).toBe('Dữ liệu mô phỏng · đến 30/11/2026');
+    expect(sessionBody.snapshot.label).toBe('Cập nhật đến 30/11/2026');
 
     const cookiePair = extractCookiePair(setCookie);
 
@@ -120,7 +121,7 @@ describe('Public HTTP API', () => {
     expect(devRes.status).toBe(404);
   });
 
-  it('returns overview totals, 4-month bars, insight, and 5 descending recent payments', async () => {
+  it('returns overview totals, 4-month bars, insight, goldenHour, customers, and <=10 descending recent payments', async () => {
     const sRes = await createSession();
     const cookie = extractCookiePair(sRes.headers.get('Set-Cookie'));
 
@@ -142,10 +143,18 @@ describe('Public HTTP API', () => {
       10,
     );
     expect(parsed.data!.recentPayments.supported).toBe(true);
-    expect(parsed.data!.recentPayments.items.length).toBeLessThanOrEqual(5);
-    expect(parsed.data!.recentPayments.items.length).toBe(5);
+    expect(parsed.data!.recentPayments.items.length).toBeLessThanOrEqual(10);
+    expect(parsed.data!.recentPayments.items.length).toBe(10);
     const timestamps = parsed.data!.recentPayments.items.map((p) => p.transactionAt);
     expect(timestamps).toEqual([...timestamps].sort().reverse());
+
+    // v2: goldenHour is null when no comparable slot has positive growth -> same_weekday fallback + 180-day CustomerAttention
+    expect(parsed.data!.goldenHour).toBeNull();
+    expect(parsed.data!.insight?.insightKey).toBe('same_weekday:overview:2026-11-30:snap-2026-11-30-v1');
+    expect(parsed.data!.insight?.entryContext.source).toBe('overview');
+    expect(parsed.data!.customers?.atRiskCount).toBe(48);
+    expect(parsed.data!.customers?.eligibleCount).toBe(444);
+    expect(parsed.data!.customers?.cohortPaymentValue).toBe(98306000);
   });
 
   it('serves ledger for today/week/month/custom, validates ranges, heatmap gaps/zeros, and cohort', async () => {
@@ -243,7 +252,7 @@ describe('Public HTTP API', () => {
     expect(t2Noon?.observedDays).toBe(1);
     expect(t2Noon?.intensity).toBe(0);
 
-    // Ledger insight endpoint for historical targetDate
+    // Ledger insight endpoint for historical targetDate (back-compat ?targetDate= -> same_weekday)
     const insightRes = await worker.fetch(
       new Request('http://localhost/api/merchant/ledger/insight?targetDate=2026-10-05', {
         headers: { Cookie: cookie },
@@ -252,9 +261,249 @@ describe('Public HTTP API', () => {
     );
     expect(insightRes.status).toBe(200);
     const insightBody = LedgerInsightResponseSchema.parse(await insightRes.json());
+    expect(insightBody.data?.kind).toBe('same_weekday');
+    expect(insightBody.data?.label).toBe('Doanh thu ngày 05/10');
+    expect(insightBody.data?.totals?.paymentValue).toBe(8326000);
+    expect(insightBody.data?.totals?.transactionCount).toBe(81);
+    expect(insightBody.data?.window).toEqual({
+      startLocalDate: '2026-10-05',
+      endLocalDateExclusive: '2026-10-06',
+    });
     expect(insightBody.data?.sameWeekday?.points.at(-1)?.date).toBe('2026-10-05');
     for (const p of insightBody.data?.sameWeekday?.points ?? []) {
       expect(p.date <= '2026-10-05').toBe(true);
+    }
+
+    // v2 Ledger comparison buckets per period
+    const todayLedger = LedgerResponseSchema.parse(
+      await (
+        await worker.fetch(new Request('http://localhost/api/merchant/ledger?period=today', {
+          headers: { Cookie: cookie },
+        }), baseEnv)
+      ).json(),
+    ).data!;
+    expect(todayLedger.recentDays).toHaveLength(14);
+    expect(todayLedger.recentDays![0]!.date).toBe('2026-11-17');
+    expect(todayLedger.recentDays![13]!.date).toBe('2026-11-30');
+    expect(todayLedger.recentDays![13]!.label).toBe('30/11');
+    expect(todayLedger.recentDays![13]!.isoWeekday).toBe(1);
+    expect(todayLedger.recentDays![13]!.observed).toBe(true);
+    expect(todayLedger.weeks).toBeNull();
+    expect(todayLedger.months).toBeNull();
+    expect(todayLedger.selectedBucketKey).toBeNull();
+    expect(todayLedger.heatmap?.window).toEqual({
+      startLocalDate: '2026-11-01',
+      endLocalDateExclusive: '2026-12-01',
+    });
+
+    // 14-day clipping at snapshot start
+    const clippedTodayLedger = LedgerResponseSchema.parse(
+      await (
+        await worker.fetch(
+          new Request('http://localhost/api/merchant/ledger?period=today&selectedDate=2026-06-10', {
+            headers: { Cookie: cookie },
+          }),
+          baseEnv,
+        )
+      ).json(),
+    ).data!;
+    expect(clippedTodayLedger.recentDays).toHaveLength(7);
+    expect(clippedTodayLedger.recentDays![0]!.date).toBe('2026-06-04');
+
+    const weekLedger = LedgerResponseSchema.parse(
+      await (
+        await worker.fetch(new Request('http://localhost/api/merchant/ledger?period=week', {
+          headers: { Cookie: cookie },
+        }), baseEnv)
+      ).json(),
+    ).data!;
+    expect(weekLedger.recentDays).toBeNull();
+    expect(weekLedger.months).toBeNull();
+    expect(weekLedger.weeks).toHaveLength(7);
+    expect(weekLedger.weeks![1]!.label).toBe('26/10–01/11');
+    expect(weekLedger.weeks![1]!.rangeLabel).toBe('26/10 – 01/11');
+    expect(weekLedger.weeks![5]!.label).toBe('23–29/11');
+    expect(weekLedger.weeks![5]!.partial).toBe(false);
+    expect(weekLedger.weeks![6]!.key).toBe('2026-11-30');
+    expect(weekLedger.weeks![6]!.partial).toBe(true);
+    expect(weekLedger.selectedBucketKey).toBe('2026-11-23');
+    expect(weekLedger.heatmap?.window).toEqual({
+      startLocalDate: '2026-11-23',
+      endLocalDateExclusive: '2026-11-30',
+    });
+    expect(weekLedger.window).toEqual({
+      startLocalDate: '2026-11-30',
+      endLocalDateExclusive: '2026-12-01',
+    });
+    expect(weekLedger.totals).toEqual(todayLedger.totals);
+    expect(weekLedger.heatmap?.cells.find((c) => c.isoWeekday === 7 && c.hourStart === 6)?.observedDays).toBe(1);
+
+    const monthLedger = LedgerResponseSchema.parse(
+      await (
+        await worker.fetch(new Request('http://localhost/api/merchant/ledger?period=month', {
+          headers: { Cookie: cookie },
+        }), baseEnv)
+      ).json(),
+    ).data!;
+    expect(monthLedger.recentDays).toBeNull();
+    expect(monthLedger.weeks).toBeNull();
+    expect(monthLedger.months).toHaveLength(6);
+    expect(monthLedger.months!.map((m) => m.label)).toEqual(['T6', 'T7', 'T8', 'T9', 'T10', 'T11']);
+    expect(monthLedger.months![0]!.partial).toBe(true);
+    expect(monthLedger.months![5]!.partial).toBe(false);
+    expect(monthLedger.months![5]!.monthLabel).toBe('tháng 11');
+    expect(monthLedger.selectedBucketKey).toBe('2026-11');
+    expect(monthLedger.heatmap?.window).toEqual({
+      startLocalDate: '2026-11-01',
+      endLocalDateExclusive: '2026-12-01',
+    });
+
+    const customLedger = LedgerResponseSchema.parse(
+      await (
+        await worker.fetch(
+          new Request(
+            'http://localhost/api/merchant/ledger?period=custom&startDate=2026-10-01&endDateExclusive=2026-12-01',
+            { headers: { Cookie: cookie } },
+          ),
+          baseEnv,
+        )
+      ).json(),
+    ).data!;
+    expect(customLedger.recentDays).toBeNull();
+    expect(customLedger.weeks).toBeNull();
+    expect(customLedger.months).toBeNull();
+    expect(customLedger.selectedBucketKey).toBeNull();
+    expect(customLedger.heatmap?.window).toEqual(customLedger.window);
+
+    // v2 GET /api/merchant/ledger/insight for recent_day, week, month + validation errors
+    const recentRef = LedgerInsightResponseSchema.parse(
+      await (
+        await worker.fetch(
+          new Request('http://localhost/api/merchant/ledger/insight?kind=recent_day&targetDate=2026-11-30', {
+            headers: { Cookie: cookie },
+          }),
+          baseEnv,
+        )
+      ).json(),
+    ).data!;
+    expect(recentRef.kind).toBe('recent_day');
+    expect(recentRef.totals?.paymentValue).toBe(8793000);
+    expect(recentRef.sameWeekday).toBeNull();
+    expect(recentRef.insight?.ctaLabel).toBe('Thử phương án cùng Moni');
+    expect(recentRef.insight?.tone).toBe('positive');
+
+    const recentPeak = LedgerInsightResponseSchema.parse(
+      await (
+        await worker.fetch(
+          new Request('http://localhost/api/merchant/ledger/insight?kind=recent_day&targetDate=2026-11-28', {
+            headers: { Cookie: cookie },
+          }),
+          baseEnv,
+        )
+      ).json(),
+    ).data!;
+    expect(recentPeak.insight?.segments.map((s) => s.text).join('')).toContain('cao nhất trong 7 ngày gần đây');
+
+    const recentDown = LedgerInsightResponseSchema.parse(
+      await (
+        await worker.fetch(
+          new Request('http://localhost/api/merchant/ledger/insight?kind=recent_day&targetDate=2026-11-29', {
+            headers: { Cookie: cookie },
+          }),
+          baseEnv,
+        )
+      ).json(),
+    ).data!;
+    expect(recentDown.insight?.tone).toBe('constructive');
+
+    const weekNewest = LedgerInsightResponseSchema.parse(
+      await (
+        await worker.fetch(
+          new Request('http://localhost/api/merchant/ledger/insight?kind=week&startDate=2026-11-23', {
+            headers: { Cookie: cookie },
+          }),
+          baseEnv,
+        )
+      ).json(),
+    ).data!;
+    expect(weekNewest.kind).toBe('week');
+    expect(weekNewest.targetDate).toBeNull();
+    expect(weekNewest.label).toBe('Doanh thu tuần 23/11 – 29/11');
+    expect(weekNewest.insight?.ctaLabel).toBe('Thử phương án cho tuần tới');
+    expect(weekNewest.insight?.tone).toBe('constructive');
+
+    const weekPartial = LedgerInsightResponseSchema.parse(
+      await (
+        await worker.fetch(
+          new Request('http://localhost/api/merchant/ledger/insight?kind=week&startDate=2026-11-30', {
+            headers: { Cookie: cookie },
+          }),
+          baseEnv,
+        )
+      ).json(),
+    ).data!;
+    expect(weekPartial.insight?.tone).toBe('neutral');
+    expect(weekPartial.window).toEqual({
+      startLocalDate: '2026-11-30',
+      endLocalDateExclusive: '2026-12-01',
+    });
+
+    const monthNewest = LedgerInsightResponseSchema.parse(
+      await (
+        await worker.fetch(
+          new Request('http://localhost/api/merchant/ledger/insight?kind=month&month=2026-11', {
+            headers: { Cookie: cookie },
+          }),
+          baseEnv,
+        )
+      ).json(),
+    ).data!;
+    expect(monthNewest.kind).toBe('month');
+    expect(monthNewest.targetDate).toBeNull();
+    expect(monthNewest.label).toBe('Doanh thu tháng 11');
+    expect(monthNewest.insight?.ctaLabel).toBe('Khám phá phương án cho tháng tới');
+    expect(monthNewest.insight?.tone).toBe('constructive');
+
+    const monthPartial = LedgerInsightResponseSchema.parse(
+      await (
+        await worker.fetch(
+          new Request('http://localhost/api/merchant/ledger/insight?kind=month&month=2026-06', {
+            headers: { Cookie: cookie },
+          }),
+          baseEnv,
+        )
+      ).json(),
+    ).data!;
+    expect(monthPartial.insight?.tone).toBe('neutral');
+    expect(monthPartial.window).toEqual({
+      startLocalDate: '2026-06-04',
+      endLocalDateExclusive: '2026-07-01',
+    });
+
+    // Validation errors -> 400 INVALID_INPUT
+    for (const badInsightQs of [
+      '',
+      'kind=recent_day',
+      'kind=same_weekday',
+      'kind=week',
+      'kind=month',
+      'kind=week&startDate=2026-11-24', // Tuesday, not Monday
+      'kind=recent_day&targetDate=2026-06-01', // outside snapshot start
+      'kind=recent_day&targetDate=2026-12-05', // outside snapshot end
+      'kind=week&startDate=2026-05-25', // outside snapshot start
+      'kind=week&startDate=2026-12-07', // outside snapshot end
+      'kind=month&month=2026-05', // outside snapshot start
+      'kind=month&month=2026-12', // outside snapshot end
+      'kind=month&month=2026-13', // invalid month
+    ]) {
+      const badRes = await worker.fetch(
+        new Request(`http://localhost/api/merchant/ledger/insight?${badInsightQs}`, {
+          headers: { Cookie: cookie },
+        }),
+        baseEnv,
+      );
+      expect(badRes.status).toBe(400);
+      expect(ApiErrorSchema.parse(await badRes.json()).errorCode).toBe('INVALID_INPUT');
     }
   });
 
@@ -356,8 +605,9 @@ describe('Public HTTP API', () => {
     const outcome: VerifiedTurnOutcome = {
       status: 'partial',
       answerText: 'Nhóm khách có 48 người.',
-      followUpQuestion: 'Biên lợi nhuận khoảng bao nhiêu?',
-      limitations: ['Chưa có biên lợi nhuận.'],
+      followUpQuestion: 'Bán hàng còn lãi khoảng bao nhiêu ạ?',
+      suggestedQuestions: ['Nên nhắn gì để khách quay lại?', 'Làm sao biết ưu đãi có lời?'],
+      limitations: ['Chưa biết bán hàng còn lãi bao nhiêu.'],
       assumptions: [],
       evidence: [],
       referencedPriorEvidence: [],
@@ -379,17 +629,33 @@ describe('Public HTTP API', () => {
       usage: { modelCalls: 1, toolCalls: 1, inputTokens: 10, outputTokens: 10, latencyMs: 15 },
     };
     const stateA = await contextRepo.loadConversation(ctxA, seededConvId);
+    const seededRequestId = crypto.randomUUID();
     const committed = await commit(
       ctxA,
       {
         conversationId: seededConvId,
-        clientRequestId: crypto.randomUUID(),
+        clientRequestId: seededRequestId,
         text: 'Tìm nhóm khách lâu chưa quay lại',
       },
       stateA,
       outcome,
     );
     expect(committed.persisted).toBe(true);
+    expect(committed.suggestedQuestions).toEqual(outcome.suggestedQuestions);
+    const replayed = await contextRepo.findCommittedTurn(ctxA, seededConvId, seededRequestId);
+    expect(replayed?.suggestedQuestions).toEqual(outcome.suggestedQuestions);
+
+    // Replay the committed POST without calling the model.
+    const postRes = await worker.fetch(
+      new Request(`http://localhost/api/conversations/${seededConvId}/messages`, {
+        method: 'POST',
+        headers: { Cookie: cookieA, Origin: 'http://localhost', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clientRequestId: seededRequestId, text: 'Tìm nhóm khách lâu chưa quay lại' }),
+      }),
+      { ...baseEnv, OPENAI_API_KEY: 'test-unused-on-replay' },
+    );
+    expect(postRes.status).toBe(200);
+    expect(ChatTurnSchema.parse(await postRes.json()).suggestedQuestions).toEqual(outcome.suggestedQuestions);
 
     // Session A sees history (and trace/usage stripped)
     const histARes = await worker.fetch(
@@ -402,6 +668,9 @@ describe('Public HTTP API', () => {
     const histABody = MessageHistoryResponseSchema.parse(await histARes.json());
     expect(histABody.messages).toHaveLength(2);
     expect(histABody.messages[1]?.turn?.scenarioSnapshots).toHaveLength(1);
+    expect(histABody.messages[1]?.turn?.suggestedQuestions).toEqual(outcome.suggestedQuestions);
+    expect(histABody.messages[1]?.turn?.followUpQuestion).toBe(outcome.followUpQuestion);
+    expect(histABody.messages[1]?.text).not.toContain(outcome.followUpQuestion);
     expect((histABody.messages[1]?.turn as Record<string, unknown>)?.trace).toBeUndefined();
 
     // Session A lists its conversation

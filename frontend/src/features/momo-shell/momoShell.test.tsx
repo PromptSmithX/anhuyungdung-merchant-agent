@@ -13,13 +13,14 @@ import {
 } from './index';
 
 describe('momo-shell features', () => {
-  it('TopActions render đủ 4 nút tiện ích và bắt sự kiện click', () => {
+  it('TopActions render đủ 4 nút tiện ích (gồm Ví tiện ích, không có Đối tác MoMo) và bắt sự kiện click', () => {
     const onClick = vi.fn();
     render(<TopActions onActionClick={onClick} />);
     expect(screen.getByText('Nạp/Rút')).toBeInTheDocument();
     expect(screen.getByText('Nhận tiền')).toBeInTheDocument();
     expect(screen.getByText('QR Thanh toán')).toBeInTheDocument();
-    expect(screen.getByText('Đối tác MoMo')).toBeInTheDocument();
+    expect(screen.getByText('Ví tiện ích')).toBeInTheDocument();
+    expect(screen.queryByText('Đối tác MoMo')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByText('Nạp/Rút'));
     expect(onClick).toHaveBeenCalledWith('topup', 'Nạp/Rút');
@@ -41,17 +42,23 @@ describe('momo-shell features', () => {
     expect(onAction).toHaveBeenCalledWith('finance_center');
   });
 
-  it('QuickActionsGrid render 12 tiện ích đúng nhãn', () => {
+  it('QuickActionsGrid render 12 tiện ích đúng nhãn với Đối tác MoMo nổi bật (badge Moni AI) thay Data 4G/5G', () => {
     const onAction = vi.fn();
     render(<QuickActionsGrid onActionClick={onAction} />);
     expect(screen.getByText('Chuyển tiền')).toBeInTheDocument();
-    expect(screen.getByText('Data 4G/5G')).toBeInTheDocument();
+    expect(screen.getByText('Đối tác MoMo')).toBeInTheDocument();
+    expect(screen.getByText('Moni AI')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Đối tác MoMo – có trợ lý Moni AI' })).toBeInTheDocument();
+    expect(screen.queryByText('Data 4G/5G')).not.toBeInTheDocument();
     expect(screen.getByText('Cộng đồng')).toBeInTheDocument();
     expect(screen.getByText(/Mua vé/)).toBeInTheDocument();
     expect(screen.getByText(/Xem thêm/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByText('Chuyển tiền'));
     expect(onAction).toHaveBeenCalledWith('transfer', 'Chuyển tiền');
+
+    fireEvent.click(screen.getByText('Đối tác MoMo'));
+    expect(onAction).toHaveBeenCalledWith('partner', 'Đối tác MoMo');
   });
 
   it('RecommendedServices render các đề xuất tài chính phẳng', () => {

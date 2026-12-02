@@ -24,11 +24,31 @@ export function KpiSeriesCardGallery() {
         <KpiSeriesCard card={seriesCardFixture} />
       </Block>
 
+      <Block title="15 khung giờ — tự cuộn đến đỉnh 16h">
+        <KpiSeriesCard
+          card={ChatTurnSchema.shape.uiCards.element.parse({
+            ...seriesCardFixture,
+            title: 'Tiền khách trả qua MoMo theo giờ (6h–21h)',
+            groupBy: 'hour',
+            bars: Array.from({ length: 15 }, (_, index) => {
+              const hour = index + 6;
+              return {
+                key: String(hour).padStart(2, '0'),
+                label: `${String(hour).padStart(2, '0')}:00–${String(hour + 1).padStart(2, '0')}:00`,
+                value: hour === 16 ? 4200000 : 500000 + (index % 5) * 450000,
+                highlight: hour === 16 ? 'top' : null,
+              };
+            }),
+            truncated: false,
+          }) as KpiSeriesUiCard}
+        />
+      </Block>
+
       <Block title="Chuỗi nhiều ngày có rút gọn (truncated)">
         <KpiSeriesCard
           card={{
             ...seriesCardFixture,
-            title: 'Giá trị thanh toán theo ngày (12 ngày gần nhất)',
+            title: 'Tiền khách trả qua MoMo theo ngày (12 ngày gần nhất)',
             groupBy: 'day',
             truncated: true,
             bars: [

@@ -95,6 +95,7 @@ describe('buildUiCards', () => {
     const card = cards[0]!;
     expect(card.kind).toBe('kpi_series');
     if (card.kind === 'kpi_series') {
+      expect(card.title).toBe('Tiền khách trả qua MoMo theo ngày');
       expect(card.bars).toHaveLength(31);
       expect(card.truncated).toBe(true);
       expect(card.bars[0]?.key).toBe('2026-10-06');
@@ -125,17 +126,115 @@ describe('buildUiCards', () => {
     );
     const ev = makeEvidence('ev_wh', 'get_kpis', { group_by: 'weekday_hour' }, res);
     const cards = buildUiCards([ev]);
-    expect(cards).toHaveLength(1);
+    expect(cards).toHaveLength(2);
     const card = cards[0]!;
     expect(card.kind).toBe('kpi_series');
     if (card.kind === 'kpi_series') {
       expect(card.groupBy).toBe('weekday_hour');
-      expect(card.title).toContain('theo giờ');
+      expect(card.title).toBe('Tiền khách trả qua MoMo theo giờ (gộp các thứ)');
       expect(card.truncated).toBe(false);
       expect(card.bars).toEqual([
         { key: '08', label: '08:00–09:00', value: 3000, highlight: 'top' },
         { key: '09', label: '09:00–10:00', value: 500, highlight: 'bottom' },
       ]);
+    }
+    const heatmapCard = cards[1]!;
+    expect(heatmapCard.kind).toBe('heatmap');
+    expect(() => UiCardSchema.parse(heatmapCard)).not.toThrow();
+
+    const hourRes = await getKpis(
+      ctx,
+      {
+        startDate: '2026-11-23',
+        endDateExclusive: '2026-11-30',
+        groupBy: 'hour',
+        compareWith: 'none',
+        hourStart: null,
+        hourEndExclusive: null,
+      },
+      { hourly: fixture([row('2026-11-23', 8, 1000, 1)]), merchant },
+    );
+    const hourCards = buildUiCards([makeEvidence('ev_hr', 'get_kpis', { group_by: 'hour' }, hourRes)]);
+    expect(hourCards[0]?.title).toBe('Tiền khách trả qua MoMo theo giờ');
+
+    const weekdayRes = await getKpis(
+      ctx,
+      {
+        startDate: '2026-11-23',
+        endDateExclusive: '2026-11-30',
+        groupBy: 'weekday',
+        compareWith: 'none',
+        hourStart: null,
+        hourEndExclusive: null,
+      },
+      { hourly: fixture([row('2026-11-23', 8, 1000, 1)]), merchant },
+    );
+    const weekdayCards = buildUiCards([makeEvidence('ev_wd', 'get_kpis', { group_by: 'weekday' }, weekdayRes)]);
+    expect(weekdayCards[0]?.title).toBe('Tiền khách trả qua MoMo theo thứ');
+  });
+
+  it('builds a heatmap card with observed, zero and no_coverage cells, 0..1 intensity and peak', async () => {
+    const customMerchant = { ...merchant, openingHour: 8, closingHour: 14 };
+    // 2026-11-23 is Monday (isoWeekday 1), 2026-11-24 is Tuesday (isoWeekday 2).
+    // Slot 08-11 on Monday: hours 8,9,10 all covered, total 600 -> avg 600 (peak, intensity 1)
+    // Slot 11-14 on Monday: hours 11,12,13 all covered with 0 tx -> state 'zero', intensity 0
+    // Slot 08-11 on Tuesday: hours 8,9,10 all covered, total 300 -> avg 300 (intensity 0.5)
+    // Slot 11-14 on Tuesday: hour 13 missing -> state 'no_coverage', intensity null
+    const hourly = fixture([
+      row('2026-11-23', 8, 200, 1),
+      row('2026-11-23', 9, 300, 1),
+      row('2026-11-23', 10, 100, 1),
+      row('2026-11-23', 11, 0, 0),
+      row('2026-11-23', 12, 0, 0),
+      row('2026-11-23', 13, 0, 0),
+      row('2026-11-24', 8, 150, 1),
+      row('2026-11-24', 9, 150, 1),
+      row('2026-11-24', 10, 0, 0),
+      row('2026-11-24', 11, 50, 1),
+      row('2026-11-24', 12, 50, 1),
+    ]);
+    const res = await getKpis(
+      ctx,
+      {
+        startDate: '2026-11-23',
+        endDateExclusive: '2026-11-25',
+        groupBy: 'weekday_hour',
+        compareWith: 'none',
+        hourStart: null,
+        hourEndExclusive: null,
+      },
+      { hourly, merchant: customMerchant },
+    );
+    const ev = makeEvidence('ev_hm', 'get_kpis', { group_by: 'weekday_hour' }, res);
+    const cards = buildUiCards([ev]);
+    expect(cards).toHaveLength(2);
+    const hm = cards.find((c) => c.kind === 'heatmap');
+    expect(hm).toBeDefined();
+    expect(() => UiCardSchema.parse(hm)).not.toThrow();
+    if (hm?.kind === 'heatmap') {
+      expect(hm.title).toBe('Biểu đồ Thứ × Giờ');
+      expect(hm.data.rows.map((r) => r.label)).toEqual(['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']);
+      expect(hm.data.columns).toEqual([
+        { hourStart: 8, hourEndExclusive: 11, label: '08h–11h' },
+        { hourStart: 11, hourEndExclusive: 14, label: '11h–14h' },
+      ]);
+      expect(hm.data.valueBasis).toBe('avg_payment_value_per_observed_day');
+      expect(hm.data.peak).toEqual({ isoWeekday: 1, hourStart: 8 });
+
+      const t2Morning = hm.data.cells.find((c) => c.isoWeekday === 1 && c.hourStart === 8);
+      const t2Noon = hm.data.cells.find((c) => c.isoWeekday === 1 && c.hourStart === 11);
+      const t3Morning = hm.data.cells.find((c) => c.isoWeekday === 2 && c.hourStart === 8);
+      const t3Noon = hm.data.cells.find((c) => c.isoWeekday === 2 && c.hourStart === 11);
+      expect(t2Morning).toMatchObject({ state: 'observed', observedDays: 1, paymentValue: 600, intensity: 1 });
+      expect(t2Noon).toMatchObject({ state: 'zero', observedDays: 1, paymentValue: 0, intensity: 0 });
+      expect(t3Morning).toMatchObject({ state: 'observed', observedDays: 1, paymentValue: 300, intensity: 0.5 });
+      expect(t3Noon).toMatchObject({ state: 'no_coverage', observedDays: 0, intensity: null });
+      for (const cell of hm.data.cells) {
+        if (cell.intensity !== null) {
+          expect(cell.intensity).toBeGreaterThanOrEqual(0);
+          expect(cell.intensity).toBeLessThanOrEqual(1);
+        }
+      }
     }
   });
 
@@ -188,7 +287,12 @@ describe('buildUiCards', () => {
       ctx,
       { limit: 10, sortBy: null },
       {
-        customers: customerRepo(custs),
+        customers: {
+          ...customerRepo(custs),
+          getCustomerTransactions: async () => [
+            { transactionAt: '2026-11-20T01:00:00Z', amountVnd: 100_000 },
+          ],
+        },
         hourly: fixture([{ ...row('2026-11-30', 8, 400, 4), identifiedCount: 4, identifiedPaymentValue: 400 }]),
         merchant,
       },
@@ -214,6 +318,15 @@ describe('buildUiCards', () => {
       expect(cards[0].aliases).toHaveLength(5);
       expect(JSON.stringify(cards[0])).not.toContain('secret_id_');
       expect(cards[0].identificationCoverage).toBe(1);
+      expect(cards[0].cohortPaymentValue).toBe(2800);
+      expect(cards[0].windowDays).toBe(183);
+      expect(cards[0].profile).toMatchObject({
+        averagePaymentValue: 100,
+        typicalCycleDays: 4,
+      });
+      expect(cards[0].profile?.recencyBands).toHaveLength(3);
+      expect(cards[0].profile?.valueBands).toHaveLength(3);
+      expect(cards[0].profile?.hourShare).toHaveLength(1);
     }
     expect(cards[1]?.kind).toBe('promo_scenario');
     for (const c of cards) expect(UiCardSchema.safeParse(c).success).toBe(true);
@@ -240,6 +353,24 @@ describe('buildUiCards', () => {
     expect(buildUiCards([makeEvidence('ev_bad', 'get_kpis', {}, invalidRes), ...many])).toHaveLength(6);
     const filtered = buildUiCards(many, new Set(['ev_2', 'ev_5']));
     expect(filtered.map((c) => c.evidenceId)).toEqual(['ev_2', 'ev_5']);
+
+    // weekday_hour emits 2 cards per item, still capped at 6 total
+    const whRes = await getKpis(
+      ctx,
+      {
+        startDate: '2026-11-30',
+        endDateExclusive: '2026-12-01',
+        groupBy: 'weekday_hour',
+        compareWith: 'none',
+        hourStart: null,
+        hourEndExclusive: null,
+      },
+      { hourly, merchant },
+    );
+    const fourWh = Array.from({ length: 4 }, (_, i) =>
+      makeEvidence(`ev_wh_${i}`, 'get_kpis', { group_by: 'weekday_hour' }, whRes),
+    );
+    expect(buildUiCards(fourWh)).toHaveLength(6);
   });
 });
 

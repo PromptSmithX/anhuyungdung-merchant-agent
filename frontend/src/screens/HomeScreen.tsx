@@ -3,7 +3,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AppHeader } from '@/patterns/AppHeader';
 import { TabBar } from '@/patterns/TabBar';
 import { MobileFrame } from '@/patterns/MobileFrame';
-import { SimulatedDataBadge } from '@/patterns/SimulatedDataBadge';
 import {
   IconTabMomo,
   IconTabDiscount,
@@ -22,7 +21,7 @@ import {
   SecurityNotice,
   FeedbackBanner,
 } from '@/features/momo-shell';
-import { BriefCardContainer } from '@/features/brief';
+import { HomeMoniBriefCard } from '@/features/partner';
 import { usePromoStore } from '@/features/promo';
 import { useFrameToast } from '@/patterns/useFrameToast';
 
@@ -32,10 +31,6 @@ export function HomeScreen() {
   const { show: showToast, comingSoon, host: toastHost } = useFrameToast();
   const [isScrolled, setIsScrolled] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
-
-  const promoStatus = usePromoStore(
-    (s) => s.items['rec-vip-winback']?.status ?? 'draft'
-  );
 
   // Hỗ trợ tham số ?approved=1 để xem/chụp ảnh trạng thái sau duyệt trên trang chủ
   useEffect(() => {
@@ -160,9 +155,9 @@ export function HomeScreen() {
                 if (sec === 'finance_center') {
                   comingSoon('Trung Tâm Tài Chính');
                 } else if (sec === 'paylater') {
-                  showToast('Ví Trả Sau: Dự phòng 3.000.000đ (Mô phỏng)');
+                  showToast('Ví Trả Sau: Dự phòng 3.000.000đ');
                 } else if (sec === 'gold_pouch') {
-                  showToast('Túi Thần Tài: Sinh lời 4%/năm (Mô phỏng)');
+                  showToast('Túi Thần Tài: Sinh lời 4%/năm');
                 } else {
                   comingSoon('Ví MoMo');
                 }
@@ -172,14 +167,8 @@ export function HomeScreen() {
             {/* 3. QuickActionsGrid: Lưới 12 tiện ích 4×3 đặt trực tiếp trên nền trắng */}
             <QuickActionsGrid onActionClick={handleActionClick} />
 
-            {/* 4. Khối Trợ lý AI (BriefCard compact): 3 dòng tóm tắt + 1 insight nổi bật + nút */}
-            <div className="w-full">
-              <BriefCardContainer
-                compact
-                onNavigate={(target) => navigate(target)}
-                recommendationStatus={promoStatus}
-              />
-            </div>
+            {/* 4. Khối Trợ lý AI: doanh thu hôm nay + nhận xét Moni từ /api/merchant/overview */}
+            <HomeMoniBriefCard onNavigate={(target) => navigate(target)} />
 
             {/* 5. MoMo đề xuất (RecommendedServices phẳng) */}
             <RecommendedServices
@@ -193,7 +182,7 @@ export function HomeScreen() {
 
             {/* 7. Đáng xem tuần này 🔥 (MovieCarousel) */}
             <MovieCarousel
-              onMovieClick={(_id, title) => showToast(`Phim "${title}": Đặt vé thành công (Mô phỏng)`)}
+              onMovieClick={(_id, title) => showToast(`Phim "${title}": Đặt vé thành công`)}
             />
 
             {/* 8. Bắt đầu với MoMo (OnboardingChecklist) */}
@@ -210,11 +199,6 @@ export function HomeScreen() {
             <FeedbackBanner
               onFeedbackClick={() => showToast('Cảm ơn bạn đã gửi góp ý cho MoMo!')}
             />
-
-            {/* Nhãn dữ liệu mô phỏng kín đáo */}
-            <div className="flex justify-center pb-2">
-              <SimulatedDataBadge label="Dữ liệu mô phỏng" />
-            </div>
           </div>
         </div>
     </MobileFrame>

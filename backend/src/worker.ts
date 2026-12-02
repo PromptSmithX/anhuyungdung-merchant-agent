@@ -57,7 +57,7 @@ export async function runTurn(env: Env, scope: SessionLabel, input: TurnInput): 
       status: 'error', conversationId: input.conversationId, userMessageId: null,
       assistantMessageId: null, answerText: 'Chưa cấu hình mô hình để xử lý yêu cầu.',
       verifiedEvidence: [], scenarioSnapshots: [], assumptions: [], limitations: [],
-      followUpQuestion: null, trace: [], persisted: false, retryable: false,
+      followUpQuestion: null, suggestedQuestions: [], trace: [], persisted: false, retryable: false,
       errorCode: 'MODEL_NOT_CONFIGURED',
       usage: { modelCalls: 0, toolCalls: 0, inputTokens: 0, outputTokens: 0, latencyMs: 0 },
     };
@@ -76,10 +76,10 @@ function localHost(request: Request): boolean {
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, execCtx?: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === '/health' || url.pathname === '/api' || url.pathname.startsWith('/api/')) {
-      return handleApiRequest(request, env);
+      return handleApiRequest(request, env, execCtx);
     }
     if (url.pathname.startsWith('/dev/')) {
       if (env.DEV_HARNESS !== '1' || !localHost(request)) return new Response('Not found', { status: 404 });

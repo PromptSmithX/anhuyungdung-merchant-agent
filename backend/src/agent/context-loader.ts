@@ -18,7 +18,7 @@ function snapshotLine(ctx: RequestContext): string {
   return (
     `Dữ liệu tổng hợp, không trực tiếp; hôm nay = ${snapshot.referenceLocalDate}; ` +
     `Ngày tham chiếu đã đầy đủ đến hết ngày theo giờ địa phương, không còn đang diễn ra. ` +
-    `Với kỳ tương đối, nêu tự nhiên ngày tham chiếu và dữ liệu mô phỏng. ` +
+    `Với kỳ tương đối, nêu tự nhiên ngày tham chiếu. ` +
     `Cửa sổ: ${snapshot.startLocalDate} đến trước ${snapshot.endLocalDateExclusive}.`
   );
 }

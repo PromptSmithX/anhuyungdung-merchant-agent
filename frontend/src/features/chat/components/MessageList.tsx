@@ -5,11 +5,13 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/ui/Button';
 import { Skeleton } from '@/ui/Skeleton';
 import type { ChatItem } from '../hooks/useChatStream';
-import type { MoniAssistantItem, MoniChatItem } from '../hooks/useMoniChat';
+import type { MoniAssistantItem, MoniChatItem, MoniLiveState } from '../hooks/useMoniChat';
 import { useTypingReveal } from '../hooks/useTypingReveal';
 import { PromoScenarioCard } from '../cards/PromoScenarioCard';
 import { UiCardSlot } from '../cards/UiCardSlot';
+import { dedupeUiCards } from '../cards/dedupeUiCards';
 import { AgentAvatar } from './AgentAvatar';
+import { AgentSteps } from './AgentSteps';
 import { ChatBubble } from './ChatBubble';
 import { MarkdownText } from './MarkdownText';
 import { ToolCallIndicator } from './ToolCallIndicator';
@@ -17,10 +19,13 @@ import { ToolResultSlot } from './ToolResultSlot';
 
 export interface MessageListProps {
   items: Array<ChatItem | MoniChatItem>;
+  agentLabel?: string;
   onRetry?: (clientRequestId?: string) => void;
   onStop?: () => void;
   thinking?: boolean;
+  live?: MoniLiveState | null;
   loadingHistory?: boolean;
+  autoScroll?: boolean;
   className?: string;
 }
 
@@ -45,14 +50,24 @@ function formatAssumptionValue(entry: AssumptionEntry): string | null {
   }
 }
 
-function MoniAssistantTurn({ item }: { item: MoniAssistantItem }) {
-  const { turn, isFresh } = item;
-  const { displayedText, isRevealing, skip } = useTypingReveal(turn.answerText, isFresh);
-  const label = turn.uiCards[0]?.title || 'Moni';
+function MoniAssistantTurn({
+  item,
+  agentLabel,
+}: {
+  item: MoniAssistantItem;
+  agentLabel?: string;
+}) {
+  const { turn, isFresh, wasStreamed } = item;
+  const { displayedText, isRevealing, skip } = useTypingReveal(
+    turn.answerText,
+    isFresh && !wasStreamed
+  );
+  const label = agentLabel || turn.uiCards[0]?.title || 'Moni';
+  const visibleCards = dedupeUiCards(turn.uiCards);
 
   const renderedScenarioIds = new Set(
-    turn.uiCards
-      .filter((c): c is Extract<(typeof turn.uiCards)[number], { kind: 'promo_scenario' }> => c.kind === 'promo_scenario')
+    visibleCards
+      .filter((c): c is Extract<(typeof visibleCards)[number], { kind: 'promo_scenario' }> => c.kind === 'promo_scenario')
       .map((c) => c.result.scenario.scenarioId)
   );
   const extraSnapshots = turn.scenarioSnapshots.filter(
@@ -65,6 +80,8 @@ function MoniAssistantTurn({ item }: { item: MoniAssistantItem }) {
         <AgentAvatar variant="moni" size="xs" />
         <span className="text-caption font-medium text-text-muted truncate">{label}</span>
       </div>
+
+      <AgentSteps mode="folded" steps={turn.steps} elapsedMs={item.elapsedMs} />
 
       {displayedText && (
         <div
@@ -88,7 +105,7 @@ function MoniAssistantTurn({ item }: { item: MoniAssistantItem }) {
         </div>
       )}
 
-      {turn.uiCards.map((card, idx) => (
+      {visibleCards.map((card, idx) => (
         <UiCardSlot key={`${card.evidenceId}-${idx}`} card={card} />
       ))}
 
@@ -121,7 +138,7 @@ function MoniAssistantTurn({ item }: { item: MoniAssistantItem }) {
         </ul>
       )}
 
-      {turn.followUpQuestion && (
+      {turn.followUpQuestion && !turn.answerText.trim().endsWith(turn.followUpQuestion.trim()) && (
         <div className="border-t border-border pt-3">
           <p className="text-body text-text leading-relaxed">{turn.followUpQuestion}</p>
         </div>
@@ -132,17 +149,41 @@ function MoniAssistantTurn({ item }: { item: MoniAssistantItem }) {
 
 export function MessageList({
   items,
+  agentLabel,
   onRetry,
   onStop,
   thinking,
+  live,
   loadingHistory,
+  autoScroll = true,
   className,
 }: MessageListProps) {
   const endRef = useRef<HTMLDivElement>(null);
+  const previousContentRef = useRef<{
+    items: typeof items;
+    thinking: typeof thinking;
+    live: typeof live;
+  } | null>(null);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView?.({ block: 'end', behavior: 'smooth' });
-  }, [items, thinking]);
+    const previous = previousContentRef.current;
+    previousContentRef.current = { items, thinking, live };
+    // Reactivating a topic must preserve where the merchant was reading.
+    if (
+      !autoScroll ||
+      (previous?.items === items && previous.thinking === thinking && previous.live === live) ||
+      (items.length === 0 && !thinking && !live)
+    ) return;
+    const reduced =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    endRef.current?.scrollIntoView?.({
+      block: 'end',
+      inline: 'nearest',
+      behavior: reduced || live?.text ? 'auto' : 'smooth',
+    });
+  }, [autoScroll, items, thinking, live]);
 
   if (loadingHistory && items.length === 0) {
     return (
@@ -203,7 +244,7 @@ export function MessageList({
           }
 
           case 'assistant':
-            return <MoniAssistantTurn key={it.id} item={it} />;
+            return <MoniAssistantTurn key={it.id} item={it} agentLabel={agentLabel} />;
 
           case 'agent':
             return (
@@ -249,29 +290,48 @@ export function MessageList({
         }
       })}
 
-      {thinking && (
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <AgentAvatar variant="moni" size="xs" />
-              <span className="text-caption font-medium text-text-muted">Moni đang phân tích…</span>
+      {thinking &&
+        (live?.text ? (
+          <div className="flex flex-col gap-3 min-w-0">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <AgentAvatar variant="moni" size="xs" expression="thinking" />
+                <span className="text-caption font-medium text-text-muted truncate">
+                  {agentLabel || 'Moni'}
+                </span>
+              </div>
+              {onStop && (
+                <Button type="button" variant="secondary" size="sm" onClick={onStop}>
+                  Dừng
+                </Button>
+              )}
             </div>
-            {onStop && (
-              <Button type="button" variant="secondary" size="sm" onClick={onStop}>
-                Dừng
-              </Button>
-            )}
+            <AgentSteps mode="folded" steps={live.steps} />
+            <MarkdownText content={live.text} streaming className="text-body text-text" />
           </div>
-          <div
-            className="inline-flex gap-1.5 items-center h-6 pl-9"
-            aria-label="Moni đang trả lời"
-          >
-            <span className="w-2 h-2 rounded-full bg-brand/60 animate-pulse motion-reduce:animate-none" />
-            <span className="w-2 h-2 rounded-full bg-brand/60 animate-pulse motion-reduce:animate-none" />
-            <span className="w-2 h-2 rounded-full bg-brand/60 animate-pulse motion-reduce:animate-none" />
+        ) : (
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <AgentAvatar variant="moni" size="xs" expression="thinking" />
+                <span className="text-caption font-medium text-text-muted truncate">
+                  {agentLabel || 'Moni'}
+                </span>
+              </div>
+              {onStop && (
+                <Button type="button" variant="secondary" size="sm" onClick={onStop}>
+                  Dừng
+                </Button>
+              )}
+            </div>
+            <AgentSteps
+              mode="live"
+              steps={live?.steps ?? []}
+              checking={live?.checking ?? false}
+              hasText={Boolean(live?.text)}
+            />
           </div>
-        </div>
-      )}
+        ))}
 
       <div ref={endRef} />
     </div>

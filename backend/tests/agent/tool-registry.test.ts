@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { compactEvidence, createToolRegistry, TOOL_DEFINITIONS } from '../../src/agent/tool-registry';
+import { compactEvidence, createToolRegistry, projectedData, TOOL_DEFINITIONS } from '../../src/agent/tool-registry';
+import { STORE_GUIDES } from '../../src/agent/store-guides';
 import type { ConversationState } from '../../src/domain/ports';
 import { ctx, fixture, merchant, row } from '../helpers/hourly-fixture';
 import { customer, customerRepo } from '../helpers/customer-fixture';
@@ -55,8 +56,8 @@ describe('tool registry', () => {
       direction: 'down', top_contributing_hour: '17:00–18:00', top_contributing_hour_difference: -500,
     });
   });
-  it('exposes four strict schemas without scope fields', () => {
-    expect(TOOL_DEFINITIONS).toHaveLength(4);
+  it('exposes five strict schemas without scope fields', () => {
+    expect(TOOL_DEFINITIONS).toHaveLength(5);
     for (const tool of TOOL_DEFINITIONS) {
       expect(tool.strict).toBe(true);
       expect(tool.parameters.additionalProperties).toBe(false);
@@ -111,6 +112,11 @@ describe('tool registry', () => {
     expect(firstData.scenario_ref).not.toBe(secondData.scenario_ref);
     expect(first.evidence?.result.data).toMatchObject({
       scenario: { params: { N: { value: 1 }, A: { value: 100 }, m: { source: 'merchant_provided' } } },
+    });
+    expect(cohort.output.data).toMatchObject({
+      cohort_payment_value: 400,
+      window_days: 183,
+      profile: { averagePaymentValue: 100, typicalCycleDays: 4 },
     });
   });
 
@@ -204,5 +210,33 @@ describe('tool registry', () => {
     const updatedData = updated.evidence?.result.data as { scenario: { params: { m: { value: number } } } };
     expect(updatedData.scenario.params.m.value).toBeCloseTo(0.3);
     expect(next.referencedPriorEvidence).toHaveLength(1);
+  });
+
+  it('reads each store guide, exposes full content in projectedData, keeps keyValues small, and rejects invalid guides', async () => {
+    const { registry, getHourly } = setup();
+    for (const guideId of ['finance_perks', 'hkd_link', 'store_account'] as const) {
+      const res = await registry.execute('read_store_guide', JSON.stringify({ guide: guideId }));
+      expect(res.output.errorCode).toBeUndefined();
+      expect(res.output.status).toBe('success');
+      expect(res.output.data).toEqual({
+        guide: guideId,
+        title: STORE_GUIDES[guideId].title,
+        content: STORE_GUIDES[guideId].content,
+      });
+      const evidence = res.evidence!;
+      expect(compactEvidence(evidence).keyValues).toEqual({
+        guide: guideId,
+        title: STORE_GUIDES[guideId].title,
+      });
+      expect(projectedData(evidence)).toEqual({
+        guide: guideId,
+        title: STORE_GUIDES[guideId].title,
+        content: STORE_GUIDES[guideId].content,
+      });
+    }
+    const bad = await registry.execute('read_store_guide', JSON.stringify({ guide: 'not_a_guide' }));
+    expect(bad.output.errorCode).toBe('INVALID_ARGUMENTS');
+    expect(bad.evidence).toBeNull();
+    expect(getHourly).not.toHaveBeenCalled();
   });
 });

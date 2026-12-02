@@ -83,6 +83,7 @@ export function createCommitVerifiedTurn(
       assumptions: outcome.assumptions,
       limitations: outcome.limitations,
       followUpQuestion: outcome.followUpQuestion,
+      suggestedQuestions: outcome.suggestedQuestions,
       trace: outcome.trace,
       persisted: true,
       retryable: false,
@@ -203,7 +204,7 @@ export function createCommitVerifiedTurn(
     if (commit.ok) return result;
     if (commit.reason === 'conflict' || commit.reason === 'duplicate') {
       const saved = await repo.findCommittedTurn(ctx, input.conversationId, input.clientRequestId);
-      if (saved) return saved;
+      if (saved) return { ...saved, suggestedQuestions: saved.suggestedQuestions ?? [] };
     }
     return {
       ...result,
@@ -214,6 +215,7 @@ export function createCommitVerifiedTurn(
       verifiedEvidence: [],
       scenarioSnapshots: [],
       uiCards: [],
+      suggestedQuestions: [],
       persisted: false,
       retryable: true,
       errorCode: commit.reason === 'error' ? 'PERSISTENCE_FAILED' : 'CONVERSATION_CONFLICT',

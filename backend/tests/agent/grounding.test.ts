@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { validateAndGround } from '../../src/agent/grounding';
+import { composeFallback, validateAndGround } from '../../src/agent/grounding';
+import { getStoreGuide, STORE_GUIDES_VERSION } from '../../src/agent/store-guides';
 import type { CompactEvidence } from '../../src/domain/ports';
 import type { ToolEvidence } from '../../src/domain/context';
 import { simulatePromotion } from '../../src/services/promotion-simulation';
@@ -13,10 +14,84 @@ const draft = {
   status: 'success', explanation: 'Giá trị là {{ev_1.payment_value}}.',
   metricRefs: [{ evidenceId: 'ev_1', metricKey: 'payment_value' }],
   recommendations: [], followUpQuestion: null,
+  suggestedQuestions: [],
 };
 const input = { evidence: [], priorEvidence: [prior], userText: 'Xin xem thanh toán.' };
 
 describe('grounding', () => {
+  it('keeps the follow-up question separate from answerText and still checks its numbers', () => {
+    const followUpQuestion = 'Cửa hàng bắt đầu bán từ ngày nào ạ?';
+    const result = validateAndGround({ ...draft, followUpQuestion }, input);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.draft.followUpQuestion).toBe(followUpQuestion);
+      expect(result.value.answerText).not.toContain(followUpQuestion);
+    }
+    expect(validateAndGround({ ...draft, followUpQuestion: 'Thử giảm 99% nhé?' }, input).ok).toBe(false);
+  });
+
+  it('silently drops unsupported numbers from suggestions using the existing number checks', () => {
+    const result = validateAndGround({ ...draft, suggestedQuestions: [
+      'Có nên giảm 99% không?', 'Tiền khách trả 1.250.000đ nói lên điều gì?', 'Nên làm gì tiếp?',
+    ] }, input);
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.value.suggestedQuestions).toEqual([
+      'Tiền khách trả 1.250.000đ nói lên điều gì?', 'Nên làm gì tiếp?',
+    ]);
+  });
+
+  it('drops questions matching current or earlier user text after case and whitespace normalization', () => {
+    const result = validateAndGround({ ...draft, suggestedQuestions: [
+      '  XIN   XEM thanh toán.  ', ' HÔM NAY\nBÁN SAO? ', 'Nên làm gì tiếp?',
+    ] }, { ...input, priorUserTexts: ['  Hôm nay bán   sao?  '] });
+    expect(result.ok && result.value.suggestedQuestions).toEqual(['Nên làm gì tiếp?']);
+  });
+
+  it('drops follow-up duplicates and duplicate suggestions, then caps valid suggestions at three', () => {
+    const result = validateAndGround({ ...draft, followUpQuestion: 'Muốn xem buổi tối không?', suggestedQuestions: [
+      ' MUỐN XEM  buổi tối không? ', ' Nên làm gì tiếp? ', 'NÊN  LÀM GÌ TIẾP?',
+      'Khung giờ nào cần chú ý?', 'Nên nhắn khách thế nào?', 'Có cách nào khác không?',
+    ] }, input);
+    expect(result.ok && result.value.suggestedQuestions).toEqual([
+      'Nên làm gì tiếp?', 'Khung giờ nào cần chú ý?', 'Nên nhắn khách thế nào?',
+    ]);
+  });
+
+  it('drops malformed, empty and overlong suggestions without failing the turn', () => {
+    const atLimit = 'a'.repeat(80);
+    const result = validateAndGround({ ...draft, suggestedQuestions: [
+      null, 123, {}, '', ' \n ', 'a'.repeat(81), `  ${atLimit}  `,
+    ] }, input);
+    expect(result.ok && result.value.suggestedQuestions).toEqual([atLimit]);
+    for (const suggestedQuestions of [undefined, null, 'wrong shape']) {
+      const grounded = validateAndGround({ ...draft, suggestedQuestions }, input);
+      expect(grounded.ok && grounded.value.suggestedQuestions).toEqual([]);
+    }
+  });
+
+  it.each(['giảm', 'tăng', 'GIẢM'])('removes a negative sign only directly after %s', (direction) => {
+    const rate = { ...prior, keyValues: { growth_rate_transaction_count: -0.5849 } };
+    const result = validateAndGround({ ...draft,
+      explanation: `Số lần khách trả tiền ${direction} {{ev_1.growth_rate_transaction_count}}.`,
+      metricRefs: [{ evidenceId: 'ev_1', metricKey: 'growth_rate_transaction_count' }],
+    }, { ...input, priorEvidence: [rate] });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.answerText).toContain(`${direction} 58,49%`);
+      expect(result.value.answerText).toContain('Số lần khách trả tiền so với kỳ trước: −58,49%');
+      expect(result.value.answerText).not.toMatch(/giảm\s+[-−]/iu);
+    }
+  });
+
+  it('keeps the sign when the direction word is not directly before the placeholder', () => {
+    const rate = { ...prior, keyValues: { growth_rate_payment_value: -0.5849 } };
+    const result = validateAndGround({ ...draft,
+      explanation: 'Mức tăng hoặc giảm là {{ev_1.growth_rate_payment_value}}.', metricRefs: [],
+    }, { ...input, priorEvidence: [rate] });
+    expect(result.ok && result.value.answerText).toBe('Mức tăng hoặc giảm là −58,49%.');
+    expect(composeFallback([], '').suggestedQuestions).toEqual([]);
+  });
+
   it('separates trailing prose from a rendered list', () => {
     const list = { ...prior, toolName: 'customers_at_risk' as const, keyValues: { items: '- Khách A' } };
     const result = validateAndGround({
@@ -83,7 +158,7 @@ describe('grounding', () => {
     const result = validateAndGround({
       ...draft, explanation: 'Chưa có khách.', metricRefs: [{ evidenceId: 'ev_1', metricKey: 'items' }],
     }, { ...input, priorEvidence: [list] });
-    expect(result.ok && result.value.answerText).not.toContain('Số liệu đã kiểm chứng:');
+    expect(result.ok && result.value.answerText).not.toContain('Số liệu Moni dựa vào:');
   });
 
   it('does not scan invalid placeholder identifiers as numbers', () => {
@@ -100,7 +175,7 @@ describe('grounding', () => {
       const result = validateAndGround({
         ...draft, explanation: `Từ {{ev_1.transaction_count}}${suffix}.`, metricRefs: [],
       }, { ...input, priorEvidence: [countEvidence] });
-      expect(result.ok && result.value.answerText).toBe('Từ 66 giao dịch.');
+      expect(result.ok && result.value.answerText).toBe('Từ 66 lần.');
     }
   });
 
@@ -145,7 +220,7 @@ describe('grounding', () => {
       ...draft, explanation: 'Từ {{ev_1.transaction_count}} giao dịch.', metricRefs: [],
     }, { ...input, priorEvidence: [countEvidence] });
     expect(result.ok).toBe(true);
-    if (result.ok) expect(result.value.answerText).toBe('Từ 66 giao dịch.');
+    if (result.ok) expect(result.value.answerText).toBe('Từ 66 lần.');
   });
 
   it('keeps ordinary repeated words outside placeholders untouched', () => {
@@ -226,7 +301,7 @@ describe('grounding', () => {
       recommendations: [{ text: 'Nên áp dụng ngay.', evidenceIds: ['ev_promo'], scenarioRef: 'scenario' }],
     }, { evidence: [evidence], priorEvidence: [], userText: '' });
     expect(result.ok).toBe(true);
-    if (result.ok) expect(result.value.answerText).toContain('không khả thi');
+    if (result.ok) expect(result.value.answerText).toContain('chưa thể có lời với mức này');
     const safe = validateAndGround({
       ...draft, explanation: 'Đây là mô phỏng.', metricRefs: [],
       recommendations: [{ text: 'Xem xét kết quả.', evidenceIds: ['ev_promo'], scenarioRef: 'scenario' }],
@@ -235,17 +310,59 @@ describe('grounding', () => {
     expect(safe.ok).toBe(true);
     if (safe.ok) {
       const block = [
-        'Mô phỏng: chênh lệch -120.000 đ; biên tối thiểu 150%; không khả thi.',
-        '- Số khách trong nhóm: 10 (quan sát).',
-        '- Giá trị thanh toán tham chiếu: 100.000 đ (tính toán).',
-        '- Tỷ lệ quay lại cơ sở: 20% (giả định).',
-        '- Tỷ lệ dùng ưu đãi: 30% (giả định).',
-        '- Mức giảm giá: 50% (giả định).',
-        '- Biên lợi nhuận: 30% (giả định).',
-        '- Chi phí cố định: 0 đ (giả định).',
-        '- Số ngày áp dụng: 7 (giả định).',
+        'Tính thử: tiền thu thêm hoặc bớt khoảng -120.000 đ; cần lãi ít nhất 150% trên giá bán thì mới có lời; chưa thể có lời với mức này.',
+        '- Số khách trong nhóm: 10 (theo dữ liệu).',
+        '- Tiền khách thường trả qua MoMo: 100.000 đ (tính từ dữ liệu).',
+        '- Tỷ lệ khách vẫn quay lại khi không có ưu đãi: 20% (tạm giả sử).',
+        '- Tỷ lệ khách dùng ưu đãi: 30% (tạm giả sử).',
+        '- Mức giảm giá: 50% (tạm giả sử).',
+        '- Tỷ lệ lãi trên giá bán: 30% (tạm giả sử).',
+        '- Chi phí chạy ưu đãi: 0 đ (tạm giả sử).',
+        '- Số ngày áp dụng: 7 (tạm giả sử).',
       ].join('\n');
-      expect(safe.value.answerText).toContain(`${block}\n\n`);
+      expect(safe.value.answerText).toContain(block);
+      expect(safe.value.answerText).not.toContain('Tiếp theo?');
     }
+  });
+
+  it('allows guide facts like 1,2%/tháng and 45 ngày when finance_perks was read, and rejects 1,2% without it', () => {
+    const guide = getStoreGuide('finance_perks');
+    const guideEvidence: ToolEvidence = {
+      evidenceId: 'ev_guide',
+      toolName: 'read_store_guide',
+      toolVersion: STORE_GUIDES_VERSION,
+      merchantId: ctx.merchantId,
+      sessionId: ctx.sessionId,
+      conversationId: 'c',
+      artifactVersion: ctx.snapshot.version,
+      normalizedArgs: { guide: 'finance_perks' },
+      result: {
+        status: 'success',
+        data: { guide: 'finance_perks', title: guide.title, content: guide.content },
+        dataAsOf: ctx.snapshot.dataAsOf,
+        artifactVersion: ctx.snapshot.version,
+        coverage: {},
+        assumptions: [],
+        limitations: [],
+        errorCode: null,
+      },
+      createdAt: ctx.snapshot.dataAsOf,
+    };
+    const guideDraft = {
+      ...draft,
+      explanation: 'Vay Nhanh có lãi suất ưu đãi từ 1,2%/tháng và Ví Trả Sau miễn lãi đến 45 ngày.',
+      metricRefs: [],
+    };
+    expect(validateAndGround(guideDraft, {
+      evidence: [guideEvidence],
+      priorEvidence: [],
+      userText: 'Đặc quyền tài chính có gì?',
+    }).ok).toBe(true);
+
+    expect(validateAndGround(guideDraft, {
+      evidence: [],
+      priorEvidence: [],
+      userText: 'Đặc quyền tài chính có gì?',
+    }).ok).toBe(false);
   });
 });

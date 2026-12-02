@@ -1,19 +1,43 @@
-import type { RequestContext } from '../domain/context';
+import type { RequestContext, ToolName } from '../domain/context';
 import { ModelTransportError, ScopeError } from '../domain/ports';
 import type {
-  BuildContextInput, CommitVerifiedTurn, ContextRepo, ConversationState, FunctionCallItem, ModelClient, ModelItem,
-  ModelResponse, TraceEntry, TurnInput, TurnResult, VerifiedTurnOutcome,
+  AgentStreamEvent, BuildContextInput, CommitVerifiedTurn, ContextRepo, ConversationState,
+  FunctionCallItem, ModelClient, ModelItem, ModelResponse, TraceEntry, TurnInput, TurnResult,
+  VerifiedTurnOutcome,
 } from '../domain/ports';
 import { composeFallback, validateAndGround } from './grounding';
 import { simulatePromotion } from '../services/promotion-simulation';
 import { FINAL_ANSWER_SCHEMA, SYSTEM_POLICY } from './prompt';
+import { describeToolStep } from './step-labels';
 import { createToolRegistry, compactEvidence, TOOL_DEFINITIONS, type RegistryDeps } from './tool-registry';
+
+export type { AgentStreamEvent };
+
+const VALID_TOOL_NAMES = new Set<ToolName>([
+  'get_kpis', 'detect_anomaly', 'customers_at_risk', 'simulate_promo', 'read_store_guide',
+]);
+
+function isValidToolName(name: string): name is ToolName {
+  return VALID_TOOL_NAMES.has(name as ToolName);
+}
+
+function safeParseArgs(raw: string): Record<string, unknown> | null {
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+      ? (parsed as Record<string, unknown>)
+      : null;
+  } catch {
+    return null;
+  }
+}
 
 export interface AgentDeps extends RegistryDeps {
   model: ModelClient;
   contextRepo: ContextRepo;
   buildContextInput: BuildContextInput;
   commitVerifiedTurn: CommitVerifiedTurn;
+  onEvent?: (e: AgentStreamEvent) => void;
   config?: {
     maxModelCalls?: number;
     maxToolCalls?: number;
@@ -33,6 +57,7 @@ function errorResult(
     userMessageId: null, assistantMessageId: null,
     answerText: retryable ? 'Chưa thể hoàn tất lúc này, vui lòng thử lại.' : 'Không thể xử lý yêu cầu này.',
     verifiedEvidence: [], scenarioSnapshots: [], assumptions: [], limitations: [], followUpQuestion: null,
+    suggestedQuestions: [],
     trace: [], persisted: false, retryable, errorCode: code,
     usage: { modelCalls: 0, toolCalls: 0, inputTokens: 0, outputTokens: 0, latencyMs: Date.now() - start },
   };
@@ -71,7 +96,7 @@ export async function runAgentTurn(
     const committed = await deps.contextRepo.findCommittedTurn(
       ctx, input.conversationId, input.clientRequestId,
     );
-    if (committed) return committed;
+    if (committed) return { ...committed, suggestedQuestions: committed.suggestedQuestions ?? [] };
     state = await deps.contextRepo.loadConversation(ctx, input.conversationId);
     if (state.merchant.merchantId !== ctx.merchantId || state.conversationId !== input.conversationId) {
       throw new ScopeError('Conversation scope mismatch');
@@ -79,6 +104,19 @@ export async function runAgentTurn(
   } catch (error) {
     return errorResult(input, error instanceof ScopeError ? 'FORBIDDEN_SCOPE' : 'CONTEXT_UNAVAILABLE',
       !(error instanceof ScopeError), start);
+  }
+  let priorUserTexts: string[] | null = state.recentMessages
+    .filter((message) => message.role === 'user').map((message) => message.content);
+  // The model sees bounded recent history, but chips must not repeat older questions either.
+  if (state.lastSequenceNo > state.recentMessages.length) {
+    try {
+      const history = await deps.contextRepo.listHistory(ctx, input.conversationId);
+      priorUserTexts = history.messages.filter((message) => message.role === 'user')
+        .map((message) => message.content);
+    } catch {
+      // If full history is unavailable, omit chips without failing the answer.
+      priorUserTexts = null;
+    }
   }
   const config = deps.config ?? {};
   const maxModels = Math.max(1, config.maxModelCalls ?? 5);
@@ -103,6 +141,15 @@ export async function runAgentTurn(
   let repaired = false;
   let transportRetried = false;
   let unavailable = false;
+  let checkingEmitted = false;
+  const emit = (event: AgentStreamEvent) => {
+    if (!deps.onEvent) return;
+    try {
+      deps.onEvent(event);
+    } catch {
+      // Callback errors must never break the turn.
+    }
+  };
 
   while (usage.modelCalls < maxModels && deadline - Date.now() >= 8_000) {
     let response: ModelResponse;
@@ -135,7 +182,20 @@ export async function runAgentTurn(
       const reserved = calls.map((call) => ({ call, allowed: usage.toolCalls++ < maxTools }));
       const outputs = await mapConcurrent(reserved, concurrency, async ({ call, allowed }) => {
         const started = Date.now();
+        const toolName: ToolName | null = isValidToolName(call.name) ? call.name : null;
+        const parsedArgs = safeParseArgs(call.arguments);
         if (!allowed || deadline - Date.now() < 8_000) {
+          const durationMs = Date.now() - started;
+          const desc = toolName ? describeToolStep(toolName, parsedArgs) : null;
+          if (toolName && desc) {
+            emit({
+              type: 'step',
+              step: {
+                stepId: call.call_id, toolName, label: desc.label,
+                detail: null, status: 'failed', durationMs,
+              },
+            });
+          }
           toolLimitations.push({
             round,
             toolName: call.name,
@@ -144,13 +204,25 @@ export async function runAgentTurn(
           });
           trace.push({
             callId: call.call_id, toolName: call.name, args: null, evidenceId: null, status: 'rejected',
-            errorCode: 'BUDGET_EXCEEDED', durationMs: Date.now() - started,
+            errorCode: 'BUDGET_EXCEEDED', durationMs,
             artifactVersion: ctx.snapshot.version, reusedFrom: null,
+            ...(desc ? { label: desc.label, detail: null } : {}),
           });
           return { ok: false, errorCode: 'BUDGET_EXCEEDED', message: 'Đã hết lượt gọi công cụ.' };
         }
+        if (toolName) {
+          const runningDesc = describeToolStep(toolName, parsedArgs);
+          emit({
+            type: 'step',
+            step: {
+              stepId: call.call_id, toolName, label: runningDesc.label,
+              detail: null, status: 'running', durationMs: null,
+            },
+          });
+        }
         try {
           const result = await registry.execute(call.name, call.arguments);
+          const durationMs = Date.now() - started;
           const errorCode = typeof result.output.errorCode === 'string' ? result.output.errorCode : null;
           if (errorCode) {
             toolLimitations.push({
@@ -162,15 +234,39 @@ export async function runAgentTurn(
           } else {
             succeededRoundsByTool.set(call.name, Math.max(succeededRoundsByTool.get(call.name) ?? 0, round));
           }
+          const traceStatus = result.evidence?.result.status ?? 'rejected';
+          const desc = toolName ? describeToolStep(toolName, result.args, result.output) : null;
+          if (toolName && desc) {
+            emit({
+              type: 'step',
+              step: {
+                stepId: call.call_id, toolName, label: desc.label, detail: desc.detail,
+                status: traceStatus !== 'rejected' && errorCode === null ? 'done' : 'failed',
+                durationMs,
+              },
+            });
+          }
           trace.push({
             callId: call.call_id, toolName: call.name, args: result.args,
             evidenceId: result.evidence?.evidenceId ?? null,
-            status: result.evidence?.result.status ?? 'rejected', errorCode,
-            durationMs: Date.now() - started, artifactVersion: ctx.snapshot.version,
+            status: traceStatus, errorCode,
+            durationMs, artifactVersion: ctx.snapshot.version,
             reusedFrom: result.reusedFrom,
+            ...(desc ? { label: desc.label, detail: desc.detail } : {}),
           });
           return result.output;
         } catch {
+          const durationMs = Date.now() - started;
+          const errDesc = toolName ? describeToolStep(toolName, parsedArgs, { errorCode: 'TOOL_ERROR' }) : null;
+          if (toolName && errDesc) {
+            emit({
+              type: 'step',
+              step: {
+                stepId: call.call_id, toolName, label: errDesc.label,
+                detail: null, status: 'failed', durationMs,
+              },
+            });
+          }
           toolLimitations.push({
             round,
             toolName: call.name,
@@ -179,8 +275,9 @@ export async function runAgentTurn(
           });
           trace.push({
             callId: call.call_id, toolName: call.name, args: null, evidenceId: null, status: 'rejected',
-            errorCode: 'TOOL_ERROR', durationMs: Date.now() - started,
+            errorCode: 'TOOL_ERROR', durationMs,
             artifactVersion: ctx.snapshot.version, reusedFrom: null,
+            ...(errDesc ? { label: errDesc.label, detail: null } : {}),
           });
           return { ok: false, errorCode: 'TOOL_ERROR', message: 'Công cụ tạm thời không hoạt động.' };
         }
@@ -212,10 +309,15 @@ export async function runAgentTurn(
       if (!recalculated) return [];
       return [{ ...recalculated, scenario }];
     });
+    if (!checkingEmitted) {
+      checkingEmitted = true;
+      emit({ type: 'checking' });
+    }
     const grounded = validateAndGround(draft, {
       evidence: registry.evidence, priorEvidence: state.priorEvidence.filter(
         (item) => item.artifactVersion === ctx.snapshot.version,
       ), userText: input.text, limitations: activeLimitations(), priorScenarios, snapshot: ctx.snapshot,
+      priorUserTexts: priorUserTexts ?? [],
     });
     if (grounded.ok) {
       const value = grounded.value;
@@ -224,6 +326,7 @@ export async function runAgentTurn(
       const outcome: VerifiedTurnOutcome = {
         status: value.draft.status, answerText: value.answerText,
         followUpQuestion: value.draft.followUpQuestion,
+        suggestedQuestions: priorUserTexts === null ? [] : value.suggestedQuestions,
         limitations: value.limitations, assumptions: value.assumptions, evidence: registry.evidence,
         referencedPriorEvidence: [...new Map(prior.map((item) => [item.evidenceId, item])).values()],
         recommendations: value.recommendations, trace,
@@ -242,15 +345,16 @@ export async function runAgentTurn(
     });
   }
   const fallback = composeFallback(registry.evidence, input.text);
-  if (fallback) {
+  if (fallback.answerText) {
     const allLimitations = [...new Set([
       ...activeLimitations(), ...registry.evidence.flatMap((e) => e.result.limitations),
     ])];
     usage.latencyMs = Date.now() - start;
     const result = await deps.commitVerifiedTurn(ctx, input, state, {
       status: 'partial',
-      answerText: [fallback, ...allLimitations.map((item) => `Lưu ý: ${item}`)].join('\n'),
+      answerText: [fallback.answerText, ...allLimitations.map((item) => `Lưu ý: ${item}`)].join('\n'),
       followUpQuestion: null,
+      suggestedQuestions: fallback.suggestedQuestions,
       limitations: allLimitations, assumptions: registry.evidence.flatMap((e) => e.result.assumptions),
       evidence: registry.evidence, compactEvidence: registry.evidence.map(compactEvidence),
       referencedPriorEvidence: registry.referencedPriorEvidence, recommendations: [], trace, usage,

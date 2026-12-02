@@ -12,6 +12,11 @@ const draftSchema = z.object({
     text: z.string(), evidenceIds: z.array(z.string()), scenarioRef: z.string().nullable(),
   }).strict()),
   followUpQuestion: z.string().nullable(),
+  // Suggestions are optional hints: malformed entries must never reject the answer.
+  suggestedQuestions: z.preprocess(
+    (value) => Array.isArray(value) ? value.filter((item) => typeof item === 'string') : [],
+    z.array(z.string()),
+  ),
 }).strict();
 
 type Unit = 'vnd' | 'rate' | 'count' | 'text' | 'number';
@@ -19,78 +24,79 @@ interface Metric { unit: Unit; label: string }
 const METRICS: Record<ToolName, Record<string, Metric>> = {
   get_kpis: {
     start_date: { unit: 'text', label: 'Ngày bắt đầu' },
-    end_date_exclusive: { unit: 'text', label: 'Ngày kết thúc (không gồm)' },
+    end_date_exclusive: { unit: 'text', label: 'Tính đến trước ngày' },
     baseline_start_date: { unit: 'text', label: 'Ngày bắt đầu kỳ trước' },
-    baseline_end_date_exclusive: { unit: 'text', label: 'Ngày kết thúc kỳ trước (không gồm)' },
-    baseline_payment_value: { unit: 'vnd', label: 'Giá trị thanh toán kỳ trước' },
-    baseline_transaction_count: { unit: 'count', label: 'Số giao dịch kỳ trước' },
-    baseline_average_payment_value: { unit: 'vnd', label: 'Giá trị trung bình kỳ trước' },
-    growth_rate_transaction_count: { unit: 'rate', label: 'Tỷ lệ thay đổi số giao dịch' },
-    absolute_difference_transaction_count: { unit: 'count', label: 'Chênh lệch số giao dịch' },
-    payment_value: { unit: 'vnd', label: 'Giá trị thanh toán' },
-    transaction_count: { unit: 'count', label: 'Số giao dịch' },
-    average_payment_value: { unit: 'vnd', label: 'Giá trị thanh toán trung bình' },
-    avg_payment_value_per_day: { unit: 'vnd', label: 'Giá trị thanh toán trung bình mỗi ngày' },
-    avg_transaction_count_per_day: { unit: 'number', label: 'Số giao dịch trung bình mỗi ngày' },
-    identification_coverage: { unit: 'rate', label: 'Tỷ lệ giao dịch có định danh' },
-    observed_days: { unit: 'count', label: 'Số ngày quan sát' },
-    growth_rate_payment_value: { unit: 'rate', label: 'Tỷ lệ thay đổi giá trị thanh toán' },
-    absolute_difference_payment_value: { unit: 'vnd', label: 'Chênh lệch giá trị thanh toán' },
-    top_buckets: { unit: 'text', label: 'Các khoảng cao nhất' },
-    bottom_buckets: { unit: 'text', label: 'Các khoảng thấp nhất' },
-    top_bucket_value: { unit: 'vnd', label: 'Giá trị khoảng cao nhất' },
-    top_bucket_count: { unit: 'count', label: 'Số giao dịch khoảng cao nhất' },
-    bottom_bucket_value: { unit: 'vnd', label: 'Giá trị khoảng thấp nhất' },
-    bottom_bucket_count: { unit: 'count', label: 'Số giao dịch khoảng thấp nhất' },
-    bottom_bucket_avg_count_per_day: { unit: 'number', label: 'Số giao dịch trung bình mỗi ngày' },
-    top_bucket: { unit: 'text', label: 'Khoảng cao nhất' },
-    bottom_bucket: { unit: 'text', label: 'Khoảng thấp nhất' },
+    baseline_end_date_exclusive: { unit: 'text', label: 'Kỳ trước tính đến trước ngày' },
+    baseline_payment_value: { unit: 'vnd', label: 'Tiền khách trả qua MoMo kỳ trước' },
+    baseline_transaction_count: { unit: 'count', label: 'Số lần khách trả tiền kỳ trước' },
+    baseline_average_payment_value: { unit: 'vnd', label: 'Tiền khách trả mỗi lần qua MoMo kỳ trước' },
+    growth_rate_transaction_count: { unit: 'rate', label: 'Số lần khách trả tiền so với kỳ trước' },
+    absolute_difference_transaction_count: { unit: 'count', label: 'Số lần khách trả tiền tăng hoặc giảm' },
+    payment_value: { unit: 'vnd', label: 'Tiền khách trả qua MoMo' },
+    transaction_count: { unit: 'count', label: 'Số lần khách trả tiền' },
+    average_payment_value: { unit: 'vnd', label: 'Tiền khách trả mỗi lần qua MoMo' },
+    avg_payment_value_per_day: { unit: 'vnd', label: 'Tiền khách trả qua MoMo mỗi ngày' },
+    avg_transaction_count_per_day: { unit: 'number', label: 'Số lần khách trả tiền mỗi ngày' },
+    identification_coverage: { unit: 'rate', label: 'Tỷ lệ lần trả tiền nhận ra được khách' },
+    observed_days: { unit: 'count', label: 'Số ngày có dữ liệu' },
+    growth_rate_payment_value: { unit: 'rate', label: 'Tiền khách trả qua MoMo so với kỳ trước' },
+    absolute_difference_payment_value: { unit: 'vnd', label: 'Tiền khách trả qua MoMo tăng hoặc giảm' },
+    top_buckets: { unit: 'text', label: 'Những lúc đông nhất' },
+    bottom_buckets: { unit: 'text', label: 'Những lúc vắng nhất' },
+    top_bucket_value: { unit: 'vnd', label: 'Tiền khách trả qua MoMo lúc đông nhất' },
+    top_bucket_count: { unit: 'count', label: 'Số lần khách trả tiền lúc đông nhất' },
+    bottom_bucket_value: { unit: 'vnd', label: 'Tiền khách trả qua MoMo lúc vắng nhất' },
+    bottom_bucket_count: { unit: 'count', label: 'Số lần khách trả tiền lúc vắng nhất' },
+    bottom_bucket_avg_count_per_day: { unit: 'number', label: 'Số lần khách trả tiền mỗi ngày lúc vắng nhất' },
+    top_bucket: { unit: 'text', label: 'Lúc đông nhất' },
+    bottom_bucket: { unit: 'text', label: 'Lúc vắng nhất' },
   },
   detect_anomaly: {
-    target_date: { unit: 'text', label: 'Ngày phân tích' },
-    observed: { unit: 'number', label: 'Giá trị quan sát' },
-    baseline_median: { unit: 'number', label: 'Trung vị tham chiếu' },
-    z_score: { unit: 'number', label: 'Điểm bất thường' },
-    relative_difference: { unit: 'rate', label: 'Chênh lệch tương đối' },
-    direction: { unit: 'text', label: 'Chiều biến động' },
-    contributing_hours: { unit: 'text', label: 'Các khung giờ đóng góp' },
-    top_contributing_hour: { unit: 'text', label: 'Khung giờ đóng góp nhiều nhất' },
-    top_contributing_hour_difference: { unit: 'number', label: 'Chênh lệch khung giờ' },
+    target_date: { unit: 'text', label: 'Ngày đang xem' },
+    observed: { unit: 'number', label: 'Mức ghi nhận được' },
+    baseline_median: { unit: 'number', label: 'Mức thường ngày' },
+    z_score: { unit: 'number', label: 'Mức khác thường' },
+    relative_difference: { unit: 'rate', label: 'So với mức thường ngày' },
+    direction: { unit: 'text', label: 'Tăng hay giảm' },
+    contributing_hours: { unit: 'text', label: 'Những khung giờ thay đổi nhiều' },
+    top_contributing_hour: { unit: 'text', label: 'Khung giờ thay đổi nhiều nhất' },
+    top_contributing_hour_difference: { unit: 'number', label: 'Mức tăng hoặc giảm trong khung giờ' },
   },
   customers_at_risk: {
     items: { unit: 'text', label: 'Danh sách khách' },
     top_item_alias: { unit: 'text', label: 'Khách đầu tiên' },
-    top_item_value: { unit: 'vnd', label: 'Giá trị khách đầu tiên' },
+    top_item_value: { unit: 'vnd', label: 'Tiền khách đầu tiên đã trả qua MoMo' },
     N: { unit: 'count', label: 'Số khách' },
     at_risk_count: { unit: 'count', label: 'Số khách lâu chưa quay lại' },
-    eligible_count: { unit: 'count', label: 'Số khách đủ điều kiện' },
-    reference_payment_value: { unit: 'vnd', label: 'Giá trị thanh toán tham chiếu' },
-    identification_coverage: { unit: 'rate', label: 'Tỷ lệ giao dịch có định danh' },
+    eligible_count: { unit: 'count', label: 'Số khách có đủ dữ liệu để xem' },
+    reference_payment_value: { unit: 'vnd', label: 'Tiền khách thường trả qua MoMo' },
+    identification_coverage: { unit: 'rate', label: 'Tỷ lệ lần trả tiền nhận ra được khách' },
   },
   simulate_promo: {
-    delta_vnd: { unit: 'vnd', label: 'Chênh lệch mô phỏng' },
-    m_min: { unit: 'rate', label: 'Biên tối thiểu' },
-    k_min: { unit: 'count', label: 'Số lượt tối thiểu' },
-    k: { unit: 'count', label: 'Lượt dự kiến' },
-    i: { unit: 'count', label: 'Lượt tăng thêm dự kiến' },
-    q1_min: { unit: 'count', label: 'Số lượt tối thiểu' },
-    feasibility: { unit: 'text', label: 'Kết quả mô phỏng' },
+    delta_vnd: { unit: 'vnd', label: 'Tiền thu thêm hoặc bớt khi tính thử' },
+    m_min: { unit: 'rate', label: 'Tỷ lệ lãi trên giá bán cần có' },
+    k_min: { unit: 'count', label: 'Số lần mua ít nhất cần có' },
+    k: { unit: 'count', label: 'Số lần mua dự kiến' },
+    i: { unit: 'count', label: 'Số lần mua thêm dự kiến' },
+    q1_min: { unit: 'count', label: 'Số lần mua ít nhất cần có' },
+    feasibility: { unit: 'text', label: 'Kết quả tính thử' },
   },
+  read_store_guide: {},
 };
 const feasibilityLabels: Record<string, string> = {
   profitable: 'có lãi theo giả định', loss: 'lỗ theo giả định', break_even: 'hòa vốn theo giả định',
-  unknown_missing_margin: 'chưa biết do thiếu biên lợi nhuận', not_feasible: 'không khả thi',
+  unknown_missing_margin: 'chưa biết vì chưa rõ bán hàng còn lãi bao nhiêu', not_feasible: 'chưa thể có lời với mức này',
   up: 'tăng', down: 'giảm', none: 'không đổi',
 };
 
 function format(value: number | string | boolean, unit: Unit, key = ''): string {
   if (typeof value !== 'number') return feasibilityLabels[String(value)] ?? String(value);
   const number = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
-  if (unit === 'rate') return `${number.format(value * 100)}%`;
+  if (unit === 'rate') return `${number.format(value * 100).replace(/^-/, '−')}%`;
   const countUnit = ['at_risk_count', 'eligible_count', 'N'].includes(key) ? ' khách' :
-    ['k', 'i', 'k_min', 'q1_min'].includes(key) ? ' lượt' :
+    ['k', 'i', 'k_min', 'q1_min'].includes(key) ? ' lần mua' :
       ['transaction_count', 'baseline_transaction_count', 'absolute_difference_transaction_count',
-        'top_bucket_count', 'bottom_bucket_count'].includes(key) ? ' giao dịch' : '';
+        'top_bucket_count', 'bottom_bucket_count'].includes(key) ? ' lần' : '';
   return `${number.format(value)}${unit === 'vnd' ? ' đ' : unit === 'count' ? countUnit : ''}`;
 }
 
@@ -98,6 +104,7 @@ interface GroundingInput {
   evidence: ToolEvidence[];
   priorEvidence: CompactEvidence[];
   userText: string;
+  priorUserTexts?: string[];
   limitations?: string[];
   priorScenarios?: PromoResult[];
   snapshot?: SnapshotInfo;
@@ -105,6 +112,7 @@ interface GroundingInput {
 export interface GroundedDraft {
   draft: ModelDraft;
   answerText: string;
+  suggestedQuestions: string[];
   assumptions: AssumptionEntry[];
   limitations: string[];
   referencedPriorEvidence: CompactEvidence[];
@@ -229,7 +237,7 @@ export function validateAndGround(value: unknown, input: GroundingInput):
     .filter((value) => value !== null);
   const placeholderWithUnit = new RegExp(
     '\\{\\{([^{}.]+)\\.([^{}]+)\\}\\}' +
-      '([ \\t]*(?:đồng|vnd|đ|%|giao dịch|khách|lượt)(?![\\p{L}]))?',
+      '([ \\t]*(?:đồng|vnd|đ|%|giao dịch|khách|lượt|lần)(?![\\p{L}]))?',
     'giu',
   );
   const explanation = draft.explanation.replace(placeholderWithUnit, (match, id: string, key: string,
@@ -238,14 +246,22 @@ export function validateAndGround(value: unknown, input: GroundingInput):
     if (!metric) return suffix ?? '';
     const unit = suffix?.trim().toLocaleLowerCase('vi-VN');
     const duplicate = unit === '%' ? metric.formatted.endsWith('%') :
-      ['giao dịch', 'khách', 'lượt'].includes(unit ?? '') ? metric.formatted.endsWith(unit!) :
+      unit === 'giao dịch' && metric.formatted.endsWith(' lần') ? true :
+        unit === 'lượt' && metric.formatted.endsWith(' lần mua') ? true :
+      ['giao dịch', 'khách', 'lượt', 'lần'].includes(unit ?? '') ? metric.formatted.endsWith(unit!) :
         unit !== undefined && metric.formatted.endsWith(' đ');
     const list = ['items', 'top_buckets', 'bottom_buckets', 'contributing_hours'].includes(key);
     const prefix = list && metric.formatted && offset > 0 && draft.explanation[offset - 1] !== '\n'
       ? '\n' : '';
     const rest = draft.explanation.slice(offset + match.length);
     const ending = list && metric.formatted && rest.trim() ? '\n\n' : '';
-    return prefix + metric.formatted + (duplicate ? '' : suffix ?? '') + ending;
+    // Only remove a negative sign directly after the direction word tăng/giảm;
+    // this prevents "giảm -x%" without inferring trends or changing other values.
+    const directionBefore = /(?:^|[^\p{L}\p{M}])(?:giảm|tăng)\s+$/iu.test(
+      draft.explanation.slice(0, offset),
+    );
+    const formatted = directionBefore ? metric.formatted.replace(/^[-−](?=\d)/u, '') : metric.formatted;
+    return prefix + formatted + (duplicate ? '' : suffix ?? '') + ending;
   }).replace(/\n\n[ \t]+(?=\S)/gu, '\n\n');
   const raw = draft.explanation.replace(/\{\{[\s\S]*?\}\}/g, (match) => {
     if (!/^\{\{[^{}.]+\.[^{}]+\}\}$/.test(match)) {
@@ -263,6 +279,20 @@ export function validateAndGround(value: unknown, input: GroundingInput):
   if (unknownQuestionNumbers.length) {
     errors.push(`Câu hỏi chứa số liệu chưa kiểm chứng: ${unknownQuestionNumbers.join(', ')}. ` +
       removeNumberOrCallTool);
+  }
+  const normalizeQuestion = (text: string) => text.trim().toLocaleLowerCase('vi-VN').replace(/\s+/gu, ' ');
+  const seenQuestions = new Set([
+    input.userText, ...(input.priorUserTexts ?? []), draft.followUpQuestion ?? '',
+  ].map(normalizeQuestion));
+  const suggestedQuestions: string[] = [];
+  for (const candidate of parsed.data.suggestedQuestions) {
+    const question = candidate.trim();
+    const normalized = normalizeQuestion(question);
+    if (!question || question.length > 80 || seenQuestions.has(normalized) ||
+      unsupportedNumbers(question, input.userText, all, input.evidence, input.priorScenarios).length) continue;
+    seenQuestions.add(normalized);
+    suggestedQuestions.push(question);
+    if (suggestedQuestions.length === 3) break;
   }
   const allText = [draft.explanation, ...draft.recommendations.map((r) => r.text),
     draft.followUpQuestion ?? ''];
@@ -321,7 +351,7 @@ export function validateAndGround(value: unknown, input: GroundingInput):
     const metrics = visibleRefs.map((ref) => ref.formatted.startsWith('- ')
       ? `- ${ref.label}:\n${ref.formatted.split('\n').map((line) => `  ${line}`).join('\n')}`
       : `- ${ref.label}: ${ref.formatted}`).join('\n');
-    lines.push(`Số liệu đã kiểm chứng:\n${metrics}`);
+    lines.push(`Số liệu Moni dựa vào:\n${metrics}`);
   }
   for (const [index, recommendation] of recommendations.entries()) {
     lines.push(recommendation.text);
@@ -330,17 +360,17 @@ export function validateAndGround(value: unknown, input: GroundingInput):
       const delta = promo.outputs.deltaVnd === null ? 'chưa xác định' : format(promo.outputs.deltaVnd, 'vnd');
       const margin = promo.outputs.mMin === null ? 'chưa xác định' : format(promo.outputs.mMin, 'rate');
       const feasibility = feasibilityLabels[promo.feasibility] ?? promo.feasibility;
-      const scenarioLines = [`Mô phỏng: chênh lệch ${delta}; biên tối thiểu ${margin}; ${feasibility}.`];
+      const scenarioLines = [`Tính thử: tiền thu thêm hoặc bớt khoảng ${delta}; cần lãi ít nhất ${margin} trên giá bán thì mới có lời; ${feasibility}.`];
       const labels: Record<string, string> = {
-        N: 'Số khách trong nhóm', A: 'Giá trị thanh toán tham chiếu', b: 'Tỷ lệ quay lại cơ sở',
-        r: 'Tỷ lệ dùng ưu đãi', d: 'Mức giảm giá', m: 'Biên lợi nhuận', F: 'Chi phí cố định',
-        H: 'Số ngày áp dụng', q0: 'Số lượt cơ sở', q1: 'Số lượt dự kiến',
+        N: 'Số khách trong nhóm', A: 'Tiền khách thường trả qua MoMo', b: 'Tỷ lệ khách vẫn quay lại khi không có ưu đãi',
+        r: 'Tỷ lệ khách dùng ưu đãi', d: 'Mức giảm giá', m: 'Tỷ lệ lãi trên giá bán', F: 'Chi phí chạy ưu đãi',
+        H: 'Số ngày áp dụng', q0: 'Số lần mua mỗi ngày hiện tại', q1: 'Số lần mua mỗi ngày dự kiến',
       };
       for (const param of Object.entries(promo.scenario.params)) {
         const [key, entry] = param;
         if (entry.value === null) continue;
         const source = entry.source === 'merchant_provided' ? 'chủ cửa hàng cung cấp' :
-          entry.source === 'assumed' ? 'giả định' : entry.source === 'derived' ? 'tính toán' : 'quan sát';
+          entry.source === 'assumed' ? 'tạm giả sử' : entry.source === 'derived' ? 'tính từ dữ liệu' : 'theo dữ liệu';
         const unit = entry.unit === 'rate' ? 'rate' : entry.unit === 'vnd' ? 'vnd' : 'number';
         scenarioLines.push(`- ${labels[key] ?? key}: ${format(entry.value, unit)} (${source}).`);
       }
@@ -348,11 +378,10 @@ export function validateAndGround(value: unknown, input: GroundingInput):
     }
   }
   if (limitations.length) lines.push(`Lưu ý: ${limitations.join(' ')}`);
-  if (draft.followUpQuestion) lines.push(draft.followUpQuestion);
   return {
     ok: true,
     value: {
-      draft, answerText: lines.filter(Boolean).join('\n\n'), assumptions, limitations,
+      draft, answerText: lines.filter(Boolean).join('\n\n'), suggestedQuestions, assumptions, limitations,
       referencedPriorEvidence: input.priorEvidence.filter((item) => used.has(item.evidenceId)),
       recommendations,
       usedEvidenceIds: [...used],
@@ -360,7 +389,9 @@ export function validateAndGround(value: unknown, input: GroundingInput):
   };
 }
 
-export function composeFallback(evidence: ToolEvidence[], _userText: string): string {
+export function composeFallback(evidence: ToolEvidence[], _userText: string): {
+  answerText: string; suggestedQuestions: string[];
+} {
   const baselineWindows = evidence.flatMap((item) => {
     if (item.toolName !== 'get_kpis') return [];
     const data = item.result.data as { comparison?: { baselineWindow: {
@@ -408,10 +439,10 @@ export function composeFallback(evidence: ToolEvidence[], _userText: string): st
       }
     } else if (item.toolName === 'detect_anomaly') {
       const unit = values.metric === 'payment_value' ? 'vnd' : 'count';
-      const metric = unit === 'vnd' ? 'Giá trị thanh toán' : 'Số giao dịch';
+      const metric = unit === 'vnd' ? 'Tiền khách trả qua MoMo' : 'Số lần khách trả tiền';
       if (values.observed != null && values.baseline_median != null && values.direction != null) {
         lines.push(`${values.target_date}: ${metric} ${format(values.observed, unit)}; ` +
-          `trung vị tham chiếu ${format(values.baseline_median, unit)}; ` +
+          `mức thường ngày ${format(values.baseline_median, unit)}; ` +
           `${format(values.direction, 'text')}.`);
       }
     } else {
@@ -426,5 +457,8 @@ export function composeFallback(evidence: ToolEvidence[], _userText: string): st
       }
     }
   }
-  return lines.length ? ['Moni tóm tắt theo số liệu đã kiểm chứng:', ...lines].join('\n') : '';
+  return {
+    answerText: lines.length ? ['Số liệu Moni dựa vào:', ...lines].join('\n') : '',
+    suggestedQuestions: [],
+  };
 }

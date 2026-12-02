@@ -10,7 +10,7 @@ export function AppShellGallery() {
       <div>
         <h3 className="text-subheading font-bold text-text mb-1">AppShell</h3>
         <p className="text-caption text-text-muted">
-          Khung tổng hợp cấu trúc màn hình: Header + Vùng cuộn + TabBar + SimulatedDataBadge góc.
+          Khung tổng hợp cấu trúc màn hình: Header + Vùng cuộn + TabBar.
         </p>
       </div>
 
@@ -19,7 +19,6 @@ export function AppShellGallery() {
           useMobileFrame={false}
           header={<AppHeader variant="sub" title="Trợ thủ kinh doanh" />}
           tabBar={<TabBar variant="sub-app" activePath="/" />}
-          showSimulatedBadge={true}
           style={{ height: 500 }}
         >
           <div className="p-4 flex flex-col gap-4">
@@ -30,7 +29,7 @@ export function AppShellGallery() {
                 Khối nội dung cuộn bên trong AppShell.
               </p>
               <p className="text-caption text-text-muted mt-1">
-                TabBar và Header được giữ cố định (sticky). Góc dưới có nhãn Dữ liệu mô phỏng.
+                TabBar và Header được giữ cố định (sticky).
               </p>
             </SectionCard>
 

@@ -4,7 +4,6 @@ import { CheckCircle2, RotateCcw } from 'lucide-react';
 import { MobileFrame } from '@/patterns/MobileFrame';
 import { AppHeader } from '@/patterns/AppHeader';
 import { StickyBottomAction } from '@/patterns/StickyBottomAction';
-import { SimulatedDataBadge } from '@/patterns/SimulatedDataBadge';
 import { Button } from '@/ui/Button';
 import { Badge } from '@/ui/Badge';
 import { ErrorState } from '@/ui/ErrorState';
@@ -146,7 +145,7 @@ export function RecommendationDetailScreen({
         onHome={() => navigate('/')}
       />
 
-      {/* 2. Dải định danh Dữ liệu mô phỏng */}
+      {/* 2. Dải trạng thái đề xuất */}
       <div className="px-4 py-1.5 flex items-center justify-between bg-bg-brand-tint/70 border-b border-border/40 shrink-0">
         <span className="text-caption text-text-muted truncate">
           {state.status === 'approved'
@@ -155,7 +154,6 @@ export function RecommendationDetailScreen({
             ? 'Đề xuất ngày 24/11 · Đã bỏ'
             : 'Đề xuất ngày 24/11 · Chờ bạn duyệt'}
         </span>
-        <SimulatedDataBadge label="Dữ liệu mô phỏng" />
       </div>
 
       {/* 3. Toast thông báo nếu có */}

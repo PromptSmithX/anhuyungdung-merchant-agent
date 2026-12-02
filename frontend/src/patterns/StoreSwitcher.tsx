@@ -134,7 +134,7 @@ export function StoreSwitcher({
       <BottomSheet
         open={open}
         onOpenChange={setOpen}
-        title="Chọn cửa hàng mô phỏng"
+        title="Chọn cửa hàng"
         description="Dữ liệu kinh doanh và đề xuất AI sẽ cập nhật theo cửa hàng được chọn"
       >
         <div className="flex flex-col gap-3 py-2">

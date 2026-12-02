@@ -19,19 +19,18 @@ import {
 
 describe('Patterns: Khung App MoMo', () => {
   describe('MobileFrame', () => {
-    it('renders children inside mobile frame and shows companion QR on desktop', () => {
-      render(
-        <MobileFrame
-          showCompanionQr={true}
-          companionQrTitle="Mở MoMo"
-        >
+    it('renders children centered inside mobile frame without companion QR aside', () => {
+      const { container } = render(
+        <MobileFrame>
           <div>Nội dung mobile</div>
         </MobileFrame>
       );
 
       expect(screen.getByText('Nội dung mobile')).toBeInTheDocument();
-      expect(screen.getByText('Mở MoMo')).toBeInTheDocument();
       expect(screen.getByText('9:41')).toBeInTheDocument();
+      expect(screen.queryByText('Mở trên điện thoại')).toBeNull();
+      expect(screen.queryByLabelText('Khối QR trải nghiệm di động')).toBeNull();
+      expect(container.querySelector('aside')).toBeNull();
     });
   });
 
@@ -294,7 +293,7 @@ describe('Patterns: Khung App MoMo', () => {
       expect(trigger).toBeInTheDocument();
 
       fireEvent.click(trigger);
-      expect(screen.getByText('Chọn cửa hàng mô phỏng')).toBeInTheDocument();
+      expect(screen.getByText('Chọn cửa hàng')).toBeInTheDocument();
 
       const spaOption = screen.getByText('Mây Beauty Spa');
       fireEvent.click(spaOption);
@@ -305,13 +304,12 @@ describe('Patterns: Khung App MoMo', () => {
   });
 
   describe('AppShell', () => {
-    it('assembles header, content, footer, and simulated badge', () => {
+    it('assembles header, content, and footer without rendering SimulatedDataBadge', () => {
       render(
         <AppShell
           useMobileFrame={false}
           header={<div data-testid="header">Header</div>}
           tabBar={<div data-testid="tabbar">TabBar</div>}
-          showSimulatedBadge={true}
         >
           <div data-testid="content">Content</div>
         </AppShell>
@@ -320,7 +318,7 @@ describe('Patterns: Khung App MoMo', () => {
       expect(screen.getByTestId('header')).toBeInTheDocument();
       expect(screen.getByTestId('content')).toBeInTheDocument();
       expect(screen.getByTestId('tabbar')).toBeInTheDocument();
-      expect(screen.getByText('Dữ liệu mô phỏng')).toBeInTheDocument();
+      expect(screen.queryByText('Dữ liệu mô phỏng')).not.toBeInTheDocument();
     });
   });
 });

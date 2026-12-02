@@ -1,12 +1,14 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import type { CustomerAttention, GoldenHour } from '@/contracts';
 import overviewFixture from '@/data/mock/fixtures/merchant-api/overview.json';
 import { RevenueTodayCard } from './RevenueTodayCard';
 import { RecentActivityCard } from './RecentActivityCard';
 import { FinanceAssistantCard } from './FinanceAssistantCard';
 import { BankWithdrawCard } from './BankWithdrawCard';
 import { BusinessReserveSection } from './BusinessReserveSection';
+import { MoniOnboardingSheet } from './MoniOnboardingSheet';
 
 describe('Partner Tổng quan components data binding', () => {
   const data = overviewFixture.data;
@@ -132,7 +134,7 @@ describe('Partner Tổng quan components data binding', () => {
       </MemoryRouter>
     );
     expect(
-      screen.getByText('Chưa hỗ trợ xem danh sách giao dịch trong bản demo')
+      screen.getByText('Danh sách giao dịch sẽ sớm có ở đây')
     ).toBeInTheDocument();
 
     rerender(
@@ -183,5 +185,118 @@ describe('Partner Tổng quan components data binding', () => {
     expect(screen.getByText('Tạm ứng linh hoạt')).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole('button', { name: 'Xem chi tiết' })[0]);
     expect(onSelectItem).toHaveBeenCalledTimes(1);
+  });
+
+  it('RevenueTodayCard eye toggle dùng stopPropagation và không kích hoạt onCardClick', () => {
+    const onCardClick = vi.fn();
+    render(
+      <RevenueTodayCard
+        amount={data.today.totals.paymentValue}
+        transactionCount={data.today.totals.transactionCount}
+        onCardClick={onCardClick}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ẩn doanh thu' }));
+    expect(screen.getByTestId('revenue-today-amount')).toHaveTextContent('••••••••');
+    expect(onCardClick).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByTestId('revenue-today-amount'));
+    expect(onCardClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('RecentActivityCard chỉ hiện 3 giao dịch đầu, bấm Xem thêm/Thu gọn để mở rộng và thu gọn', () => {
+    render(
+      <MemoryRouter>
+        <RecentActivityCard
+          items={data.recentPayments.items}
+          supported={true}
+          referenceDate={data.snapshot.referenceLocalDate}
+        />
+      </MemoryRouter>
+    );
+
+    // Mục thứ 1 hiển thị, mục thứ 10 (18:30) ẩn khi chưa mở rộng
+    expect(screen.getByText('19:59 · Hôm nay')).toBeInTheDocument();
+    expect(screen.queryByText('18:30 · Hôm nay')).not.toBeInTheDocument();
+
+    const toggleBtn = screen.getByRole('button', { name: 'Xem thêm' });
+    fireEvent.click(toggleBtn);
+    expect(screen.getByText('18:30 · Hôm nay')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Thu gọn' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Thu gọn' }));
+    expect(screen.queryByText('18:30 · Hôm nay')).not.toBeInTheDocument();
+  });
+
+  it('RecentActivityCard ẩn nút Xem thêm khi có <= 3 giao dịch', () => {
+    render(
+      <MemoryRouter>
+        <RecentActivityCard
+          items={data.recentPayments.items.slice(0, 3)}
+          supported={true}
+          referenceDate={data.snapshot.referenceLocalDate}
+        />
+      </MemoryRouter>
+    );
+
+    expect(screen.queryByRole('button', { name: 'Xem thêm' })).not.toBeInTheDocument();
+  });
+
+  it('MoniOnboardingSheet hỗ trợ 3 slide, dữ liệu goldenHour/customers/null, dot, swipe và CTA', () => {
+    const onClose = vi.fn();
+    const goldenHour = data.goldenHour as GoldenHour;
+    const customers = data.customers as CustomerAttention;
+
+    const { rerender } = render(
+      <MoniOnboardingSheet
+        open={true}
+        portal={false}
+        goldenHour={goldenHour}
+        customers={customers}
+        onClose={onClose}
+      />
+    );
+
+    // Slide 1: Golden hour
+    expect(screen.getByText('Khung giờ vàng hôm nay!')).toBeInTheDocument();
+    expect(screen.getByText('Khung giờ 9h–12h')).toBeInTheDocument();
+    expect(screen.getByTestId('golden-hour-growth-badge')).toHaveTextContent('+25%');
+    expect(screen.getByTestId('golden-hour-bar-9–12h')).toHaveAttribute('data-highlighted', 'true');
+
+    // Slide 2 via CTA
+    fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
+    expect(screen.getByText('Tiềm năng từ khách quen')).toBeInTheDocument();
+    expect(screen.getByText('48')).toBeInTheDocument();
+    expect(screen.getByText('24 triệu đồng')).toBeInTheDocument();
+    expect(screen.getByText('67,3% giao dịch có định danh · 180 ngày')).toBeInTheDocument();
+
+    // Slide 3 via dot
+    fireEvent.click(screen.getByRole('button', { name: 'Bước 3' }));
+    expect(screen.getByText('Ví dụ')).toBeInTheDocument();
+    const finalCta = screen.getByRole('button', { name: 'Khám phá Moni ngay' });
+    fireEvent.click(finalCta);
+    expect(onClose).toHaveBeenCalledWith(true);
+
+    // Swipe back from slide 2 -> slide 1 (dx > 48)
+    fireEvent.click(screen.getByRole('button', { name: 'Bước 2' }));
+    const dialog = screen.getByRole('dialog', { name: 'Khám phá Moni AI' });
+    fireEvent.touchStart(dialog, { touches: [{ clientX: 100 }] });
+    fireEvent.touchEnd(dialog, { changedTouches: [{ clientX: 170 }] });
+    expect(screen.getByRole('button', { name: 'Bước 1' })).toHaveAttribute('aria-pressed', 'true');
+
+    // Null goldenHour & null customers variant
+    rerender(
+      <MoniOnboardingSheet
+        open={true}
+        portal={false}
+        goldenHour={null}
+        customers={null}
+        onClose={onClose}
+      />
+    );
+    expect(screen.getByText('Moni theo dõi khung giờ kinh doanh mỗi ngày')).toBeInTheDocument();
+    expect(screen.queryByTestId('golden-hour-growth-badge')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('onboarding-customers-numbers')).not.toBeInTheDocument();
   });
 });

@@ -12,6 +12,8 @@ import { getCustomersAtRisk } from '../../src/services/customer-analytics';
 import { detectAnomaly } from '../../src/services/anomaly-detection';
 import { simulatePromotion } from '../../src/services/promotion-simulation';
 import { createToolRegistry } from '../../src/agent/tool-registry';
+import { buildUiCards } from '../../src/agent/ui-cards';
+import { UiCardSchema } from '../../src/api/dto';
 import { seedDb } from '../helpers/seed-db';
 import worker, { runTurn } from '../../src/worker';
 
@@ -61,6 +63,15 @@ describe('seeded D1 integration', () => {
       { hourly, customers, merchant: state.merchant });
     expect((cohort.output.data as Record<string, unknown>).N).toBe(directCohort.data?.atRiskCount);
     expect((cohort.output.data as Record<string, unknown>).A).toBe(directCohort.data?.referencePaymentValue);
+    const cards = buildUiCards(registry.evidence);
+    const atRiskCard = cards.find((c) => c.kind === 'at_risk_summary');
+    expect(atRiskCard).toBeDefined();
+    expect(UiCardSchema.safeParse(atRiskCard).success).toBe(true);
+    if (atRiskCard?.kind === 'at_risk_summary') {
+      expect(atRiskCard.windowDays).toBe(180);
+      expect(atRiskCard.cohortPaymentValue).toBe(directCohort.data?.cohortPaymentTotal);
+      expect(atRiskCard.profile?.hourShare).toHaveLength(5);
+    }
   });
 
   it('detects seeded anomalies and leaves the ordinary day unflagged', async () => {
@@ -82,6 +93,14 @@ describe('seeded D1 integration', () => {
     expect(small.data?.referencePaymentValue).toBe(fixtures.atRisk.reference_payment_value);
     expect(large.data?.atRiskCount).toBe(small.data?.atRiskCount);
     expect(large.data?.referencePaymentValue).toBe(small.data?.referencePaymentValue);
+    expect(small.data?.profile.recencyBands.reduce((s, b) => s + b.count, 0)).toBe(small.data?.atRiskCount);
+    expect(small.data?.profile.hourShare.reduce((s, b) => s + b.count, 0)).toBe(
+      small.data?.cohortTransactionCount,
+    );
+    expect(small.data?.profile.valueBands.reduce((s, b) => s + b.count, 0)).toBe(
+      small.data?.cohortTransactionCount,
+    );
+    expect(large.data?.profile).toEqual(small.data?.profile);
   });
 
   it('reads only the scoped merchant aggregates', async () => {

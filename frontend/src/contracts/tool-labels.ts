@@ -1,4 +1,7 @@
+import type { AgentToolName } from './merchant-api';
 import type { ToolName } from './tools';
+
+export type AnyToolName = ToolName | AgentToolName;
 
 export interface ToolLabelConfig {
   displayName: string;
@@ -6,7 +9,7 @@ export interface ToolLabelConfig {
   description: string;
 }
 
-export const toolLabels: Record<ToolName, ToolLabelConfig> = {
+export const toolLabels: Record<AnyToolName, ToolLabelConfig> = {
   morning_brief: {
     displayName: 'Bản tin sáng',
     indicator: 'Đang tạo bản tin sáng…',
@@ -43,8 +46,8 @@ export const toolLabels: Record<ToolName, ToolLabelConfig> = {
     description: 'Cảnh báo đột biến doanh thu, sụt giảm đơn hàng bất thường',
   },
   simulate_promo: {
-    displayName: 'Mô phỏng khuyến mãi',
-    indicator: 'Đang mô phỏng hiệu quả khuyến mãi…',
+    displayName: 'Tính thử khuyến mãi',
+    indicator: 'Đang tính thử hiệu quả khuyến mãi…',
     description: 'Dự đoán số đơn thêm, điểm hoà vốn và lợi nhuận ròng',
   },
   draft_campaign: {
@@ -57,12 +60,17 @@ export const toolLabels: Record<ToolName, ToolLabelConfig> = {
     indicator: 'Đang đo lường hiệu quả chiến dịch…',
     description: 'So sánh nhóm nhận ưu đãi và nhóm đối chứng để đo hiệu quả thực',
   },
+  read_store_guide: {
+    displayName: 'Đọc hướng dẫn',
+    indicator: 'Đang đọc hướng dẫn cho cửa hàng…',
+    description: 'Tra cứu hướng dẫn quản lý cửa hàng, phân quyền và tài chính',
+  },
 };
 
-export function getToolDisplayName(name: ToolName): string {
+export function getToolDisplayName(name: AnyToolName): string {
   return toolLabels[name]?.displayName ?? name;
 }
 
-export function getToolIndicator(name: ToolName): string {
+export function getToolIndicator(name: AnyToolName): string {
   return toolLabels[name]?.indicator ?? 'Đang xử lý dữ liệu…';
 }

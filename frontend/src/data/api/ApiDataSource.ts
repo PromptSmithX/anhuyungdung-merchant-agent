@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   ApiErrorSchema,
+  ChatStreamEventSchema,
   ChatTurnSchema,
   ConversationListResponseSchema,
   CreateConversationBodySchema,
@@ -13,9 +14,11 @@ import {
   SendTurnBodySchema,
   SessionResponseSchema,
   type ChatTurn,
+  type ChatStreamEvent,
   type ConversationListResponse,
   type EntryContext,
   type LedgerInsightResponse,
+  type LedgerInsightQuery,
   type LedgerQuery,
   type LedgerResponse,
   type MessageHistoryResponse,
@@ -23,7 +26,7 @@ import {
   type SendTurnBody,
   type SessionResponse,
 } from '@/contracts';
-import { MerchantApiError, type DataSource } from '../DataSource';
+import { MerchantApiError, normalizeLedgerInsightQuery, type DataSource } from '../DataSource';
 import type {
   StoreSummary,
   ToolName,
@@ -111,9 +114,8 @@ export class ApiDataSource implements DataSource {
 
   // ---- Moni P0 merchant API ----
 
-  private async requestJson<T>(
+  private async fetchWithSessionRetry(
     path: string,
-    schema: z.ZodType<T>,
     options: {
       method?: 'GET' | 'POST';
       body?: unknown;
@@ -121,7 +123,7 @@ export class ApiDataSource implements DataSource {
       allowSessionRetry?: boolean;
     } = {},
     isRetry = false
-  ): Promise<T> {
+  ): Promise<Response> {
     const { method = 'GET', body, signal, allowSessionRetry = true } = options;
     const headers: Record<string, string> = {
       Accept: 'application/json',
@@ -151,8 +153,43 @@ export class ApiDataSource implements DataSource {
       if (signal?.aborted) {
         throw new DOMException('Aborted', 'AbortError');
       }
-      return this.requestJson(path, schema, options, true);
+      return this.fetchWithSessionRetry(path, options, true);
     }
+
+    return res;
+  }
+
+  private throwHttpError(res: Response, raw: unknown): never {
+    const apiErr = ApiErrorSchema.safeParse(raw);
+    if (apiErr.success) {
+      throw new MerchantApiError(
+        apiErr.data.errorCode,
+        apiErr.data.message,
+        res.status,
+        apiErr.data.retryable,
+        apiErr.data.requestId
+      );
+    }
+    throw new MerchantApiError(
+      'HTTP_ERROR',
+      `Lỗi máy chủ (${res.status})`,
+      res.status,
+      res.status >= 500,
+      extractRequestId(raw)
+    );
+  }
+
+  private async requestJson<T>(
+    path: string,
+    schema: z.ZodType<T, z.ZodTypeDef, unknown>,
+    options: {
+      method?: 'GET' | 'POST';
+      body?: unknown;
+      signal?: AbortSignal;
+      allowSessionRetry?: boolean;
+    } = {}
+  ): Promise<T> {
+    const res = await this.fetchWithSessionRetry(path, options);
 
     let raw: unknown;
     try {
@@ -162,23 +199,7 @@ export class ApiDataSource implements DataSource {
     }
 
     if (!res.ok) {
-      const apiErr = ApiErrorSchema.safeParse(raw);
-      if (apiErr.success) {
-        throw new MerchantApiError(
-          apiErr.data.errorCode,
-          apiErr.data.message,
-          res.status,
-          apiErr.data.retryable,
-          apiErr.data.requestId
-        );
-      }
-      throw new MerchantApiError(
-        'HTTP_ERROR',
-        `Lỗi máy chủ (${res.status})`,
-        res.status,
-        res.status >= 500,
-        extractRequestId(raw)
-      );
+      this.throwHttpError(res, raw);
     }
 
     if (raw === null) {
@@ -239,8 +260,15 @@ export class ApiDataSource implements DataSource {
     });
   }
 
-  getLedgerInsight(targetDate: string, signal?: AbortSignal): Promise<LedgerInsightResponse> {
-    const params = new URLSearchParams({ targetDate });
+  getLedgerInsight(
+    query: LedgerInsightQuery | string,
+    signal?: AbortSignal
+  ): Promise<LedgerInsightResponse> {
+    const q = normalizeLedgerInsightQuery(query);
+    const params = new URLSearchParams({ kind: q.kind });
+    if (q.targetDate) params.set('targetDate', q.targetDate);
+    if (q.startDate) params.set('startDate', q.startDate);
+    if (q.month) params.set('month', q.month);
     return this.requestJson(
       `/api/merchant/ledger/insight?${params.toString()}`,
       LedgerInsightResponseSchema,
@@ -297,5 +325,151 @@ export class ApiDataSource implements DataSource {
         signal,
       }
     );
+  }
+
+  async sendTurnStream(
+    conversationId: string,
+    body: SendTurnBody,
+    onEvent: (event: ChatStreamEvent) => void,
+    signal?: AbortSignal
+  ): Promise<ChatTurn> {
+    const payload = SendTurnBodySchema.parse(body);
+    const res = await this.fetchWithSessionRetry(
+      `/api/conversations/${encodeURIComponent(conversationId)}/messages/stream`,
+      {
+        method: 'POST',
+        body: payload,
+        signal,
+      }
+    );
+
+    if (res.status === 404 || res.status === 405) {
+      const turn = await this.sendTurn(conversationId, payload, signal);
+      onEvent({ type: 'final', turn });
+      return turn;
+    }
+
+    if (!res.ok) {
+      let raw: unknown;
+      try {
+        raw = await res.json();
+      } catch {
+        raw = null;
+      }
+      this.throwHttpError(res, raw);
+    }
+
+    if (!res.body) {
+      throw new MerchantApiError(
+        'STREAM_ERROR',
+        'Kết nối bị ngắt trước khi Moni trả lời xong. Vui lòng thử lại.',
+        res.status,
+        true,
+        null
+      );
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let finalTurn: ChatTurn | null = null;
+    let lastRequestId: string | null = null;
+    let streamFinished = false;
+
+    const onAbort = () => {
+      void reader.cancel().catch(() => undefined);
+    };
+    signal?.addEventListener('abort', onAbort, { once: true });
+
+    const processBlock = (block: string) => {
+      if (!block.trim()) return;
+      const dataLines: string[] = [];
+      for (const line of block.split(/\r?\n/)) {
+        if (line.startsWith('data:')) {
+          dataLines.push(line.slice(5).replace(/^ /, ''));
+        }
+      }
+      if (dataLines.length === 0) return;
+
+      let rawJson: unknown;
+      try {
+        rawJson = JSON.parse(dataLines.join('\n'));
+      } catch {
+        return;
+      }
+
+      const parsed = ChatStreamEventSchema.safeParse(rawJson);
+      if (!parsed.success) return;
+
+      const event = parsed.data;
+      onEvent(event);
+
+      if (event.type === 'turn_started') {
+        lastRequestId = event.requestId;
+      } else if (event.type === 'error') {
+        throw new MerchantApiError(
+          event.code,
+          event.message,
+          null,
+          event.retryable,
+          lastRequestId
+        );
+      } else if (event.type === 'final') {
+        finalTurn = event.turn;
+      }
+    };
+
+    try {
+      while (true) {
+        if (signal?.aborted) {
+          throw new DOMException('Aborted', 'AbortError');
+        }
+        const { done, value } = await reader.read();
+        if (signal?.aborted) {
+          throw new DOMException('Aborted', 'AbortError');
+        }
+        if (value) {
+          buffer += decoder.decode(value, { stream: true });
+          const parts = buffer.split(/\r?\n\r?\n/);
+          buffer = parts.pop() ?? '';
+          for (const part of parts) {
+            processBlock(part);
+          }
+        }
+        if (done) {
+          buffer += decoder.decode();
+          if (buffer.trim()) {
+            for (const part of buffer.split(/\r?\n\r?\n/)) {
+              processBlock(part);
+            }
+          }
+          streamFinished = true;
+          break;
+        }
+      }
+    } catch (err) {
+      if (signal?.aborted || isAbortError(err)) {
+        throw isAbortError(err) ? err : new DOMException('Aborted', 'AbortError');
+      }
+      throw err;
+    } finally {
+      signal?.removeEventListener('abort', onAbort);
+      if (!streamFinished) {
+        await reader.cancel().catch(() => undefined);
+      }
+      reader.releaseLock();
+    }
+
+    if (!finalTurn) {
+      throw new MerchantApiError(
+        'STREAM_ENDED',
+        'Kết nối bị ngắt trước khi Moni trả lời xong. Vui lòng thử lại.',
+        null,
+        true,
+        lastRequestId
+      );
+    }
+
+    return finalTurn;
   }
 }

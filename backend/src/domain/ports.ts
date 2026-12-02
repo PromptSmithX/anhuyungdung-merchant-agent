@@ -58,8 +58,20 @@ export interface CustomerStatsRow {
   intervalSampleCount: number;
 }
 
+export interface CustomerTransactionRow {
+  transactionAt: string; // ISO UTC
+  amountVnd: number;
+}
+
 export interface CustomerStatsRepo {
   getCustomerStats(q: { merchantId: string; artifactVersion: string }): Promise<CustomerStatsRow[]>;
+  /** Single bounded read of historical transactions for a set of customers inside the snapshot window. */
+  getCustomerTransactions?(q: {
+    merchantId: string;
+    customerIds: string[];
+    startUtc: string;
+    endUtcExclusive: string;
+  }): Promise<CustomerTransactionRow[]>;
 }
 
 export interface MerchantRepo {
@@ -78,7 +90,22 @@ export interface TraceEntry {
   durationMs: number;
   artifactVersion: string | null;
   reusedFrom: string | null; // evidenceId when memoized
+  label?: string;
+  detail?: string | null;
 }
+
+export interface AgentStepEventData {
+  stepId: string;
+  toolName: ToolName;
+  label: string;
+  detail: string | null;
+  status: 'running' | 'done' | 'failed';
+  durationMs: number | null;
+}
+
+export type AgentStreamEvent =
+  | { type: 'step'; step: AgentStepEventData }
+  | { type: 'checking' };
 
 /** Compact, persisted view of verified evidence so later turns can resolve refs. */
 export interface CompactEvidence {
@@ -218,6 +245,7 @@ export interface TurnResult {
   assumptions: AssumptionEntry[];
   limitations: string[];
   followUpQuestion: string | null;
+  suggestedQuestions: string[];
   trace: TraceEntry[];
   persisted: boolean;
   retryable: boolean;
@@ -236,6 +264,7 @@ export interface VerifiedTurnOutcome {
   status: TurnResult['status'];
   answerText: string; // backend-built final text (already grounded)
   followUpQuestion: string | null;
+  suggestedQuestions: string[];
   limitations: string[];
   assumptions: AssumptionEntry[];
   evidence: ToolEvidence[]; // every evidence produced this turn (any status)

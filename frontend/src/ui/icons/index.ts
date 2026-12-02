@@ -66,6 +66,7 @@ export * from './IconPartnerTabFinance';
 export * from './IconPartnerTabCommunity';
 export * from './IconPartnerTabAccount';
 export * from './IconMoniSparkle';
+export * from './MoniMascot';
 export * from './IconSend';
 
 import { IconSearchSparkle } from './IconSearchSparkle';

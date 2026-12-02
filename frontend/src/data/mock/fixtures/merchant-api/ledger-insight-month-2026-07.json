@@ -1,0 +1,51 @@
+{
+  "status": "success",
+  "dataAsOf": "2026-11-30T17:00:00Z",
+  "artifactVersion": "snap-2026-11-30-v1",
+  "coverage": {},
+  "limitations": [],
+  "errorCode": null,
+  "requestId": "mock-req-ledger-insight",
+  "data": {
+    "kind": "month",
+    "label": "Doanh thu tháng 7",
+    "totals": {
+      "paymentValue": 258912000,
+      "transactionCount": 2763,
+      "averagePaymentValue": 93706.84
+    },
+    "targetDate": null,
+    "window": {
+      "startLocalDate": "2026-07-01",
+      "endLocalDateExclusive": "2026-08-01"
+    },
+    "sameWeekday": null,
+    "insight": {
+      "insightKey": "month:ledger_chart:2026-07:snap-2026-11-30-v1",
+      "tone": "neutral",
+      "segments": [
+        {
+          "text": "Tháng 7 ghi nhận ",
+          "bold": false
+        },
+        {
+          "text": "258.912.000đ",
+          "bold": true
+        },
+        {
+          "text": " qua MoMo. Cùng Moni xem xu hướng theo ngày và thử phương án phù hợp nhé!",
+          "bold": false
+        }
+      ],
+      "ctaLabel": "Phân tích chi tiết tháng 7",
+      "suggestedQuestion": "Phân tích kết quả kinh doanh tháng 7 giúp chị nhé!",
+      "entryContext": {
+        "source": "ledger_chart",
+        "period": "month",
+        "startDate": "2026-07-01",
+        "endDateExclusive": "2026-08-01",
+        "artifactVersion": "snap-2026-11-30-v1"
+      }
+    }
+  }
+}

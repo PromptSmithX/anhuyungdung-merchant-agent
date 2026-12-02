@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MobileFrame } from '@/patterns/MobileFrame';
 import { AppHeader } from '@/patterns/AppHeader';
-import { SimulatedDataBadge } from '@/patterns/SimulatedDataBadge';
 import { Chip } from '@/ui/Chip';
 import { SegmentListContainer } from '@/features/segments';
 import { RiskListContainer } from '@/features/risk';
@@ -37,12 +36,11 @@ export function CustomersScreen({
         onHome={() => navigate('/')}
       />
 
-      {/* 2. Dải định danh Dữ liệu mô phỏng */}
+      {/* 2. Dải mô tả */}
       <div className="px-4 py-1.5 flex items-center justify-between bg-bg-brand-tint/70 border-b border-border/40 shrink-0">
         <span className="text-caption text-text-muted truncate">
           Phân tích tệp khách hàng
         </span>
-        <SimulatedDataBadge label="Dữ liệu mô phỏng" />
       </div>
 
       {/* 3. Chip lọc kiểu MoMo (Tất cả / Sắp rời bỏ / Giá trị cao) */}

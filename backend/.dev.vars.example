@@ -1,4 +1,11 @@
-OPENAI_API_KEY=
-OPENAI_MODEL=
+# Required: long random string used to sign the moni_sid session cookie
 SESSION_SECRET=
-DEV_HARNESS=1
+
+# Needed for live Moni AI chat (without it, dashboards still work and chat returns MODEL_NOT_CONFIGURED)
+OPENAI_API_KEY=
+
+# Optional: defaults to OPENAI_MODEL in wrangler.toml (do not set an empty OPENAI_MODEL= or it overrides the default)
+# OPENAI_MODEL=gpt-6.1-terra
+
+# Only for scripts/harness.mjs and scripts/eval-live.mjs; keep 0 for normal dev
+DEV_HARNESS=0

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { UiCard } from '@/contracts';
 import { formatCompactCurrency, formatCurrency, formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -46,6 +46,35 @@ export function KpiSeriesCard({
   className,
 }: KpiSeriesCardProps) {
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [isOverflowing, setIsOverflowing] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const focusBarRef = useRef<HTMLButtonElement>(null);
+  const bars = card?.bars;
+  const focusBar = bars?.find((bar) => bar.highlight === 'top') ??
+    bars?.find((bar) => bar.highlight != null) ??
+    bars?.reduce<KpiSeriesUiCard['bars'][number] | null>(
+      (peak, bar) => (bar.value ?? -Infinity) > (peak?.value ?? -Infinity) ? bar : peak,
+      null
+    );
+
+  useEffect(() => {
+    const scroller = scrollRef.current;
+    const target = focusBarRef.current;
+    if (!scroller || !target) return;
+
+    const revealPeak = () => {
+      const overflowing = scroller.scrollWidth > scroller.clientWidth;
+      setIsOverflowing(overflowing);
+      if (overflowing) {
+        scroller.scrollLeft += target.getBoundingClientRect().left -
+          scroller.getBoundingClientRect().left - (scroller.clientWidth - target.offsetWidth) / 2;
+      }
+    };
+    revealPeak();
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(revealPeak) : null;
+    observer?.observe(scroller);
+    return () => observer?.disconnect();
+  }, [bars, loading, error]);
 
   if (loading) {
     return (
@@ -81,18 +110,17 @@ export function KpiSeriesCard({
   // Axis top is a clean multiple of the step; bars scale to it so ticks and bars agree.
   const maxVal = step > 0 ? step * 4 : dataMax;
   const ticks = [maxVal, step * 3, step * 2, step, 0];
-  const needsScroll = card.bars.length > 8;
   const selectedBar = selectedKey ? card.bars.find((b) => b.key === selectedKey) : null;
 
   return (
     <article
       aria-label={card.title}
-      className={cn(SHELL, 'p-3.5 flex flex-col gap-2.5', className)}
+      className={cn(SHELL, 'min-w-0 p-3.5 flex flex-col gap-2.5', className)}
     >
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-col gap-1">
         <span className="text-caption font-semibold text-text-muted truncate">{card.title}</span>
         {selectedBar && selectedBar.value !== null && (
-          <span className="text-caption font-semibold text-brand tabular-nums shrink-0">
+          <span role="status" className="text-caption font-semibold text-brand tabular-nums break-words">
             {selectedBar.label}: {formatFullValue(selectedBar.value, card.metric)}
           </span>
         )}
@@ -111,46 +139,44 @@ export function KpiSeriesCard({
           ))}
         </div>
 
-        {/* Scrollable inner bars + labels if > 8 bars */}
-        <div className={cn('flex-1 min-w-0', needsScroll && 'overflow-x-auto scrollbar-none')}>
-          <div
-            className={cn(
-              'flex flex-col gap-1.5',
-              needsScroll ? 'min-w-max' : 'w-full'
-            )}
-          >
-            <div
-              className={cn(
-                'h-36 border-b border-border pb-1 items-end gap-1.5',
-                needsScroll ? 'flex' : 'grid grid-flow-col auto-cols-fr'
-              )}
-            >
-              {card.bars.map((bar) => {
-                const hasValue = bar.value !== null && !Number.isNaN(bar.value);
-                const heightPct =
-                  hasValue && maxVal > 0 && bar.value !== null
-                    ? Math.max((bar.value / maxVal) * 100, bar.value > 0 ? 6 : 0)
-                    : 0;
-                const barColor =
-                  bar.highlight === 'top'
-                    ? 'bg-partner-teal'
-                    : bar.highlight === 'bottom'
-                    ? 'bg-brand'
-                    : 'bg-info/60';
-                const isSelected = selectedKey === bar.key;
+        <div
+          ref={scrollRef}
+          role="region"
+          aria-label={`Biểu đồ ${card.title}`}
+          tabIndex={0}
+          className="flex-1 min-w-0 overflow-x-auto"
+        >
+          <div className="flex gap-1.5 w-max min-w-full">
+            {card.bars.map((bar) => {
+              const hasValue = bar.value !== null && !Number.isNaN(bar.value);
+              const heightPct =
+                hasValue && maxVal > 0 && bar.value !== null
+                  ? Math.max((bar.value / maxVal) * 100, bar.value > 0 ? 6 : 0)
+                  : 0;
+              const barColor =
+                bar.highlight === 'top'
+                  ? 'bg-partner-teal'
+                  : bar.highlight === 'bottom'
+                  ? 'bg-brand'
+                  : 'bg-info/60';
+              const isSelected = selectedKey === bar.key;
+              const hourStart = Number(bar.key);
+              const axisLabel = card.groupBy === 'hour' && bar.key.trim() !== '' &&
+                Number.isInteger(hourStart) && hourStart >= 0 && hourStart <= 23
+                ? `${formatNumber(hourStart)}h`
+                : bar.label;
 
-                return (
+              return (
+                <div key={bar.key} className="flex-1 shrink-0 min-w-11 flex flex-col gap-1.5">
                   <button
-                    key={bar.key}
+                    ref={bar.key === focusBar?.key ? focusBarRef : undefined}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() => setSelectedKey((prev) => (prev === bar.key ? null : bar.key))}
                     aria-label={`${bar.label}: ${
                       bar.value !== null ? formatFullValue(bar.value, card.metric) : 'Không có dữ liệu'
                     }`}
-                    className={cn(
-                      'flex flex-col items-center justify-end h-full cursor-pointer group focus-visible:outline-none',
-                      needsScroll ? 'w-11 shrink-0' : 'w-full'
-                    )}
+                    className="flex flex-col items-center justify-end h-36 w-full border-b border-border pb-1 cursor-pointer focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none"
                   >
                     {bar.value === null ? (
                       <div className="w-full h-1.5 rounded-xs border border-dashed border-border" />
@@ -165,40 +191,25 @@ export function KpiSeriesCard({
                       />
                     )}
                   </button>
-                );
-              })}
-            </div>
-
-            <div
-              className={cn(
-                'gap-1 text-center text-pill tabular-nums',
-                needsScroll ? 'flex' : 'grid grid-flow-col auto-cols-fr'
-              )}
-            >
-              {card.bars.map((bar) => {
-                const labelColor =
-                  bar.highlight === 'top'
-                    ? 'text-partner-teal font-semibold'
-                    : bar.highlight === 'bottom'
-                    ? 'text-brand font-semibold'
-                    : 'text-text-muted';
-                return (
                   <span
-                    key={bar.key}
                     className={cn(
-                      'leading-tight whitespace-nowrap',
-                      labelColor,
-                      needsScroll ? 'w-11 shrink-0' : 'w-full'
+                      'leading-tight whitespace-nowrap px-1 text-center text-pill tabular-nums',
+                      bar.highlight === 'top' ? 'text-partner-teal font-semibold' :
+                        bar.highlight === 'bottom' ? 'text-brand font-semibold' : 'text-text-muted'
                     )}
                   >
-                    {bar.label}
+                    {axisLabel}
                   </span>
-                );
-              })}
-            </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
+
+      {isOverflowing && (
+        <p className="text-caption text-text-muted">Vuốt ngang để xem các mốc thời gian.</p>
+      )}
 
       {card.truncated && (
         <p className="text-caption text-text-muted">

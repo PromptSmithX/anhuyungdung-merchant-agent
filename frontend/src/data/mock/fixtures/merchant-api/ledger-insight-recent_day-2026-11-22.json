@@ -1,0 +1,49 @@
+{
+  "status": "success",
+  "dataAsOf": "2026-11-30T17:00:00Z",
+  "artifactVersion": "snap-2026-11-30-v1",
+  "coverage": {},
+  "limitations": [],
+  "errorCode": null,
+  "requestId": "mock-req-ledger-insight",
+  "data": {
+    "kind": "recent_day",
+    "label": "Doanh thu ngày 22/11",
+    "totals": {
+      "paymentValue": 11884000,
+      "transactionCount": 101,
+      "averagePaymentValue": 117663.37
+    },
+    "targetDate": "2026-11-22",
+    "window": {
+      "startLocalDate": "2026-11-22",
+      "endLocalDateExclusive": "2026-11-23"
+    },
+    "sameWeekday": null,
+    "insight": {
+      "insightKey": "recent_day:ledger_chart:2026-11-22:snap-2026-11-30-v1",
+      "tone": "positive",
+      "segments": [
+        {
+          "text": "Thật tuyệt! Chủ Nhật 22/11 cửa hàng đạt ",
+          "bold": false
+        },
+        {
+          "text": "11.884.000đ",
+          "bold": true
+        },
+        {
+          "text": " – mức cao nhất trong 7 ngày gần đây. Hãy cùng Moni thử mô phỏng một vài phương án kinh doanh để duy trì đà tăng trưởng nhé!",
+          "bold": false
+        }
+      ],
+      "ctaLabel": "Phân tích chi tiết ngày 22/11",
+      "suggestedQuestion": "Ngày 22/11 cửa hàng bán thế nào so với 7 ngày trước đó?",
+      "entryContext": {
+        "source": "ledger_chart",
+        "targetDate": "2026-11-22",
+        "artifactVersion": "snap-2026-11-30-v1"
+      }
+    }
+  }
+}

@@ -1,9 +1,14 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
-import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PartnerAccountScreen } from './PartnerAccountScreen';
 import { MOCK_MERCHANT } from '@/features/partner';
+
+function LocationSpy({ testId }: { testId: string }) {
+  const loc = useLocation();
+  return <div data-testid={testId}>{`${loc.pathname}${loc.search}`}</div>;
+}
 
 function createTestQueryClient() {
   return new QueryClient({
@@ -22,6 +27,7 @@ function renderAccountScreen() {
       <MemoryRouter initialEntries={['/doi-tac/tai-khoan']}>
         <Routes>
           <Route path="/doi-tac/tai-khoan" element={<PartnerAccountScreen />} />
+          <Route path="/chat" element={<LocationSpy testId="chat-route" />} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>
@@ -38,28 +44,41 @@ describe('PartnerAccountScreen — Tab Tài khoản Đối tác MoMo', () => {
     vi.restoreAllMocks();
   });
 
-  it('hiển thị tiêu đề màn hình "Tài khoản" trên header', () => {
+  it('hiển thị tiêu đề màn hình "Tài khoản" và nút Hỗ trợ trỏ tới /chat?topic=golden_hour', () => {
     renderAccountScreen();
-    // Tiêu đề header
     const headers = screen.getAllByText('Tài khoản');
     expect(headers.length).toBeGreaterThanOrEqual(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hỗ trợ khách hàng' }));
+    const chatLoc = screen.getByTestId('chat-route').textContent ?? '';
+    expect(chatLoc).toMatch(/^\/chat\?/);
+    expect(chatLoc).toContain('topic=golden_hour');
   });
 
-  it('hiển thị thông tin merchant mock (tên in hoa, mã đối tác, số ví, trạng thái KYB)', () => {
+  it('hiển thị thông tin merchant mock (tên in hoa, mã đối tác, số ví, trạng thái KYB) và các liên kết đúng đích', () => {
     renderAccountScreen();
 
-    // Tên thương nhân
     expect(screen.getByText(MOCK_MERCHANT.name)).toBeInTheDocument();
-    // Vai trò
     expect(screen.getByText(MOCK_MERCHANT.role)).toBeInTheDocument();
-    // Mã đối tác
     expect(screen.getByText(MOCK_MERCHANT.partnerCode)).toBeInTheDocument();
-    // Số ví
     expect(screen.getByText(MOCK_MERCHANT.walletNumber)).toBeInTheDocument();
-    // Trạng thái KYB "Đã duyệt"
-    expect(screen.getByText('Đã duyệt')).toBeInTheDocument();
-    // Số hotline hỗ trợ
+    expect(screen.getAllByText('Đã duyệt').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(MOCK_MERCHANT.supportHotline)).toBeInTheDocument();
+
+    // Hạn mức rút tiền miễn phí links to /doi-tac/rut-tien
+    const limitLink = screen.getByRole('link', { name: 'Hạn mức rút tiền miễn phí' });
+    expect(limitLink).toHaveAttribute('href', '/doi-tac/rut-tien');
+
+    // Hotline is a tel: link
+    const hotlineLink = screen.getByRole('link', { name: /1900 636 652/ });
+    expect(hotlineLink).toHaveAttribute('href', 'tel:1900636652');
+
+    // Câu hỏi thường gặp & Gửi yêu cầu hỗ trợ nhanh link to /chat?topic=golden_hour
+    const faqLink = screen.getByRole('link', { name: /Câu hỏi thường gặp/ });
+    expect(faqLink).toHaveAttribute('href', '/chat?topic=golden_hour');
+
+    const supportLink = screen.getByRole('link', { name: /Gửi yêu cầu hỗ trợ nhanh/ });
+    expect(supportLink).toHaveAttribute('href', '/chat?topic=golden_hour');
   });
 
   it('hiển thị đủ 5 tiêu đề nhóm menu', () => {
@@ -72,16 +91,11 @@ describe('PartnerAccountScreen — Tab Tài khoản Đối tác MoMo', () => {
     expect(screen.getByText('Trung tâm trợ giúp')).toBeInTheDocument();
   });
 
-  it('hiển thị chip "Hạn mức tạm thời" và badge "Mới"', () => {
+  it('hiển thị badge "Mới" và các mục menu chính trong từng nhóm', () => {
     renderAccountScreen();
 
-    expect(screen.getByText('Hạn mức tạm thời')).toBeInTheDocument();
     const newBadges = screen.getAllByText('Mới');
-    expect(newBadges.length).toBeGreaterThanOrEqual(2); // Ở "Thanh toán quốc tế" và "Trung tâm thuế"
-  });
-
-  it('hiển thị các mục menu chính trong từng nhóm', () => {
-    renderAccountScreen();
+    expect(newBadges.length).toBeGreaterThanOrEqual(2);
 
     expect(screen.getByText('Đăng nhập và bảo mật')).toBeInTheDocument();
     expect(screen.getByText('Quản lý cửa hàng')).toBeInTheDocument();
@@ -96,43 +110,38 @@ describe('PartnerAccountScreen — Tab Tài khoản Đối tác MoMo', () => {
     expect(screen.getByText('Lịch sử yêu cầu hỗ trợ')).toBeInTheDocument();
   });
 
-  it('bấm một hàng menu kích hoạt toast sắp ra mắt "...: Sắp ra mắt"', async () => {
+  it('các mục chưa có trang đích kích hoạt toast sắp ra mắt', async () => {
     renderAccountScreen();
 
-    const row = screen.getByText('Đăng nhập và bảo mật');
-    fireEvent.click(row);
-
+    fireEvent.click(screen.getByText('Đăng nhập và bảo mật'));
     await waitFor(() => {
       expect(screen.getByText('Đăng nhập và bảo mật: Sắp ra mắt')).toBeInTheDocument();
     });
-  });
 
-  it('bấm hàng "Ví Trả Sau" kích hoạt toast "Ví Trả Sau: Sắp ra mắt"', async () => {
-    renderAccountScreen();
-
-    const row = screen.getByText('Ví Trả Sau');
-    fireEvent.click(row);
-
+    fireEvent.click(screen.getByText('Ví Trả Sau'));
     await waitFor(() => {
       expect(screen.getByText('Ví Trả Sau: Sắp ra mắt')).toBeInTheDocument();
     });
   });
 
-  it('bấm vào hạn mức rút tiền hiển thị toast sắp ra mắt', async () => {
+  it('hiển thị text "Ver-4138" và không hiển thị nhãn Dữ liệu mô phỏng ở chân trang', () => {
     renderAccountScreen();
 
-    const limitRow = screen.getByLabelText('Hạn mức rút tiền miễn phí');
-    fireEvent.click(limitRow);
-
-    await waitFor(() => {
-      expect(screen.getByText('Hạn mức rút tiền miễn phí: Sắp ra mắt')).toBeInTheDocument();
-    });
+    expect(screen.getByText('Ver-4138')).toBeInTheDocument();
+    expect(screen.queryByText(/Dữ liệu mô phỏng/)).not.toBeInTheDocument();
   });
 
-  it('hiển thị text "Ver-4133" và SimulatedDataBadge ở chân trang', () => {
+  it('nút nổi Moni hiển thị bong bóng và điều hướng tới /chat với topic=account_guide', () => {
     renderAccountScreen();
 
-    expect(screen.getByText('Ver-4133')).toBeInTheDocument();
-    expect(screen.getByText('Dữ liệu mô phỏng')).toBeInTheDocument();
+    expect(
+      screen.getByText('Hướng dẫn quản lý cửa hàng, phân quyền và liên kết tài khoản')
+    ).toBeInTheDocument();
+    const floatingBtn = screen.getByRole('link', { name: 'Mở chat với Moni AI' });
+    expect(floatingBtn).toHaveAttribute('href', expect.stringContaining('topic=account_guide'));
+    fireEvent.click(floatingBtn);
+    const chatLoc = screen.getByTestId('chat-route').textContent ?? '';
+    expect(chatLoc).toMatch(/^\/chat\?ctx=/);
+    expect(new URL(chatLoc, 'http://localhost').searchParams.get('topic')).toBe('account_guide');
   });
 });
