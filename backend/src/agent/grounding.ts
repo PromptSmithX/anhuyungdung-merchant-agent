@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { UiCard } from '../api/dto';
 import type { AssumptionEntry, SnapshotInfo, ToolEvidence, ToolName } from '../domain/context';
 import type { CompactEvidence, ModelDraft } from '../domain/ports';
 import type { PromoResult } from '../domain/promo';
@@ -207,6 +208,37 @@ function unsupportedNumbers(
 const removeNumberOrCallTool = 'Xóa số hoặc gọi công cụ.';
 const useEvidenceOrRemoveNumber = 'Dùng {{evidenceId.metricKey}}, xóa số hoặc gọi công cụ.';
 
+const PROMO_FIXED_CAVEAT = 'Tính thử theo giả định, không phải dự báo hay kết quả thực tế.';
+const AT_RISK_RULE_LIMITATION =
+  'Đây là quy tắc ưu tiên theo kinh nghiệm, không phải xác suất rời bỏ; người thanh toán có thể không phải người mua. Giá trị thanh toán tham chiếu không phải giá giỏ hàng.';
+const NON_COVERAGE_LIMITATIONS = new Set([
+  PROMO_FIXED_CAVEAT,
+  AT_RISK_RULE_LIMITATION,
+  'Kết quả chỉ đánh dấu mức độ khác biệt, không xác định nguyên nhân.',
+  'Ngưỡng không đạt được theo giả định một lần mua/khách.',
+]);
+
+/** Filters turn limitations so card-owned caveats and non-coverage notes do not repeat below UI cards. */
+export function filterTurnLimitations(
+  baseLimitations: readonly string[],
+  evidence: readonly ToolEvidence[],
+  uiCards: readonly UiCard[],
+): string[] {
+  const hasPromoViewCard = uiCards.some((card) => card.kind === 'promo_scenario' && Boolean(card.view));
+  const hasAtRiskCard = uiCards.some((card) => card.kind === 'at_risk_summary');
+  const evidenceLimitations = evidence.flatMap((item) =>
+    item.result.limitations.filter((message) => {
+      if (hasAtRiskCard && message === AT_RISK_RULE_LIMITATION) return false;
+      if (hasPromoViewCard) {
+        if (item.toolName === 'simulate_promo' && message === PROMO_FIXED_CAVEAT) return false;
+        if (NON_COVERAGE_LIMITATIONS.has(message)) return false;
+      }
+      return true;
+    }),
+  );
+  return [...new Set([...baseLimitations, ...evidenceLimitations])];
+}
+
 export function validateAndGround(value: unknown, input: GroundingInput):
   { ok: true; value: GroundedDraft } | { ok: false; errors: string[] } {
   const parsed = draftSchema.safeParse(value);
@@ -247,7 +279,7 @@ export function validateAndGround(value: unknown, input: GroundingInput):
     .filter((value) => value !== null);
   const placeholderWithUnit = new RegExp(
     '\\{\\{([^{}.]+)\\.([^{}]+)\\}\\}' +
-      '([ \\t]*(?:đồng|vnd|đ|%|giao dịch|khách|lượt|lần)(?![\\p{L}]))?',
+      '([ \\t]*(?:đồng|vnd|đ|%|giao dịch|khách|lượt|lần mua|lần|mua)(?![\\p{L}]))?',
     'giu',
   );
   function substitutePlaceholders(
@@ -262,7 +294,7 @@ export function validateAndGround(value: unknown, input: GroundingInput):
       const unit = suffix?.trim().toLocaleLowerCase('vi-VN');
       const duplicate = unit === '%' ? metric.formatted.endsWith('%') :
         unit === 'giao dịch' && metric.formatted.endsWith(' lần') ? true :
-          unit === 'lượt' && metric.formatted.endsWith(' lần mua') ? true :
+          ['lượt', 'lần', 'lần mua', 'mua'].includes(unit ?? '') && metric.formatted.endsWith(' lần mua') ? true :
         ['giao dịch', 'khách', 'lượt', 'lần'].includes(unit ?? '') ? metric.formatted.endsWith(unit!) :
           unit !== undefined && metric.formatted.endsWith(' đ');
       const list = ['items', 'top_buckets', 'bottom_buckets', 'contributing_hours'].includes(key);
@@ -390,12 +422,10 @@ export function validateAndGround(value: unknown, input: GroundingInput):
     }
   }
   const usedEvidence = input.evidence.filter((item) => used.has(item.evidenceId));
-  const limitations = [...new Set([
-    ...(input.limitations ?? []),
-    ...input.evidence.flatMap((item) => item.result.limitations),
-  ])];
+  const uiCards = buildUiCards(input.evidence, used, cardNotes);
+  const limitations = filterTurnLimitations(input.limitations ?? [], input.evidence, uiCards);
   const assumptions = usedEvidence.flatMap((item) => item.result.assumptions);
-  const hasUiCards = buildUiCards(input.evidence, used, cardNotes).length > 0;
+  const hasUiCards = uiCards.length > 0;
   const lines = [explanation];
   if (hasUiCards) {
     for (const recommendation of recommendations) {
