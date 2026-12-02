@@ -411,7 +411,7 @@ export class MockDataSource implements DataSource {
       dataAsOf: '2026-11-30T17:00:00Z',
       artifactVersion: 'snap-2026-11-30-v1',
       coverage: {},
-      limitations: ['Chưa có dữ liệu chi tiết cho ngày này trong bản mô phỏng.'],
+      limitations: ['Chưa có dữ liệu chi tiết cho ngày này.'],
       errorCode: null,
       requestId: newUuid(),
       data: null,

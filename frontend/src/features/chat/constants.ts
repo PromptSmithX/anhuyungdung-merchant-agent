@@ -93,8 +93,8 @@ export function getTopicConfig(
     case 'simulation':
       return {
         topic: 'simulation',
-        chipLabel: 'Mô phỏng phương án',
-        agentLabel: 'Moni AI · Mô phỏng phương án',
+        chipLabel: 'Thử phương án',
+        agentLabel: 'Moni AI · Thử phương án kinh doanh',
         greeting: 'Chào chị! Moni có thể cùng chị thử vài phương án để giữ đà bán hàng. Chị muốn bắt đầu từ đâu?',
         starterQuestion: 'Chị nên thử phương án nào để duy trì đà tăng trưởng này?',
         defaultSource: 'ledger_chart',
@@ -180,6 +180,24 @@ export function getTopicConfig(
         greetingSuggestions: questions,
         suggestions: questions.map((text) => ({ text })),
         staticIntro: 'hkd_link',
+      };
+    }
+    case 'account_guide': {
+      const questions = [
+        'Thêm nhân viên thu ngân vào cửa hàng thế nào?',
+        'Phân quyền cho nhân viên xem doanh thu được không?',
+        'Đổi tài khoản nhận tiền của cửa hàng ra sao?',
+      ] as const;
+      return {
+        topic: 'account_guide',
+        chipLabel: 'Quản lý cửa hàng & tài khoản',
+        agentLabel: 'Moni AI · Quản lý cửa hàng & tài khoản',
+        greeting:
+          'Chào chị! Moni có thể hướng dẫn chị quản lý cửa hàng, thêm và phân quyền nhân viên, hoặc liên kết và đổi tài khoản nhận tiền. Chị cần hỗ trợ việc gì?',
+        starterQuestion: 'Hướng dẫn mình quản lý cửa hàng và phân quyền nhân viên nhé Moni!',
+        defaultSource: 'overview',
+        greetingSuggestions: questions,
+        suggestions: questions.map((text) => ({ text })),
       };
     }
   }

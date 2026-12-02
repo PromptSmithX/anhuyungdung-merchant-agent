@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   BarChart3,
+  BookOpen,
   Calculator,
   Check,
   ChevronDown,
@@ -32,6 +33,8 @@ function ToolStepIcon({ toolName }: { toolName: AgentToolName }) {
       return <Users className={iconClass} aria-hidden="true" />;
     case 'simulate_promo':
       return <Calculator className={iconClass} aria-hidden="true" />;
+    case 'read_store_guide':
+      return <BookOpen className={iconClass} aria-hidden="true" />;
   }
 }
 

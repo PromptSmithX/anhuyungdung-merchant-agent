@@ -8,7 +8,6 @@ import {
   IconBankBuilding,
   IconReceiptBill,
   IconPhoneTopup,
-  IconSimCard,
   IconCommunity,
   IconGoldPouch,
   IconPaylater,
@@ -46,9 +45,9 @@ export const DEFAULT_TOP_ACTIONS: TopActionItem[] = [
     icon: React.createElement(IconQrScan, { size: 24, className: 'text-brand' }),
   },
   {
-    id: 'partner',
-    label: 'Đối tác MoMo',
-    icon: React.createElement(IconMomoBusiness, { size: 40 }),
+    id: 'utility_wallet',
+    label: 'Ví tiện ích',
+    icon: React.createElement(IconUtilityWallet, { size: 24, className: 'text-brand' }),
   },
 ];
 
@@ -56,6 +55,7 @@ export interface QuickActionItem {
   id: string;
   label: string;
   icon: React.ReactNode;
+  highlight?: boolean;
 }
 
 export const DEFAULT_QUICK_ACTIONS: QuickActionItem[] = [
@@ -80,9 +80,10 @@ export const DEFAULT_QUICK_ACTIONS: QuickActionItem[] = [
     icon: React.createElement(IconPhoneTopup, { size: 36 }),
   },
   {
-    id: 'data',
-    label: 'Data 4G/5G',
-    icon: React.createElement(IconSimCard, { size: 36 }),
+    id: 'partner',
+    label: 'Đối tác MoMo',
+    icon: React.createElement(IconMomoBusiness, { size: 36 }),
+    highlight: true,
   },
   {
     id: 'community',

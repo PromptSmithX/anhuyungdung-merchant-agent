@@ -125,6 +125,7 @@ function createEmptyTopicIds(): Record<ChatTopic, string | null> {
     customers: null,
     finance_perks: null,
     hkd_link: null,
+    account_guide: null,
   };
 }
 

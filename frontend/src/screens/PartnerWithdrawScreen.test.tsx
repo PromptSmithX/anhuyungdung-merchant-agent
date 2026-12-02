@@ -188,9 +188,11 @@ describe('PartnerWithdrawScreen (/doi-tac/rut-tien)', () => {
     expect((screen.getByLabelText('Số tiền cần nạp') as HTMLInputElement).value).toBe('');
   });
 
-  it('nút nổi Moni điều hướng tới /chat mặc định (không có tham số topic)', () => {
+  it('nút nổi Moni hiển thị bong bóng mặc định và điều hướng tới /chat mặc định (không có tham số topic)', () => {
     renderWithdrawScreen();
 
+    expect(screen.getByText('Hỏi Moni về cửa hàng nhé!')).toBeInTheDocument();
+    expect(screen.queryByText(/Dữ liệu mô phỏng/)).not.toBeInTheDocument();
     const floatingBtn = screen.getByRole('link', { name: 'Mở chat với Moni AI' });
     fireEvent.click(floatingBtn);
     const chatLoc = screen.getByTestId('chat-route').textContent ?? '';

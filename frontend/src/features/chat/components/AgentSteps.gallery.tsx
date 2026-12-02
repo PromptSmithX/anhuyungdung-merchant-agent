@@ -51,6 +51,14 @@ const FOLDED_STEPS: ChatStep[] = [
     status: 'done',
     durationMs: 2100,
   },
+  {
+    stepId: 'f3',
+    toolName: 'read_store_guide',
+    label: 'Đọc hướng dẫn đặc quyền tài chính',
+    detail: 'Đặc quyền tài chính cho cửa hàng',
+    status: 'done',
+    durationMs: 850,
+  },
 ];
 
 const FAILED_STEPS: ChatStep[] = [

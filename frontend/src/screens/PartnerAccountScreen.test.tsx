@@ -124,20 +124,24 @@ describe('PartnerAccountScreen — Tab Tài khoản Đối tác MoMo', () => {
     });
   });
 
-  it('hiển thị text "Ver-4138" và SimulatedDataBadge ở chân trang', () => {
+  it('hiển thị text "Ver-4138" và không hiển thị nhãn Dữ liệu mô phỏng ở chân trang', () => {
     renderAccountScreen();
 
     expect(screen.getByText('Ver-4138')).toBeInTheDocument();
-    expect(screen.getByText('Dữ liệu mô phỏng')).toBeInTheDocument();
+    expect(screen.queryByText(/Dữ liệu mô phỏng/)).not.toBeInTheDocument();
   });
 
-  it('nút nổi Moni điều hướng tới /chat mặc định (không có tham số topic)', () => {
+  it('nút nổi Moni hiển thị bong bóng và điều hướng tới /chat với topic=account_guide', () => {
     renderAccountScreen();
 
+    expect(
+      screen.getByText('Hướng dẫn quản lý cửa hàng, phân quyền và liên kết tài khoản')
+    ).toBeInTheDocument();
     const floatingBtn = screen.getByRole('link', { name: 'Mở chat với Moni AI' });
+    expect(floatingBtn).toHaveAttribute('href', expect.stringContaining('topic=account_guide'));
     fireEvent.click(floatingBtn);
     const chatLoc = screen.getByTestId('chat-route').textContent ?? '';
     expect(chatLoc).toMatch(/^\/chat\?ctx=/);
-    expect(new URL(chatLoc, 'http://localhost').searchParams.get('topic')).toBeNull();
+    expect(new URL(chatLoc, 'http://localhost').searchParams.get('topic')).toBe('account_guide');
   });
 });

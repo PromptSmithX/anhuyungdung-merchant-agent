@@ -50,6 +50,8 @@ describe('chat topic (v2)', () => {
   it('parses topic names and ep aliases', () => {
     expect(parseChatTopic('heatmap')).toBe('heatmap');
     expect(parseChatTopic('ep05')).toBe('customers');
+    expect(parseChatTopic('account_guide')).toBe('account_guide');
+    expect(parseChatTopic('ep08')).toBe('account_guide');
     expect(parseChatTopic('nope')).toBeNull();
   });
 

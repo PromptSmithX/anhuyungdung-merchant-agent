@@ -164,7 +164,8 @@ describe('Màn hình Sổ thu chi v2 (PartnerLedgerScreen)', () => {
     expect(screen.getByText('48')).toBeInTheDocument();
     expect(screen.getByText('Hỏi Moni về nhóm khách này')).toBeInTheDocument();
     expect(screen.getByText('Ghi nhận khoản thu / chi ngoài MoMo')).toBeInTheDocument();
-    expect(screen.getByText('Dữ liệu mô phỏng · đến 30/11/2026')).toBeInTheDocument();
+    expect(screen.getByText('Phân tích biến động thu chi và thử phương án kinh doanh')).toBeInTheDocument();
+    expect(screen.queryByText(/Dữ liệu mô phỏng/)).not.toBeInTheDocument();
 
     // Các khối đã bỏ trong prototype v2 không còn xuất hiện
     expect(screen.queryByText('Mở rộng')).not.toBeInTheDocument();

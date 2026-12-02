@@ -3,7 +3,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AppHeader } from '@/patterns/AppHeader';
 import { TabBar } from '@/patterns/TabBar';
 import { MobileFrame } from '@/patterns/MobileFrame';
-import { SimulatedDataBadge } from '@/patterns/SimulatedDataBadge';
 import {
   IconTabMomo,
   IconTabDiscount,
@@ -156,9 +155,9 @@ export function HomeScreen() {
                 if (sec === 'finance_center') {
                   comingSoon('Trung Tâm Tài Chính');
                 } else if (sec === 'paylater') {
-                  showToast('Ví Trả Sau: Dự phòng 3.000.000đ (Mô phỏng)');
+                  showToast('Ví Trả Sau: Dự phòng 3.000.000đ');
                 } else if (sec === 'gold_pouch') {
-                  showToast('Túi Thần Tài: Sinh lời 4%/năm (Mô phỏng)');
+                  showToast('Túi Thần Tài: Sinh lời 4%/năm');
                 } else {
                   comingSoon('Ví MoMo');
                 }
@@ -183,7 +182,7 @@ export function HomeScreen() {
 
             {/* 7. Đáng xem tuần này 🔥 (MovieCarousel) */}
             <MovieCarousel
-              onMovieClick={(_id, title) => showToast(`Phim "${title}": Đặt vé thành công (Mô phỏng)`)}
+              onMovieClick={(_id, title) => showToast(`Phim "${title}": Đặt vé thành công`)}
             />
 
             {/* 8. Bắt đầu với MoMo (OnboardingChecklist) */}
@@ -200,11 +199,6 @@ export function HomeScreen() {
             <FeedbackBanner
               onFeedbackClick={() => showToast('Cảm ơn bạn đã gửi góp ý cho MoMo!')}
             />
-
-            {/* Nhãn dữ liệu mô phỏng kín đáo */}
-            <div className="flex justify-center pb-2">
-              <SimulatedDataBadge label="Dữ liệu mô phỏng" />
-            </div>
           </div>
         </div>
     </MobileFrame>

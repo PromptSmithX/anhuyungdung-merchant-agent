@@ -33,11 +33,13 @@ export function MoniFloatingButton({
         aria-label="Mở chat với Moni AI"
         className="pointer-events-auto relative flex items-center justify-center w-14 h-14 rounded-full focus-visible:outline-none group transition-transform duration-200 hover:scale-105 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100"
       >
-        <span
-          role="tooltip"
-          className="pointer-events-none opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0 transition-all duration-200 motion-reduce:transition-none absolute right-16 bottom-3 whitespace-nowrap rounded-full bg-surface border border-brand/30 shadow-md px-3 py-1 text-caption font-semibold text-brand"
-        >
-          {tooltip}
+        <span className="pointer-events-none absolute right-16 top-1/2 -translate-y-1/2">
+          <span
+            role="tooltip"
+            className="moni-bubble-enter block w-max max-w-56 rounded-full bg-surface border border-brand/30 shadow-md px-3 py-1.5 text-caption font-semibold text-brand leading-snug text-left line-clamp-2 transition-all duration-200 group-hover:border-brand/60 group-hover:shadow-lg group-focus-visible:border-brand/60 group-focus-visible:shadow-lg motion-reduce:transition-none"
+          >
+            {tooltip}
+          </span>
         </span>
         <span className="inline-flex items-center justify-center w-14 h-14 drop-shadow-moni">
           <MoniMascot

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Toast, ToastProvider, ToastTitle, ToastViewport } from '@/ui';
 import { MoniMascot } from '@/ui/icons';
-import { SimulatedDataBadge } from '@/patterns/SimulatedDataBadge';
 import {
   PartnerLayout,
   PartnerHeader,
@@ -246,11 +245,6 @@ export function PartnerOverviewScreen() {
           onSeeMore={() => navigate('/doi-tac/cong-dong')}
           onPostClick={() => navigate('/doi-tac/cong-dong')}
         />
-
-        {/* Nhãn dữ liệu mô phỏng */}
-        <div className="w-full flex justify-center py-2">
-          <SimulatedDataBadge label={snapshot?.label ?? 'Dữ liệu mô phỏng'} />
-        </div>
       </div>
 
       {/* Onboarding 3-slide Moni AI */}

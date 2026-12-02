@@ -73,7 +73,7 @@ export function ReceiveMoneyVipScreen() {
           checked={activated}
           onCheckedChange={(v) => {
             setActivated(v);
-            toast(v ? 'Đã bật Nhận tiền tự động (mô phỏng)' : 'Đã tắt Nhận tiền tự động');
+            toast(v ? 'Đã bật Nhận tiền tự động' : 'Đã tắt Nhận tiền tự động');
           }}
         />
       </div>

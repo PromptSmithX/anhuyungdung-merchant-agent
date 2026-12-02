@@ -300,11 +300,84 @@
   animation: moniStepEnter 180ms ease-out;
 }
 
+@keyframes moniBubbleEnter {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.moni-bubble-enter {
+  animation: moniBubbleEnter 300ms ease-out 180ms both;
+}
+
+@keyframes partnerTilePulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+.partner-tile-glow {
+  animation: partnerTilePulse 2s ease-out infinite;
+}
+
+@keyframes partnerTileBob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+.partner-tile-bob {
+  animation: partnerTileBob 2.2s ease-in-out infinite;
+}
+
+@keyframes partnerBadgeShimmer {
+  0%, 65% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+
+.partner-badge-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--color-brand-fg) 55%, transparent) 50%,
+    transparent 100%
+  );
+  animation: partnerBadgeShimmer 3s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .moni-float-bob,
   .moni-eye-blink,
   .moni-avatar-glow,
-  .moni-step-enter {
+  .moni-step-enter,
+  .moni-bubble-enter,
+  .partner-tile-glow,
+  .partner-tile-bob,
+  .partner-badge-shimmer::after {
     animation: none !important;
+  }
+
+  .partner-tile-glow {
+    opacity: 0;
   }
 }
