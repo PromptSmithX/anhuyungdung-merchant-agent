@@ -346,13 +346,13 @@ export function MoniOnboardingSheet({
               <div className="flex flex-col gap-2">
                 <div className="flex justify-end">
                   <span className="px-2 py-0.5 rounded-full bg-bg border border-border text-micro font-semibold text-text-muted">
-                    Minh hoạ
+                    Ví dụ
                   </span>
                 </div>
 
                 <article className="bg-surface rounded-xl px-3.5 py-2.5 border border-border shadow-xs flex items-center justify-between gap-2">
                   <div className="flex flex-col">
-                    <span className="text-body font-semibold text-text">Mô phỏng ưu đãi 10%</span>
+                    <span className="text-body font-semibold text-text">Tính thử ưu đãi 10%</span>
                     <span className="text-caption text-text-muted tabular">
                       Biên lãi giả định: 50%
                     </span>
@@ -398,7 +398,7 @@ export function MoniOnboardingSheet({
                   Thử phương án trước, tự tin quyết định sau
                 </h2>
                 <p className="text-body text-text-muted text-pretty leading-relaxed">
-                  Cùng Moni mô phỏng phương án kinh doanh, cân nhắc chi phí và lợi ích, đồng thời
+                  Cùng Moni tính thử phương án kinh doanh, cân nhắc chi phí và lợi ích, đồng thời
                   cập nhật khuyến nghị khi anh/chị bổ sung thông tin thực tế.
                 </p>
               </div>

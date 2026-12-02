@@ -9,7 +9,7 @@ export function TopActionsGallery() {
       <div>
         <h3 className="text-subheading font-bold text-text">TopActions Gallery</h3>
         <p className="text-caption text-text-muted">
-          4 nút tiện ích đỉnh màn hình trên nền xanh lime của AppHeader home.
+          4 nút tiện ích đỉnh màn hình (Nạp/Rút, Nhận tiền, QR Thanh toán, Ví tiện ích) trên nền xanh lime của AppHeader home.
         </p>
       </div>
 

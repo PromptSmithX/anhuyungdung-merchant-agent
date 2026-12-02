@@ -66,8 +66,8 @@ export function PromoSimCard({
     return (
       <div className={cn(SHELL, className)}>
         <ErrorState
-          title="Không tải được mô phỏng"
-          message="Chưa lấy được kết quả mô phỏng khuyến mãi. Bạn thử lại nhé."
+          title="Không tải được kết quả"
+          message="Chưa lấy được kết quả tính thử khuyến mãi. Bạn thử lại nhé."
           onRetry={onRetry}
         />
       </div>
@@ -78,8 +78,8 @@ export function PromoSimCard({
     return (
       <div className={cn(SHELL, className)}>
         <EmptyState
-          title="Chưa có mô phỏng"
-          description="Chưa có kết quả mô phỏng cho mức giảm này."
+          title="Chưa có kết quả"
+          description="Chưa có kết quả tính thử cho mức giảm này."
         />
       </div>
     );
@@ -99,7 +99,7 @@ export function PromoSimCard({
     return (
       <div className={cn(SHELL, 'p-3.5 flex flex-col gap-2.5', className)}>
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-title font-bold">Mô phỏng giảm {formatPercent(data.discountPct)}</h3>
+          <h3 className="text-title font-bold">Tính thử giảm {formatPercent(data.discountPct)}</h3>
           <Badge variant={v.badge}>{v.label}</Badge>
         </div>
         <div className={cn('rounded-md px-3 py-2.5 flex items-baseline justify-between gap-2', v.tint)}>
@@ -130,7 +130,7 @@ export function PromoSimCard({
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           <h3 className="text-subheading font-bold tracking-tight">
-            Mô phỏng giảm {formatPercent(data.discountPct)}
+            Tính thử giảm {formatPercent(data.discountPct)}
           </h3>
           <p className="text-caption text-text-muted">Dự kiến cho đợt ưu đãi này</p>
         </div>

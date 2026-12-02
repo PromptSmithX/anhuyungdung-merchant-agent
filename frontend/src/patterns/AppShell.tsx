@@ -1,16 +1,12 @@
 import React, { useRef } from 'react';
 import { cn } from '@/lib/utils';
 import { MobileFrame } from './MobileFrame';
-import { SimulatedDataBadge } from './SimulatedDataBadge';
 
 export interface AppShellProps {
   header?: React.ReactNode;
   children: React.ReactNode;
   tabBar?: React.ReactNode;
   bottomAction?: React.ReactNode;
-  showSimulatedBadge?: boolean;
-  badgeLabel?: string;
-  badgePosition?: 'top-right' | 'bottom-right';
   className?: string;
   contentClassName?: string;
   useMobileFrame?: boolean;
@@ -22,7 +18,6 @@ export interface AppShellProps {
 /**
  * AppShell: Khung cấu trúc hoàn chỉnh cho mọi màn hình của ứng dụng
  * - Ghép nối: Header + Vùng cuộn (scrollable content) + TabBar/BottomAction
- * - Gắn sẵn nhãn "Dữ liệu mô phỏng" (SimulatedDataBadge) ở góc
  * - Tương thích chuẩn MobileFrame trên desktop và native scroll trên di động
  */
 export function AppShell({
@@ -30,9 +25,6 @@ export function AppShell({
   children,
   tabBar,
   bottomAction,
-  showSimulatedBadge = true,
-  badgeLabel = 'Dữ liệu mô phỏng',
-  badgePosition = 'bottom-right',
   className,
   contentClassName,
   useMobileFrame = true,
@@ -64,21 +56,7 @@ export function AppShell({
         )}
       >
         {children}
-
-        {/* Floating Simulated Data Badge (if bottom-right) */}
-        {showSimulatedBadge && badgePosition === 'bottom-right' && (
-          <div className="sticky bottom-2 right-2 self-end mr-3 mt-auto mb-2 pointer-events-none z-30">
-            <SimulatedDataBadge label={badgeLabel} className="pointer-events-auto" />
-          </div>
-        )}
       </div>
-
-      {/* Floating Simulated Data Badge (if top-right) */}
-      {showSimulatedBadge && badgePosition === 'top-right' && (
-        <div className="absolute top-14 right-3 z-40 pointer-events-none">
-          <SimulatedDataBadge label={badgeLabel} className="pointer-events-auto" />
-        </div>
-      )}
 
       {/* 3. Bottom Action Slot (e.g. StickyBottomAction) */}
       {bottomAction && <div className="shrink-0 z-40">{bottomAction}</div>}

@@ -134,7 +134,7 @@ describe('Partner Tổng quan components data binding', () => {
       </MemoryRouter>
     );
     expect(
-      screen.getByText('Chưa hỗ trợ xem danh sách giao dịch trong bản demo')
+      screen.getByText('Danh sách giao dịch sẽ sớm có ở đây')
     ).toBeInTheDocument();
 
     rerender(
@@ -273,7 +273,7 @@ describe('Partner Tổng quan components data binding', () => {
 
     // Slide 3 via dot
     fireEvent.click(screen.getByRole('button', { name: 'Bước 3' }));
-    expect(screen.getByText('Minh hoạ')).toBeInTheDocument();
+    expect(screen.getByText('Ví dụ')).toBeInTheDocument();
     const finalCta = screen.getByRole('button', { name: 'Khám phá Moni ngay' });
     fireEvent.click(finalCta);
     expect(onClose).toHaveBeenCalledWith(true);

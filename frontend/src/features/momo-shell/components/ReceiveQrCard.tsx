@@ -32,7 +32,7 @@ export interface ReceiveQrCardProps {
 export function FakeQr({ initials, className }: { initials: string; className?: string }) {
   const path = useMemo(() => buildFakeQrPath(), []);
   return (
-    <div className={cn('relative w-44 h-44 shrink-0', className)} role="img" aria-label="Mã QR mô phỏng">
+    <div className={cn('relative w-44 h-44 shrink-0', className)} role="img" aria-label="Mã QR nhận tiền">
       <svg
         viewBox={`0 0 ${FAKE_QR_MODULES} ${FAKE_QR_MODULES}`}
         className="w-full h-full text-text"

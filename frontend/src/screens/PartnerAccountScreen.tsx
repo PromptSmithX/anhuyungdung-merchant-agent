@@ -1,7 +1,6 @@
 import { useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useFrameToast } from '@/patterns/useFrameToast';
-import { SimulatedDataBadge } from '@/patterns/SimulatedDataBadge';
 import {
   PartnerLayout,
   PartnerHeader,
@@ -30,7 +29,12 @@ export function PartnerAccountScreen() {
       frameOverlay={toastHost}
       overlay={
         <MoniFloatingButton
-          to={chatHref({ source: 'overview', artifactVersion: DEFAULT_ARTIFACT_VERSION })}
+          to={chatHref(
+            { source: 'overview', artifactVersion: DEFAULT_ARTIFACT_VERSION },
+            undefined,
+            'account_guide'
+          )}
+          tooltip="Hướng dẫn quản lý cửa hàng, phân quyền và liên kết tài khoản"
           onNavigate={navigate}
         />
       }
@@ -70,12 +74,11 @@ export function PartnerAccountScreen() {
           />
         ))}
 
-        {/* Chân trang: Phiên bản & Dữ liệu mô phỏng */}
+        {/* Chân trang: Phiên bản */}
         <div className="flex flex-col items-center justify-center gap-2 mt-2">
           <span className="text-body font-semibold text-text-muted tabular">
             Ver-4138
           </span>
-          <SimulatedDataBadge />
         </div>
       </div>
     </PartnerLayout>

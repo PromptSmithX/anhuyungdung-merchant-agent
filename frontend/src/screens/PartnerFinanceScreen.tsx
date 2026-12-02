@@ -2,7 +2,6 @@ import { useState, useRef, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { useFrameToast } from '@/patterns/useFrameToast';
-import { SimulatedDataBadge } from '@/patterns/SimulatedDataBadge';
 import {
   PartnerLayout,
   PartnerHeader,
@@ -62,6 +61,7 @@ export function PartnerFinanceScreen() {
             undefined,
             'finance_perks'
           )}
+          tooltip="Khám phá đặc quyền tài chính dành riêng cho cửa hàng"
           onNavigate={navigate}
         />
       }
@@ -113,9 +113,9 @@ export function PartnerFinanceScreen() {
           onProductDetailClick={handleProductDetail}
         />
 
-        {/* Mô phỏng tiền vay */}
+        {/* Tính thử tiền vay */}
         <section className="px-3 flex flex-col gap-2.5">
-          <h2 className="text-heading font-bold text-text">Mô phỏng tiền vay</h2>
+          <h2 className="text-heading font-bold text-text">Tính thử tiền vay</h2>
           <LoanSimulator onActionClick={handleSimulatorAction} />
         </section>
 
@@ -131,11 +131,6 @@ export function PartnerFinanceScreen() {
 
         {/* Disclaimer sản phẩm tài chính */}
         <FinanceDisclaimer />
-
-        {/* Badge dữ liệu mô phỏng cuối trang */}
-        <div className="flex justify-center py-2">
-          <SimulatedDataBadge />
-        </div>
       </div>
     </PartnerLayout>
   );

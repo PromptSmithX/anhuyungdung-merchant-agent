@@ -1,6 +1,5 @@
 import { useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { SimulatedDataBadge } from '@/patterns/SimulatedDataBadge';
 import { useFrameToast } from '@/patterns/useFrameToast';
 import { EmptyState, ErrorState, Skeleton } from '@/ui';
 import {
@@ -51,6 +50,7 @@ export function PartnerCommunityScreen({
             undefined,
             'hkd_link'
           )}
+          tooltip="Cách liên kết tài khoản hộ kinh doanh"
           onNavigate={navigate}
         />
       }
@@ -113,10 +113,6 @@ export function PartnerCommunityScreen({
             />
           ))
         )}
-
-        <div className="flex justify-center py-2">
-          <SimulatedDataBadge />
-        </div>
       </div>
     </PartnerLayout>
   );

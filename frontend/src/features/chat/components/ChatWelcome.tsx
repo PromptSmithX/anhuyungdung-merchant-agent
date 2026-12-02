@@ -21,7 +21,7 @@ const CAPABILITIES = [
   {
     icon: <Tag className="w-4 h-4 text-accent" />,
     title: 'Khuyến mãi',
-    desc: 'Mô phỏng lời/lỗ trước khi chạy ưu đãi',
+    desc: 'Tính thử lời/lỗ trước khi chạy ưu đãi',
   },
   {
     icon: <TrendingUp className="w-4 h-4 text-success" />,

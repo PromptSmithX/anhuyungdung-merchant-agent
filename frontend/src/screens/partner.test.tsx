@@ -68,11 +68,14 @@ describe('Miniapp Đối tác MoMo — Shell, Routes, Home tile', () => {
     expect(screen.getByText('Cộng đồng Kinh Doanh Hiệu Quả')).toBeInTheDocument();
   });
 
-  it('trang chủ có ô "Đối tác MoMo" và không còn "Ví tiện ích"', () => {
+  it('trang chủ có ô "Đối tác MoMo" (kèm badge Moni AI) trong lưới, có "Ví tiện ích" ở hàng trên và không còn "Data 4G/5G"', () => {
     renderWithRouter('/');
 
     expect(screen.getByText('Đối tác MoMo')).toBeInTheDocument();
-    expect(screen.queryByText('Ví tiện ích')).not.toBeInTheDocument();
+    expect(screen.getByText('Moni AI')).toBeInTheDocument();
+    expect(screen.getByText('Ví tiện ích')).toBeInTheDocument();
+    expect(screen.queryByText('Data 4G/5G')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Dữ liệu mô phỏng/)).not.toBeInTheDocument();
     expect(screen.queryByTestId('moni-floating-host')).not.toBeInTheDocument();
   });
 

@@ -76,9 +76,10 @@ describe('Miniapp Screens & Demo Flow', () => {
       expect(screen.getAllByRole('button', { name: 'Sửa %' }).length).toBe(1);
       expect(screen.getAllByRole('button', { name: 'Bỏ' }).length).toBe(1);
 
-      // Kiểm tra có card mô phỏng và phần vì sao
-      expect(screen.getByText(/Mô phỏng giảm 15%/)).toBeInTheDocument();
+      // Kiểm tra có card tính thử và phần vì sao
+      expect(screen.getByText(/Tính thử giảm 15%/)).toBeInTheDocument();
       expect(screen.getByText('Vì sao?')).toBeInTheDocument();
+      expect(screen.queryByText(/Dữ liệu mô phỏng/)).not.toBeInTheDocument();
     });
 
     it('luồng duyệt đề xuất: mở sheet xác nhận -> bấm xác nhận -> store chuyển sang approved -> hiện banner thành công và CTA', async () => {
@@ -178,9 +179,10 @@ describe('Miniapp Screens & Demo Flow', () => {
       expect(screen.getByRole('button', { name: 'Tạo chiến dịch tương tự' })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Hỏi trợ lý về kết quả' })).toBeInTheDocument();
 
-      // Bấm CTA hiện toast minh hoạ
+      // Bấm CTA hiện toast thông báo
       fireEvent.click(screen.getByRole('button', { name: 'Tạo chiến dịch tương tự' }));
       expect(screen.getByText(/Tính năng tạo chiến dịch đang được xử lý/)).toBeInTheDocument();
+      expect(screen.queryByText(/Dữ liệu mô phỏng/)).not.toBeInTheDocument();
     });
   });
 
@@ -209,6 +211,7 @@ describe('Miniapp Screens & Demo Flow', () => {
       // TabBar hiển thị
       expect(screen.getByText('Tổng quan')).toBeInTheDocument();
       expect(screen.getByText('Khách hàng')).toBeInTheDocument();
+      expect(screen.queryByText(/Dữ liệu mô phỏng/)).not.toBeInTheDocument();
     });
   });
 
@@ -255,6 +258,7 @@ describe('Miniapp Screens & Demo Flow', () => {
         },
         { timeout: 8000 }
       );
+      expect(screen.queryByText(/Dữ liệu mô phỏng/)).not.toBeInTheDocument();
     });
   });
 

@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MobileFrame } from '@/patterns/MobileFrame';
 import { AppHeader } from '@/patterns/AppHeader';
-import { SimulatedDataBadge } from '@/patterns/SimulatedDataBadge';
 import { StoreSwitcher, type StoreOption } from '@/patterns/StoreSwitcher';
 import { KpiOverviewContainer } from '@/features/kpis';
 import { ForecastChartContainer } from '@/features/forecast';
@@ -41,14 +40,13 @@ export function InsightsScreen({
         onHome={() => navigate('/')}
       />
 
-      {/* 2. Dải chọn cửa hàng & định danh Dữ liệu mô phỏng */}
+      {/* 2. Dải chọn cửa hàng */}
       <div className="px-4 py-2 flex items-center justify-between bg-bg-brand-tint/70 border-b border-border/40 shrink-0 gap-2">
         <StoreSwitcher
           activeStoreId={storeId}
           onSelectStore={handleSelectStore}
           triggerVariant="compact"
         />
-        <SimulatedDataBadge label="Dữ liệu mô phỏng" />
       </div>
 
       {/* 3. Nội dung các khối SectionCard */}

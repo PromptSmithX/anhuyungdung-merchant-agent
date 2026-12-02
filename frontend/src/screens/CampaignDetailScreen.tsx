@@ -4,7 +4,6 @@ import { CheckCircle2 } from 'lucide-react';
 import { MobileFrame } from '@/patterns/MobileFrame';
 import { AppHeader } from '@/patterns/AppHeader';
 import { StickyBottomAction } from '@/patterns/StickyBottomAction';
-import { SimulatedDataBadge } from '@/patterns/SimulatedDataBadge';
 import { Button } from '@/ui/Button';
 import { CampaignResult } from '@/features/campaign';
 
@@ -22,7 +21,7 @@ export function CampaignDetailScreen({
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const handleCreateSimilar = () => {
-    setToastMessage('Tính năng tạo chiến dịch đang được xử lý (Minh hoạ luồng demo)');
+    setToastMessage('Tính năng tạo chiến dịch đang được xử lý');
     setTimeout(() => setToastMessage(null), 3500);
   };
 
@@ -68,15 +67,14 @@ export function CampaignDetailScreen({
         onHome={() => navigate('/')}
       />
 
-      {/* 2. Dải định danh Dữ liệu mô phỏng */}
+      {/* 2. Dải thông tin chiến dịch */}
       <div className="px-4 py-1.5 flex items-center justify-between bg-bg-brand-tint/70 border-b border-border/40 shrink-0">
         <span className="text-caption text-text-muted truncate">
           Báo cáo chiến dịch · #{id}
         </span>
-        <SimulatedDataBadge label="Dữ liệu mô phỏng" />
       </div>
 
-      {/* 3. Toast minh hoạ */}
+      {/* 3. Toast thông báo */}
       {toastMessage && (
         <div className="mx-4 mt-3 p-3 bg-surface border border-brand/30 text-text rounded-md shadow-card flex items-center gap-2.5 transition-all">
           <CheckCircle2 className="w-5 h-5 text-brand shrink-0" />
