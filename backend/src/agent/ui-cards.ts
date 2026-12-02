@@ -7,6 +7,7 @@ import type { PromoResult } from '../domain/promo';
 import type { AnomalyData } from '../services/anomaly-detection';
 import type { AtRiskCoverage, AtRiskData } from '../services/customer-analytics';
 import type { KpiData } from '../services/payment-analytics';
+import { buildPromoView } from '../services/promotion-simulation';
 
 const MAX_UI_CARDS = 6;
 const MAX_SERIES_BARS = 31;
@@ -225,18 +226,28 @@ function projectAtRiskCard(item: ToolEvidence): unknown | null {
   };
 }
 
-function projectPromoCard(item: ToolEvidence): unknown | null {
+function projectPromoCard(item: ToolEvidence, allEvidence: ToolEvidence[]): unknown | null {
   const data = item.result.data as PromoResult | null;
   if (!data) return null;
+  const refIds = new Set<string>(data.scenario.evidenceRefs);
+  if (typeof item.normalizedArgs.evidence_ref === 'string') {
+    refIds.add(item.normalizedArgs.evidence_ref);
+  }
+  const kpiRef = allEvidence.find(
+    (entry) => entry.toolName === 'get_kpis' && refIds.has(entry.evidenceId),
+  );
+  const kpiData = kpiRef?.result.data as KpiData | null | undefined;
+  const view = buildPromoView(data, kpiData?.hourScope ? { hourScope: kpiData.hourScope } : undefined);
   return {
     kind: 'promo_scenario',
     evidenceId: item.evidenceId,
-    title: 'Kế hoạch thử nghiệm',
+    title: view.headline,
     result: data,
+    view,
   };
 }
 
-function projectCards(item: ToolEvidence): unknown[] {
+function projectCards(item: ToolEvidence, allEvidence: ToolEvidence[]): unknown[] {
   if (item.toolName === 'get_kpis') return projectKpiCards(item);
   const single =
     item.toolName === 'detect_anomaly'
@@ -244,15 +255,30 @@ function projectCards(item: ToolEvidence): unknown[] {
       : item.toolName === 'customers_at_risk'
         ? projectAtRiskCard(item)
         : item.toolName === 'simulate_promo'
-          ? projectPromoCard(item)
+          ? projectPromoCard(item, allEvidence)
           : null;
   return single ? [single] : [];
+}
+
+function lookupCardNote(
+  cardNotes: ReadonlyMap<string, string> | Record<string, string> | undefined,
+  evidenceId: string,
+): string | null {
+  if (!cardNotes) return null;
+  const note =
+    cardNotes instanceof Map
+      ? cardNotes.get(evidenceId)
+      : typeof (cardNotes as ReadonlyMap<string, string>).get === 'function'
+        ? (cardNotes as ReadonlyMap<string, string>).get(evidenceId)
+        : (cardNotes as Record<string, string>)[evidenceId];
+  return typeof note === 'string' && note.trim() ? note : null;
 }
 
 /** Projects verified turn evidence into bounded, schema-validated UI cards (max 6). */
 export function buildUiCards(
   evidence: ToolEvidence[],
   referencedIds?: ReadonlySet<string> | Iterable<string>,
+  cardNotes?: ReadonlyMap<string, string> | Record<string, string>,
 ): UiCard[] {
   const eligible = evidence.filter(
     (item) => (item.result.status === 'success' || item.result.status === 'partial') && item.result.data !== null,
@@ -262,9 +288,12 @@ export function buildUiCards(
   const cards: UiCard[] = [];
   for (const item of selected) {
     if (cards.length >= MAX_UI_CARDS) break;
-    for (const raw of projectCards(item)) {
+    const note = lookupCardNote(cardNotes, item.evidenceId);
+    for (const raw of projectCards(item, evidence)) {
       if (cards.length >= MAX_UI_CARDS) break;
-      const parsed = UiCardSchema.safeParse(raw);
+      const withNote =
+        note && raw && typeof raw === 'object' ? { ...(raw as Record<string, unknown>), explanation: note } : raw;
+      const parsed = UiCardSchema.safeParse(withNote);
       if (parsed.success) cards.push(parsed.data);
     }
   }

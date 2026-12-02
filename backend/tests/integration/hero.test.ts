@@ -90,7 +90,7 @@ it('persists three seeded D1 hero turns and resolves margin without changing ear
   expect(history.assumptions.some((item) => item.scenarioId === originalId && item.parameter === 'm' &&
     item.resolvedByMessageId === second.userMessageId)).toBe(true);
   const saved = history.recommendations.find((item) => item.scenarioId === originalId)?.scenario as PromoResult;
-  expect(saved.scenario.params.m.value).toBeNull();
+  expect(saved.scenario.params.m).toMatchObject({ value: 0.5, source: 'assumed' });
   expect(saved.scenario.params.d.value).toBe(0.1);
   const latest = third.scenarioSnapshots[0] as PromoResult;
   expect(latest.scenario.params.d.value).toBe(0.05);

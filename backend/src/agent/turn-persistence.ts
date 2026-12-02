@@ -71,7 +71,11 @@ export function createCommitVerifiedTurn(
       typeof start === 'string' && typeof end === 'string'
         ? { startLocalDate: start, endLocalDateExclusive: end }
         : (previous?.lastPeriod ?? null);
-    const uiCards = buildUiCards(outcome.evidence, getOutcomeReferencedEvidenceIds(outcome));
+    const uiCards = buildUiCards(
+      outcome.evidence,
+      getOutcomeReferencedEvidenceIds(outcome),
+      outcome.cardNotes,
+    );
     const result: TurnResult = {
       status: outcome.status,
       conversationId: input.conversationId,

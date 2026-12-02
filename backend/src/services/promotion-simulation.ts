@@ -1,3 +1,4 @@
+import type { PromoView } from '../api/dto';
 import type { RequestContext, ServiceResult } from '../domain/context';
 import { assertFiniteDeep, isFiniteNumber } from '../domain/metrics';
 import type {
@@ -10,6 +11,10 @@ import type {
 export const PROMO_SERVICE_VERSION = 'promo-1.0.0';
 export type { PromoInput } from '../domain/promo';
 const keys: PromoParamKey[] = ['N', 'A', 'b', 'r', 'd', 'm', 'F', 'H', 'q0', 'q1'];
+const modeKeys: Record<PromoScenario['mode'], PromoParamKey[]> = {
+  targeted_retention: ['N', 'A', 'b', 'r', 'd', 'm', 'F', 'H'],
+  happy_hour: ['A', 'd', 'm', 'F', 'H', 'q0', 'q1'],
+};
 const units: Record<PromoParamKey, ScenarioParam['unit']> = {
   N: 'customers',
   A: 'vnd',
@@ -22,7 +27,7 @@ const units: Record<PromoParamKey, ScenarioParam['unit']> = {
   q0: 'count',
   q1: 'count',
 };
-const assumed = 'giả định để tính thử, không phải dự báo';
+const assumed = 'Moni tạm tính';
 const param = (
   key: PromoParamKey,
   value: number | null,
@@ -63,11 +68,11 @@ function assembleParams(input: PromoInput, mode: PromoScenario['mode']): Params 
     for (const [key, value] of Object.entries({
       F: 0,
       H: 7,
+      d: 0.1,
+      m: 0.5,
       ...(mode === 'targeted_retention' ? { b: 0.2, r: 0.3 } : {}),
     }) as [PromoParamKey, number][])
       params[key] = param(key, value, 'assumed', assumed);
-    for (const key of ['d', 'm', ...(mode === 'happy_hour' ? ['q1'] : [])] as PromoParamKey[])
-      params[key] = param(key, null, 'assumed', 'Chưa được cung cấp.');
   }
   if (input.evidence) {
     const e = input.evidence;
@@ -82,6 +87,9 @@ function assembleParams(input: PromoInput, mode: PromoScenario['mode']): Params 
         'assumed',
         'Giả định số giao dịch thanh toán bằng số lượt mua trong khung giờ.',
       );
+  }
+  if (!input.base && mode === 'happy_hour' && params.q0.value !== null) {
+    params.q1 = param('q1', params.q0.value * 1.3, 'assumed', assumed);
   }
   return params;
 }
@@ -252,14 +260,14 @@ export function simulatePromotion(
   }
   const params = assembleParams(input, mode);
   if (params === null || !applyOverrides(input, mode, params)) return invalid();
-  if (params.m.value === null && input.illustrativeMargin) {
-    params.m = param(
-      'm',
-      0.5,
-      'assumed',
-      'Mức lãi được giả định vì chủ cửa hàng chưa cung cấp giá vốn.',
-    );
-    result.limitations.push('Hãy cung cấp giá vốn và giá bán thực tế để tính biên lãi.');
+  if (params.d.value === null) {
+    params.d = param('d', 0.1, 'assumed', assumed);
+  }
+  if (params.m.value === null) {
+    params.m = param('m', 0.5, 'assumed', assumed);
+  }
+  if (mode === 'happy_hour' && params.q1.value === null && params.q0.value !== null) {
+    params.q1 = param('q1', params.q0.value * 1.3, 'assumed', assumed);
   }
   const scenario: PromoScenario = {
     scenarioId: input.scenarioId,
@@ -273,7 +281,9 @@ export function simulatePromotion(
   };
   const values = Object.fromEntries(keys.map((key) => [key, params[key].value])) as Values;
   if (!validateParams(params, values, mode)) return invalid();
-  result.assumptions = keys.map((parameter) => ({ parameter, ...params[parameter] }));
+  result.assumptions = modeKeys[mode]
+    .filter((parameter) => params[parameter].source === 'assumed')
+    .map((parameter) => ({ parameter, ...params[parameter] }));
   const { N, d, m, q1 } = values;
   if (d === null) {
     result.status = 'insufficient_data';
@@ -343,4 +353,162 @@ export function marginFromCost(input: {
   )
     return { error: 'Giá vốn hoặc giá bán không hợp lệ.' };
   return { m: (sellingPriceVnd - costVnd) / sellingPriceVnd };
+}
+
+export interface PromoViewContext {
+  slotLabel?: string | null;
+  hourScope?: { hourStart: number; hourEndExclusive: number } | null;
+}
+
+function formatVnd(value: number): string {
+  const rounded = Math.round(value);
+  const sign = rounded < 0 ? '-' : '';
+  return `${sign}${Math.abs(rounded).toLocaleString('vi-VN')}đ`;
+}
+
+function formatPct(rate: number): string {
+  const pct = Number((rate * 100).toFixed(1));
+  return `${pct.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%`;
+}
+
+function formatCount(value: number): string {
+  const rounded = Number(value.toFixed(1));
+  return rounded.toLocaleString('vi-VN', { maximumFractionDigits: 1 });
+}
+
+function formatSlotLabel(result: PromoResult, context?: PromoViewContext): string | null {
+  if (context?.hourScope) {
+    return `${context.hourScope.hourStart}h–${context.hourScope.hourEndExclusive}h`;
+  }
+  const raw =
+    context?.slotLabel ??
+    /trong khung\s+([^\s×]+)/u.exec(result.scenario.params.q0.rationale)?.[1] ??
+    null;
+  if (!raw || raw === 'đã chọn') return null;
+  return raw.replace(/(\d{1,2}):00/g, '$1h').replace(/\s*-\s*/g, '–');
+}
+
+/** Projects a PromoResult into a merchant-friendly card view (never uses "mô phỏng"). */
+export function buildPromoView(result: PromoResult, context?: PromoViewContext): PromoView {
+  const { scenario, outputs } = result;
+  const { mode, params } = scenario;
+  const A = params.A.value ?? 0;
+  const d = params.d.value ?? 0;
+  const m = params.m.value ?? 0;
+  const F = params.F.value ?? 0;
+  const H = params.H.value ?? 1;
+  const N = params.N.value ?? 0;
+  const b = params.b.value ?? 0;
+  const r = params.r.value ?? 0;
+  const q0 = params.q0.value ?? 0;
+  const q1 = params.q1.value ?? 0;
+
+  const usesDefaults =
+    params.d.source === 'assumed' ||
+    params.m.source === 'assumed' ||
+    (mode === 'happy_hour' && params.q1.source === 'assumed');
+
+  const marginLabel =
+    params.m.source === 'merchant_provided' ? 'Lãi gộp chị cho biết' : 'Lãi gộp tạm tính';
+  const detailRows: PromoView['detailRows'] = [
+    {
+      label: mode === 'happy_hour' ? 'Giá trị 1 lượt mua' : 'Tiền khách thường trả mỗi lần',
+      value: formatVnd(A),
+    },
+    { label: marginLabel, value: formatPct(m) },
+    { label: 'Chi phí làm thêm', value: formatVnd(F) },
+    ...(outputs.mMin !== null
+      ? [{ label: 'Lãi gộp tối thiểu để có lời', value: formatPct(outputs.mMin) }]
+      : []),
+  ];
+
+  const assumptionNotes: string[] = [];
+  if (mode === 'targeted_retention') {
+    if (params.b.source === 'assumed') {
+      assumptionNotes.push(`Không có ưu đãi, khoảng ${formatPct(b)} khách tự quay lại: Moni tạm tính.`);
+    }
+    if (params.r.source === 'assumed') {
+      assumptionNotes.push(`Có ưu đãi, khoảng ${formatPct(r)} khách quay lại: Moni tạm tính.`);
+    }
+  }
+  const mAssumed = params.m.source === 'assumed';
+  const dAssumed = params.d.source === 'assumed';
+  if (mAssumed && dAssumed) {
+    assumptionNotes.push(`Lãi gộp ${formatPct(m)} và mức giảm ${formatPct(d)}: Moni tạm tính.`);
+  } else if (mAssumed) {
+    assumptionNotes.push(`Lãi gộp ${formatPct(m)}: Moni tạm tính.`);
+  } else if (dAssumed) {
+    assumptionNotes.push(`Mức giảm ${formatPct(d)}: Moni tạm tính.`);
+  }
+  if (mode === 'happy_hour' && params.q1.source === 'assumed') {
+    if (q0 > 0 && q1 > q0) {
+      assumptionNotes.push(`Lượt mua tăng thêm ${formatPct((q1 - q0) / q0)} khi có ưu đãi: Moni tạm tính.`);
+    } else {
+      const perDayQ1 = H > 0 ? q1 / H : q1;
+      assumptionNotes.push(`Lượt mua dự kiến ${formatCount(perDayQ1)} lượt/ngày khi có ưu đãi: Moni tạm tính.`);
+    }
+  }
+  if (params.F.source === 'assumed' && F > 0 && assumptionNotes.length < 3) {
+    assumptionNotes.push(`Chi phí làm thêm ${formatVnd(F)}: Moni tạm tính.`);
+  }
+
+  if (mode === 'happy_hour') {
+    const days = H > 0 ? H : 1;
+    const perDayQ0 = q0 / days;
+    const perDayQ1 = q1 / days;
+    const slot = formatSlotLabel(result, context);
+    const planRows: PromoView['planRows'] = [
+      ...(slot ? [{ label: 'Khung giờ thử nghiệm', value: slot }] : []),
+      { label: 'Thời gian thử nghiệm', value: `${formatCount(H)} ngày` },
+      { label: 'Mức ưu đãi', value: formatPct(d) },
+    ];
+    return {
+      headline: 'Thử nghiệm Happy Hour',
+      badge: 'Đề xuất',
+      planRows,
+      goal: 'Tăng số lượt khách trả tiền trong khung giờ vắng khách.',
+      periodLabel: 'Tính thử 1 ngày',
+      before: {
+        label: 'Trước khuyến mại',
+        amountVnd: Math.round(perDayQ0 * A),
+        sub: `${formatCount(perDayQ0)} lượt · 0% giảm`,
+      },
+      after: {
+        label: 'Sau khuyến mại',
+        amountVnd: Math.round(perDayQ1 * A * (1 - d)),
+        sub: `${formatCount(perDayQ1)} lượt · giảm ${formatPct(d)}`,
+      },
+      deltaGrossProfitVnd: outputs.delta !== null ? Math.round(outputs.delta / days) : 0,
+      detailRows,
+      assumptionNotes: assumptionNotes.slice(0, 3),
+      usesDefaults,
+    };
+  }
+
+  const daysText = `${formatCount(H)} ngày`;
+  return {
+    headline: 'Ưu đãi cho khách lâu chưa quay lại',
+    badge: 'Đề xuất',
+    planRows: [
+      { label: 'Nhóm khách', value: `${formatCount(N)} khách` },
+      { label: 'Thời gian thử nghiệm', value: daysText },
+      { label: 'Mức ưu đãi', value: `${formatPct(d)} cho lần mua tới` },
+    ],
+    goal: `Kéo thêm khách quen quay lại mua trong ${daysText}.`,
+    periodLabel: `Tính thử ${daysText}`,
+    before: {
+      label: 'Không có ưu đãi',
+      amountVnd: Math.round(N * b * A),
+      sub: `khoảng ${formatCount(Math.round(N * b))} khách quay lại`,
+    },
+    after: {
+      label: 'Có ưu đãi',
+      amountVnd: Math.round(N * r * A * (1 - d)),
+      sub: `khoảng ${formatCount(Math.round(N * r))} khách · giảm ${formatPct(d)}`,
+    },
+    deltaGrossProfitVnd: outputs.deltaVnd ?? (outputs.delta !== null ? Math.round(outputs.delta) : 0),
+    detailRows,
+    assumptionNotes: assumptionNotes.slice(0, 3),
+    usesDefaults,
+  };
 }
