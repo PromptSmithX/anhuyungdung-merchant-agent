@@ -14,7 +14,7 @@ import { createToolRegistry, compactEvidence, TOOL_DEFINITIONS, type RegistryDep
 export type { AgentStreamEvent };
 
 const VALID_TOOL_NAMES = new Set<ToolName>([
-  'get_kpis', 'detect_anomaly', 'customers_at_risk', 'simulate_promo',
+  'get_kpis', 'detect_anomaly', 'customers_at_risk', 'simulate_promo', 'read_store_guide',
 ]);
 
 function isValidToolName(name: string): name is ToolName {

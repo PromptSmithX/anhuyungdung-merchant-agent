@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { composeFallback, validateAndGround } from '../../src/agent/grounding';
+import { getStoreGuide, STORE_GUIDES_VERSION } from '../../src/agent/store-guides';
 import type { CompactEvidence } from '../../src/domain/ports';
 import type { ToolEvidence } from '../../src/domain/context';
 import { simulatePromotion } from '../../src/services/promotion-simulation';
@@ -309,7 +310,7 @@ describe('grounding', () => {
     expect(safe.ok).toBe(true);
     if (safe.ok) {
       const block = [
-        'Mô phỏng: tiền thu thêm hoặc bớt khoảng -120.000 đ; cần lãi ít nhất 150% trên giá bán thì mới có lời; chưa thể có lời với mức này.',
+        'Tính thử: tiền thu thêm hoặc bớt khoảng -120.000 đ; cần lãi ít nhất 150% trên giá bán thì mới có lời; chưa thể có lời với mức này.',
         '- Số khách trong nhóm: 10 (theo dữ liệu).',
         '- Tiền khách thường trả qua MoMo: 100.000 đ (tính từ dữ liệu).',
         '- Tỷ lệ khách vẫn quay lại khi không có ưu đãi: 20% (tạm giả sử).',
@@ -322,5 +323,46 @@ describe('grounding', () => {
       expect(safe.value.answerText).toContain(block);
       expect(safe.value.answerText).not.toContain('Tiếp theo?');
     }
+  });
+
+  it('allows guide facts like 1,2%/tháng and 45 ngày when finance_perks was read, and rejects 1,2% without it', () => {
+    const guide = getStoreGuide('finance_perks');
+    const guideEvidence: ToolEvidence = {
+      evidenceId: 'ev_guide',
+      toolName: 'read_store_guide',
+      toolVersion: STORE_GUIDES_VERSION,
+      merchantId: ctx.merchantId,
+      sessionId: ctx.sessionId,
+      conversationId: 'c',
+      artifactVersion: ctx.snapshot.version,
+      normalizedArgs: { guide: 'finance_perks' },
+      result: {
+        status: 'success',
+        data: { guide: 'finance_perks', title: guide.title, content: guide.content },
+        dataAsOf: ctx.snapshot.dataAsOf,
+        artifactVersion: ctx.snapshot.version,
+        coverage: {},
+        assumptions: [],
+        limitations: [],
+        errorCode: null,
+      },
+      createdAt: ctx.snapshot.dataAsOf,
+    };
+    const guideDraft = {
+      ...draft,
+      explanation: 'Vay Nhanh có lãi suất ưu đãi từ 1,2%/tháng và Ví Trả Sau miễn lãi đến 45 ngày.',
+      metricRefs: [],
+    };
+    expect(validateAndGround(guideDraft, {
+      evidence: [guideEvidence],
+      priorEvidence: [],
+      userText: 'Đặc quyền tài chính có gì?',
+    }).ok).toBe(true);
+
+    expect(validateAndGround(guideDraft, {
+      evidence: [],
+      priorEvidence: [],
+      userText: 'Đặc quyền tài chính có gì?',
+    }).ok).toBe(false);
   });
 });

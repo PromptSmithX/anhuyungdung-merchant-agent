@@ -87,7 +87,7 @@ describe('Public HTTP API', () => {
     expect(setCookie).toContain('SameSite=Lax');
     expect(setCookie).not.toContain('Secure');
     const sessionBody = SessionResponseSchema.parse(await sessionRes.json());
-    expect(sessionBody.snapshot.label).toBe('Dữ liệu mô phỏng · đến 30/11/2026');
+    expect(sessionBody.snapshot.label).toBe('Cập nhật đến 30/11/2026');
 
     const cookiePair = extractCookiePair(setCookie);
 
