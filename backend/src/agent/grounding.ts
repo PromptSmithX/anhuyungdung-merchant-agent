@@ -1,8 +1,10 @@
 import { z } from 'zod';
+import type { UiCard } from '../api/dto';
 import type { AssumptionEntry, SnapshotInfo, ToolEvidence, ToolName } from '../domain/context';
 import type { CompactEvidence, ModelDraft } from '../domain/ports';
 import type { PromoResult } from '../domain/promo';
 import { compactEvidence, projectedData } from './tool-registry';
+import { buildUiCards } from './ui-cards';
 
 const draftSchema = z.object({
   status: z.enum(['success', 'partial', 'insufficient_data', 'error']),
@@ -11,6 +13,7 @@ const draftSchema = z.object({
   recommendations: z.array(z.object({
     text: z.string(), evidenceIds: z.array(z.string()), scenarioRef: z.string().nullable(),
   }).strict()),
+  cardNotes: z.array(z.object({ evidenceId: z.string(), text: z.string() }).strict()).default([]),
   followUpQuestion: z.string().nullable(),
   // Suggestions are optional hints: malformed entries must never reject the answer.
   suggestedQuestions: z.preprocess(
@@ -118,6 +121,7 @@ export interface GroundedDraft {
   referencedPriorEvidence: CompactEvidence[];
   recommendations: Array<{ text: string; evidenceIds: string[]; promoResult: PromoResult | null }>;
   usedEvidenceIds: string[];
+  cardNotes: Map<string, string>;
 }
 
 function numbers(text: string): string[] {
@@ -204,6 +208,37 @@ function unsupportedNumbers(
 const removeNumberOrCallTool = 'Xóa số hoặc gọi công cụ.';
 const useEvidenceOrRemoveNumber = 'Dùng {{evidenceId.metricKey}}, xóa số hoặc gọi công cụ.';
 
+const PROMO_FIXED_CAVEAT = 'Tính thử theo giả định, không phải dự báo hay kết quả thực tế.';
+const AT_RISK_RULE_LIMITATION =
+  'Đây là quy tắc ưu tiên theo kinh nghiệm, không phải xác suất rời bỏ; người thanh toán có thể không phải người mua. Giá trị thanh toán tham chiếu không phải giá giỏ hàng.';
+const NON_COVERAGE_LIMITATIONS = new Set([
+  PROMO_FIXED_CAVEAT,
+  AT_RISK_RULE_LIMITATION,
+  'Kết quả chỉ đánh dấu mức độ khác biệt, không xác định nguyên nhân.',
+  'Ngưỡng không đạt được theo giả định một lần mua/khách.',
+]);
+
+/** Filters turn limitations so card-owned caveats and non-coverage notes do not repeat below UI cards. */
+export function filterTurnLimitations(
+  baseLimitations: readonly string[],
+  evidence: readonly ToolEvidence[],
+  uiCards: readonly UiCard[],
+): string[] {
+  const hasPromoViewCard = uiCards.some((card) => card.kind === 'promo_scenario' && Boolean(card.view));
+  const hasAtRiskCard = uiCards.some((card) => card.kind === 'at_risk_summary');
+  const evidenceLimitations = evidence.flatMap((item) =>
+    item.result.limitations.filter((message) => {
+      if (hasAtRiskCard && message === AT_RISK_RULE_LIMITATION) return false;
+      if (hasPromoViewCard) {
+        if (item.toolName === 'simulate_promo' && message === PROMO_FIXED_CAVEAT) return false;
+        if (NON_COVERAGE_LIMITATIONS.has(message)) return false;
+      }
+      return true;
+    }),
+  );
+  return [...new Set([...baseLimitations, ...evidenceLimitations])];
+}
+
 export function validateAndGround(value: unknown, input: GroundingInput):
   { ok: true; value: GroundedDraft } | { ok: false; errors: string[] } {
   const parsed = draftSchema.safeParse(value);
@@ -214,7 +249,7 @@ export function validateAndGround(value: unknown, input: GroundingInput):
   const used = new Set<string>();
   const errors: string[] = [];
   const find = (id: string) => all.find((item) => item.evidenceId === id);
-  function resolve(id: string, key: string): { label: string; formatted: string } | null {
+  function lookupMetric(id: string, key: string): { label: string; formatted: string } | null {
     const aliases: Record<string, string> = {
       'comparison.baseline.paymentValue': 'baseline_payment_value',
       'comparison.baseline.transactionCount': 'baseline_transaction_count',
@@ -224,51 +259,70 @@ export function validateAndGround(value: unknown, input: GroundingInput):
     const metric = item && METRICS[item.toolName][key];
     const val = item?.keyValues[key];
     if (!item || !metric || val === null || val === undefined) {
-      errors.push(`Tham chiếu ${id}.${key} không hợp lệ hoặc thiếu dữ liệu; sửa, xóa hoặc gọi công cụ.`);
       return null;
     }
-    used.add(id);
     const anomalyValues = ['observed', 'baseline_median', 'top_contributing_hour_difference'];
     const unit = item.toolName === 'detect_anomaly' && anomalyValues.includes(key) &&
       item.keyValues.metric === 'payment_value' ? 'vnd' : metric.unit;
     return { label: metric.label, formatted: format(val, unit, key) };
   }
+  function resolve(id: string, key: string): { label: string; formatted: string } | null {
+    const metric = lookupMetric(id, key);
+    if (!metric) {
+      errors.push(`Tham chiếu ${id}.${key} không hợp lệ hoặc thiếu dữ liệu; sửa, xóa hoặc gọi công cụ.`);
+      return null;
+    }
+    used.add(id);
+    return metric;
+  }
   const refs = draft.metricRefs.map((ref) => resolve(ref.evidenceId, ref.metricKey))
     .filter((value) => value !== null);
   const placeholderWithUnit = new RegExp(
     '\\{\\{([^{}.]+)\\.([^{}]+)\\}\\}' +
-      '([ \\t]*(?:đồng|vnd|đ|%|giao dịch|khách|lượt|lần)(?![\\p{L}]))?',
+      '([ \\t]*(?:đồng|vnd|đ|%|giao dịch|khách|lượt|lần mua|lần|mua)(?![\\p{L}]))?',
     'giu',
   );
-  const explanation = draft.explanation.replace(placeholderWithUnit, (match, id: string, key: string,
-    suffix: string | undefined, offset: number) => {
-    const metric = resolve(id, key);
-    if (!metric) return suffix ?? '';
-    const unit = suffix?.trim().toLocaleLowerCase('vi-VN');
-    const duplicate = unit === '%' ? metric.formatted.endsWith('%') :
-      unit === 'giao dịch' && metric.formatted.endsWith(' lần') ? true :
-        unit === 'lượt' && metric.formatted.endsWith(' lần mua') ? true :
-      ['giao dịch', 'khách', 'lượt', 'lần'].includes(unit ?? '') ? metric.formatted.endsWith(unit!) :
-        unit !== undefined && metric.formatted.endsWith(' đ');
-    const list = ['items', 'top_buckets', 'bottom_buckets', 'contributing_hours'].includes(key);
-    const prefix = list && metric.formatted && offset > 0 && draft.explanation[offset - 1] !== '\n'
-      ? '\n' : '';
-    const rest = draft.explanation.slice(offset + match.length);
-    const ending = list && metric.formatted && rest.trim() ? '\n\n' : '';
-    // Only remove a negative sign directly after the direction word tăng/giảm;
-    // this prevents "giảm -x%" without inferring trends or changing other values.
-    const directionBefore = /(?:^|[^\p{L}\p{M}])(?:giảm|tăng)\s+$/iu.test(
-      draft.explanation.slice(0, offset),
-    );
-    const formatted = directionBefore ? metric.formatted.replace(/^[-−](?=\d)/u, '') : metric.formatted;
-    return prefix + formatted + (duplicate ? '' : suffix ?? '') + ending;
-  }).replace(/\n\n[ \t]+(?=\S)/gu, '\n\n');
-  const raw = draft.explanation.replace(/\{\{[\s\S]*?\}\}/g, (match) => {
-    if (!/^\{\{[^{}.]+\.[^{}]+\}\}$/.test(match)) {
-      errors.push(`Tham chiếu không hợp lệ: ${match.slice(2, -2)}.`);
-    }
-    return '';
-  });
+  function substitutePlaceholders(
+    rawText: string,
+    onResolve: (id: string, key: string) => { label: string; formatted: string } | null,
+    onBadSyntax: (match: string) => void,
+  ): { substituted: string; stripped: string } {
+    const substituted = rawText.replace(placeholderWithUnit, (match, id: string, key: string,
+      suffix: string | undefined, offset: number) => {
+      const metric = onResolve(id, key);
+      if (!metric) return suffix ?? '';
+      const unit = suffix?.trim().toLocaleLowerCase('vi-VN');
+      const duplicate = unit === '%' ? metric.formatted.endsWith('%') :
+        unit === 'giao dịch' && metric.formatted.endsWith(' lần') ? true :
+          ['lượt', 'lần', 'lần mua', 'mua'].includes(unit ?? '') && metric.formatted.endsWith(' lần mua') ? true :
+        ['giao dịch', 'khách', 'lượt', 'lần'].includes(unit ?? '') ? metric.formatted.endsWith(unit!) :
+          unit !== undefined && metric.formatted.endsWith(' đ');
+      const list = ['items', 'top_buckets', 'bottom_buckets', 'contributing_hours'].includes(key);
+      const prefix = list && metric.formatted && offset > 0 && rawText[offset - 1] !== '\n'
+        ? '\n' : '';
+      const rest = rawText.slice(offset + match.length);
+      const ending = list && metric.formatted && rest.trim() ? '\n\n' : '';
+      // Only remove a negative sign directly after the direction word tăng/giảm;
+      // this prevents "giảm -x%" without inferring trends or changing other values.
+      const directionBefore = /(?:^|[^\p{L}\p{M}])(?:giảm|tăng)\s+$/iu.test(
+        rawText.slice(0, offset),
+      );
+      const formatted = directionBefore ? metric.formatted.replace(/^[-−](?=\d)/u, '') : metric.formatted;
+      return prefix + formatted + (duplicate ? '' : suffix ?? '') + ending;
+    }).replace(/\n\n[ \t]+(?=\S)/gu, '\n\n');
+    const stripped = rawText.replace(/\{\{[\s\S]*?\}\}/g, (match) => {
+      if (!/^\{\{[^{}.]+\.[^{}]+\}\}$/.test(match)) {
+        onBadSyntax(match);
+      }
+      return '';
+    });
+    return { substituted, stripped };
+  }
+  const { substituted: explanation, stripped: raw } = substitutePlaceholders(
+    draft.explanation,
+    resolve,
+    (match) => errors.push(`Tham chiếu không hợp lệ: ${match.slice(2, -2)}.`),
+  );
   const unknown = unsupportedNumbers(raw, input.userText, all, input.evidence, input.priorScenarios);
   if (unknown.length) {
     errors.push(`Số liệu chưa kiểm chứng: ${unknown.join(', ')}. ` +
@@ -339,45 +393,78 @@ export function validateAndGround(value: unknown, input: GroundingInput):
     renderedPromos.push(renderedPromo);
   }
   if (errors.length) return { ok: false, errors: [...new Set(errors)] };
-  const usedEvidence = input.evidence.filter((item) => used.has(item.evidenceId));
-  const limitations = [...new Set([
-    ...(input.limitations ?? []),
-    ...input.evidence.flatMap((item) => item.result.limitations),
-  ])];
-  const assumptions = usedEvidence.flatMap((item) => item.result.assumptions);
-  const lines = [explanation];
-  const visibleRefs = refs.filter((ref) => ref.formatted !== '');
-  if (visibleRefs.length) {
-    const metrics = visibleRefs.map((ref) => ref.formatted.startsWith('- ')
-      ? `- ${ref.label}:\n${ref.formatted.split('\n').map((line) => `  ${line}`).join('\n')}`
-      : `- ${ref.label}: ${ref.formatted}`).join('\n');
-    lines.push(`Số liệu Moni dựa vào:\n${metrics}`);
-  }
-  for (const [index, recommendation] of recommendations.entries()) {
-    lines.push(recommendation.text);
-    const promo = renderedPromos[index];
-    if (promo) {
-      const delta = promo.outputs.deltaVnd === null ? 'chưa xác định' : format(promo.outputs.deltaVnd, 'vnd');
-      const margin = promo.outputs.mMin === null ? 'chưa xác định' : format(promo.outputs.mMin, 'rate');
-      const feasibility = feasibilityLabels[promo.feasibility] ?? promo.feasibility;
-      const scenarioLines = [`Tính thử: tiền thu thêm hoặc bớt khoảng ${delta}; cần lãi ít nhất ${margin} trên giá bán thì mới có lời; ${feasibility}.`];
-      const labels: Record<string, string> = {
-        N: 'Số khách trong nhóm', A: 'Tiền khách thường trả qua MoMo', b: 'Tỷ lệ khách vẫn quay lại khi không có ưu đãi',
-        r: 'Tỷ lệ khách dùng ưu đãi', d: 'Mức giảm giá', m: 'Tỷ lệ lãi trên giá bán', F: 'Chi phí chạy ưu đãi',
-        H: 'Số ngày áp dụng', q0: 'Số lần mua mỗi ngày hiện tại', q1: 'Số lần mua mỗi ngày dự kiến',
-      };
-      for (const param of Object.entries(promo.scenario.params)) {
-        const [key, entry] = param;
-        if (entry.value === null) continue;
-        const source = entry.source === 'merchant_provided' ? 'chủ cửa hàng cung cấp' :
-          entry.source === 'assumed' ? 'tạm giả sử' : entry.source === 'derived' ? 'tính từ dữ liệu' : 'theo dữ liệu';
-        const unit = entry.unit === 'rate' ? 'rate' : entry.unit === 'vnd' ? 'vnd' : 'number';
-        scenarioLines.push(`- ${labels[key] ?? key}: ${format(entry.value, unit)} (${source}).`);
-      }
-      lines.push(scenarioLines.join('\n'));
+  const cardNotes = new Map<string, string>();
+  for (const note of draft.cardNotes) {
+    if (!find(note.evidenceId) || !note.text.trim()) continue;
+    let invalidNote = false;
+    const noteIds = new Set<string>([note.evidenceId]);
+    const { substituted, stripped } = substitutePlaceholders(
+      note.text,
+      (id, key) => {
+        const metric = lookupMetric(id, key);
+        if (!metric) {
+          invalidNote = true;
+          return null;
+        }
+        noteIds.add(id);
+        return metric;
+      },
+      () => {
+        invalidNote = true;
+      },
+    );
+    if (invalidNote) continue;
+    if (unsupportedNumbers(stripped, input.userText, all, input.evidence, input.priorScenarios).length) continue;
+    if (/(?:\+84|\b0)(?:[\s.-]?\d){9,10}\b/gu.test(substituted)) continue;
+    for (const id of noteIds) used.add(id);
+    if (!cardNotes.has(note.evidenceId)) {
+      cardNotes.set(note.evidenceId, substituted.trim());
     }
   }
-  if (limitations.length) lines.push(`Lưu ý: ${limitations.join(' ')}`);
+  const usedEvidence = input.evidence.filter((item) => used.has(item.evidenceId));
+  const uiCards = buildUiCards(input.evidence, used, cardNotes);
+  const limitations = filterTurnLimitations(input.limitations ?? [], input.evidence, uiCards);
+  const assumptions = usedEvidence.flatMap((item) => item.result.assumptions);
+  const hasUiCards = uiCards.length > 0;
+  const lines = [explanation];
+  if (hasUiCards) {
+    for (const recommendation of recommendations) {
+      if (recommendation.text) lines.push(recommendation.text);
+    }
+  } else {
+    const visibleRefs = refs.filter((ref) => ref.formatted !== '');
+    if (visibleRefs.length) {
+      const metrics = visibleRefs.map((ref) => ref.formatted.startsWith('- ')
+        ? `- ${ref.label}:\n${ref.formatted.split('\n').map((line) => `  ${line}`).join('\n')}`
+        : `- ${ref.label}: ${ref.formatted}`).join('\n');
+      lines.push(`Số liệu Moni dựa vào:\n${metrics}`);
+    }
+    for (const [index, recommendation] of recommendations.entries()) {
+      lines.push(recommendation.text);
+      const promo = renderedPromos[index];
+      if (promo) {
+        const delta = promo.outputs.deltaVnd === null ? 'chưa xác định' : format(promo.outputs.deltaVnd, 'vnd');
+        const margin = promo.outputs.mMin === null ? 'chưa xác định' : format(promo.outputs.mMin, 'rate');
+        const feasibility = feasibilityLabels[promo.feasibility] ?? promo.feasibility;
+        const scenarioLines = [`Tính thử: tiền thu thêm hoặc bớt khoảng ${delta}; cần lãi ít nhất ${margin} trên giá bán thì mới có lời; ${feasibility}.`];
+        const labels: Record<string, string> = {
+          N: 'Số khách trong nhóm', A: 'Tiền khách thường trả qua MoMo', b: 'Tỷ lệ khách vẫn quay lại khi không có ưu đãi',
+          r: 'Tỷ lệ khách dùng ưu đãi', d: 'Mức giảm giá', m: 'Tỷ lệ lãi trên giá bán', F: 'Chi phí chạy ưu đãi',
+          H: 'Số ngày áp dụng', q0: 'Số lần mua mỗi ngày hiện tại', q1: 'Số lần mua mỗi ngày dự kiến',
+        };
+        for (const param of Object.entries(promo.scenario.params)) {
+          const [key, entry] = param;
+          if (entry.value === null) continue;
+          const source = entry.source === 'merchant_provided' ? 'chủ cửa hàng cung cấp' :
+            entry.source === 'assumed' ? 'tạm giả sử' : entry.source === 'derived' ? 'tính từ dữ liệu' : 'theo dữ liệu';
+          const unit = entry.unit === 'rate' ? 'rate' : entry.unit === 'vnd' ? 'vnd' : 'number';
+          scenarioLines.push(`- ${labels[key] ?? key}: ${format(entry.value, unit)} (${source}).`);
+        }
+        lines.push(scenarioLines.join('\n'));
+      }
+    }
+    if (limitations.length) lines.push(`Lưu ý: ${limitations.join(' ')}`);
+  }
   return {
     ok: true,
     value: {
@@ -385,6 +472,7 @@ export function validateAndGround(value: unknown, input: GroundingInput):
       referencedPriorEvidence: input.priorEvidence.filter((item) => used.has(item.evidenceId)),
       recommendations,
       usedEvidenceIds: [...used],
+      cardNotes,
     },
   };
 }

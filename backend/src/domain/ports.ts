@@ -231,6 +231,7 @@ export interface ModelDraft {
   explanation: string;
   metricRefs: Array<{ evidenceId: string; metricKey: string }>;
   recommendations: Array<{ text: string; evidenceIds: string[]; scenarioRef: string | null }>;
+  cardNotes: Array<{ evidenceId: string; text: string }>;
   followUpQuestion: string | null;
 }
 
@@ -271,6 +272,8 @@ export interface VerifiedTurnOutcome {
   referencedPriorEvidence: CompactEvidence[]; // prior-turn evidence used via refs this turn
   /** Evidence ids the grounded answer actually used (drives uiCards); absent for fallback answers. */
   referencedEvidenceIds?: string[];
+  /** Grounded per-card "Moni giải thích" notes keyed by evidenceId. */
+  cardNotes?: ReadonlyMap<string, string> | Record<string, string>;
   recommendations: Array<{
     text: string;
     evidenceIds: string[];

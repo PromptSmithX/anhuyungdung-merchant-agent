@@ -1,6 +1,4 @@
 import { useEffect, useRef } from 'react';
-import type { ChatTurn } from '@/contracts';
-import { formatCurrency, formatNumber, formatPercent } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { Button } from '@/ui/Button';
 import { Skeleton } from '@/ui/Skeleton';
@@ -29,27 +27,6 @@ export interface MessageListProps {
   className?: string;
 }
 
-type AssumptionEntry = ChatTurn['assumptions'][number];
-
-function formatAssumptionValue(entry: AssumptionEntry): string | null {
-  if (entry.value === null) return null;
-  if (typeof entry.value === 'string') return entry.value;
-  switch (entry.unit) {
-    case 'vnd':
-      return formatCurrency(entry.value);
-    case 'rate':
-      return formatPercent(entry.value * 100);
-    case 'days':
-      return `${formatNumber(entry.value)} ngày`;
-    case 'customers':
-      return `${formatNumber(entry.value)} khách`;
-    case 'count':
-      return `${formatNumber(entry.value, 1)} lượt/ngày`;
-    default:
-      return `${formatNumber(entry.value, 1)}${entry.unit ? ` ${entry.unit}` : ''}`;
-  }
-}
-
 function MoniAssistantTurn({
   item,
   agentLabel,
@@ -73,6 +50,10 @@ function MoniAssistantTurn({
   const extraSnapshots = turn.scenarioSnapshots.filter(
     (s) => !renderedScenarioIds.has(s.scenario.scenarioId)
   );
+  const limitationsText = turn.limitations
+    .map((lim) => lim.trim())
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <div className="flex flex-col gap-3 min-w-0">
@@ -113,29 +94,10 @@ function MoniAssistantTurn({
         <PromoScenarioCard key={snapshot.scenario.scenarioId} result={snapshot} />
       ))}
 
-      {turn.assumptions.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
-          {turn.assumptions.map((assumption, idx) => {
-            const valText = formatAssumptionValue(assumption);
-            return (
-              <span
-                key={`${assumption.parameter}-${idx}`}
-                className="inline-flex items-center px-2.5 py-1 rounded-full bg-warning/10 border border-warning/30 text-caption text-text"
-              >
-                Giả định: {assumption.rationale}
-                {valText !== null ? ` (${valText})` : ''}
-              </span>
-            );
-          })}
-        </div>
-      )}
-
-      {turn.limitations.length > 0 && (
-        <ul className="flex flex-col gap-1 pl-4 list-disc text-caption text-text-muted">
-          {turn.limitations.map((lim, idx) => (
-            <li key={idx}>{lim}</li>
-          ))}
-        </ul>
+      {limitationsText && (
+        <p className="text-caption italic text-text-muted leading-relaxed">
+          {limitationsText}
+        </p>
       )}
 
       {turn.followUpQuestion && !turn.answerText.trim().endsWith(turn.followUpQuestion.trim()) && (

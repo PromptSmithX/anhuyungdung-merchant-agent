@@ -191,11 +191,11 @@ describe('N07 -> N08 partial scenario follow-up patching', () => {
     expect(patched.scenario.params.m.value).toBeCloseTo(0.45);
     expect(patched.scenario.params.m.source).toBe('merchant_provided');
 
-    // Old scenario snapshot in history remains immutable (m is still null)
+    // Old scenario snapshot in history remains immutable (m is still the 0.5 assumed default)
     const history = await contextRepo.listHistory(ctx, 'n08-repro');
     const oldStored = history.recommendations.find((r) => r.scenarioId === firstScenarioId);
     const oldPromo = oldStored?.scenario as PromoResult;
-    expect(oldPromo.scenario.params.m.value).toBeNull();
+    expect(oldPromo.scenario.params.m).toMatchObject({ value: 0.5, source: 'assumed' });
     expect(oldPromo.scenario.params.d.value).toBe(0.08);
     expect(oldPromo.scenario.params.d.source).toBe('merchant_provided');
 

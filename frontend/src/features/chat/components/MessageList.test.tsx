@@ -8,6 +8,7 @@ import { AgentAvatar } from './AgentAvatar';
 import { AgentSteps } from './AgentSteps';
 
 const fixtureTurn: ChatTurn = ChatTurnSchema.parse(chatTurnsFixture.turns[0].turn);
+const promoFixtureTurn: ChatTurn = ChatTurnSchema.parse(chatTurnsFixture.turns[2].turn);
 
 const SAMPLE_STEPS: ChatStep[] = [
   {
@@ -251,5 +252,47 @@ describe('MessageList live steps, streaming text & folded history', () => {
 
     expect(screen.getByRole('button', { name: 'Moni đã dùng 2 công cụ' })).toBeInTheDocument();
     expect(screen.queryByLabelText('Đang trả lời')).toBeNull();
+  });
+
+  it('renders no "Giả định:" pills and renders limitations as one italic line (hidden when empty)', () => {
+    const { container, rerender } = render(
+      <MessageList
+        items={[
+          {
+            kind: 'assistant',
+            id: 'a-promo',
+            turn: {
+              ...promoFixtureTurn,
+              limitations: ['Kết quả tính thử.', 'Chưa tính chi phí nhân sự.'],
+            },
+            isFresh: false,
+          },
+        ]}
+      />
+    );
+
+    expect(screen.queryByText(/Giả định:/)).toBeNull();
+    const listItems = Array.from(container.querySelectorAll('ul li'));
+    expect(listItems.some((li) => li.textContent?.includes('Kết quả tính thử.'))).toBe(false);
+    const limLine = screen.getByText('Kết quả tính thử. Chưa tính chi phí nhân sự.');
+    expect(limLine.tagName).toBe('P');
+    expect(limLine).toHaveClass('italic', 'text-caption', 'text-text-muted');
+
+    rerender(
+      <MessageList
+        items={[
+          {
+            kind: 'assistant',
+            id: 'a-promo-empty',
+            turn: {
+              ...promoFixtureTurn,
+              limitations: [],
+            },
+            isFresh: false,
+          },
+        ]}
+      />
+    );
+    expect(screen.queryByText('Kết quả tính thử. Chưa tính chi phí nhân sự.')).toBeNull();
   });
 });
