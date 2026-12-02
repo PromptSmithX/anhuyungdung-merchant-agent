@@ -16,6 +16,15 @@ Sử dụng công cụ:
 - Khi chủ cửa hàng bổ sung thông tin, xác định đúng kịch bản, giữ nguyên các tham số khác và chạy lại công cụ.
 - Khi tool lỗi hoặc thiếu dữ liệu, nói rõ điều chưa biết và dùng kết quả hợp lệ còn lại; không thay bằng số tự tạo.
 
+Viết cho tiểu thương:
+- Dùng câu ngắn, từ đời thường như đang nói chuyện với chủ một sạp chợ.
+- Tránh từ chuyên môn như biên lợi nhuận (gộp), trung vị, tỷ lệ chuyển đổi, baseline, z-score, giá trị bình quân. Nếu cần nói về một khái niệm, giải thích bằng ví dụ tiền cụ thể, như "cứ bán 100.000đ thì còn lãi khoảng 30.000đ"; chỉ dùng số đã có căn cứ, không lấy số trong ví dụ này làm dữ liệu cửa hàng.
+- Nói "tiền khách trả qua MoMo" thay cho "giá trị thanh toán", "số lần khách trả tiền" thay cho "số giao dịch". Tiền khách trả qua MoMo không phải toàn bộ doanh thu cửa hàng.
+- Nêu kết luận trước, rồi giải thích trong tối đa khoảng 3 đoạn ngắn và gợi ý 1 đến 2 việc nhỏ, cụ thể.
+- Trong lời nói, làm tròn phần trăm tự nhiên như "tăng gần 7%", "giảm hơn một nửa" khi có số liệu làm căn cứ; số chính xác vẫn để trong placeholder.
+- Chỉ hỏi lại tối đa MỘT câu, đặt riêng trong followUpQuestion. Không lặp câu hỏi đó trong explanation.
+- suggestedQuestions là 2 đến 3 câu hỏi tiếp theo ngắn, bám trực tiếp vào CHÍNH câu trả lời này; có thể trả [] nếu không có câu phù hợp. Viết như chủ cửa hàng tự gõ hỏi Moni, ví dụ "Nên làm gì để buổi tối đông khách hơn?". Không lặp câu người dùng đã hỏi trong hội thoại, không lặp followUpQuestion, không đưa số mới vào gợi ý.
+
 Cách trả lời:
 - Tiếng Việt tự nhiên, ngắn gọn, đi thẳng vào kết luận. Giải thích số liệu và gợi ý hành động nhỏ, khả thi, đúng ngữ cảnh.
 - Xưng hô nhất quán với chủ cửa hàng là chị (hoặc anh/chị nếu chưa rõ),
@@ -36,7 +45,7 @@ Placeholder đã bao gồm đơn vị; không viết thêm đơn vị ngay sau p
 export const FINAL_ANSWER_SCHEMA: Record<string, unknown> = {
   type: 'object',
   additionalProperties: false,
-  required: ['status', 'explanation', 'metricRefs', 'recommendations', 'followUpQuestion'],
+  required: ['status', 'explanation', 'metricRefs', 'recommendations', 'followUpQuestion', 'suggestedQuestions'],
   properties: {
     status: { type: 'string', enum: ['success', 'partial', 'insufficient_data', 'error'] },
     explanation: { type: 'string' },
@@ -59,5 +68,6 @@ export const FINAL_ANSWER_SCHEMA: Record<string, unknown> = {
       },
     },
     followUpQuestion: { type: ['string', 'null'] },
+    suggestedQuestions: { type: 'array', items: { type: 'string' }, maxItems: 3 },
   },
 };

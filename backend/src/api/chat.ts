@@ -52,6 +52,7 @@ export function toChatTurnDTO(
     assumptions,
     limitations: Array.isArray(result.limitations) ? result.limitations : [],
     followUpQuestion: result.followUpQuestion ?? null,
+    suggestedQuestions: result.suggestedQuestions ?? [],
     persisted: Boolean(result.persisted),
     retryable: Boolean(result.retryable),
     errorCode: result.errorCode ?? null,

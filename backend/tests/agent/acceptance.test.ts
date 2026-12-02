@@ -181,11 +181,11 @@ describe('A01 independent calls', () => {
     dependencies.hourly = anomalyHourly();
     const result = await runAgentTurn(ctx, input, dependencies);
     expect(result.diagnostics?.usedFallback).toBe(true);
-    expect(result.answerText.indexOf('Giá trị thanh toán')).toBeGreaterThanOrEqual(0);
-    expect(result.answerText.indexOf('Giá trị thanh toán')).toBeLessThan(
-      result.answerText.indexOf('Số giao dịch'),
+    expect(result.answerText.indexOf('Tiền khách trả qua MoMo')).toBeGreaterThanOrEqual(0);
+    expect(result.answerText.indexOf('Tiền khách trả qua MoMo')).toBeLessThan(
+      result.answerText.indexOf('Số lần khách trả tiền'),
     );
-    expect(result.answerText).toContain('trung vị tham chiếu');
+    expect(result.answerText).toContain('mức thường ngày');
   });
 
   it('accepts hourly bucket figures on the first draft like Q07', async () => {
@@ -229,7 +229,8 @@ describe('A01 independent calls', () => {
     const result = await runAgentTurn(ctx, input, deps(model));
     expect(result.diagnostics?.usedFallback).toBe(true);
     expect(result.diagnostics?.groundingErrors).toHaveLength(2);
-    expect(result.answerText).toContain('Moni tóm tắt theo số liệu đã kiểm chứng:');
+    expect(result.answerText).toContain('Số liệu Moni dựa vào:');
+    expect(result.suggestedQuestions).toEqual([]);
     expect(result.answerText).toContain('chu kỳ');
   });
 

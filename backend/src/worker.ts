@@ -57,7 +57,7 @@ export async function runTurn(env: Env, scope: SessionLabel, input: TurnInput): 
       status: 'error', conversationId: input.conversationId, userMessageId: null,
       assistantMessageId: null, answerText: 'Chưa cấu hình mô hình để xử lý yêu cầu.',
       verifiedEvidence: [], scenarioSnapshots: [], assumptions: [], limitations: [],
-      followUpQuestion: null, trace: [], persisted: false, retryable: false,
+      followUpQuestion: null, suggestedQuestions: [], trace: [], persisted: false, retryable: false,
       errorCode: 'MODEL_NOT_CONFIGURED',
       usage: { modelCalls: 0, toolCalls: 0, inputTokens: 0, outputTokens: 0, latencyMs: 0 },
     };

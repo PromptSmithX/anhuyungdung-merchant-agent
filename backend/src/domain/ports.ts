@@ -230,6 +230,7 @@ export interface TurnResult {
   assumptions: AssumptionEntry[];
   limitations: string[];
   followUpQuestion: string | null;
+  suggestedQuestions: string[];
   trace: TraceEntry[];
   persisted: boolean;
   retryable: boolean;
@@ -248,6 +249,7 @@ export interface VerifiedTurnOutcome {
   status: TurnResult['status'];
   answerText: string; // backend-built final text (already grounded)
   followUpQuestion: string | null;
+  suggestedQuestions: string[];
   limitations: string[];
   assumptions: AssumptionEntry[];
   evidence: ToolEvidence[]; // every evidence produced this turn (any status)
