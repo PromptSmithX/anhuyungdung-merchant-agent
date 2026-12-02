@@ -1,0 +1,147 @@
+{
+  "_note": "Mock-mode sample turns for the Moni chat. Shapes follow contracts/merchant-api.ts ChatTurnSchema. Numbers for 30/11 match the seeded snapshot; promo numbers are illustrative of shape only.",
+  "turns": [
+    {
+      "match": ["hôm nay", "bán thế nào", "tổng hợp"],
+      "turn": {
+        "status": "success",
+        "conversationId": "00000000-0000-4000-8000-000000000001",
+        "userMessageId": "mock-u-1",
+        "assistantMessageId": "mock-a-1",
+        "answerText": "Hôm nay (30/11), cửa hàng ghi nhận 8.793.000đ qua MoMo từ 66 giao dịch, cao hơn 8,1% so với trung vị các Thứ Hai gần đây.",
+        "uiCards": [
+          {
+            "kind": "kpi",
+            "evidenceId": "mock-ev-1",
+            "title": "Tổng hợp kinh doanh 30/11",
+            "window": { "startLocalDate": "2026-11-30", "endLocalDateExclusive": "2026-12-01" },
+            "hourScope": null,
+            "totals": { "paymentValue": 8793000, "transactionCount": 66, "averagePaymentValue": 133227.27 },
+            "comparison": { "label": "so với Thứ Hai trước", "paymentValueGrowthRate": 0.0694, "transactionCountGrowthRate": -0.0571 }
+          }
+        ],
+        "scenarioSnapshots": [],
+        "assumptions": [],
+        "limitations": [],
+        "followUpQuestion": null,
+        "persisted": true,
+        "retryable": false,
+        "errorCode": null,
+        "requestId": "mock-req-1",
+        "dataAsOf": "2026-11-30T17:00:00Z",
+        "artifactVersion": "snap-2026-11-30-v1"
+      }
+    },
+    {
+      "match": ["khung giờ", "mạnh", "chậm"],
+      "turn": {
+        "status": "success",
+        "conversationId": "00000000-0000-4000-8000-000000000001",
+        "userMessageId": "mock-u-2",
+        "assistantMessageId": "mock-a-2",
+        "answerText": "Trong 30 ngày gần nhất, khung 09h–12h có giá trị thanh toán cao nhất, còn khung 18h–21h thấp nhất.",
+        "uiCards": [
+          {
+            "kind": "kpi_series",
+            "evidenceId": "mock-ev-2",
+            "title": "Giá trị thanh toán theo khung giờ",
+            "window": { "startLocalDate": "2026-11-01", "endLocalDateExclusive": "2026-12-01" },
+            "groupBy": "hour",
+            "metric": "payment_value",
+            "bars": [
+              { "key": "06", "label": "06h–09h", "value": 41200000, "highlight": null },
+              { "key": "09", "label": "09h–12h", "value": 78300000, "highlight": "top" },
+              { "key": "12", "label": "12h–15h", "value": 52100000, "highlight": null },
+              { "key": "15", "label": "15h–18h", "value": 61900000, "highlight": null },
+              { "key": "18", "label": "18h–21h", "value": 37383000, "highlight": "bottom" }
+            ],
+            "truncated": false
+          }
+        ],
+        "scenarioSnapshots": [],
+        "assumptions": [],
+        "limitations": [],
+        "followUpQuestion": null,
+        "persisted": true,
+        "retryable": false,
+        "errorCode": null,
+        "requestId": "mock-req-2",
+        "dataAsOf": "2026-11-30T17:00:00Z",
+        "artifactVersion": "snap-2026-11-30-v1"
+      }
+    },
+    {
+      "match": ["cải thiện", "khuyến mãi", "happy hour", "nên làm gì"],
+      "turn": {
+        "status": "partial",
+        "conversationId": "00000000-0000-4000-8000-000000000001",
+        "userMessageId": "mock-u-3",
+        "assistantMessageId": "mock-a-3",
+        "answerText": "Anh/chị có thể cân nhắc thử nghiệm Happy Hour giảm 10% từ 18h–21h trong 7 ngày. Moni chưa có biên lợi nhuận của tiệm nên chưa kết luận lãi/lỗ được.",
+        "uiCards": [
+          {
+            "kind": "promo_scenario",
+            "evidenceId": "mock-ev-3",
+            "title": "Kế hoạch thử nghiệm",
+            "result": {
+              "scenario": {
+                "scenarioId": "mock-sc-1",
+                "previousScenarioId": null,
+                "mode": "happy_hour",
+                "formulaVersion": "promo-formula-1",
+                "evidenceRefs": ["mock-ev-2"],
+                "params": {
+                  "N": { "value": null, "unit": "customers", "source": "derived", "rationale": "Không dùng cho Happy Hour" },
+                  "A": { "value": 104500, "unit": "vnd", "source": "observed", "rationale": "Giá trị thanh toán trung bình khung 18h–21h" },
+                  "b": { "value": null, "unit": "rate", "source": "derived", "rationale": "Không dùng cho Happy Hour" },
+                  "r": { "value": null, "unit": "rate", "source": "derived", "rationale": "Không dùng cho Happy Hour" },
+                  "d": { "value": 0.1, "unit": "rate", "source": "merchant_provided", "rationale": "Mức giảm anh/chị chọn" },
+                  "m": { "value": null, "unit": "rate", "source": "assumed", "rationale": "Chưa có biên lợi nhuận" },
+                  "F": { "value": 0, "unit": "vnd", "source": "assumed", "rationale": "Giả định không có chi phí cố định" },
+                  "H": { "value": 7, "unit": "days", "source": "merchant_provided", "rationale": "Thời gian thử nghiệm" },
+                  "q0": { "value": 12.4, "unit": "count", "source": "observed", "rationale": "Số giao dịch trung bình mỗi ngày trong khung" },
+                  "q1": { "value": null, "unit": "count", "source": "assumed", "rationale": "Chưa ước lượng" }
+                }
+              },
+              "outputs": { "k": null, "i": null, "delta": null, "deltaVnd": null, "mMin": null, "kMin": null, "q1Min": null },
+              "feasibility": "unknown_missing_margin",
+              "thresholds": { "marginThresholdReachable": null, "purchaseThresholdReachable": null },
+              "unresolvedParameters": ["m", "q1"],
+              "formulas": []
+            }
+          }
+        ],
+        "scenarioSnapshots": [],
+        "assumptions": [
+          { "parameter": "F", "value": 0, "unit": "vnd", "source": "assumed", "rationale": "Giả định không có chi phí cố định" }
+        ],
+        "limitations": ["Chưa có biên lợi nhuận nên chưa tính được lãi/lỗ."],
+        "followUpQuestion": "Anh/chị cho Moni biết giá vốn khoảng bao nhiêu phần trăm giá bán để tính ngưỡng hoà vốn nhé?",
+        "persisted": true,
+        "retryable": false,
+        "errorCode": null,
+        "requestId": "mock-req-3",
+        "dataAsOf": "2026-11-30T17:00:00Z",
+        "artifactVersion": "snap-2026-11-30-v1"
+      }
+    }
+  ],
+  "fallback": {
+    "status": "insufficient_data",
+    "conversationId": "00000000-0000-4000-8000-000000000001",
+    "userMessageId": "mock-u-x",
+    "assistantMessageId": "mock-a-x",
+    "answerText": "Đây là chế độ dữ liệu mẫu. Moni chỉ trả lời được vài câu hỏi demo về doanh thu, khung giờ và khuyến mãi.",
+    "uiCards": [],
+    "scenarioSnapshots": [],
+    "assumptions": [],
+    "limitations": [],
+    "followUpQuestion": null,
+    "persisted": true,
+    "retryable": false,
+    "errorCode": null,
+    "requestId": "mock-req-x",
+    "dataAsOf": "2026-11-30T17:00:00Z",
+    "artifactVersion": "snap-2026-11-30-v1"
+  }
+}

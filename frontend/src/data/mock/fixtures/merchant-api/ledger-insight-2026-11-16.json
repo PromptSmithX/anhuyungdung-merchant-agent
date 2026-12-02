@@ -1,0 +1,112 @@
+{
+  "status": "success",
+  "dataAsOf": "2026-11-30T17:00:00Z",
+  "artifactVersion": "snap-2026-11-30-v1",
+  "coverage": {},
+  "limitations": [],
+  "errorCode": null,
+  "requestId": "c52cb316-b3bc-4d33-a349-6fb50b1cec61",
+  "data": {
+    "targetDate": "2026-11-16",
+    "sameWeekday": {
+      "targetDate": "2026-11-16",
+      "isoWeekday": 1,
+      "weekdayLabel": "Thứ Hai",
+      "metric": "payment_value",
+      "points": [
+        {
+          "date": "2026-09-21",
+          "paymentValue": 7340000,
+          "transactionCount": 73,
+          "role": "baseline"
+        },
+        {
+          "date": "2026-09-28",
+          "paymentValue": 7836000,
+          "transactionCount": 71,
+          "role": "baseline"
+        },
+        {
+          "date": "2026-10-05",
+          "paymentValue": 8326000,
+          "transactionCount": 81,
+          "role": "baseline"
+        },
+        {
+          "date": "2026-10-12",
+          "paymentValue": 8579000,
+          "transactionCount": 50,
+          "role": "baseline"
+        },
+        {
+          "date": "2026-10-19",
+          "paymentValue": 8449000,
+          "transactionCount": 64,
+          "role": "baseline"
+        },
+        {
+          "date": "2026-10-26",
+          "paymentValue": 8052000,
+          "transactionCount": 62,
+          "role": "baseline"
+        },
+        {
+          "date": "2026-11-02",
+          "paymentValue": 7646000,
+          "transactionCount": 59,
+          "role": "baseline"
+        },
+        {
+          "date": "2026-11-09",
+          "paymentValue": 7509000,
+          "transactionCount": 51,
+          "role": "baseline"
+        },
+        {
+          "date": "2026-11-16",
+          "paymentValue": 7754000,
+          "transactionCount": 60,
+          "role": "target"
+        }
+      ],
+      "excludedDates": [],
+      "baselineMedian": 7944000.0,
+      "relativeDifference": -0.02391742195367573,
+      "isAnomaly": false,
+      "direction": "none"
+    },
+    "insight": {
+      "insightKey": "same_weekday:ledger_chart:2026-11-16:snap-2026-11-30-v1",
+      "tone": "constructive",
+      "segments": [
+        {
+          "text": "Thứ Hai 16/11 ghi nhận ",
+          "bold": false
+        },
+        {
+          "text": "7.754.000đ",
+          "bold": true
+        },
+        {
+          "text": ", thấp hơn ",
+          "bold": false
+        },
+        {
+          "text": "2,4%",
+          "bold": true
+        },
+        {
+          "text": " so với trung vị các Thứ Hai gần đây. Cùng Moni xem khung giờ nào cần quan tâm nhé!",
+          "bold": false
+        }
+      ],
+      "ctaLabel": "Phân tích chi tiết ngày 16/11",
+      "suggestedQuestion": "Ngày 16/11 cửa hàng bán thế nào so với các Thứ Hai trước?",
+      "entryContext": {
+        "source": "ledger_chart",
+        "targetDate": "2026-11-16",
+        "artifactVersion": "snap-2026-11-30-v1"
+      }
+    }
+  }
+}

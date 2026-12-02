@@ -1,7 +1,7 @@
 import type { RequestContext } from '../domain/context';
 import { ModelTransportError, ScopeError } from '../domain/ports';
 import type {
-  BuildContextInput, CommitVerifiedTurn, ContextRepo, FunctionCallItem, ModelClient, ModelItem,
+  BuildContextInput, CommitVerifiedTurn, ContextRepo, ConversationState, FunctionCallItem, ModelClient, ModelItem,
   ModelResponse, TraceEntry, TurnInput, TurnResult, VerifiedTurnOutcome,
 } from '../domain/ports';
 import { composeFallback, validateAndGround } from './grounding';
@@ -88,11 +88,16 @@ export async function runAgentTurn(
   const deadline = start + (config.wallTimeMs ?? 60_000) - (config.persistenceReserveMs ?? 5_000);
   const registry = createToolRegistry(ctx, state, deps, input.text);
   const transcript: ModelItem[] = [
-    ...deps.buildContextInput(state, ctx),
+    ...deps.buildContextInput(state, ctx, input.entryContext),
     { type: 'message', role: 'user', content: input.text },
   ];
   const trace: TraceEntry[] = [];
-  const limitations: string[] = [];
+  const toolLimitations: Array<{ round: number; toolName: string; budgetExceeded: boolean; message: string }> = [];
+  const succeededRoundsByTool = new Map<string, number>();
+  const activeLimitations = () =>
+    toolLimitations
+      .filter((entry) => entry.budgetExceeded || (succeededRoundsByTool.get(entry.toolName) ?? 0) <= entry.round)
+      .map((entry) => entry.message);
   const usage = { modelCalls: 0, toolCalls: 0, inputTokens: 0, outputTokens: 0, latencyMs: 0 };
   const groundingErrors: string[][] = [];
   let repaired = false;
@@ -126,11 +131,17 @@ export async function runAgentTurn(
     transcript.push(...response.output);
     const calls = callsFrom(response.output);
     if (calls.length && response.status === 'completed' && !response.refusal) {
+      const round = usage.modelCalls;
       const reserved = calls.map((call) => ({ call, allowed: usage.toolCalls++ < maxTools }));
       const outputs = await mapConcurrent(reserved, concurrency, async ({ call, allowed }) => {
         const started = Date.now();
         if (!allowed || deadline - Date.now() < 8_000) {
-          limitations.push('Một phần phân tích chưa thực hiện được vì đã hết thời gian hoặc lượt gọi.');
+          toolLimitations.push({
+            round,
+            toolName: call.name,
+            budgetExceeded: true,
+            message: 'Một phần phân tích chưa thực hiện được vì đã hết thời gian hoặc lượt gọi.',
+          });
           trace.push({
             callId: call.call_id, toolName: call.name, args: null, evidenceId: null, status: 'rejected',
             errorCode: 'BUDGET_EXCEEDED', durationMs: Date.now() - started,
@@ -141,7 +152,16 @@ export async function runAgentTurn(
         try {
           const result = await registry.execute(call.name, call.arguments);
           const errorCode = typeof result.output.errorCode === 'string' ? result.output.errorCode : null;
-          if (errorCode) limitations.push('Một phần phân tích chưa thực hiện được; vui lòng thử lại.');
+          if (errorCode) {
+            toolLimitations.push({
+              round,
+              toolName: call.name,
+              budgetExceeded: false,
+              message: 'Một phần phân tích chưa thực hiện được; vui lòng thử lại.',
+            });
+          } else {
+            succeededRoundsByTool.set(call.name, Math.max(succeededRoundsByTool.get(call.name) ?? 0, round));
+          }
           trace.push({
             callId: call.call_id, toolName: call.name, args: result.args,
             evidenceId: result.evidence?.evidenceId ?? null,
@@ -151,7 +171,12 @@ export async function runAgentTurn(
           });
           return result.output;
         } catch {
-          limitations.push('Một phần phân tích chưa thực hiện được; vui lòng thử lại.');
+          toolLimitations.push({
+            round,
+            toolName: call.name,
+            budgetExceeded: false,
+            message: 'Một phần phân tích chưa thực hiện được; vui lòng thử lại.',
+          });
           trace.push({
             callId: call.call_id, toolName: call.name, args: null, evidenceId: null, status: 'rejected',
             errorCode: 'TOOL_ERROR', durationMs: Date.now() - started,
@@ -190,7 +215,7 @@ export async function runAgentTurn(
     const grounded = validateAndGround(draft, {
       evidence: registry.evidence, priorEvidence: state.priorEvidence.filter(
         (item) => item.artifactVersion === ctx.snapshot.version,
-      ), userText: input.text, limitations, priorScenarios, snapshot: ctx.snapshot,
+      ), userText: input.text, limitations: activeLimitations(), priorScenarios, snapshot: ctx.snapshot,
     });
     if (grounded.ok) {
       const value = grounded.value;
@@ -203,6 +228,7 @@ export async function runAgentTurn(
         referencedPriorEvidence: [...new Map(prior.map((item) => [item.evidenceId, item])).values()],
         recommendations: value.recommendations, trace,
         compactEvidence: registry.evidence.map(compactEvidence), usage,
+        referencedEvidenceIds: value.usedEvidenceIds,
       };
       const result = await deps.commitVerifiedTurn(ctx, input, state, outcome);
       return { ...result, diagnostics: { groundingErrors, usedFallback: false } };
@@ -218,7 +244,7 @@ export async function runAgentTurn(
   const fallback = composeFallback(registry.evidence, input.text);
   if (fallback) {
     const allLimitations = [...new Set([
-      ...limitations, ...registry.evidence.flatMap((e) => e.result.limitations),
+      ...activeLimitations(), ...registry.evidence.flatMap((e) => e.result.limitations),
     ])];
     usage.latencyMs = Date.now() - start;
     const result = await deps.commitVerifiedTurn(ctx, input, state, {

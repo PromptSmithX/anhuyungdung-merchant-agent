@@ -1,0 +1,19 @@
+{
+  "merchant": {
+    "displayName": "Tiệm Bánh An Nhiên",
+    "category": "bakery",
+    "openingHour": 6,
+    "closingHour": 21
+  },
+  "snapshot": {
+    "artifactVersion": "snap-2026-11-30-v1",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "startLocalDate": "2026-06-04",
+    "endLocalDateExclusive": "2026-12-01",
+    "referenceLocalDate": "2026-11-30",
+    "dataAsOf": "2026-11-30T17:00:00Z",
+    "isSimulated": true,
+    "label": "Dữ liệu mô phỏng · đến 30/11/2026"
+  },
+  "requestId": "ab45a477-ffe2-46ce-97d8-7f672afa5760"
+}

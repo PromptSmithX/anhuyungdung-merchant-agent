@@ -1,27 +1,31 @@
 import { cn } from '@/lib/utils';
 import { IconChartTrendingPink } from '@/ui/icons/partner/LedgerIcons';
 import { getPreviousMonthBannerText } from './calendar';
+import type { LedgerPeriod } from './data';
 
 export interface ReportBannerProps {
-  period: 'week' | 'month';
+  period: LedgerPeriod;
+  label?: string;
   referenceDate?: string;
   onViewReport?: () => void;
   className?: string;
 }
 
 /**
- * Banner "Mới" (chỉ hiển thị ở tuần hoặc tháng):
+ * Banner "Mới":
  * Nền hồng rất nhạt bo 16, nhãn cam "Mới" lệch góc trên trái có tai gấp,
- * icon biểu đồ tăng hồng, nút hồng bo 8 "Xem ngay".
+ * icon biểu đồ tăng hồng, nút hồng "Xem ngay".
  */
 export function ReportBanner({
   period,
+  label,
   referenceDate,
   onViewReport,
   className,
 }: ReportBannerProps) {
-  const isWeek = period === 'week';
   const monthText = getPreviousMonthBannerText(referenceDate);
+  const bannerLabel =
+    label ?? (period === 'month' ? monthText : 'Báo cáo tuần trước đã có');
 
   return (
     <div className={cn('w-full px-4 pt-1 pb-1 select-none', className)}>
@@ -43,16 +47,16 @@ export function ReportBanner({
           <IconChartTrendingPink size={28} className="shrink-0" />
           <div className="flex flex-col min-w-0">
             <span className="text-search font-semibold text-text leading-snug">
-              {isWeek ? 'Báo cáo tuần trước đã có' : monthText}
+              {bannerLabel}
             </span>
           </div>
         </div>
 
-        {/* Nút Xem ngay là hình chữ nhật bo ~8 (rounded-sm), không phải pill */}
+        {/* Nút Xem ngay */}
         <button
           type="button"
           onClick={onViewReport}
-          className="shrink-0 bg-brand hover:bg-brand-strong text-brand-fg text-body font-bold px-3.5 py-1.5 rounded-sm active:scale-95 transition-transform cursor-pointer shadow-xs leading-tight"
+          className="shrink-0 bg-brand hover:bg-brand-strong text-brand-fg text-body font-bold px-3.5 py-1.5 rounded-full active:opacity-90 transition-opacity motion-reduce:transition-none cursor-pointer shadow-xs leading-tight"
         >
           Xem ngay
         </button>

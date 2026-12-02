@@ -284,27 +284,49 @@ export function createToolRegistry(
   function resolveScenario(id: string): PromoScenario | null {
     const local = scenarios.get(id);
     if (local) return local;
-    const stored = state.scenarios.find((item) => item.scenarioId === id);
+    const localByEvidence = evidence.find(
+      (item) =>
+        item.toolName === 'simulate_promo' &&
+        item.evidenceId === id &&
+        item.result.data &&
+        ['success', 'partial', 'insufficient_data', 'not_feasible'].includes(item.result.status),
+    );
+    if (localByEvidence) return (localByEvidence.result.data as PromoResult).scenario;
+    const stored = state.scenarios.find(
+      (item) =>
+        item.scenario &&
+        typeof item.scenario === 'object' &&
+        Array.isArray(item.evidence) &&
+        (item.scenarioId === id ||
+          (item.evidence as CompactEvidence[]).some(
+            (e) => e.toolName === 'simulate_promo' && e.evidenceId === id,
+          )),
+    );
     if (!stored || !stored.scenario || typeof stored.scenario !== 'object' ||
       !Array.isArray(stored.evidence)) {
       return null;
     }
+    // Persistence stores a PromoResult snapshot; older in-memory callers may provide the scenario directly.
+    const snapshot = stored.scenario as PromoScenario | PromoResult;
+    const scenario = 'scenario' in snapshot ? snapshot.scenario : snapshot;
+    if (!scenario || typeof scenario.scenarioId !== 'string' || stored.scenarioId !== scenario.scenarioId) {
+      return null;
+    }
     const verified = (stored.evidence as CompactEvidence[]).some((item) =>
-      item.toolName === 'simulate_promo' && item.keyValues?.scenario_id === id &&
+      item.toolName === 'simulate_promo' &&
+      (item.keyValues?.scenario_id === scenario.scenarioId || item.evidenceId === id) &&
       item.artifactVersion === ctx.snapshot.version &&
       ['success', 'partial', 'insufficient_data', 'not_feasible'].includes(item.status));
     if (!verified) return null;
     for (const item of stored.evidence as CompactEvidence[]) {
-      if (item.toolName === 'simulate_promo' && item.keyValues?.scenario_id === id &&
+      if (item.toolName === 'simulate_promo' &&
+        (item.keyValues?.scenario_id === scenario.scenarioId || item.evidenceId === id) &&
         item.artifactVersion === ctx.snapshot.version &&
         !referencedPriorEvidence.some((prior) => prior.evidenceId === item.evidenceId)) {
         referencedPriorEvidence.push(item);
       }
     }
-    // Persistence stores a PromoResult snapshot; older in-memory callers may provide the scenario directly.
-    const snapshot = stored.scenario as PromoScenario | PromoResult;
-    const scenario = 'scenario' in snapshot ? snapshot.scenario : snapshot;
-    return scenario.scenarioId === id ? scenario : null;
+    return scenario;
   }
 
   async function execute(name: string, raw: string): Promise<ToolExecution> {

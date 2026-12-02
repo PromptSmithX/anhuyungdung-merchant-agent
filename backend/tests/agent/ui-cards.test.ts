@@ -1,0 +1,340 @@
+import { env } from 'cloudflare:workers';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { UiCardSchema } from '../../src/api/dto';
+import { buildContextInput } from '../../src/agent/context-loader';
+import { createScriptedModelClient } from '../../src/agent/model-client';
+import { runAgentTurn } from '../../src/agent/orchestrator';
+import { createCommitVerifiedTurn } from '../../src/agent/turn-persistence';
+import { buildUiCards } from '../../src/agent/ui-cards';
+import type { ServiceResult, ToolEvidence } from '../../src/domain/context';
+import type { ModelItem, ModelRequest, ModelResponse } from '../../src/domain/ports';
+import { createD1ContextRepo } from '../../src/repositories/context.repo';
+import { createD1MerchantRepo } from '../../src/repositories/merchant.repo';
+import { detectAnomaly } from '../../src/services/anomaly-detection';
+import { getCustomersAtRisk } from '../../src/services/customer-analytics';
+import { getKpis } from '../../src/services/payment-analytics';
+import { simulatePromotion } from '../../src/services/promotion-simulation';
+import { customer, customerRepo } from '../helpers/customer-fixture';
+import { ctx, fixture, merchant, row } from '../helpers/hourly-fixture';
+
+function makeEvidence<T, C>(
+  evidenceId: string,
+  toolName: ToolEvidence['toolName'],
+  normalizedArgs: Record<string, unknown>,
+  result: ServiceResult<T, C>,
+): ToolEvidence<T> {
+  return {
+    evidenceId,
+    toolName,
+    toolVersion: '1',
+    merchantId: ctx.merchantId,
+    sessionId: ctx.sessionId,
+    conversationId: 'c',
+    artifactVersion: ctx.snapshot.version,
+    normalizedArgs,
+    result: result as ServiceResult<T>,
+    createdAt: ctx.snapshot.dataAsOf,
+  };
+}
+
+describe('buildUiCards', () => {
+  it('projects get_kpis(group_by=none) to a kpi card with comparable comparison', async () => {
+    const hourly = fixture([
+      row('2026-11-30', 8, 500, 5),
+      row('2026-11-30', 9, 300, 3),
+      row('2026-11-23', 8, 400, 4),
+      row('2026-11-23', 9, 200, 2),
+    ]);
+    const res = await getKpis(
+      ctx,
+      {
+        startDate: '2026-11-30',
+        endDateExclusive: '2026-12-01',
+        groupBy: 'none',
+        compareWith: 'same_weekday_previous_week',
+        hourStart: null,
+        hourEndExclusive: null,
+      },
+      { hourly, merchant },
+    );
+    const ev = makeEvidence('ev_kpi', 'get_kpis', { group_by: 'none' }, res);
+    const cards = buildUiCards([ev]);
+    expect(cards).toHaveLength(1);
+    const card = cards[0]!;
+    expect(card.kind).toBe('kpi');
+    if (card.kind === 'kpi') {
+      expect(card.title).toBe('Tổng hợp kinh doanh 30/11');
+      expect(card.totals.paymentValue).toBe(800);
+      expect(card.totals.transactionCount).toBe(8);
+      expect(card.comparison?.label).toBe('so với Thứ Hai tuần trước');
+      expect(card.comparison?.paymentValueGrowthRate).toBeCloseTo(200 / 600);
+    }
+  });
+
+  it('projects get_kpis(group_by=day) with max 31 bars and truncated=true when exceeding 31 days', async () => {
+    const rows = Array.from({ length: 35 }, (_, i) => {
+      const day = String(i + 1).padStart(2, '0');
+      const date = i < 30 ? `2026-10-${day}` : `2026-11-${String(i - 29).padStart(2, '0')}`;
+      return row(date, 8, (i + 1) * 1000, i + 1);
+    });
+    const res = await getKpis(
+      ctx,
+      {
+        startDate: '2026-10-01',
+        endDateExclusive: '2026-11-06',
+        groupBy: 'day',
+        compareWith: 'none',
+        hourStart: null,
+        hourEndExclusive: null,
+      },
+      { hourly: fixture(rows), merchant },
+    );
+    const ev = makeEvidence('ev_series', 'get_kpis', { group_by: 'day' }, res);
+    const cards = buildUiCards([ev]);
+    expect(cards).toHaveLength(1);
+    const card = cards[0]!;
+    expect(card.kind).toBe('kpi_series');
+    if (card.kind === 'kpi_series') {
+      expect(card.bars).toHaveLength(31);
+      expect(card.truncated).toBe(true);
+      expect(card.bars[0]?.key).toBe('2026-10-06');
+      expect(card.bars.at(-1)?.key).toBe('2026-11-05');
+      expect(card.bars.filter((b) => b.highlight === 'top')).toHaveLength(1);
+    }
+  });
+
+  it('aggregates weekday_hour into per-hour totals and says so in title', async () => {
+    const res = await getKpis(
+      ctx,
+      {
+        startDate: '2026-11-23',
+        endDateExclusive: '2026-11-30',
+        groupBy: 'weekday_hour',
+        compareWith: 'none',
+        hourStart: null,
+        hourEndExclusive: null,
+      },
+      {
+        hourly: fixture([
+          row('2026-11-23', 8, 1000, 1),
+          row('2026-11-24', 8, 2000, 2),
+          row('2026-11-23', 9, 500, 1),
+        ]),
+        merchant,
+      },
+    );
+    const ev = makeEvidence('ev_wh', 'get_kpis', { group_by: 'weekday_hour' }, res);
+    const cards = buildUiCards([ev]);
+    expect(cards).toHaveLength(1);
+    const card = cards[0]!;
+    expect(card.kind).toBe('kpi_series');
+    if (card.kind === 'kpi_series') {
+      expect(card.groupBy).toBe('weekday_hour');
+      expect(card.title).toContain('theo giờ');
+      expect(card.truncated).toBe(false);
+      expect(card.bars).toEqual([
+        { key: '08', label: '08:00–09:00', value: 3000, highlight: 'top' },
+        { key: '09', label: '09:00–10:00', value: 500, highlight: 'bottom' },
+      ]);
+    }
+  });
+
+  it('projects detect_anomaly(payment_value) to same_weekday sorted ascending and drops transaction_count', async () => {
+    const dates = [
+      '2026-10-05',
+      '2026-10-12',
+      '2026-10-19',
+      '2026-10-26',
+      '2026-11-02',
+      '2026-11-09',
+      '2026-11-16',
+      '2026-11-23',
+      '2026-11-30',
+    ];
+    const hourly = fixture(
+      dates.flatMap((d, idx) => [row(d, 8, idx === 8 ? 50 : 100 + idx * 10, 1), row(d, 9, 100, 1)]),
+    );
+    const valRes = await detectAnomaly(
+      ctx,
+      { targetDate: '2026-11-30', metric: 'payment_value', lookbackWeeks: 8, hourEndExclusive: null },
+      { hourly, merchant },
+    );
+    const cntRes = await detectAnomaly(
+      ctx,
+      { targetDate: '2026-11-30', metric: 'transaction_count', lookbackWeeks: 8, hourEndExclusive: null },
+      { hourly, merchant },
+    );
+    const cards = buildUiCards([
+      makeEvidence('ev_val', 'detect_anomaly', { metric: 'payment_value' }, valRes),
+      makeEvidence('ev_cnt', 'detect_anomaly', { metric: 'transaction_count' }, cntRes),
+    ]);
+    expect(cards).toHaveLength(1);
+    const card = cards[0]!;
+    expect(card.kind).toBe('same_weekday');
+    if (card.kind === 'same_weekday') {
+      expect(card.data.weekdayLabel).toBe('Thứ Hai');
+      expect(card.data.points).toHaveLength(9);
+      expect(card.data.points.at(-1)).toMatchObject({ date: '2026-11-30', role: 'target' });
+      const ordered = card.data.points.map((p) => p.date);
+      expect(ordered).toEqual([...ordered].sort());
+    }
+  });
+
+  it('projects customers_at_risk with up to 5 aliases only (no customerId) and simulate_promo', async () => {
+    const custs = Array.from({ length: 7 }, (_, i) =>
+      customer({ customerId: `secret_id_${i}`, displayAlias: `Khách #A${i}` }),
+    );
+    const atRiskRes = await getCustomersAtRisk(
+      ctx,
+      { limit: 10, sortBy: null },
+      {
+        customers: customerRepo(custs),
+        hourly: fixture([{ ...row('2026-11-30', 8, 400, 4), identifiedCount: 4, identifiedPaymentValue: 400 }]),
+        merchant,
+      },
+    );
+    const promoRes = simulatePromotion(
+      {
+        scenarioId: 'sc_1',
+        mode: 'targeted_retention',
+        base: null,
+        evidence: { kind: 'cohort', evidenceId: 'ev_c', N: 7, A: 100000 },
+        overrides: { d: { value: 0.1, source: 'merchant_provided', rationale: null } },
+        illustrativeMargin: false,
+      },
+      ctx,
+    );
+    const cards = buildUiCards([
+      makeEvidence('ev_c', 'customers_at_risk', {}, atRiskRes),
+      makeEvidence('ev_p', 'simulate_promo', {}, promoRes),
+    ]);
+    expect(cards).toHaveLength(2);
+    expect(cards[0]?.kind).toBe('at_risk_summary');
+    if (cards[0]?.kind === 'at_risk_summary') {
+      expect(cards[0].aliases).toHaveLength(5);
+      expect(JSON.stringify(cards[0])).not.toContain('secret_id_');
+      expect(cards[0].identificationCoverage).toBe(1);
+    }
+    expect(cards[1]?.kind).toBe('promo_scenario');
+    for (const c of cards) expect(UiCardSchema.safeParse(c).success).toBe(true);
+  });
+
+  it('filters to referencedIds when non-empty, drops invalid/error evidence, and caps at 6 cards', async () => {
+    const hourly = fixture([row('2026-11-30', 8, 500, 5), row('2026-11-30', 9, 100, 1)]);
+    const kpiRes = await getKpis(
+      ctx,
+      {
+        startDate: '2026-11-30',
+        endDateExclusive: '2026-12-01',
+        groupBy: 'none',
+        compareWith: 'none',
+        hourStart: null,
+        hourEndExclusive: null,
+      },
+      { hourly, merchant },
+    );
+    const invalidRes = { ...kpiRes, data: null, status: 'error' as const, errorCode: 'DATA_ACCESS_ERROR' };
+    const many = Array.from({ length: 8 }, (_, i) =>
+      makeEvidence(`ev_${i}`, 'get_kpis', { group_by: 'none' }, kpiRes),
+    );
+    expect(buildUiCards([makeEvidence('ev_bad', 'get_kpis', {}, invalidRes), ...many])).toHaveLength(6);
+    const filtered = buildUiCards(many, new Set(['ev_2', 'ev_5']));
+    expect(filtered.map((c) => c.evidenceId)).toEqual(['ev_2', 'ev_5']);
+  });
+});
+
+describe('uiCards persistence & replay', () => {
+  beforeEach(async () => {
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM ai_assumption'),
+      env.DB.prepare('DELETE FROM ai_recommendation'),
+      env.DB.prepare('DELETE FROM ai_message'),
+      env.DB.prepare('DELETE FROM ai_conversation'),
+      env.DB.prepare('DELETE FROM dim_merchant'),
+      env.DB.prepare('INSERT INTO dim_merchant VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(
+        'm',
+        'Cửa hàng',
+        'cafe',
+        'Asia/Ho_Chi_Minh',
+        8,
+        10,
+        '{}',
+        'now',
+      ),
+    ]);
+  });
+
+  it('persists uiCards on TurnResult and contextSnapshot.turnResult for idempotent replay', async () => {
+    const repo = createD1ContextRepo(env.DB, createD1MerchantRepo(env.DB));
+    const steps: ModelResponse[] = [];
+    const client = createScriptedModelClient(steps);
+    const model = {
+      generate(req: ModelRequest) {
+        if (client.requests.length === 0) {
+          steps.push({
+            id: 'r1',
+            status: 'completed',
+            output: [
+              {
+                type: 'function_call',
+                call_id: 'c1',
+                name: 'get_kpis',
+                arguments: JSON.stringify({
+                  start_date: '2026-11-30',
+                  end_date_exclusive: '2026-12-01',
+                  group_by: 'none',
+                  compare_with: 'none',
+                  hour_start: null,
+                  hour_end_exclusive: null,
+                }),
+              } satisfies ModelItem,
+            ],
+            outputText: null,
+            refusal: null,
+            usage: { inputTokens: 0, outputTokens: 0 },
+          });
+        } else {
+          const outItem = req.input.find((i) => i.type === 'function_call_output');
+          const evId = (JSON.parse(String(outItem?.output)) as { evidence_id: string }).evidence_id;
+          steps.push({
+            id: 'r2',
+            status: 'completed',
+            output: [],
+            outputText: JSON.stringify({
+              status: 'success',
+              explanation: `Hôm nay bán {{${evId}.payment_value}}.`,
+              metricRefs: [{ evidenceId: evId, metricKey: 'payment_value' }],
+              recommendations: [],
+              followUpQuestion: null,
+            }),
+            refusal: null,
+            usage: { inputTokens: 0, outputTokens: 0 },
+          });
+        }
+        return client.generate(req);
+      },
+    };
+    const result = await runAgentTurn(
+      ctx,
+      { conversationId: 'conv-ui', clientRequestId: 'req-ui-1', text: 'Hôm nay bán sao?' },
+      {
+        model,
+        contextRepo: repo,
+        buildContextInput,
+        commitVerifiedTurn: createCommitVerifiedTurn(repo),
+        hourly: fixture([row('2026-11-30', 8, 500, 5)]),
+        customers: customerRepo([customer()]),
+      },
+    );
+    expect(result.persisted).toBe(true);
+    expect(result.uiCards).toHaveLength(1);
+    expect(result.uiCards?.[0]?.kind).toBe('kpi');
+
+    const replayed = await repo.findCommittedTurn(ctx, 'conv-ui', 'req-ui-1');
+    expect(replayed?.uiCards).toEqual(result.uiCards);
+
+    const history = await repo.listHistory(ctx, 'conv-ui');
+    const assistantMsg = history.messages.find((m) => m.role === 'assistant');
+    expect(assistantMsg?.contextSnapshot?.turnResult?.uiCards).toEqual(result.uiCards);
+  });
+});

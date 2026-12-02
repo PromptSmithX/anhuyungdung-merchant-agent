@@ -62,3 +62,17 @@ Known remaining defects (not fixed in this run):
 - Number tokenizer reads the "đ" of a following word ("30/11 đạt", "04/06 đến") as a currency unit ("11đ", "6đ") → most repairs and all 3 fallbacks (H01, H04, N02).
 - A follow-up cannot patch a `partial` scenario via `scenario_ref` (N08: MISSING_EVIDENCE, model rebuilt the scenario and the discount lost its merchant-provided label).
 - When fallback happens it may show bottom buckets for a "most" question (H01); stale limitation of a failed sibling call still shown (N08).
+- Q22 (live eval, 01/12): when one turn's draft cites the same scenario in more than one recommendation, persistence writes duplicate rows (UNIQUE ai_recommendation.scenario_id / ai_assumption(scenario_id, parameter)) and the whole turn fails to save ('Chưa lưu được câu trả lời…').
+- simulate_promo: when the margin m is known but q1 (expected purchases) is missing, feasibility stays 'unknown_missing_margin' (classifyFeasibility default) — misleading label.
+- Fallback (composeFallback) still shows bottom buckets for 'most/cao nhất' questions; fix must be generic (no keyword regex).
+
+## Task I2 — Agent integration fixes (N08, UI cards, entry context, P1)
+
+- **Checks (`01/12/2026`):** `pnpm typecheck` clean; **189 Vitest tests** (19 files: 175 existing + 14 new) and **7 Python data tests** pass.
+- **Live N07→N08 harness:** Not run (`backend/.dev.vars` / `OPENAI_API_KEY` not present in this worktree). Deterministic reproduction and verification are covered in `tests/agent/n08-regression.test.ts`.
+- **Covered changes:**
+  - `turn-persistence.ts` & `tool-registry.ts`: Persist valid `simulate_promo` scenarios (`success`, `partial`, `insufficient_data`, `not_feasible`) even when omitted from `draft.recommendations`, resolve `scenario_ref` by both `scenarioId` and `evidenceId`, preserve `previousScenarioId` and original `source` labels, and keep prior snapshots immutable (`tests/agent/n08-regression.test.ts`).
+  - `orchestrator.ts`: Suppress stale non-budget limitations from rejected tool calls when a later round for the same tool succeeds (`tests/agent/n08-regression.test.ts`).
+  - `ui-cards.ts` & `turn-persistence.ts`: Project verified turn evidence into schema-validated `uiCards` (max 6, `kpi`, `kpi_series` with `weekday_hour` per-hour aggregation & 31-bar cap, `same_weekday`, `at_risk_summary` with up to 5 aliases only, `promo_scenario`) persisted in `TurnResult` and `contextSnapshot.turnResult` (`tests/agent/ui-cards.test.ts`).
+  - `context-loader.ts`, `orchestrator.ts`, `prompt.ts`: Validate `entryContext` against `artifactVersion` and snapshot bounds and inject it as an untrusted UI hint (`tests/agent/entry-context.test.ts`).
+  - `grounding.ts` & `tests/agent/grounding.test.ts`: Select `top_buckets` vs `bottom_buckets` (or both) in `composeFallback` by question intent and lock number-tokenizer regression cases (`30/11 đạt`, `đến 15h`, `đ` inside words).

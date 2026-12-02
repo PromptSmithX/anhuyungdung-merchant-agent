@@ -1,0 +1,1005 @@
+{
+  "status": "success",
+  "dataAsOf": "2026-11-30T17:00:00Z",
+  "artifactVersion": "snap-2026-11-30-v1",
+  "coverage": {},
+  "limitations": [],
+  "errorCode": null,
+  "requestId": "eca64edf-b27d-4224-8e1d-933e197faf89",
+  "data": {
+    "snapshot": {
+      "artifactVersion": "snap-2026-11-30-v1",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startLocalDate": "2026-06-04",
+      "endLocalDateExclusive": "2026-12-01",
+      "referenceLocalDate": "2026-11-30",
+      "dataAsOf": "2026-11-30T17:00:00Z",
+      "isSimulated": true,
+      "label": "Dữ liệu mô phỏng · đến 30/11/2026"
+    },
+    "period": "custom",
+    "window": {
+      "startLocalDate": "2026-10-01",
+      "endLocalDateExclusive": "2026-12-01"
+    },
+    "label": "Kỳ tùy chỉnh (01/10 – 30/11)",
+    "totals": {
+      "paymentValue": 560073000,
+      "transactionCount": 5227,
+      "averagePaymentValue": 107149.99
+    },
+    "daily": [
+      {
+        "date": "2026-10-01",
+        "paymentValue": 8311000,
+        "transactionCount": 80,
+        "observed": true
+      },
+      {
+        "date": "2026-10-02",
+        "paymentValue": 8316000,
+        "transactionCount": 59,
+        "observed": true
+      },
+      {
+        "date": "2026-10-03",
+        "paymentValue": 11966000,
+        "transactionCount": 99,
+        "observed": true
+      },
+      {
+        "date": "2026-10-04",
+        "paymentValue": 11975000,
+        "transactionCount": 97,
+        "observed": true
+      },
+      {
+        "date": "2026-10-05",
+        "paymentValue": 8326000,
+        "transactionCount": 81,
+        "observed": true
+      },
+      {
+        "date": "2026-10-06",
+        "paymentValue": 8344000,
+        "transactionCount": 63,
+        "observed": true
+      },
+      {
+        "date": "2026-10-07",
+        "paymentValue": 8353000,
+        "transactionCount": 87,
+        "observed": true
+      },
+      {
+        "date": "2026-10-08",
+        "paymentValue": 8547000,
+        "transactionCount": 52,
+        "observed": true
+      },
+      {
+        "date": "2026-10-09",
+        "paymentValue": 8560000,
+        "transactionCount": 67,
+        "observed": true
+      },
+      {
+        "date": "2026-10-10",
+        "paymentValue": 12314000,
+        "transactionCount": 86,
+        "observed": true
+      },
+      {
+        "date": "2026-10-11",
+        "paymentValue": 12333000,
+        "transactionCount": 98,
+        "observed": true
+      },
+      {
+        "date": "2026-10-12",
+        "paymentValue": 8579000,
+        "transactionCount": 50,
+        "observed": true
+      },
+      {
+        "date": "2026-10-13",
+        "paymentValue": 8583000,
+        "transactionCount": 77,
+        "observed": true
+      },
+      {
+        "date": "2026-10-14",
+        "paymentValue": 8600000,
+        "transactionCount": 57,
+        "observed": true
+      },
+      {
+        "date": "2026-10-15",
+        "paymentValue": 8421000,
+        "transactionCount": 68,
+        "observed": true
+      },
+      {
+        "date": "2026-10-16",
+        "paymentValue": 8426000,
+        "transactionCount": 68,
+        "observed": true
+      },
+      {
+        "date": "2026-10-17",
+        "paymentValue": 12135000,
+        "transactionCount": 119,
+        "observed": true
+      },
+      {
+        "date": "2026-10-18",
+        "paymentValue": 12143000,
+        "transactionCount": 82,
+        "observed": true
+      },
+      {
+        "date": "2026-10-19",
+        "paymentValue": 8449000,
+        "transactionCount": 64,
+        "observed": true
+      },
+      {
+        "date": "2026-10-20",
+        "paymentValue": 8459000,
+        "transactionCount": 73,
+        "observed": true
+      },
+      {
+        "date": "2026-10-21",
+        "paymentValue": 8465000,
+        "transactionCount": 72,
+        "observed": true
+      },
+      {
+        "date": "2026-10-22",
+        "paymentValue": 8024000,
+        "transactionCount": 65,
+        "observed": true
+      },
+      {
+        "date": "2026-10-23",
+        "paymentValue": 8029000,
+        "transactionCount": 72,
+        "observed": true
+      },
+      {
+        "date": "2026-10-24",
+        "paymentValue": 11560000,
+        "transactionCount": 82,
+        "observed": true
+      },
+      {
+        "date": "2026-10-25",
+        "paymentValue": 11569000,
+        "transactionCount": 100,
+        "observed": true
+      },
+      {
+        "date": "2026-10-26",
+        "paymentValue": 8052000,
+        "transactionCount": 62,
+        "observed": true
+      },
+      {
+        "date": "2026-10-27",
+        "paymentValue": 8059000,
+        "transactionCount": 67,
+        "observed": true
+      },
+      {
+        "date": "2026-10-28",
+        "paymentValue": 8067000,
+        "transactionCount": 71,
+        "observed": true
+      },
+      {
+        "date": "2026-10-29",
+        "paymentValue": 7621000,
+        "transactionCount": 58,
+        "observed": true
+      },
+      {
+        "date": "2026-10-30",
+        "paymentValue": 7627000,
+        "transactionCount": 57,
+        "observed": true
+      },
+      {
+        "date": "2026-10-31",
+        "paymentValue": 10977000,
+        "transactionCount": 105,
+        "observed": true
+      },
+      {
+        "date": "2026-11-01",
+        "paymentValue": 10994000,
+        "transactionCount": 79,
+        "observed": true
+      },
+      {
+        "date": "2026-11-02",
+        "paymentValue": 7646000,
+        "transactionCount": 59,
+        "observed": true
+      },
+      {
+        "date": "2026-11-03",
+        "paymentValue": 7657000,
+        "transactionCount": 56,
+        "observed": true
+      },
+      {
+        "date": "2026-11-04",
+        "paymentValue": 7665000,
+        "transactionCount": 61,
+        "observed": true
+      },
+      {
+        "date": "2026-11-05",
+        "paymentValue": 7483000,
+        "transactionCount": 71,
+        "observed": true
+      },
+      {
+        "date": "2026-11-06",
+        "paymentValue": 7488000,
+        "transactionCount": 52,
+        "observed": true
+      },
+      {
+        "date": "2026-11-07",
+        "paymentValue": 10775000,
+        "transactionCount": 92,
+        "observed": true
+      },
+      {
+        "date": "2026-11-08",
+        "paymentValue": 10785000,
+        "transactionCount": 87,
+        "observed": true
+      },
+      {
+        "date": "2026-11-09",
+        "paymentValue": 7509000,
+        "transactionCount": 51,
+        "observed": true
+      },
+      {
+        "date": "2026-11-10",
+        "paymentValue": 7513000,
+        "transactionCount": 61,
+        "observed": true
+      },
+      {
+        "date": "2026-11-11",
+        "paymentValue": 7523000,
+        "transactionCount": 65,
+        "observed": true
+      },
+      {
+        "date": "2026-11-12",
+        "paymentValue": 7722000,
+        "transactionCount": 51,
+        "observed": true
+      },
+      {
+        "date": "2026-11-13",
+        "paymentValue": 7724000,
+        "transactionCount": 65,
+        "observed": true
+      },
+      {
+        "date": "2026-11-14",
+        "paymentValue": 18932000,
+        "transactionCount": 108,
+        "observed": true
+      },
+      {
+        "date": "2026-11-15",
+        "paymentValue": 11138000,
+        "transactionCount": 87,
+        "observed": true
+      },
+      {
+        "date": "2026-11-16",
+        "paymentValue": 7754000,
+        "transactionCount": 60,
+        "observed": true
+      },
+      {
+        "date": "2026-11-17",
+        "paymentValue": 7756000,
+        "transactionCount": 67,
+        "observed": true
+      },
+      {
+        "date": "2026-11-18",
+        "paymentValue": 7762000,
+        "transactionCount": 77,
+        "observed": true
+      },
+      {
+        "date": "2026-11-19",
+        "paymentValue": 8234000,
+        "transactionCount": 64,
+        "observed": true
+      },
+      {
+        "date": "2026-11-20",
+        "paymentValue": 8243000,
+        "transactionCount": 66,
+        "observed": true
+      },
+      {
+        "date": "2026-11-21",
+        "paymentValue": 11872000,
+        "transactionCount": 100,
+        "observed": true
+      },
+      {
+        "date": "2026-11-22",
+        "paymentValue": 11884000,
+        "transactionCount": 101,
+        "observed": true
+      },
+      {
+        "date": "2026-11-23",
+        "paymentValue": 8222000,
+        "transactionCount": 159,
+        "observed": true
+      },
+      {
+        "date": "2026-11-24",
+        "paymentValue": 8232000,
+        "transactionCount": 177,
+        "observed": true
+      },
+      {
+        "date": "2026-11-25",
+        "paymentValue": 8253000,
+        "transactionCount": 163,
+        "observed": true
+      },
+      {
+        "date": "2026-11-26",
+        "paymentValue": 8790000,
+        "transactionCount": 251,
+        "observed": true
+      },
+      {
+        "date": "2026-11-27",
+        "paymentValue": 8792000,
+        "transactionCount": 180,
+        "observed": true
+      },
+      {
+        "date": "2026-11-28",
+        "paymentValue": 12623000,
+        "transactionCount": 179,
+        "observed": true
+      },
+      {
+        "date": "2026-11-29",
+        "paymentValue": 5119000,
+        "transactionCount": 134,
+        "observed": true
+      },
+      {
+        "date": "2026-11-30",
+        "paymentValue": 8793000,
+        "transactionCount": 66,
+        "observed": true
+      }
+    ],
+    "selectedDate": "2026-11-30",
+    "sameWeekday": {
+      "targetDate": "2026-11-30",
+      "isoWeekday": 1,
+      "weekdayLabel": "Thứ Hai",
+      "metric": "payment_value",
+      "points": [
+        {
+          "date": "2026-10-05",
+          "paymentValue": 8326000,
+          "transactionCount": 81,
+          "role": "baseline"
+        },
+        {
+          "date": "2026-10-12",
+          "paymentValue": 8579000,
+          "transactionCount": 50,
+          "role": "baseline"
+        },
+        {
+          "date": "2026-10-19",
+          "paymentValue": 8449000,
+          "transactionCount": 64,
+          "role": "baseline"
+        },
+        {
+          "date": "2026-10-26",
+          "paymentValue": 8052000,
+          "transactionCount": 62,
+          "role": "baseline"
+        },
+        {
+          "date": "2026-11-02",
+          "paymentValue": 7646000,
+          "transactionCount": 59,
+          "role": "baseline"
+        },
+        {
+          "date": "2026-11-09",
+          "paymentValue": 7509000,
+          "transactionCount": 51,
+          "role": "baseline"
+        },
+        {
+          "date": "2026-11-16",
+          "paymentValue": 7754000,
+          "transactionCount": 60,
+          "role": "baseline"
+        },
+        {
+          "date": "2026-11-23",
+          "paymentValue": 8222000,
+          "transactionCount": 159,
+          "role": "baseline"
+        },
+        {
+          "date": "2026-11-30",
+          "paymentValue": 8793000,
+          "transactionCount": 66,
+          "role": "target"
+        }
+      ],
+      "excludedDates": [],
+      "baselineMedian": 8137000.0,
+      "relativeDifference": 0.08061939289664495,
+      "isAnomaly": false,
+      "direction": "none"
+    },
+    "insight": {
+      "insightKey": "same_weekday:ledger_chart:2026-11-30:snap-2026-11-30-v1",
+      "tone": "positive",
+      "segments": [
+        {
+          "text": "Thứ Hai 30/11 cửa hàng ghi nhận ",
+          "bold": false
+        },
+        {
+          "text": "8.793.000đ",
+          "bold": true
+        },
+        {
+          "text": " qua MoMo, cao hơn ",
+          "bold": false
+        },
+        {
+          "text": "8,1%",
+          "bold": true
+        },
+        {
+          "text": " so với trung vị các Thứ Hai gần đây. Cùng Moni xem khung giờ nào đóng góp nhiều nhất nhé!",
+          "bold": false
+        }
+      ],
+      "ctaLabel": "Phân tích chi tiết ngày 30/11",
+      "suggestedQuestion": "Ngày 30/11 cửa hàng bán thế nào so với các Thứ Hai trước?",
+      "entryContext": {
+        "source": "ledger_chart",
+        "targetDate": "2026-11-30",
+        "artifactVersion": "snap-2026-11-30-v1"
+      }
+    },
+    "heatmap": {
+      "window": {
+        "startLocalDate": "2026-10-01",
+        "endLocalDateExclusive": "2026-12-01"
+      },
+      "rows": [
+        {
+          "isoWeekday": 1,
+          "label": "T2"
+        },
+        {
+          "isoWeekday": 2,
+          "label": "T3"
+        },
+        {
+          "isoWeekday": 3,
+          "label": "T4"
+        },
+        {
+          "isoWeekday": 4,
+          "label": "T5"
+        },
+        {
+          "isoWeekday": 5,
+          "label": "T6"
+        },
+        {
+          "isoWeekday": 6,
+          "label": "T7"
+        },
+        {
+          "isoWeekday": 7,
+          "label": "CN"
+        }
+      ],
+      "columns": [
+        {
+          "hourStart": 6,
+          "hourEndExclusive": 9,
+          "label": "06h–09h"
+        },
+        {
+          "hourStart": 9,
+          "hourEndExclusive": 12,
+          "label": "09h–12h"
+        },
+        {
+          "hourStart": 12,
+          "hourEndExclusive": 15,
+          "label": "12h–15h"
+        },
+        {
+          "hourStart": 15,
+          "hourEndExclusive": 18,
+          "label": "15h–18h"
+        },
+        {
+          "hourStart": 18,
+          "hourEndExclusive": 21,
+          "label": "18h–21h"
+        }
+      ],
+      "cells": [
+        {
+          "isoWeekday": 1,
+          "hourStart": 6,
+          "hourEndExclusive": 9,
+          "state": "observed",
+          "paymentValue": 13132000,
+          "transactionCount": 109,
+          "observedDays": 9,
+          "avgPaymentValuePerObservedDay": 1459111.111111111,
+          "avgTransactionCountPerObservedDay": 12.11111111111111,
+          "intensity": 0.231
+        },
+        {
+          "isoWeekday": 1,
+          "hourStart": 9,
+          "hourEndExclusive": 12,
+          "state": "observed",
+          "paymentValue": 8711000,
+          "transactionCount": 129,
+          "observedDays": 9,
+          "avgPaymentValuePerObservedDay": 967888.8888888889,
+          "avgTransactionCountPerObservedDay": 14.333333333333334,
+          "intensity": 0.1532
+        },
+        {
+          "isoWeekday": 1,
+          "hourStart": 12,
+          "hourEndExclusive": 15,
+          "state": "observed",
+          "paymentValue": 1791000,
+          "transactionCount": 16,
+          "observedDays": 9,
+          "avgPaymentValuePerObservedDay": 199000.0,
+          "avgTransactionCountPerObservedDay": 1.7777777777777777,
+          "intensity": 0.0315
+        },
+        {
+          "isoWeekday": 1,
+          "hourStart": 15,
+          "hourEndExclusive": 18,
+          "state": "observed",
+          "paymentValue": 34844000,
+          "transactionCount": 256,
+          "observedDays": 9,
+          "avgPaymentValuePerObservedDay": 3871555.5555555555,
+          "avgTransactionCountPerObservedDay": 28.444444444444443,
+          "intensity": 0.6128
+        },
+        {
+          "isoWeekday": 1,
+          "hourStart": 18,
+          "hourEndExclusive": 21,
+          "state": "observed",
+          "paymentValue": 14852000,
+          "transactionCount": 142,
+          "observedDays": 9,
+          "avgPaymentValuePerObservedDay": 1650222.2222222222,
+          "avgTransactionCountPerObservedDay": 15.777777777777779,
+          "intensity": 0.2612
+        },
+        {
+          "isoWeekday": 2,
+          "hourStart": 6,
+          "hourEndExclusive": 9,
+          "state": "observed",
+          "paymentValue": 11578000,
+          "transactionCount": 104,
+          "observedDays": 8,
+          "avgPaymentValuePerObservedDay": 1447250.0,
+          "avgTransactionCountPerObservedDay": 13.0,
+          "intensity": 0.2291
+        },
+        {
+          "isoWeekday": 2,
+          "hourStart": 9,
+          "hourEndExclusive": 12,
+          "state": "observed",
+          "paymentValue": 6463000,
+          "transactionCount": 136,
+          "observedDays": 8,
+          "avgPaymentValuePerObservedDay": 807875.0,
+          "avgTransactionCountPerObservedDay": 17.0,
+          "intensity": 0.1279
+        },
+        {
+          "isoWeekday": 2,
+          "hourStart": 12,
+          "hourEndExclusive": 15,
+          "state": "observed",
+          "paymentValue": 2327000,
+          "transactionCount": 22,
+          "observedDays": 8,
+          "avgPaymentValuePerObservedDay": 290875.0,
+          "avgTransactionCountPerObservedDay": 2.75,
+          "intensity": 0.046
+        },
+        {
+          "isoWeekday": 2,
+          "hourStart": 15,
+          "hourEndExclusive": 18,
+          "state": "observed",
+          "paymentValue": 25238000,
+          "transactionCount": 221,
+          "observedDays": 8,
+          "avgPaymentValuePerObservedDay": 3154750.0,
+          "avgTransactionCountPerObservedDay": 27.625,
+          "intensity": 0.4994
+        },
+        {
+          "isoWeekday": 2,
+          "hourStart": 18,
+          "hourEndExclusive": 21,
+          "state": "observed",
+          "paymentValue": 18997000,
+          "transactionCount": 158,
+          "observedDays": 8,
+          "avgPaymentValuePerObservedDay": 2374625.0,
+          "avgTransactionCountPerObservedDay": 19.75,
+          "intensity": 0.3759
+        },
+        {
+          "isoWeekday": 3,
+          "hourStart": 6,
+          "hourEndExclusive": 9,
+          "state": "observed",
+          "paymentValue": 11523000,
+          "transactionCount": 108,
+          "observedDays": 8,
+          "avgPaymentValuePerObservedDay": 1440375.0,
+          "avgTransactionCountPerObservedDay": 13.5,
+          "intensity": 0.228
+        },
+        {
+          "isoWeekday": 3,
+          "hourStart": 9,
+          "hourEndExclusive": 12,
+          "state": "observed",
+          "paymentValue": 11155000,
+          "transactionCount": 155,
+          "observedDays": 8,
+          "avgPaymentValuePerObservedDay": 1394375.0,
+          "avgTransactionCountPerObservedDay": 19.375,
+          "intensity": 0.2207
+        },
+        {
+          "isoWeekday": 3,
+          "hourStart": 12,
+          "hourEndExclusive": 15,
+          "state": "observed",
+          "paymentValue": 1372000,
+          "transactionCount": 12,
+          "observedDays": 8,
+          "avgPaymentValuePerObservedDay": 171500.0,
+          "avgTransactionCountPerObservedDay": 1.5,
+          "intensity": 0.0271
+        },
+        {
+          "isoWeekday": 3,
+          "hourStart": 15,
+          "hourEndExclusive": 18,
+          "state": "observed",
+          "paymentValue": 25495000,
+          "transactionCount": 246,
+          "observedDays": 8,
+          "avgPaymentValuePerObservedDay": 3186875.0,
+          "avgTransactionCountPerObservedDay": 30.75,
+          "intensity": 0.5044
+        },
+        {
+          "isoWeekday": 3,
+          "hourStart": 18,
+          "hourEndExclusive": 21,
+          "state": "observed",
+          "paymentValue": 15143000,
+          "transactionCount": 132,
+          "observedDays": 8,
+          "avgPaymentValuePerObservedDay": 1892875.0,
+          "avgTransactionCountPerObservedDay": 16.5,
+          "intensity": 0.2996
+        },
+        {
+          "isoWeekday": 4,
+          "hourStart": 6,
+          "hourEndExclusive": 9,
+          "state": "observed",
+          "paymentValue": 19907000,
+          "transactionCount": 136,
+          "observedDays": 9,
+          "avgPaymentValuePerObservedDay": 2211888.888888889,
+          "avgTransactionCountPerObservedDay": 15.11111111111111,
+          "intensity": 0.3501
+        },
+        {
+          "isoWeekday": 4,
+          "hourStart": 9,
+          "hourEndExclusive": 12,
+          "state": "observed",
+          "paymentValue": 9330000,
+          "transactionCount": 235,
+          "observedDays": 9,
+          "avgPaymentValuePerObservedDay": 1036666.6666666666,
+          "avgTransactionCountPerObservedDay": 26.11111111111111,
+          "intensity": 0.1641
+        },
+        {
+          "isoWeekday": 4,
+          "hourStart": 12,
+          "hourEndExclusive": 15,
+          "state": "observed",
+          "paymentValue": 1328000,
+          "transactionCount": 16,
+          "observedDays": 9,
+          "avgPaymentValuePerObservedDay": 147555.55555555556,
+          "avgTransactionCountPerObservedDay": 1.7777777777777777,
+          "intensity": 0.0234
+        },
+        {
+          "isoWeekday": 4,
+          "hourStart": 15,
+          "hourEndExclusive": 18,
+          "state": "observed",
+          "paymentValue": 26987000,
+          "transactionCount": 222,
+          "observedDays": 9,
+          "avgPaymentValuePerObservedDay": 2998555.5555555555,
+          "avgTransactionCountPerObservedDay": 24.666666666666668,
+          "intensity": 0.4746
+        },
+        {
+          "isoWeekday": 4,
+          "hourStart": 18,
+          "hourEndExclusive": 21,
+          "state": "observed",
+          "paymentValue": 15601000,
+          "transactionCount": 151,
+          "observedDays": 9,
+          "avgPaymentValuePerObservedDay": 1733444.4444444445,
+          "avgTransactionCountPerObservedDay": 16.77777777777778,
+          "intensity": 0.2744
+        },
+        {
+          "isoWeekday": 5,
+          "hourStart": 6,
+          "hourEndExclusive": 9,
+          "state": "observed",
+          "paymentValue": 13204000,
+          "transactionCount": 124,
+          "observedDays": 9,
+          "avgPaymentValuePerObservedDay": 1467111.111111111,
+          "avgTransactionCountPerObservedDay": 13.777777777777779,
+          "intensity": 0.2322
+        },
+        {
+          "isoWeekday": 5,
+          "hourStart": 9,
+          "hourEndExclusive": 12,
+          "state": "observed",
+          "paymentValue": 9511000,
+          "transactionCount": 148,
+          "observedDays": 9,
+          "avgPaymentValuePerObservedDay": 1056777.7777777778,
+          "avgTransactionCountPerObservedDay": 16.444444444444443,
+          "intensity": 0.1673
+        },
+        {
+          "isoWeekday": 5,
+          "hourStart": 12,
+          "hourEndExclusive": 15,
+          "state": "observed",
+          "paymentValue": 933000,
+          "transactionCount": 12,
+          "observedDays": 9,
+          "avgPaymentValuePerObservedDay": 103666.66666666667,
+          "avgTransactionCountPerObservedDay": 1.3333333333333333,
+          "intensity": 0.0164
+        },
+        {
+          "isoWeekday": 5,
+          "hourStart": 15,
+          "hourEndExclusive": 18,
+          "state": "observed",
+          "paymentValue": 30096000,
+          "transactionCount": 240,
+          "observedDays": 9,
+          "avgPaymentValuePerObservedDay": 3344000.0,
+          "avgTransactionCountPerObservedDay": 26.666666666666668,
+          "intensity": 0.5293
+        },
+        {
+          "isoWeekday": 5,
+          "hourStart": 18,
+          "hourEndExclusive": 21,
+          "state": "observed",
+          "paymentValue": 19461000,
+          "transactionCount": 162,
+          "observedDays": 9,
+          "avgPaymentValuePerObservedDay": 2162333.3333333335,
+          "avgTransactionCountPerObservedDay": 18.0,
+          "intensity": 0.3423
+        },
+        {
+          "isoWeekday": 6,
+          "hourStart": 6,
+          "hourEndExclusive": 9,
+          "state": "observed",
+          "paymentValue": 14811000,
+          "transactionCount": 167,
+          "observedDays": 9,
+          "avgPaymentValuePerObservedDay": 1645666.6666666667,
+          "avgTransactionCountPerObservedDay": 18.555555555555557,
+          "intensity": 0.2605
+        },
+        {
+          "isoWeekday": 6,
+          "hourStart": 9,
+          "hourEndExclusive": 12,
+          "state": "observed",
+          "paymentValue": 10412000,
+          "transactionCount": 163,
+          "observedDays": 9,
+          "avgPaymentValuePerObservedDay": 1156888.888888889,
+          "avgTransactionCountPerObservedDay": 18.11111111111111,
+          "intensity": 0.1831
+        },
+        {
+          "isoWeekday": 6,
+          "hourStart": 12,
+          "hourEndExclusive": 15,
+          "state": "observed",
+          "paymentValue": 3941000,
+          "transactionCount": 27,
+          "observedDays": 9,
+          "avgPaymentValuePerObservedDay": 437888.8888888889,
+          "avgTransactionCountPerObservedDay": 3.0,
+          "intensity": 0.0693
+        },
+        {
+          "isoWeekday": 6,
+          "hourStart": 15,
+          "hourEndExclusive": 18,
+          "state": "observed",
+          "paymentValue": 56858000,
+          "transactionCount": 385,
+          "observedDays": 9,
+          "avgPaymentValuePerObservedDay": 6317555.555555556,
+          "avgTransactionCountPerObservedDay": 42.77777777777778,
+          "intensity": 1.0
+        },
+        {
+          "isoWeekday": 6,
+          "hourStart": 18,
+          "hourEndExclusive": 21,
+          "state": "observed",
+          "paymentValue": 27132000,
+          "transactionCount": 228,
+          "observedDays": 9,
+          "avgPaymentValuePerObservedDay": 3014666.6666666665,
+          "avgTransactionCountPerObservedDay": 25.333333333333332,
+          "intensity": 0.4772
+        },
+        {
+          "isoWeekday": 7,
+          "hourStart": 6,
+          "hourEndExclusive": 9,
+          "state": "observed",
+          "paymentValue": 19262000,
+          "transactionCount": 180,
+          "observedDays": 9,
+          "avgPaymentValuePerObservedDay": 2140222.222222222,
+          "avgTransactionCountPerObservedDay": 20.0,
+          "intensity": 0.3388
+        },
+        {
+          "isoWeekday": 7,
+          "hourStart": 9,
+          "hourEndExclusive": 12,
+          "state": "observed",
+          "paymentValue": 9629000,
+          "transactionCount": 165,
+          "observedDays": 9,
+          "avgPaymentValuePerObservedDay": 1069888.888888889,
+          "avgTransactionCountPerObservedDay": 18.333333333333332,
+          "intensity": 0.1694
+        },
+        {
+          "isoWeekday": 7,
+          "hourStart": 12,
+          "hourEndExclusive": 15,
+          "state": "observed",
+          "paymentValue": 1022000,
+          "transactionCount": 10,
+          "observedDays": 9,
+          "avgPaymentValuePerObservedDay": 113555.55555555556,
+          "avgTransactionCountPerObservedDay": 1.1111111111111112,
+          "intensity": 0.018
+        },
+        {
+          "isoWeekday": 7,
+          "hourStart": 15,
+          "hourEndExclusive": 18,
+          "state": "observed",
+          "paymentValue": 40342000,
+          "transactionCount": 307,
+          "observedDays": 9,
+          "avgPaymentValuePerObservedDay": 4482444.444444444,
+          "avgTransactionCountPerObservedDay": 34.111111111111114,
+          "intensity": 0.7095
+        },
+        {
+          "isoWeekday": 7,
+          "hourStart": 18,
+          "hourEndExclusive": 21,
+          "state": "observed",
+          "paymentValue": 27685000,
+          "transactionCount": 203,
+          "observedDays": 9,
+          "avgPaymentValuePerObservedDay": 3076111.111111111,
+          "avgTransactionCountPerObservedDay": 22.555555555555557,
+          "intensity": 0.4869
+        }
+      ],
+      "peak": {
+        "isoWeekday": 6,
+        "hourStart": 15
+      },
+      "valueBasis": "avg_payment_value_per_observed_day"
+    },
+    "customers": {
+      "atRiskCount": 48,
+      "eligibleCount": 444,
+      "identificationCoverage": 0.673496452489888,
+      "identifiedCount": 10157,
+      "transactionCount": 15081,
+      "windowDays": 180,
+      "snapshotWindow": {
+        "startLocalDate": "2026-06-04",
+        "endLocalDateExclusive": "2026-12-01"
+      },
+      "referencePaymentValue": 50258.69,
+      "rule": "Người thanh toán có khoảng cách từ lần thanh toán gần nhất lớn hơn 2 lần chu kỳ thanh toán trung vị của chính họ. Đây không phải xác suất rời bỏ, và người thanh toán chưa chắc là người mua."
+    }
+  }
+}
