@@ -189,7 +189,7 @@ function TabBarItemLink({
       <NavLink
         to={item.to}
         onClick={(e) => {
-          if (item.to === '#' || item.id === 'community') {
+          if (item.to === '#') {
             e.preventDefault();
           }
           onTabClick?.(item, index, e);
