@@ -73,14 +73,15 @@ const METRICS: Record<ToolName, Record<string, Metric>> = {
     identification_coverage: { unit: 'rate', label: 'Tỷ lệ lần trả tiền nhận ra được khách' },
   },
   simulate_promo: {
-    delta_vnd: { unit: 'vnd', label: 'Tiền thu thêm hoặc bớt theo mô phỏng' },
+    delta_vnd: { unit: 'vnd', label: 'Tiền thu thêm hoặc bớt khi tính thử' },
     m_min: { unit: 'rate', label: 'Tỷ lệ lãi trên giá bán cần có' },
     k_min: { unit: 'count', label: 'Số lần mua ít nhất cần có' },
     k: { unit: 'count', label: 'Số lần mua dự kiến' },
     i: { unit: 'count', label: 'Số lần mua thêm dự kiến' },
     q1_min: { unit: 'count', label: 'Số lần mua ít nhất cần có' },
-    feasibility: { unit: 'text', label: 'Kết quả mô phỏng' },
+    feasibility: { unit: 'text', label: 'Kết quả tính thử' },
   },
+  read_store_guide: {},
 };
 const feasibilityLabels: Record<string, string> = {
   profitable: 'có lãi theo giả định', loss: 'lỗ theo giả định', break_even: 'hòa vốn theo giả định',
@@ -359,7 +360,7 @@ export function validateAndGround(value: unknown, input: GroundingInput):
       const delta = promo.outputs.deltaVnd === null ? 'chưa xác định' : format(promo.outputs.deltaVnd, 'vnd');
       const margin = promo.outputs.mMin === null ? 'chưa xác định' : format(promo.outputs.mMin, 'rate');
       const feasibility = feasibilityLabels[promo.feasibility] ?? promo.feasibility;
-      const scenarioLines = [`Mô phỏng: tiền thu thêm hoặc bớt khoảng ${delta}; cần lãi ít nhất ${margin} trên giá bán thì mới có lời; ${feasibility}.`];
+      const scenarioLines = [`Tính thử: tiền thu thêm hoặc bớt khoảng ${delta}; cần lãi ít nhất ${margin} trên giá bán thì mới có lời; ${feasibility}.`];
       const labels: Record<string, string> = {
         N: 'Số khách trong nhóm', A: 'Tiền khách thường trả qua MoMo', b: 'Tỷ lệ khách vẫn quay lại khi không có ưu đãi',
         r: 'Tỷ lệ khách dùng ưu đãi', d: 'Mức giảm giá', m: 'Tỷ lệ lãi trên giá bán', F: 'Chi phí chạy ưu đãi',

@@ -301,7 +301,7 @@ describe('A01 independent calls', () => {
     const context = JSON.stringify(buildContextInput(state(), ctx));
     expect(context).toContain('đã đầy đủ đến hết ngày');
     expect(context).toContain('không còn đang diễn ra');
-    expect(context).toContain('dữ liệu mô phỏng');
+    expect(context).not.toContain('dữ liệu mô phỏng');
   });
 
   it('accepts an honest answer about an unknown cause without another model call', async () => {
