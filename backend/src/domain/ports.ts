@@ -90,7 +90,22 @@ export interface TraceEntry {
   durationMs: number;
   artifactVersion: string | null;
   reusedFrom: string | null; // evidenceId when memoized
+  label?: string;
+  detail?: string | null;
 }
+
+export interface AgentStepEventData {
+  stepId: string;
+  toolName: ToolName;
+  label: string;
+  detail: string | null;
+  status: 'running' | 'done' | 'failed';
+  durationMs: number | null;
+}
+
+export type AgentStreamEvent =
+  | { type: 'step'; step: AgentStepEventData }
+  | { type: 'checking' };
 
 /** Compact, persisted view of verified evidence so later turns can resolve refs. */
 export interface CompactEvidence {
