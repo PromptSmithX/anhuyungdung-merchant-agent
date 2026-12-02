@@ -130,4 +130,14 @@ describe('PartnerAccountScreen — Tab Tài khoản Đối tác MoMo', () => {
     expect(screen.getByText('Ver-4138')).toBeInTheDocument();
     expect(screen.getByText('Dữ liệu mô phỏng')).toBeInTheDocument();
   });
+
+  it('nút nổi Moni điều hướng tới /chat mặc định (không có tham số topic)', () => {
+    renderAccountScreen();
+
+    const floatingBtn = screen.getByRole('link', { name: 'Mở chat với Moni AI' });
+    fireEvent.click(floatingBtn);
+    const chatLoc = screen.getByTestId('chat-route').textContent ?? '';
+    expect(chatLoc).toMatch(/^\/chat\?ctx=/);
+    expect(new URL(chatLoc, 'http://localhost').searchParams.get('topic')).toBeNull();
+  });
 });

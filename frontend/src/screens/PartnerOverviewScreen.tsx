@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Toast, ToastProvider, ToastTitle, ToastViewport } from '@/ui';
-import { IconMoniSparkle } from '@/ui/icons';
+import { MoniMascot } from '@/ui/icons';
 import { SimulatedDataBadge } from '@/patterns/SimulatedDataBadge';
 import {
   PartnerLayout,
@@ -11,6 +11,7 @@ import {
   MOCK_BANK_WITHDRAW,
   RevenueTodayCard,
   MoniInsightCard,
+  MoniFloatingButton,
   MoniOnboardingSheet,
   readOnboardingSeen,
   markOnboardingSeen,
@@ -116,6 +117,12 @@ export function PartnerOverviewScreen() {
       activePath="/doi-tac/tong-quan"
       scrollRef={scrollRef}
       frameOverlay={toastHost}
+      overlay={
+        <MoniFloatingButton
+          to={chatHref({ source: 'overview', artifactVersion }, undefined, 'golden_hour')}
+          onNavigate={navigate}
+        />
+      }
     >
       {/* Tiêu đề ẩn hỗ trợ trợ năng và tương thích kiểm thử */}
       <h1 className="sr-only">Tổng quan đối tác</h1>
@@ -137,7 +144,7 @@ export function PartnerOverviewScreen() {
             aria-label="Xem lại giới thiệu Moni AI"
             className="h-7 w-7 rounded-full bg-surface/80 border border-border/50 text-brand flex items-center justify-center cursor-pointer hover:bg-brand-soft transition-colors"
           >
-            <IconMoniSparkle size={16} />
+            <MoniMascot size={22} expression="happy" aria-hidden />
           </button>
         }
         className="sticky top-0 z-20"

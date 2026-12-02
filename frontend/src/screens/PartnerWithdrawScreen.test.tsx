@@ -187,4 +187,14 @@ describe('PartnerWithdrawScreen (/doi-tac/rut-tien)', () => {
     expect(screen.getByText('17.200.000đ')).toBeInTheDocument();
     expect((screen.getByLabelText('Số tiền cần nạp') as HTMLInputElement).value).toBe('');
   });
+
+  it('nút nổi Moni điều hướng tới /chat mặc định (không có tham số topic)', () => {
+    renderWithdrawScreen();
+
+    const floatingBtn = screen.getByRole('link', { name: 'Mở chat với Moni AI' });
+    fireEvent.click(floatingBtn);
+    const chatLoc = screen.getByTestId('chat-route').textContent ?? '';
+    expect(chatLoc).toMatch(/^\/chat\?ctx=/);
+    expect(new URL(chatLoc, 'http://localhost').searchParams.get('topic')).toBeNull();
+  });
 });

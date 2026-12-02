@@ -73,6 +73,7 @@ describe('Miniapp Đối tác MoMo — Shell, Routes, Home tile', () => {
 
     expect(screen.getByText('Đối tác MoMo')).toBeInTheDocument();
     expect(screen.queryByText('Ví tiện ích')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('moni-floating-host')).not.toBeInTheDocument();
   });
 
   it('bấm "Đối tác MoMo" tới màn splash và splash chuyển tiếp sang tổng quan (fake timers)', () => {

@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/ui';
-import { IconMoniSparkle } from '@/ui/icons';
+import { MoniMascot } from '@/ui/icons';
 import { useFrameToast } from '@/patterns/useFrameToast';
 import { SimulatedDataBadge } from '@/patterns/SimulatedDataBadge';
 import {
@@ -14,6 +14,7 @@ import {
   RevenueSummary,
   LedgerComparisonPortlet,
   MoniInsightCard,
+  MoniFloatingButton,
   WeekdayHourHeatmap,
   CustomerAttentionCard,
   OffMomoRecordRow,
@@ -293,8 +294,8 @@ export function PartnerLedgerScreen() {
       data-testid="moni-insight-error"
       className="w-full bg-surface rounded-2xl p-3.5 shadow-card border border-danger/30 flex items-center gap-3"
     >
-      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-brand via-partner-purple to-link text-brand-fg flex items-center justify-center shrink-0 opacity-75">
-        <IconMoniSparkle size={20} />
+      <div className="w-10 h-10 flex items-center justify-center shrink-0 opacity-75">
+        <MoniMascot size={40} expression="curious" aria-hidden />
       </div>
       <p className="text-caption text-danger leading-snug flex-1">{insightErrorMessage}</p>
       <Button
@@ -324,6 +325,12 @@ export function PartnerLedgerScreen() {
       activePath="/doi-tac/so-thu-chi"
       scrollRef={scrollRef}
       frameOverlay={toastHost}
+      overlay={
+        <MoniFloatingButton
+          to={chatHref({ source: 'ledger', artifactVersion }, undefined, 'simulation')}
+          onNavigate={navigate}
+        />
+      }
       header={
         <PartnerHeader
           mode="title"

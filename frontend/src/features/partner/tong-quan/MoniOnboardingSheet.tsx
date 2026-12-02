@@ -5,7 +5,7 @@ import type { CustomerAttention, GoldenHour } from '@/contracts';
 import { formatCurrency, formatNumber, formatPercent } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useFrameContainer } from '@/patterns';
-import { IconMoniSparkle } from '@/ui/icons';
+import { MoniMascot } from '@/ui/icons';
 
 const TOTAL_SLIDES = 3;
 const SWIPE_THRESHOLD_PX = 48;
@@ -124,9 +124,7 @@ export function MoniOnboardingSheet({
         {/* Hàng đầu: Khám phá Moni AI + Nút đóng ✕ */}
         <div className="shrink-0 flex items-center justify-between px-5 pt-2 pb-1">
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-full bg-gradient-to-br from-brand via-partner-purple to-link text-brand-fg flex items-center justify-center shadow-xs shrink-0">
-              <IconMoniSparkle size={14} />
-            </div>
+            <MoniMascot size={24} expression="happy" track aria-hidden className="shrink-0" />
             <span className="text-caption font-semibold text-brand">Khám phá Moni AI</span>
           </div>
 
@@ -158,9 +156,7 @@ export function MoniOnboardingSheet({
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-9 h-9 rounded-full bg-gradient-to-br from-brand via-partner-purple to-link text-brand-fg ring-4 ring-brand-soft flex items-center justify-center shrink-0">
-                      <IconMoniSparkle size={18} />
-                    </div>
+                    <MoniMascot size={36} expression="happy" track aria-hidden className="shrink-0" />
                     <div className="flex flex-col min-w-0">
                       <span className="text-body font-bold text-text leading-snug">
                         Khung giờ vàng hôm nay!
@@ -327,7 +323,7 @@ export function MoniOnboardingSheet({
                 )}
 
                 <div className="inline-flex items-center gap-1.5 bg-brand-soft rounded-full px-3 py-1.5 w-fit">
-                  <IconMoniSparkle size={14} className="text-brand shrink-0" />
+                  <MoniMascot size={18} expression="happy" aria-hidden className="shrink-0" />
                   <span className="text-caption font-semibold text-brand">
                     Cùng khám phá cơ hội thu hút khách quay lại!
                   </span>

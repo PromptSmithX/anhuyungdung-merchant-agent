@@ -282,7 +282,7 @@ export function MessageList({
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <AgentAvatar variant="moni" size="xs" />
+              <AgentAvatar variant="moni" size="xs" expression="thinking" />
               <span className="text-caption font-medium text-text-muted">Moni đang phân tích…</span>
             </div>
             {onStop && (

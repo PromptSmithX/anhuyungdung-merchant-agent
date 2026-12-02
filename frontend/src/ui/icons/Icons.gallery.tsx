@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Icons } from './index';
+import { Icons, MONI_EXPRESSIONS, MoniMascot } from './index';
+import { useReducedMotion } from '@/ui/hooks/useMoniPointer';
 
 interface IconEntry {
   name: string;
@@ -74,6 +75,9 @@ const ALL_ICONS: IconEntry[] = [
 
 export function IconsGallery() {
   const [bgMode, setBgMode] = useState<'white' | 'home' | 'sub'>('white');
+  const [simulateReduced, setSimulateReduced] = useState(false);
+  const systemReduced = useReducedMotion();
+  const isReducedPreview = systemReduced || simulateReduced;
 
   const bgStyle =
     bgMode === 'home'
@@ -161,6 +165,103 @@ export function IconsGallery() {
           </div>
         ))}
       </div>
+
+      {/* Linh vật Moni (MoniMascot): 7 biểu cảm, kích thước, floating & reduced-motion */}
+      <section className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-5 shadow-card">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+          <div>
+            <h3 className="text-heading font-bold text-text">Linh vật Moni (MoniMascot)</h3>
+            <p className="text-caption text-text-muted mt-0.5">
+              7 biểu cảm, các kích thước avatar (ẩn accent khi &lt; 32px), biến thể floating và hỗ trợ giảm chuyển động.
+            </p>
+          </div>
+          <button
+            type="button"
+            aria-pressed={simulateReduced}
+            onClick={() => setSimulateReduced((prev) => !prev)}
+            className={`px-3 py-1.5 rounded-full text-caption font-semibold border cursor-pointer transition-colors ${
+              isReducedPreview
+                ? 'bg-brand-soft border-brand text-brand'
+                : 'bg-bg border-border text-text-muted hover:text-text'
+            }`}
+          >
+            {isReducedPreview ? 'Giảm chuyển động: BẬT' : 'Giảm chuyển động: TẮT'}
+          </button>
+        </div>
+
+        <div className="rounded-lg bg-bg border border-border px-3 py-2 text-caption text-text-muted">
+          <strong>Trạng thái prefers-reduced-motion:</strong>{' '}
+          {systemReduced
+            ? 'Hệ thống đang bật prefers-reduced-motion: reduce (tắt chớp mắt, lơ lửng, xoay biểu cảm và theo dõi con trỏ).'
+            : isReducedPreview
+              ? 'Đang xem trước chế độ tĩnh: không chớp mắt, không lơ lửng, không tự đổi biểu cảm.'
+              : 'Đang bật chuyển động bình thường: chớp mắt, lơ lửng (floating), theo dõi con trỏ bằng 1 rAF loop dùng chung.'}
+        </div>
+
+        <div>
+          <h4 className="text-caption font-bold text-text-muted uppercase mb-2">
+            7 biểu cảm (56px, track con trỏ)
+          </h4>
+          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-3">
+            {MONI_EXPRESSIONS.map((expr) => (
+              <div
+                key={expr}
+                className="flex flex-col items-center gap-2 p-3 rounded-lg bg-bg border border-border"
+              >
+                <MoniMascot
+                  expression={expr}
+                  size={56}
+                  track={!isReducedPreview}
+                  className={isReducedPreview ? 'motion-reduce:animate-none' : undefined}
+                />
+                <span className="text-caption font-semibold text-text">{expr}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="p-3 rounded-lg bg-bg border border-border flex flex-col gap-2">
+            <h4 className="text-caption font-bold text-text-muted uppercase">
+              Kích thước Avatar (24 → 56px)
+            </h4>
+            <div className="flex flex-wrap items-end gap-4 pt-1">
+              {[24, 28, 32, 36, 40, 56].map((sz) => (
+                <div key={sz} className="flex flex-col items-center gap-1">
+                  <MoniMascot size={sz} expression="happy" track={!isReducedPreview} />
+                  <span className="text-micro text-text-muted tabular">{sz}px</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="p-3 rounded-lg bg-bg border border-border flex flex-col gap-2">
+            <h4 className="text-caption font-bold text-text-muted uppercase">
+              Biến thể Floating &amp; Cycle
+            </h4>
+            <div className="flex items-center gap-6 pt-1">
+              <div className="flex flex-col items-center gap-1">
+                <MoniMascot
+                  size={56}
+                  variant={isReducedPreview ? 'avatar' : 'floating'}
+                  expression="happy"
+                  track={!isReducedPreview}
+                />
+                <span className="text-micro text-text-muted">floating (56px)</span>
+              </div>
+              <div className="flex flex-col items-center gap-1">
+                <MoniMascot
+                  size={40}
+                  expression="happy"
+                  cycle={!isReducedPreview}
+                  track={!isReducedPreview}
+                />
+                <span className="text-micro text-text-muted">cycle (3s)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
