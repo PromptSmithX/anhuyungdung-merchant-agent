@@ -139,18 +139,8 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
   };
 
   const snapshotDate = formatFullLocalDate(session?.snapshot?.referenceLocalDate);
-  const rawSnapshotLabel = session?.snapshot?.label;
-  const snapshotCaption = rawSnapshotLabel
-    ? /mô phỏng|giả lập|minh hoạ|demo/i.test(rawSnapshotLabel)
-      ? rawSnapshotLabel.includes('đến')
-        ? rawSnapshotLabel.replace(/^.*?(đến\s+)/i, 'Cập nhật $1')
-        : snapshotDate
-          ? `Cập nhật đến ${snapshotDate}`
-          : null
-      : rawSnapshotLabel
-    : snapshotDate
-      ? `Cập nhật đến ${snapshotDate}`
-      : null;
+  const snapshotCaption =
+    session?.snapshot?.label ?? (snapshotDate ? `Cập nhật đến ${snapshotDate}` : null);
 
   return (
     <MobileFrame contentClassName="p-0 overflow-hidden flex flex-col bg-border/60">

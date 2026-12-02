@@ -1969,6 +1969,13 @@ describe('ChatScreen v3 (static-intro topics ep06 / ep07)', () => {
 
   it('account_guide shows greeting, 3 suggestions, neutral snapshot caption, and tapping a suggestion sends a real turn', async () => {
     const fakeDs = createFakeDataSource({
+      createSession: vi.fn().mockResolvedValue({
+        ...parsedSession,
+        snapshot: {
+          ...parsedSession.snapshot,
+          label: 'Cập nhật đến 30/11/2026',
+        },
+      }),
       sendTurn: vi.fn().mockResolvedValue({
         ...fixtureTurn1,
         answerText: 'Chị vào Tài khoản > Quản lý tài khoản nhân viên để thêm thu ngân nhé.',
