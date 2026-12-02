@@ -3,7 +3,6 @@
 > Tài liệu thực hiện theo Bước 1–2, Mục 9 trong `FRONTEND_UI_SPEC.md` cho toàn bộ ảnh trong thư mục `screenshot/` (12 ảnh: home ×3, loading ×1, nap_rut ×3, nhan_tien ×5).
 > Đã qua Review & Duyệt từ Coordinator với các chuẩn hoá về token, font, layout và kích thước.
 > Toàn bộ ảnh được chụp từ thiết bị iPhone @2x (828 × 1792 px). Quy đổi kích thước chuẩn: **1 pt = 2 px** (mọi số đo trên ảnh chia đôi).
-> Script đo màu & toạ độ pixel tự động: [measure_tokens.py](file:///D:/momo_contest_tech/frontend/scripts/measure_tokens.py).
 
 ---
 

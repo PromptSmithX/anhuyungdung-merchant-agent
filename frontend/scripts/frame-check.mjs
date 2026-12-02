@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const outDir = process.argv[2] ?? 'docs/shots/W1';
+const outDir = process.argv[2] ?? path.join(root, '.shots/W1');
 fs.mkdirSync(outDir, { recursive: true });
 const browsers = [
   process.env.CHROME_PATH,

@@ -2,8 +2,8 @@
 // Dùng:
 //   node scripts/shot.mjs <path> <out.png> [--selector CSS] [--full] [--height 896] [--wait ms]
 // Ví dụ:
-//   node scripts/shot.mjs "/dev/gallery?only=patterns/TabBar&bare=1" docs/shots/x/tabbar.png --full
-//   node scripts/shot.mjs / docs/shots/T4/home.png --full
+//   node scripts/shot.mjs "/dev/gallery?only=patterns/TabBar&bare=1" .shots/x/tabbar.png --full
+//   node scripts/shot.mjs / .shots/T4/home.png --full
 import { createServer } from 'vite';
 import puppeteer from 'puppeteer-core';
 import fs from 'node:fs';
