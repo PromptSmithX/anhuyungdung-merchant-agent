@@ -39,6 +39,20 @@ export function AtRiskSummaryCardGallery() {
         <AtRiskSummaryCard card={v2Card} />
       </Block>
 
+      <Block title="Nhóm đông nhất nổi bật; nhóm trên 60 ngày bằng 0">
+        <AtRiskSummaryCard card={{
+          ...v2Card,
+          profile: {
+            ...v2Card.profile!,
+            recencyBands: [
+              { key: 'lt_30d', label: 'Dưới 30 ngày', share: 0.75, count: 36 },
+              { key: '30_60d', label: '30–60 ngày', share: 0.25, count: 12 },
+              { key: 'gt_60d', label: 'Trên 60 ngày', share: 0, count: 0 },
+            ],
+          },
+        }} />
+      </Block>
+
       <Block title="AtRiskSummaryCard cũ (không có profile, từ ledger-today.json)">
         <AtRiskSummaryCard card={legacyCard} />
       </Block>
