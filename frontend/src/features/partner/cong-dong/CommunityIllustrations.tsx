@@ -10,7 +10,7 @@ export function CommunityGroupBannerIllustration({ className }: { className?: st
       className={cn('w-full h-32 block', className)}
       preserveAspectRatio="xMidYMid slice"
       role="img"
-      aria-label="Minh họa Cộng đồng Kinh Doanh Hiệu Quả"
+      aria-label="Cộng đồng Kinh Doanh Hiệu Quả"
     >
       <defs>
         <linearGradient id="communityBannerGrad" x1="0" y1="0" x2="1" y2="1">
@@ -63,7 +63,7 @@ export function CommunityEInvoiceIllustration({ className }: { className?: strin
       className={cn('w-full h-40 block', className)}
       preserveAspectRatio="xMidYMid slice"
       role="img"
-      aria-label="Minh họa miễn phí 1 năm hóa đơn điện tử"
+      aria-label="Miễn phí 1 năm hóa đơn điện tử"
     >
       <defs>
         <linearGradient id="einvoiceGrad" x1="0" y1="0" x2="1" y2="1">

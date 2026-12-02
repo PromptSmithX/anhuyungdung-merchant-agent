@@ -12,7 +12,7 @@
 9. Code từ screenshot: liệt kê component sẽ dùng/tạo TRƯỚC, chờ người duyệt, rồi mới code.
 10. Mục tiêu là GIỐNG app MoMo nhất có thể (bài dự thi cho MoMo): icon tiện ích, icon tab bar, logo "mo mo"
     được VẼ LẠI bằng SVG trong `src/ui/icons/` theo screenshot (không crop ảnh chụp). Không dùng tên cửa hàng thật.
-    Màn nào có dữ liệu thì có nhãn "Dữ liệu mô phỏng" (đã gắn sẵn trong AppShell).
+    App không hiển thị nhãn 'Dữ liệu mô phỏng' (bản dự thi); không dùng từ mô phỏng/giả lập/demo trong UI.
 10b. Screenshot chứa dữ liệu thật (họ tên, SĐT, mã QR, poster phim, logo MoMo/VietQR/napas/PCI).
     TUYỆT ĐỐI không chép tên/SĐT/QR/poster thật vào code, fixture hay asset: tên/SĐT dùng giá trị giả,
     QR dùng ảnh giả lập, poster dùng ảnh minh hoạ tự tạo. Logo (MoMo, VietQR, napas…) vẽ lại SVG theo luật 10.

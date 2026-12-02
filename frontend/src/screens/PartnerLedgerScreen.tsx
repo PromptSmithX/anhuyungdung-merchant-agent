@@ -3,7 +3,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/ui';
 import { MoniMascot } from '@/ui/icons';
 import { useFrameToast } from '@/patterns/useFrameToast';
-import { SimulatedDataBadge } from '@/patterns/SimulatedDataBadge';
 import {
   PartnerLayout,
   PartnerHeader,
@@ -328,6 +327,7 @@ export function PartnerLedgerScreen() {
       overlay={
         <MoniFloatingButton
           to={chatHref({ source: 'ledger', artifactVersion }, undefined, 'simulation')}
+          tooltip="Phân tích biến động thu chi và thử phương án kinh doanh"
           onNavigate={navigate}
         />
       }
@@ -426,11 +426,6 @@ export function PartnerLedgerScreen() {
         <OffMomoRecordRow
           onClick={() => comingSoon('Ghi nhận khoản thu / chi ngoài MoMo')}
         />
-
-        {/* Huy hiệu Dữ liệu mô phỏng */}
-        <div className="py-2 flex justify-center">
-          <SimulatedDataBadge label={snapshot?.label ?? 'Dữ liệu mô phỏng'} />
-        </div>
       </div>
 
       {/* Sheet chọn khoảng ngày tùy chỉnh */}

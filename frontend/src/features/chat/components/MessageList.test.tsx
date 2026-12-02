@@ -71,6 +71,14 @@ describe('AgentSteps', () => {
         status: 'failed',
         durationMs: 300,
       },
+      {
+        stepId: 's4',
+        toolName: 'read_store_guide',
+        label: 'Đọc hướng dẫn đặc quyền tài chính',
+        detail: 'Đặc quyền tài chính cho cửa hàng',
+        status: 'done',
+        durationMs: 420,
+      },
     ];
 
     const { container } = render(<AgentSteps mode="live" steps={steps} checking={true} />);
@@ -80,11 +88,13 @@ describe('AgentSteps', () => {
     expect(screen.getByText('Tính thử khuyến mãi giảm 10%')).toBeInTheDocument();
     expect(screen.getByText('Tìm khách lâu chưa quay lại')).toBeInTheDocument();
     expect(screen.getByText('chưa lấy được')).toBeInTheDocument();
+    expect(screen.getByText('Đọc hướng dẫn đặc quyền tài chính')).toBeInTheDocument();
+    expect(screen.getByText('Đặc quyền tài chính cho cửa hàng')).toBeInTheDocument();
     expect(screen.getByText('Moni đang kiểm tra lại số liệu…')).toBeInTheDocument();
     expect(screen.getByLabelText('Đang xử lý')).toBeInTheDocument();
-    expect(screen.getByLabelText('Đã xong')).toBeInTheDocument();
+    expect(screen.getAllByLabelText('Đã xong')).toHaveLength(2);
 
-    for (const rawName of ['get_kpis', 'simulate_promo', 'customers_at_risk', 'detect_anomaly']) {
+    for (const rawName of ['get_kpis', 'simulate_promo', 'customers_at_risk', 'detect_anomaly', 'read_store_guide']) {
       expect(container.textContent).not.toContain(rawName);
     }
   });

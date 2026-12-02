@@ -193,7 +193,7 @@ export function buildRecentDayInsight(input: BuildRecentDayInsightInput): Insigh
         { text: `Thật tuyệt! ${weekday} ${shortDate} cửa hàng đạt `, bold: false },
         { text: formatVnd(paymentValue), bold: true },
         {
-          text: ' – mức cao nhất trong 7 ngày gần đây. Hãy cùng Moni thử mô phỏng một vài phương án kinh doanh để duy trì đà tăng trưởng nhé!',
+          text: ' – mức cao nhất trong 7 ngày gần đây. Hãy cùng Moni thử một vài phương án kinh doanh để duy trì đà tăng trưởng nhé!',
           bold: false,
         },
       ],
@@ -280,7 +280,7 @@ function buildPeriodComparisonInsight(spec: PeriodComparisonSpec): Insight {
       {
         text: ` so với ${prevSubject} (${formatVnd(prev.paymentValue)}). ${
           up
-            ? 'Cùng Moni thử mô phỏng phương án để duy trì đà tăng trưởng nhé!'
+            ? 'Cùng Moni thử vài phương án để duy trì đà tăng trưởng nhé!'
             : 'Cùng Moni rà soát các khung giờ thấp điểm để tìm cơ hội cải thiện nhé!'
         }`,
         bold: false,

@@ -114,7 +114,7 @@ export function RecommendationCard({
   const summary = sim && v && (
     <div className={cn('rounded-md px-3 py-2.5 flex items-center justify-between gap-3', v.tint)}>
       <div className="min-w-0">
-        <p className="text-caption text-text-muted">Mô phỏng lợi nhuận ròng</p>
+        <p className="text-caption text-text-muted">Tính thử lợi nhuận ròng</p>
         <Money value={sim.netProfit} sign={v.sign} size={compact ? 'title' : 'heading'} className={v.text} />
       </div>
       <div className="flex flex-col items-end gap-1 shrink-0">

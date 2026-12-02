@@ -100,7 +100,7 @@ export function FinancePerksIntroCard({ onNavigate, className }: FinancePerksInt
         ))}
 
         <p className="border-t border-border pt-2.5 text-caption text-text-muted">
-          Thông tin minh hoạ, không phải đề nghị cho vay
+          Thông tin tham khảo, không phải đề nghị cho vay
         </p>
       </article>
 
@@ -112,7 +112,7 @@ export function FinancePerksIntroCard({ onNavigate, className }: FinancePerksInt
         onClick={() => onNavigate?.('/doi-tac/tai-chinh')}
         className="gap-1.5 text-body cursor-pointer"
       >
-        <span>Xem mô phỏng tiền vay ngay</span>
+        <span>Tính thử khoản vay ngay</span>
         <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
       </Button>
     </div>

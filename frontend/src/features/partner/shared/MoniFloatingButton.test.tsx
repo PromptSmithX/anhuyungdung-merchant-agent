@@ -16,7 +16,10 @@ describe('MoniFloatingButton', () => {
 
     const link = screen.getByRole('link', { name: 'Mở chat với Moni AI' });
     expect(link).toHaveAttribute('href', '/chat?topic=golden_hour');
-    expect(screen.getByText('Hỏi Moni về cửa hàng nhé!')).toBeInTheDocument();
+    const tooltip = screen.getByRole('tooltip');
+    expect(tooltip).toHaveTextContent('Hỏi Moni về cửa hàng nhé!');
+    expect(tooltip).toHaveClass('bg-surface', 'text-brand', 'max-w-56');
+    expect(tooltip).not.toHaveClass('opacity-0', 'whitespace-nowrap');
 
     const mascot = container.querySelector('[data-variant="floating"]');
     expect(mascot).toBeInTheDocument();
@@ -25,5 +28,18 @@ describe('MoniFloatingButton', () => {
     fireEvent.click(link);
     expect(onNavigate).toHaveBeenCalledTimes(1);
     expect(onNavigate).toHaveBeenCalledWith('/chat?topic=golden_hour');
+  });
+
+  it('supports long wrapping tooltip text per module', () => {
+    render(
+      <MoniFloatingButton
+        to="/chat?topic=account_guide"
+        tooltip="Hướng dẫn quản lý cửa hàng, phân quyền và liên kết tài khoản"
+        onNavigate={vi.fn()}
+      />
+    );
+    expect(screen.getByRole('tooltip')).toHaveTextContent(
+      'Hướng dẫn quản lý cửa hàng, phân quyền và liên kết tài khoản'
+    );
   });
 });

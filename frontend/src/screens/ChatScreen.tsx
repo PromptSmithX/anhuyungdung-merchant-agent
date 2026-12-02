@@ -4,7 +4,6 @@ import { History, ShoppingCart, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ActionCapsule } from '@/patterns/ActionCapsule';
 import { MobileFrame } from '@/patterns/MobileFrame';
-import { SimulatedDataBadge } from '@/patterns/SimulatedDataBadge';
 import { ErrorState } from '@/ui/ErrorState';
 import { IconArrowBack } from '@/ui/icons';
 import { MOCK_MERCHANT } from '@/features/partner';
@@ -41,6 +40,7 @@ const INITIAL_DRAFTS: Record<ChatTopic, string> = {
   customers: '',
   finance_perks: '',
   hkd_link: '',
+  account_guide: '',
 };
 
 export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
@@ -140,8 +140,7 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
 
   const snapshotDate = formatFullLocalDate(session?.snapshot?.referenceLocalDate);
   const snapshotCaption =
-    session?.snapshot?.label ??
-    (snapshotDate ? `Dữ liệu mô phỏng · đến ${snapshotDate}` : 'Dữ liệu mô phỏng');
+    session?.snapshot?.label ?? (snapshotDate ? `Cập nhật đến ${snapshotDate}` : null);
 
   return (
     <MobileFrame contentClassName="p-0 overflow-hidden flex flex-col bg-border/60">
@@ -297,9 +296,9 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
                 </div>
               )}
 
-              {activeState.items.length > 0 && (
+              {activeState.items.length > 0 && snapshotCaption && (
                 <div className="pb-3 flex justify-center">
-                  <SimulatedDataBadge label={snapshotCaption} dotColor="brand" />
+                  <span className="text-caption text-text-muted">{snapshotCaption}</span>
                 </div>
               )}
             </>

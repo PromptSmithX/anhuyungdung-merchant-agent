@@ -211,4 +211,76 @@ describe('agent turn', () => {
       step: { stepId: 'c2', toolName: 'customers_at_risk', status: 'failed', detail: null },
     });
   });
+
+  it('runs a read_store_guide turn, grounds guide facts, and emits Vietnamese step labels', async () => {
+    const callItem = (id: string, name: string, args: unknown): ModelItem => ({
+      type: 'function_call', call_id: id, name, arguments: JSON.stringify(args),
+    });
+    const events: AgentStreamEvent[] = [];
+    let turn = 0;
+    const model = {
+      async generate(req: ModelRequest): Promise<ModelResponse> {
+        if (turn++ === 0) {
+          return response([
+            callItem('c_guide', 'read_store_guide', { guide: 'finance_perks' }),
+          ]);
+        }
+        const guideOut = JSON.parse(String(
+          req.input.find((i) => i.type === 'function_call_output' && i.call_id === 'c_guide')?.output,
+        ));
+        expect(guideOut.data.content).toContain('1,2%/tháng');
+        return response([], JSON.stringify({
+          ...draft,
+          explanation: 'Vay Nhanh Kinh Doanh có lãi suất ưu đãi từ 1,2%/tháng và Ví Trả Sau miễn lãi đến 45 ngày.',
+          metricRefs: [],
+        }));
+      },
+    };
+    const result = await runAgentTurn(ctx, { ...input, text: 'Đặc quyền tài chính có gì?' }, {
+      model,
+      contextRepo: fakeRepo(),
+      buildContextInput: () => [],
+      commitVerifiedTurn: async (_ctx, _input, _state, outcome) => committed(outcome),
+      hourly: hourly(),
+      customers: customers(),
+      onEvent(event) {
+        events.push(event);
+      },
+    });
+    expect(result.status).toBe('success');
+    expect(result.persisted).toBe(true);
+    expect(result.diagnostics).toEqual({ groundingErrors: [], usedFallback: false });
+    expect(result.trace).toHaveLength(1);
+    expect(result.trace[0]).toMatchObject({
+      toolName: 'read_store_guide',
+      status: 'success',
+      label: 'Đọc hướng dẫn đặc quyền tài chính',
+      detail: 'Đặc quyền tài chính dành cho cửa hàng',
+    });
+    expect(events).toEqual([
+      {
+        type: 'step',
+        step: {
+          stepId: 'c_guide',
+          toolName: 'read_store_guide',
+          label: 'Đọc hướng dẫn đặc quyền tài chính',
+          detail: null,
+          status: 'running',
+          durationMs: null,
+        },
+      },
+      {
+        type: 'step',
+        step: {
+          stepId: 'c_guide',
+          toolName: 'read_store_guide',
+          label: 'Đọc hướng dẫn đặc quyền tài chính',
+          detail: 'Đặc quyền tài chính dành cho cửa hàng',
+          status: 'done',
+          durationMs: expect.any(Number),
+        },
+      },
+      { type: 'checking' },
+    ]);
+  });
 });

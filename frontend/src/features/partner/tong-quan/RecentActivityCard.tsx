@@ -48,7 +48,7 @@ export function RecentActivityCard({
   className,
   title = 'Hoạt động gần đây',
   emptyText = 'Chưa có giao dịch hôm nay',
-  unsupportedText = 'Chưa hỗ trợ xem danh sách giao dịch trong bản demo',
+  unsupportedText = 'Danh sách giao dịch sẽ sớm có ở đây',
 }: RecentActivityCardProps) {
   const [expanded, setExpanded] = useState(false);
   const hasMore = items.length > 3;

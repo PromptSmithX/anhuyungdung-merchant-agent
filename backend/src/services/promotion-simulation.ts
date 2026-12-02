@@ -22,7 +22,7 @@ const units: Record<PromoParamKey, ScenarioParam['unit']> = {
   q0: 'count',
   q1: 'count',
 };
-const assumed = 'giả định minh hoạ, không phải dự báo';
+const assumed = 'giả định để tính thử, không phải dự báo';
 const param = (
   key: PromoParamKey,
   value: number | null,
@@ -215,7 +215,7 @@ export function simulatePromotion(
     artifactVersion: ctx.snapshot.version,
     coverage: {},
     assumptions: [],
-    limitations: ['Mô phỏng theo giả định, không phải dự báo hay kết quả thực tế.'],
+    limitations: ['Tính thử theo giả định, không phải dự báo hay kết quả thực tế.'],
     errorCode: null,
   };
   const finish = () => {
@@ -225,7 +225,7 @@ export function simulatePromotion(
   const invalid = () => {
     result.status = 'error';
     result.errorCode = 'INVALID_INPUT';
-    result.limitations.push('Thông số mô phỏng không hợp lệ.');
+    result.limitations.push('Thông số tính thử không hợp lệ.');
     return finish();
   };
   if (
@@ -247,7 +247,7 @@ export function simulatePromotion(
   ) {
     result.status = 'insufficient_data';
     result.errorCode = 'MISSING_EVIDENCE';
-    result.limitations.push('Cần dữ liệu nhóm khách hoặc khung giờ phù hợp để mô phỏng.');
+    result.limitations.push('Cần dữ liệu nhóm khách hoặc khung giờ phù hợp để tính thử.');
     return finish();
   }
   const params = assembleParams(input, mode);
@@ -257,7 +257,7 @@ export function simulatePromotion(
       'm',
       0.5,
       'assumed',
-      'Biên lãi minh hoạ giả định vì chủ cửa hàng chưa cung cấp giá vốn.',
+      'Mức lãi được giả định vì chủ cửa hàng chưa cung cấp giá vốn.',
     );
     result.limitations.push('Hãy cung cấp giá vốn và giá bán thực tế để tính biên lãi.');
   }
@@ -278,7 +278,7 @@ export function simulatePromotion(
   if (d === null) {
     result.status = 'insufficient_data';
     result.errorCode = 'MISSING_DISCOUNT';
-    result.limitations.push('Cần mức giảm giá để mô phỏng.');
+    result.limitations.push('Cần mức giảm giá để tính thử.');
   }
   const out = computeOutputs(mode, values);
   if (Object.values(out).some((value) => value !== null && !Number.isFinite(value)))

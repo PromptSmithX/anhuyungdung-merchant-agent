@@ -97,10 +97,10 @@ describe('PartnerFinanceScreen — Unit tests and prototype alignment', () => {
       expect(screen.getByText('Không lãi suất đến 45 ngày')).toBeInTheDocument();
     });
 
-    it('hiển thị đúng số liệu Mô phỏng tiền vay cho cả 4 tổ hợp (Vay trả góp / Ứng nhanh × 12 / 24 tháng)', () => {
+    it('hiển thị đúng số liệu Tính thử tiền vay cho cả 4 tổ hợp (Vay trả góp / Ứng nhanh × 12 / 24 tháng)', () => {
       renderScreen();
 
-      expect(screen.getByText('Mô phỏng tiền vay')).toBeInTheDocument();
+      expect(screen.getByText('Tính thử tiền vay')).toBeInTheDocument();
 
       // 1. Vay trả góp + 12 tháng
       expect(screen.getByText('50.000.000đ')).toBeInTheDocument();
@@ -146,7 +146,7 @@ describe('PartnerFinanceScreen — Unit tests and prototype alignment', () => {
       expect(thumbsUpBtn).not.toHaveClass('text-brand');
     });
 
-    it('hiển thị khối Điều kiện sở hữu đặc quyền, Disclaimer và SimulatedDataBadge', () => {
+    it('hiển thị khối Điều kiện sở hữu đặc quyền, Disclaimer và không hiển thị nhãn Dữ liệu mô phỏng', () => {
       renderScreen();
 
       expect(screen.getByText('Điều kiện sở hữu đặc quyền')).toBeInTheDocument();
@@ -161,12 +161,13 @@ describe('PartnerFinanceScreen — Unit tests and prototype alignment', () => {
         screen.getByText(/Ví Trả Sau, Vay Nhanh và Túi Thần Tài là sản phẩm do các Đối tác Tài chính cung cấp/)
       ).toBeInTheDocument();
 
-      expect(screen.getByText('Dữ liệu mô phỏng')).toBeInTheDocument();
+      expect(screen.queryByText(/Dữ liệu mô phỏng/)).not.toBeInTheDocument();
     });
 
-    it('nút nổi Moni điều hướng tới /chat với topic=finance_perks', () => {
+    it('nút nổi Moni hiển thị bong bóng và điều hướng tới /chat với topic=finance_perks', () => {
       renderScreen();
 
+      expect(screen.getByText('Khám phá đặc quyền tài chính dành riêng cho cửa hàng')).toBeInTheDocument();
       const floatingBtn = screen.getByRole('link', { name: 'Mở chat với Moni AI' });
       fireEvent.click(floatingBtn);
       const chatLoc = screen.getByTestId('chat-route').textContent ?? '';

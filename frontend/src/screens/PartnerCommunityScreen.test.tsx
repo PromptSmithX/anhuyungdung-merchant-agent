@@ -110,9 +110,11 @@ describe('PartnerCommunityScreen (/doi-tac/cong-dong)', () => {
     expect(like8).toHaveClass('text-brand');
   });
 
-  it('nút nổi Moni điều hướng tới /chat với topic=hkd_link', () => {
+  it('nút nổi Moni hiển thị bong bóng và điều hướng tới /chat với topic=hkd_link', () => {
     renderCommunityScreen();
 
+    expect(screen.getByText('Cách liên kết tài khoản hộ kinh doanh')).toBeInTheDocument();
+    expect(screen.queryByText(/Dữ liệu mô phỏng/)).not.toBeInTheDocument();
     const floatingBtn = screen.getByRole('link', { name: 'Mở chat với Moni AI' });
     fireEvent.click(floatingBtn);
     const chatLoc = screen.getByTestId('chat-route').textContent ?? '';

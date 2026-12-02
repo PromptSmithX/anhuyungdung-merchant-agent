@@ -129,8 +129,46 @@ describe('describeToolStep', () => {
     expect(err.detail).toBeNull();
   });
 
+  it('formats read_store_guide labels for all three guides, invalid/missing guide, done title, and error null', () => {
+    const finance = describeToolStep(
+      'read_store_guide',
+      { guide: 'finance_perks' },
+      { status: 'success', data: { guide: 'finance_perks', title: 'Đặc quyền tài chính dành cho cửa hàng' } },
+    );
+    expect(finance.label).toBe('Đọc hướng dẫn đặc quyền tài chính');
+    expect(finance.detail).toBe('Đặc quyền tài chính dành cho cửa hàng');
+
+    const hkd = describeToolStep(
+      'read_store_guide',
+      { guide: 'hkd_link' },
+      { status: 'success', data: { guide: 'hkd_link', title: 'Liên kết tài khoản Hộ Kinh Doanh' } },
+    );
+    expect(hkd.label).toBe('Đọc hướng dẫn liên kết tài khoản hộ kinh doanh');
+    expect(hkd.detail).toBe('Liên kết tài khoản Hộ Kinh Doanh');
+
+    const account = describeToolStep(
+      'read_store_guide',
+      { guide: 'store_account' },
+      { status: 'success', data: { guide: 'store_account', title: 'Quản lý cửa hàng, phân quyền và tài khoản' } },
+    );
+    expect(account.label).toBe('Đọc hướng dẫn quản lý cửa hàng & tài khoản');
+    expect(account.detail).toBe('Quản lý cửa hàng, phân quyền và tài khoản');
+
+    const missing = describeToolStep('read_store_guide', {});
+    expect(missing.label).toBe('Đọc hướng dẫn cho cửa hàng');
+    expect(missing.detail).toBeNull();
+
+    const invalid = describeToolStep(
+      'read_store_guide',
+      { guide: 'unknown_guide' },
+      { ok: false, errorCode: 'INVALID_ARGUMENTS', data: { title: 'Should be ignored' } },
+    );
+    expect(invalid.label).toBe('Đọc hướng dẫn cho cửa hàng');
+    expect(invalid.detail).toBeNull();
+  });
+
   it('falls back to generic labels without throwing on garbage args and outputs', () => {
-    const tools: ToolName[] = ['get_kpis', 'detect_anomaly', 'customers_at_risk', 'simulate_promo'];
+    const tools: ToolName[] = ['get_kpis', 'detect_anomaly', 'customers_at_risk', 'simulate_promo', 'read_store_guide'];
     for (const tool of tools) {
       const res1 = describeToolStep(
         tool,

@@ -1,6 +1,6 @@
 // Shared internal contracts (NOT a frontend contract). Owned by the lead; workers extend, never rename.
 
-export type ToolName = 'get_kpis' | 'detect_anomaly' | 'customers_at_risk' | 'simulate_promo';
+export type ToolName = 'get_kpis' | 'detect_anomaly' | 'customers_at_risk' | 'simulate_promo' | 'read_store_guide';
 
 export interface SnapshotInfo {
   version: string;               // artifact_version

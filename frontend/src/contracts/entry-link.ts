@@ -44,6 +44,8 @@ export const CHAT_TOPICS = [
   // v3 (BA agent UX update): static intro topics, opened from the floating Moni on Finance / Community.
   'finance_perks',
   'hkd_link',
+  // v4: store management / staff permissions / account linking guide, opened from the Account tab.
+  'account_guide',
 ] as const;
 export type ChatTopic = (typeof CHAT_TOPICS)[number];
 
@@ -55,6 +57,7 @@ const EP_ALIAS: Record<string, ChatTopic> = {
   ep05: 'customers',
   ep06: 'finance_perks',
   ep07: 'hkd_link',
+  ep08: 'account_guide',
 };
 
 /** Default tab for an entry source (prototype mapping). */

@@ -1,3 +1,4 @@
+import type { StoreGuideId } from '../api/dto';
 import type { RequestContext, ServiceResult, ToolEvidence, ToolName } from '../domain/context';
 import { daysBetween } from '../domain/dates';
 import type {
@@ -13,6 +14,7 @@ import {
 } from '../services/customer-analytics';
 import { marginFromCost, simulatePromotion, PROMO_SERVICE_VERSION } from '../services/promotion-simulation';
 import { deriveSlotBaseline, trialSlotBaseline } from '../services/slot-baseline';
+import { getStoreGuide, STORE_GUIDES_VERSION } from './store-guides';
 
 type Field = { type: string | string[]; enum?: (string | null)[]; items?: Field; pattern?: string };
 const nullableNumber: Field = { type: ['number', 'null'] };
@@ -47,6 +49,9 @@ const properties: Record<ToolName, Record<string, Field>> = {
     merchant_provided_fields: { type: 'array', items: { type: 'string', enum: [...promoFields] } },
     illustrative_margin: { type: 'boolean' },
   },
+  read_store_guide: {
+    guide: { type: 'string', enum: ['finance_perks', 'hkd_link', 'store_account'] },
+  },
 };
 const anomalyDescription = 'Detect payment anomalies; this does not establish causes or orders. ' +
   'Pass lookback_weeks null (default 8) unless requested; values below 6 cannot meet the minimum baseline.';
@@ -55,10 +60,13 @@ const descriptions: Record<ToolName, string> = {
   detect_anomaly: anomalyDescription,
   customers_at_risk: 'Find customers with long payment gaps; not churn causes or orders.',
   simulate_promo: 'Simulate conditional promotion economics, not actual or guaranteed profit.',
+  read_store_guide:
+    'Đọc nguyên văn hướng dẫn chính thức của MoMo cho cửa hàng. finance_perks: đặc quyền tài chính (Vay Nhanh Kinh Doanh, Ví Trả Sau Cửa Hàng, nâng hạn mức). hkd_link: cách liên kết tài khoản ngân hàng đứng tên Hộ Kinh Doanh, giấy tờ, phí, thời gian. store_account: quản lý cửa hàng, thêm nhân viên, phân quyền, đổi tài khoản nhận tiền, đăng nhập và bảo mật, hồ sơ doanh nghiệp. Gọi khi chủ cửa hàng hỏi về các chủ đề này; không dùng cho số liệu bán hàng.',
 };
 const versions: Record<ToolName, string> = {
   get_kpis: KPI_SERVICE_VERSION, detect_anomaly: ANOMALY_SERVICE_VERSION,
   customers_at_risk: CUSTOMERS_SERVICE_VERSION, simulate_promo: PROMO_SERVICE_VERSION,
+  read_store_guide: STORE_GUIDES_VERSION,
 };
 export const TOOL_DEFINITIONS: FunctionToolDef[] = (Object.keys(properties) as ToolName[]).map((name) => ({
   type: 'function', name, description: descriptions[name], strict: true,
@@ -197,6 +205,8 @@ export function compactEvidence(evidence: ToolEvidence): CompactEvidence {
       k_min: d.outputs.kMin, k: d.outputs.k, i: d.outputs.i, q1_min: d.outputs.q1Min,
       feasibility: d.feasibility,
     };
+  } else if (evidence.toolName === 'read_store_guide' && d) {
+    values = { guide: d.guide, title: d.title };
   }
   return {
     evidenceId: evidence.evidenceId, toolName: evidence.toolName, toolVersion: evidence.toolVersion,
@@ -262,6 +272,11 @@ export function projectedData(item: ToolEvidence): Record<string, unknown> {
     data.scenario_ref = promo.scenario.scenarioId;
     data.outputs = promo.outputs;
     data.assumptions = promo.scenario.params;
+  }
+  if (item.toolName === 'read_store_guide' && item.result.data) {
+    const guide = item.result.data as { guide: string; title: string; content: string };
+    data.title = guide.title;
+    data.content = guide.content;
   }
   return data;
 }
@@ -381,6 +396,22 @@ export function createToolRegistry(
         limit: args.limit as number | null, sortBy: args.sort_by as AtRiskInput['sortBy'],
       };
       result = await getCustomersAtRisk(ctx, input, { ...deps, merchant: state.merchant });
+    } else if (tool === 'read_store_guide') {
+      const guideId = args.guide as StoreGuideId;
+      const entry = getStoreGuide(guideId);
+      if (!entry) {
+        return failure('INVALID_ARGUMENTS', 'Hướng dẫn không tồn tại.', args);
+      }
+      result = {
+        status: 'success',
+        data: { guide: guideId, title: entry.title, content: entry.content },
+        dataAsOf: ctx.snapshot.dataAsOf,
+        artifactVersion: ctx.snapshot.version,
+        coverage: {},
+        assumptions: [],
+        limitations: [],
+        errorCode: null,
+      };
     } else {
       let base = typeof args.scenario_ref === 'string' ? resolveScenario(args.scenario_ref) : null;
       if (args.scenario_ref && !base) return failure('MISSING_EVIDENCE', 'Không tìm thấy kịch bản.', args);
@@ -390,7 +421,7 @@ export function createToolRegistry(
       let slotEstimate: ReturnType<typeof trialSlotBaseline> | null = null;
       if (ref) {
         const item = resolveEvidence(ref, mode === 'happy_hour' ? 'get_kpis' : 'customers_at_risk');
-        if (!item) return failure('MISSING_EVIDENCE', 'Cần dữ liệu phù hợp trước khi mô phỏng.', args);
+        if (!item) return failure('MISSING_EVIDENCE', 'Cần dữ liệu phù hợp trước khi tính thử.', args);
         const v = item.keyValues;
         if (mode === 'targeted_retention' && typeof v.N === 'number' && typeof v.A === 'number') {
           source = { kind: 'cohort', evidenceId: ref, N: v.N, A: v.A };
@@ -401,9 +432,9 @@ export function createToolRegistry(
           source = { kind: 'time_slot', evidenceId: ref, q0: slotEstimate.q0, A: v.A,
             slotLabel: v.slot_label };
         }
-        if (!source) return failure('MISSING_EVIDENCE', 'Dữ liệu chưa đủ để mô phỏng.', args);
+        if (!source) return failure('MISSING_EVIDENCE', 'Dữ liệu chưa đủ để tính thử.', args);
       } else if (!base) {
-        return failure('MISSING_EVIDENCE', 'Cần dữ liệu phù hợp trước khi mô phỏng.', args);
+        return failure('MISSING_EVIDENCE', 'Cần dữ liệu phù hợp trước khi tính thử.', args);
       }
       const overrides: PromoInput['overrides'] = {};
       const mappings = {

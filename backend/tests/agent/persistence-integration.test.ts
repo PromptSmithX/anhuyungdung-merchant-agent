@@ -90,7 +90,7 @@ describe('D1 scenario persistence across agent turns', () => {
     }, { ...common, model: secondModel });
     expect(second.persisted).toBe(true);
     expect(second.scenarioSnapshots).toHaveLength(0);
-    expect(second.answerText).toContain('Mô phỏng:');
+    expect(second.answerText).toContain('Tính thử:');
     const count = await env.DB.prepare(
       'SELECT COUNT(*) AS count FROM ai_recommendation WHERE scenario_id = ?',
     )

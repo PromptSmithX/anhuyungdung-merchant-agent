@@ -28,7 +28,7 @@ function buildSnapshotInfo(): SnapshotInfo {
 
 function formatSnapshotDateLabel(referenceLocalDate: string): string {
   const [yyyy, mm, dd] = referenceLocalDate.split('-');
-  return `Dữ liệu mô phỏng · đến ${dd}/${mm}/${yyyy}`;
+  return `Cập nhật đến ${dd}/${mm}/${yyyy}`;
 }
 
 export function getSnapshotMeta(): SnapshotMeta {

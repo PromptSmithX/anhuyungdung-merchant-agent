@@ -25,7 +25,7 @@ export function LoanSimulator({ onActionClick, className }: LoanSimulatorProps) 
       )}
     >
       {/* Tabs: Vay trả góp | Ứng nhanh */}
-      <div role="tablist" aria-label="Loại mô phỏng vay" className="grid grid-cols-2 border-b border-border text-center">
+      <div role="tablist" aria-label="Loại khoản vay tính thử" className="grid grid-cols-2 border-b border-border text-center">
         <button
           type="button"
           role="tab"

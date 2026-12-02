@@ -37,7 +37,7 @@ export function MoniFloatingButtonGallery() {
 
       <div>
         <h4 className="text-caption font-bold text-text-muted uppercase mb-2">
-          1. Nút nổi Moni (di chuột hoặc focus để hiện tooltip)
+          1. Nút nổi Moni (bong bóng hiện mặc định, xuống tối đa 2 dòng khi dài)
         </h4>
         <div className="relative h-48 rounded-xl border border-border bg-surface overflow-hidden flex flex-col justify-between">
           <div className="p-4 text-caption text-text-muted">
@@ -51,7 +51,8 @@ export function MoniFloatingButtonGallery() {
             <span>Tài khoản</span>
           </div>
           <MoniFloatingButton
-            to="/chat?topic=golden_hour"
+            to="/chat?topic=account_guide"
+            tooltip="Hướng dẫn quản lý cửa hàng, phân quyền và liên kết tài khoản"
             onNavigate={(to) => setLastNav(to)}
             className="bottom-14"
           />

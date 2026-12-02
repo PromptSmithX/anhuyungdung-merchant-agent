@@ -346,8 +346,10 @@ describe('PartnerOverviewScreen (Tổng quan v2)', () => {
     expect(screen.queryByTestId('onboarding-customers-numbers')).not.toBeInTheDocument();
   });
 
-  it('nút nổi Moni điều hướng tới /chat với topic=golden_hour', async () => {
+  it('nút nổi Moni hiển thị bong bóng mặc định và điều hướng tới /chat với topic=golden_hour', async () => {
     renderScreen();
+    expect(screen.getByText('Hỏi Moni về cửa hàng nhé!')).toBeInTheDocument();
+    expect(screen.queryByText('Dữ liệu mô phỏng')).not.toBeInTheDocument();
     const floatingBtn = screen.getByRole('link', { name: 'Mở chat với Moni AI' });
     expect(floatingBtn).toHaveAttribute('href', expect.stringContaining('topic=golden_hour'));
     fireEvent.click(floatingBtn);

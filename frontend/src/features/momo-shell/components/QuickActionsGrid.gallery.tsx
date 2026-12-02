@@ -9,7 +9,7 @@ export function QuickActionsGridGallery() {
       <div>
         <h3 className="text-subheading font-bold text-text">QuickActionsGrid Gallery</h3>
         <p className="text-caption text-text-muted">
-          Lưới 12 tiện ích chính 4 cột × 3 hàng đúng thứ tự và nhãn ảnh screenshot 0.
+          Lưới 12 tiện ích chính 4 cột × 3 hàng, gồm ô Đối tác MoMo nổi bật kèm badge Moni AI.
         </p>
       </div>
 

@@ -27,6 +27,13 @@ const GENERIC_LABELS: Record<ToolName, string> = {
   detect_anomaly: 'Kiểm tra số liệu có gì bất thường',
   customers_at_risk: 'Tìm khách lâu chưa quay lại',
   simulate_promo: 'Tính thử khuyến mãi',
+  read_store_guide: 'Đọc hướng dẫn cho cửa hàng',
+};
+
+const GUIDE_LABELS: Record<string, string> = {
+  finance_perks: 'Đọc hướng dẫn đặc quyền tài chính',
+  hkd_link: 'Đọc hướng dẫn liên kết tài khoản hộ kinh doanh',
+  store_account: 'Đọc hướng dẫn quản lý cửa hàng & tài khoản',
 };
 
 const GRANULARITY_LABELS: Record<string, string> = {
@@ -107,6 +114,11 @@ function buildLabel(toolName: ToolName, args: Record<string, unknown> | null): s
     return generic;
   }
 
+  if (toolName === 'read_store_guide') {
+    const guide = typeof args.guide === 'string' ? GUIDE_LABELS[args.guide] : undefined;
+    return guide ?? generic;
+  }
+
   return generic;
 }
 
@@ -178,6 +190,13 @@ function buildDetail(toolName: ToolName, output: Record<string, unknown> | null 
     }
     if (data.feasibility === 'not_feasible') return 'Không khả thi với mức giảm này';
     if (data.feasibility === 'unknown_missing_margin') return 'Cần thêm thông tin tiền lãi';
+    return null;
+  }
+
+  if (toolName === 'read_store_guide') {
+    if (typeof data.title === 'string' && data.title.trim().length > 0) {
+      return clampDetail(data.title.trim());
+    }
     return null;
   }
 

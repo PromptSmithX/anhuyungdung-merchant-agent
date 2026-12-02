@@ -4,7 +4,6 @@ import { ChevronRight, Landmark, LogIn, LogOut, ShieldCheck, X } from 'lucide-re
 import { cn } from '@/lib/utils';
 import { formatCurrency } from '@/lib/format';
 import { MobileFrame } from '@/patterns/MobileFrame';
-import { SimulatedDataBadge } from '@/patterns/SimulatedDataBadge';
 import { useFrameToast } from '@/patterns/useFrameToast';
 import {
   PartnerHeader,
@@ -330,10 +329,6 @@ export function PartnerWithdrawScreen() {
               </div>
             </div>
           </section>
-
-          <div className="flex justify-center py-2">
-            <SimulatedDataBadge />
-          </div>
           </div>
 
           <MoniFloatingButton

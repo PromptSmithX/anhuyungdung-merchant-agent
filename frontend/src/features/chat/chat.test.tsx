@@ -881,7 +881,7 @@ describe('ChatScreen v2 (URL topic context)', () => {
     });
     expect(sentBodies[0].text).toBe('Ngày 23/11 bán thế nào?');
     expect(sentBodies[0].entryContext).toEqual(createdContexts[0]);
-    expect(screen.getByText('Moni AI · Mô phỏng phương án')).toBeInTheDocument();
+    expect(screen.getByText('Moni AI · Thử phương án kinh doanh')).toBeInTheDocument();
 
     // Cached entry is persisted in ENTRY_CONVERSATIONS_STORAGE_KEY, never TOPIC_CONVERSATIONS_STORAGE_KEY
     const stored = JSON.parse(sessionStorage.getItem(ENTRY_CONVERSATIONS_STORAGE_KEY) || '{}');
@@ -1083,7 +1083,7 @@ describe('ChatScreen v2 (URL topic context)', () => {
     expect(screen.queryByRole('tablist')).toBeNull();
     expect(screen.queryByRole('tab')).toBeNull();
     expect(screen.queryByRole('tabpanel', { hidden: true })).toBeNull();
-    for (const label of ['Khung giờ vàng', 'Tuần trước', 'Mô phỏng phương án', 'Heatmap Thứ × Giờ', 'Khách cần quan tâm']) {
+    for (const label of ['Khung giờ vàng', 'Tuần trước', 'Thử phương án', 'Heatmap Thứ × Giờ', 'Khách cần quan tâm']) {
       expect(screen.queryByRole('button', { name: label })).toBeNull();
     }
     expect(container.querySelector('#topic-chip-bar')).toBeNull();
@@ -1201,7 +1201,7 @@ describe('ChatScreen v2 (URL topic context)', () => {
     fireEvent.click(suggestion);
     await waitFor(() => expect(fakeDs.sendTurn).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(screen.getAllByText(config.agentLabel)).toHaveLength(2));
-    expect(screen.queryByText('Moni AI · Mô phỏng phương án')).toBeNull();
+    expect(screen.queryByText('Moni AI · Thử phương án kinh doanh')).toBeNull();
     const calls = vi.mocked(fakeDs.sendTurn).mock.calls;
     expect(calls[1][0]).toBe(calls[0][0]);
     expect(calls[1][1].text).toBe(question);
@@ -1742,14 +1742,14 @@ describe('ChatScreen v3 (static-intro topics ep06 / ep07)', () => {
     expect(screen.getByText('Ví Trả Sau Cửa Hàng')).toBeInTheDocument();
     expect(screen.getByText('Miễn lãi 45 ngày')).toBeInTheDocument();
     expect(screen.getByText('Nâng hạng hạn mức tự động')).toBeInTheDocument();
-    expect(screen.getByText('Thông tin minh hoạ, không phải đề nghị cho vay')).toBeInTheDocument();
+    expect(screen.getByText('Thông tin tham khảo, không phải đề nghị cho vay')).toBeInTheDocument();
     expect(screen.getByText('Gợi ý hỏi tiếp')).toBeInTheDocument();
     for (const q of config.greetingSuggestions) {
       expect(screen.getByRole('button', { name: q })).toBeInTheDocument();
     }
     expect(container.textContent).not.toContain('***');
 
-    fireEvent.click(screen.getByRole('button', { name: /Xem mô phỏng tiền vay ngay/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Tính thử khoản vay ngay/ }));
     expect(screen.getByText('Finance Screen')).toBeInTheDocument();
   });
 
@@ -1965,5 +1965,52 @@ describe('ChatScreen v3 (static-intro topics ep06 / ep07)', () => {
     await waitFor(() => {
       expect(screen.queryByText('Xem tiền khách trả qua MoMo · 30/11')).toBeNull();
     });
+  });
+
+  it('account_guide shows greeting, 3 suggestions, neutral snapshot caption, and tapping a suggestion sends a real turn', async () => {
+    const fakeDs = createFakeDataSource({
+      createSession: vi.fn().mockResolvedValue({
+        ...parsedSession,
+        snapshot: {
+          ...parsedSession.snapshot,
+          label: 'Cập nhật đến 30/11/2026',
+        },
+      }),
+      sendTurn: vi.fn().mockResolvedValue({
+        ...fixtureTurn1,
+        answerText: 'Chị vào Tài khoản > Quản lý tài khoản nhân viên để thêm thu ngân nhé.',
+        uiCards: [],
+        suggestedQuestions: [],
+      }),
+    });
+
+    render(
+      <TopicScreen search="?topic=account_guide" entryKey="ep08-entry" dataSource={fakeDs} />
+    );
+
+    await waitFor(() => {
+      expect(fakeDs.createSession).toHaveBeenCalledTimes(1);
+    });
+    expect(fakeDs.createConversation).not.toHaveBeenCalled();
+    expect(fakeDs.sendTurn).not.toHaveBeenCalled();
+
+    const config = getTopicConfig('account_guide');
+    expect(screen.getByText(config.greeting)).toBeInTheDocument();
+    expect(config.greetingSuggestions).toHaveLength(3);
+    for (const q of config.greetingSuggestions) {
+      expect(screen.getByRole('button', { name: q })).toBeInTheDocument();
+    }
+
+    fireEvent.click(screen.getByRole('button', { name: config.greetingSuggestions[0] }));
+    await waitFor(() => {
+      expect(fakeDs.createConversation).toHaveBeenCalledTimes(1);
+      expect(fakeDs.sendTurn).toHaveBeenCalledTimes(1);
+      expect(
+        screen.getByText('Chị vào Tài khoản > Quản lý tài khoản nhân viên để thêm thu ngân nhé.')
+      ).toBeInTheDocument();
+    });
+    expect(screen.getByText(config.agentLabel)).toBeInTheDocument();
+    expect(screen.getByText('Cập nhật đến 30/11/2026')).toBeInTheDocument();
+    expect(screen.queryByText(/Dữ liệu mô phỏng/)).not.toBeInTheDocument();
   });
 });

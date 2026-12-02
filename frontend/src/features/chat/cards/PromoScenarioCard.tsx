@@ -107,7 +107,7 @@ export function PromoScenarioCard({
       <div className={cn(SHELL, className)}>
         <EmptyState
           title="Chưa có kịch bản thử nghiệm"
-          description="Chưa có thông số mô phỏng cho chương trình khuyến mãi này."
+          description="Chưa có thông số tính thử cho chương trình khuyến mãi này."
         />
       </div>
     );

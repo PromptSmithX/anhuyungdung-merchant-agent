@@ -492,7 +492,10 @@ export const AssumptionEntrySchema = z.object({
 // ---------- chat streaming (SSE) ----------
 
 /** Agent tools the backend can call (mirrors backend ToolName). */
-export const AgentToolNameSchema = z.enum(['get_kpis', 'detect_anomaly', 'customers_at_risk', 'simulate_promo']);
+export const AgentToolNameSchema = z.enum(['get_kpis', 'detect_anomaly', 'customers_at_risk', 'simulate_promo', 'read_store_guide']);
+/** Store guides readable by the read_store_guide tool. */
+export const StoreGuideIdSchema = z.enum(['finance_perks', 'hkd_link', 'store_account']);
+export type StoreGuideId = z.infer<typeof StoreGuideIdSchema>;
 export type AgentToolName = z.infer<typeof AgentToolNameSchema>;
 
 /**
