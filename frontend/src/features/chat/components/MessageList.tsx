@@ -131,7 +131,7 @@ function MoniAssistantTurn({
         </ul>
       )}
 
-      {turn.followUpQuestion && (
+      {turn.followUpQuestion && !turn.answerText.trim().endsWith(turn.followUpQuestion.trim()) && (
         <div className="border-t border-border pt-3">
           <p className="text-body text-text leading-relaxed">{turn.followUpQuestion}</p>
         </div>
@@ -151,9 +151,17 @@ export function MessageList({
   className,
 }: MessageListProps) {
   const endRef = useRef<HTMLDivElement>(null);
+  const previousContentRef = useRef<{ items: typeof items; thinking: typeof thinking } | null>(null);
 
   useEffect(() => {
-    if (!autoScroll || (items.length === 0 && !thinking)) return;
+    const previous = previousContentRef.current;
+    previousContentRef.current = { items, thinking };
+    // Reactivating a topic must preserve where the merchant was reading.
+    if (
+      !autoScroll ||
+      (previous?.items === items && previous.thinking === thinking) ||
+      (items.length === 0 && !thinking)
+    ) return;
     const reduced =
       typeof window !== 'undefined' &&
       typeof window.matchMedia === 'function' &&

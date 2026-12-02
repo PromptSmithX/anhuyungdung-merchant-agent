@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, cleanup, waitFor, act, fireEvent } from '@testing-library/react';
+import { render, screen, cleanup, waitFor, act, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { dataSource, MerchantApiError, type DataSource } from '@/data';
 import {
@@ -22,10 +22,14 @@ import {
   ToolResultSlot,
   ToolRegistryProvider,
   MarkdownText,
+  MessageList,
+  pickFollowUpSuggestions,
+  getTopicConfig,
   getToolDetailRoute,
   CONVERSATION_STORAGE_KEY,
   TOPIC_CONVERSATIONS_STORAGE_KEY,
   type ToolRendererMap,
+  type MoniChatItem,
 } from './index';
 import { ChatScreen } from '@/screens/ChatScreen';
 
@@ -176,6 +180,75 @@ describe('MarkdownText', () => {
 
     expect(screen.getByText('Đang tính toán mức giảm **15')).toBeTruthy();
     expect(screen.queryByRole('strong')).toBeNull();
+  });
+});
+
+describe('pickFollowUpSuggestions', () => {
+  const fallback = getTopicConfig('heatmap').suggestions;
+  const user = (text: string): MoniChatItem => ({
+    kind: 'user', id: text, text, clientRequestId: text, state: 'sent',
+  });
+  const assistant = (turn: ChatTurn): MoniChatItem => ({
+    kind: 'assistant', id: turn.assistantMessageId ?? 'assistant', turn, isFresh: false,
+  });
+
+  it('uses only the latest assistant questions and filters every user message after normalization', () => {
+    const question = fixtureTurnHeatmap.suggestedQuestions[0];
+    const asked = `  ${question.toUpperCase().replaceAll(' ', ' \n  ')}  `;
+    const items = [
+      user(asked), assistant(fixtureTurn1), assistant(fixtureTurnHeatmap), user('Câu hỏi khác'),
+    ];
+    expect(pickFollowUpSuggestions(items, fallback)).toEqual(
+      fixtureTurnHeatmap.suggestedQuestions.slice(1).map((text) => ({ text }))
+    );
+  });
+
+  it('uses static fallback for an empty latest list and preserves jump targets after filtering', () => {
+    const items = [
+      assistant(fixtureTurnHeatmap),
+      user(`  ${fallback[0].text.toUpperCase()}  `),
+      assistant({ ...fixtureTurn1, suggestedQuestions: [] }),
+    ];
+    expect(pickFollowUpSuggestions(items, fallback)).toEqual(fallback.slice(1));
+    expect(pickFollowUpSuggestions([], fallback)).toEqual(fallback);
+    expect(pickFollowUpSuggestions([
+      ...fallback.map((suggestion) => user(suggestion.text)), ...items,
+    ], fallback)).toEqual([]);
+  });
+});
+
+describe('MessageList follow-up question', () => {
+  it.each([true, false])('renders the follow-up once when the answer already includes it: %s', (included) => {
+    const followUpQuestion = fixtureTurnHeatmap.suggestedQuestions[0];
+    const turn: ChatTurn = {
+      ...fixtureTurnHeatmap,
+      answerText: included ? `Phân tích hôm nay.\n\n${followUpQuestion}  ` : 'Phân tích hôm nay.',
+      followUpQuestion: `  ${followUpQuestion}  `,
+      uiCards: [],
+    };
+    const { container } = render(
+      <MemoryRouter>
+        <MessageList items={[{ kind: 'assistant', id: 'a', turn, isFresh: false }]} />
+      </MemoryRouter>
+    );
+    expect(container.textContent?.split(followUpQuestion)).toHaveLength(2);
+    expect(container.querySelector('.border-t')).toBe(included ? null : screen.getByText(followUpQuestion).parentElement);
+  });
+
+  it('keeps the reading position when a topic becomes active again', () => {
+    const items: MoniChatItem[] = [{ kind: 'assistant', id: 'a', turn: fixtureTurn1, isFresh: false }];
+    const originalScroll = Element.prototype.scrollIntoView;
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    try {
+      const { rerender } = render(<MessageList items={items} autoScroll />);
+      scroll.mockClear();
+      rerender(<MessageList items={items} autoScroll={false} />);
+      rerender(<MessageList items={items} autoScroll />);
+      expect(scroll).not.toHaveBeenCalled();
+    } finally {
+      Element.prototype.scrollIntoView = originalScroll;
+    }
   });
 });
 
@@ -626,72 +699,92 @@ describe('ChatScreen v2 (5 topic tabs)', () => {
     expect(screen.getByText('Moni AI · Phân tích Heatmap')).toBeInTheDocument();
   });
 
-  it('switches tabs via chip, dot, and pointer swipe while ignoring swipes from buttons', async () => {
+  it('switches only via chips, ignores horizontal panel drags, and keeps mounted panels without dots', async () => {
     const fakeDs = createFakeDataSource();
-
-    render(
+    const { container } = render(
       <MemoryRouter initialEntries={['/chat']}>
-        <Routes>
-          <Route path="/chat" element={<ChatScreen dataSource={fakeDs} />} />
-        </Routes>
+        <ChatScreen dataSource={fakeDs} />
       </MemoryRouter>
     );
+    await waitFor(() => expect(fakeDs.sendTurn).toHaveBeenCalledTimes(1));
 
-    await waitFor(() => {
-      expect(fakeDs.sendTurn).toHaveBeenCalledTimes(1);
-    });
+    const goldenPanel = screen.getByRole('tabpanel', { name: 'Khung giờ vàng' });
+    goldenPanel.scrollTop = 120;
+    fireEvent.change(screen.getByLabelText('Hỏi Moni về cửa hàng'), { target: { value: 'Câu hỏi đang viết' } });
+    fireEvent.click(screen.getByRole('tab', { name: 'Tuần trước' }));
+    const weeklyPanel = screen.getByRole('tabpanel', { name: 'Tuần trước' });
+    expect(screen.getByRole('tab', { name: 'Tuần trước' })).toHaveAttribute('aria-selected', 'true');
+    expect(goldenPanel).toHaveAttribute('hidden');
+    expect(weeklyPanel).not.toHaveAttribute('hidden');
+    expect(screen.getAllByRole('tabpanel', { hidden: true })).toHaveLength(5);
+    expect(screen.getAllByRole('tabpanel')).toHaveLength(1);
 
-    const track = screen.getByTestId('chat-swipe-track');
-    const viewport = screen.getByTestId('chat-swipe-viewport');
-    expect(track.style.transform).toBe('translateX(-0%)');
+    fireEvent.pointerDown(weeklyPanel, { clientX: 300, clientY: 200 });
+    fireEvent.pointerUp(weeklyPanel, { clientX: 150, clientY: 210 });
+    fireEvent.pointerDown(weeklyPanel, { clientX: 120, clientY: 200 });
+    fireEvent.pointerUp(weeklyPanel, { clientX: 270, clientY: 205 });
+    expect(screen.getByRole('tab', { name: 'Tuần trước' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryByLabelText('Chuyển chủ đề nhanh')).toBeNull();
+    expect(container.querySelector('[data-dot], .chat-dot, #chat-swipe-track, #chat-swipe-viewport')).toBeNull();
+    await waitFor(() => expect(fakeDs.sendTurn).toHaveBeenCalledTimes(2));
 
-    // Switch via dot 1 ("Tuần trước")
-    const dot1 = screen.getByRole('button', { name: 'Chủ đề 2: Tuần trước' });
-    fireEvent.click(dot1);
-    expect(screen.getByRole('tab', { name: 'Tuần trước' })).toHaveAttribute(
-      'aria-selected',
-      'true'
-    );
-    expect(track.style.transform).toBe('translateX(-20%)');
-
-    // Switch via chip ("Mô phỏng phương án")
-    fireEvent.click(screen.getByRole('tab', { name: 'Mô phỏng phương án' }));
-    expect(track.style.transform).toBe('translateX(-40%)');
-
-    // Swipe left (dx = -100, dy = 10) -> goes to index 3 ("Heatmap Thứ × Giờ")
-    fireEvent.pointerDown(viewport, { clientX: 300, clientY: 200 });
-    fireEvent.pointerUp(viewport, { clientX: 200, clientY: 210 });
-    expect(screen.getByRole('tab', { name: 'Heatmap Thứ × Giờ' })).toHaveAttribute(
-      'aria-selected',
-      'true'
-    );
-    expect(track.style.transform).toBe('translateX(-60%)');
-
-    // Swipe right (dx = +100) -> goes back to index 2 ("Mô phỏng phương án")
-    fireEvent.pointerDown(viewport, { clientX: 120, clientY: 200 });
-    fireEvent.pointerUp(viewport, { clientX: 220, clientY: 205 });
-    expect(screen.getByRole('tab', { name: 'Mô phỏng phương án' })).toHaveAttribute(
-      'aria-selected',
-      'true'
-    );
-
-    // Swipe starting on a button inside viewport is ignored
-    const anyButton = screen.getAllByRole('button')[0];
-    fireEvent.pointerDown(anyButton, { clientX: 300, clientY: 200 });
-    fireEvent.pointerUp(viewport, { clientX: 150, clientY: 200 });
-    expect(screen.getByRole('tab', { name: 'Mô phỏng phương án' })).toHaveAttribute(
-      'aria-selected',
-      'true'
-    );
-
-    await waitFor(() => {
-      expect(fakeDs.sendTurn).toHaveBeenCalledTimes(4);
-    });
+    fireEvent.click(screen.getByRole('tab', { name: 'Khung giờ vàng' }));
+    expect(screen.getByRole('tabpanel')).toBe(goldenPanel);
+    expect(goldenPanel.scrollTop).toBe(120);
+    expect(screen.getByLabelText('Hỏi Moni về cửa hàng')).toHaveValue('Câu hỏi đang viết');
+    expect(fakeDs.sendTurn).toHaveBeenCalledTimes(2);
   });
 
-  it('suggestion chip fills composer and focuses it without sending; jump button switches to simulation', async () => {
+  it('uses the latest turn suggestions, filters asked questions, and shares them with the composer', async () => {
     const fakeDs = createFakeDataSource({
-      sendTurn: vi.fn().mockResolvedValue(fixtureTurnHeatmap),
+      sendTurn: vi.fn().mockResolvedValueOnce(fixtureTurn1).mockResolvedValueOnce(fixtureTurnHeatmap),
+    });
+    const question = fixtureTurnHeatmap.suggestedQuestions[0];
+    render(
+      <MemoryRouter initialEntries={['/chat']}>
+        <ChatScreen dataSource={fakeDs} />
+      </MemoryRouter>
+    );
+    await waitFor(() => expect(screen.getByRole('button', { name: fixtureTurn1.suggestedQuestions[0] })).toBeInTheDocument());
+    expect(screen.queryByRole('button', { name: getTopicConfig('golden_hour').suggestions[0].text })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: fixtureTurn1.suggestedQuestions[0] }));
+    expect(screen.getByLabelText('Hỏi Moni về cửa hàng')).toHaveValue(fixtureTurn1.suggestedQuestions[0]);
+    expect(screen.getByLabelText('Hỏi Moni về cửa hàng')).toHaveFocus();
+    expect(fakeDs.sendTurn).toHaveBeenCalledTimes(1);
+
+    fireEvent.change(screen.getByLabelText('Hỏi Moni về cửa hàng'), { target: { value: question.toUpperCase().replaceAll(' ', '  ') } });
+    fireEvent.click(screen.getByRole('button', { name: 'Gửi câu hỏi' }));
+    const remaining = fixtureTurnHeatmap.suggestedQuestions[1];
+    await waitFor(() => expect(screen.getByRole('button', { name: remaining })).toBeInTheDocument());
+    expect(screen.queryByRole('button', { name: question })).toBeNull();
+    expect(screen.queryByRole('button', { name: fixtureTurn1.suggestedQuestions[0] })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Mở gợi ý' }));
+    const menu = screen.getByRole('menu');
+    expect(within(menu).getAllByRole('menuitem').map((item) => item.textContent)).toEqual([remaining]);
+  });
+
+  it.each(['dynamic', 'static'] as const)('hides the follow-up block when all %s suggestions have already been asked', async (source) => {
+    const questions = source === 'dynamic'
+      ? fixtureTurn1.suggestedQuestions
+      : getTopicConfig('golden_hour').suggestions.map((suggestion) => suggestion.text);
+    const turn = { ...fixtureTurn1, suggestedQuestions: source === 'dynamic' ? questions : [] };
+    const fakeDs = createFakeDataSource({ sendTurn: vi.fn().mockResolvedValue(turn) });
+    render(<MemoryRouter initialEntries={['/chat']}><ChatScreen dataSource={fakeDs} /></MemoryRouter>);
+    await waitFor(() => expect(screen.getByText('Gợi ý hỏi tiếp')).toBeInTheDocument());
+    for (const [index, question] of questions.entries()) {
+      fireEvent.change(screen.getByLabelText('Hỏi Moni về cửa hàng'), { target: { value: question } });
+      fireEvent.click(screen.getByRole('button', { name: 'Gửi câu hỏi' }));
+      await waitFor(() => expect(fakeDs.sendTurn).toHaveBeenCalledTimes(index + 2));
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Mở gợi ý' })).not.toBeDisabled());
+    }
+    expect(screen.queryByText('Gợi ý hỏi tiếp')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Mở gợi ý' }));
+    expect(screen.queryAllByRole('menuitem')).toHaveLength(0);
+  });
+
+  it('falls back to static chips when the turn list is empty, fills the composer, and keeps topic jumps', async () => {
+    const fakeDs = createFakeDataSource({
+      sendTurn: vi.fn().mockResolvedValue({ ...fixtureTurnHeatmap, suggestedQuestions: [] }),
     });
 
     render(
