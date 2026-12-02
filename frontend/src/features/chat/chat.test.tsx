@@ -5,6 +5,7 @@ import { MemoryRouter, Route, Router, Routes } from 'react-router-dom';
 import { dataSource, MerchantApiError, type DataSource } from '@/data';
 import {
   ChatTurnSchema,
+  CHAT_TOPICS,
   encodeEntryContext,
   type ChatEvent,
   type ChatTurn,
@@ -30,6 +31,7 @@ import {
   getToolDetailRoute,
   CONVERSATION_STORAGE_KEY,
   TOPIC_CONVERSATIONS_STORAGE_KEY,
+  ENTRY_CONVERSATIONS_STORAGE_KEY,
   type ToolRendererMap,
   type MoniChatItem,
 } from './index';
@@ -95,9 +97,20 @@ const topicNavigator = {
   replace: vi.fn(),
 };
 
-function TopicScreen({ search, dataSource }: { search: string; dataSource: DataSource }) {
+function TopicScreen({
+  search,
+  entryKey = 'default',
+  dataSource,
+}: {
+  search: string;
+  entryKey?: string;
+  dataSource: DataSource;
+}) {
   return (
-    <Router location={`/chat${search}`} navigator={topicNavigator}>
+    <Router
+      location={{ pathname: '/chat', search, state: null, hash: '', key: entryKey }}
+      navigator={topicNavigator}
+    >
       <ChatScreen dataSource={dataSource} />
     </Router>
   );
@@ -235,25 +248,37 @@ describe('pickFollowUpSuggestions', () => {
 });
 
 describe('pickGreetingSuggestions & ChatWelcome', () => {
-  it('picks starterQuestion first, then topic suggestions, deduplicated up to 3', () => {
+  it('picks deduplicated greetingSuggestions up to 3, and every topic has 3 question suggestions ending with ?', () => {
     expect(
       pickGreetingSuggestions({
-        starterQuestion: '  Câu hỏi mở đầu  ',
-        suggestions: [
-          { text: 'câu hỏi   mở đầu' },
-          { text: 'Gợi ý 1' },
-          { text: 'Gợi ý 2' },
-          { text: 'Gợi ý 3' },
+        greetingSuggestions: [
+          '  Câu hỏi mở đầu?  ',
+          'câu hỏi   mở đầu?',
+          'Gợi ý 1?',
+          'Gợi ý 2?',
+          'Gợi ý 3?',
         ],
       })
-    ).toEqual(['Câu hỏi mở đầu', 'Gợi ý 1', 'Gợi ý 2']);
+    ).toEqual(['Câu hỏi mở đầu?', 'Gợi ý 1?', 'Gợi ý 2?']);
 
-    for (const topic of ['golden_hour', 'weekly_report', 'simulation', 'heatmap', 'customers'] as const) {
+    for (const topic of CHAT_TOPICS) {
       const cfg = getTopicConfig(topic);
+      expect(cfg.greetingSuggestions).toHaveLength(3);
+      for (const q of cfg.greetingSuggestions) {
+        expect(q.trim().endsWith('?')).toBe(true);
+      }
+      for (const s of cfg.suggestions) {
+        expect(s.text.trim().endsWith('?')).toBe(true);
+      }
       const picked = pickGreetingSuggestions(cfg);
-      expect(picked).toHaveLength(3);
-      expect(picked[0]).toBe(cfg.starterQuestion);
+      expect(picked).toEqual([...cfg.greetingSuggestions]);
       expect(cfg.greeting.trim().endsWith('?')).toBe(true);
+    }
+
+    // For static-intro topics, greetingSuggestions match their follow-up chips
+    for (const staticTopic of ['finance_perks', 'hkd_link'] as const) {
+      const cfg = getTopicConfig(staticTopic);
+      expect(cfg.suggestions.map((s) => s.text)).toEqual([...cfg.greetingSuggestions]);
     }
   });
 
@@ -726,12 +751,12 @@ describe('ChatScreen v2 (URL topic context)', () => {
     });
 
     const initialSearch = `?ctx=${ctxToken}&q=${encodeURIComponent('Ngày 23/11 bán thế nào?')}`;
-    const view = (search: string) => (
+    const view = (search: string, entryKey: string) => (
       <React.StrictMode>
-        <TopicScreen search={search} dataSource={fakeDs} />
+        <TopicScreen search={search} entryKey={entryKey} dataSource={fakeDs} />
       </React.StrictMode>
     );
-    const { rerender } = render(view(initialSearch));
+    const { rerender } = render(view(initialSearch, 'entry-sim-1'));
 
     await waitFor(() => {
       expect(sentBodies).toHaveLength(1);
@@ -746,17 +771,18 @@ describe('ChatScreen v2 (URL topic context)', () => {
     expect(sentBodies[0].entryContext).toEqual(createdContexts[0]);
     expect(screen.getByText('Moni AI · Mô phỏng phương án')).toBeInTheDocument();
 
-    // Cached conversationId is persisted in sessionStorage
-    const stored = JSON.parse(sessionStorage.getItem(TOPIC_CONVERSATIONS_STORAGE_KEY) || '{}');
-    expect(stored.simulation).toBe('conv-1');
+    // Cached entry is persisted in ENTRY_CONVERSATIONS_STORAGE_KEY, never TOPIC_CONVERSATIONS_STORAGE_KEY
+    const stored = JSON.parse(sessionStorage.getItem(ENTRY_CONVERSATIONS_STORAGE_KEY) || '{}');
+    expect(stored['entry-sim-1']).toEqual({ topic: 'simulation', conversationId: 'conv-1' });
+    expect(sessionStorage.getItem(TOPIC_CONVERSATIONS_STORAGE_KEY)).toBeNull();
 
     // Navigating to another topic without ?q shows greeting and does not send
-    rerender(view('?topic=weekly_report'));
+    rerender(view('?topic=weekly_report', 'entry-wr-1'));
     expect(screen.getByText(getTopicConfig('weekly_report').greeting)).toBeInTheDocument();
     expect(sentBodies).toHaveLength(1);
 
-    // Providing ?q for that topic sends once with its default source + artifactVersion
-    rerender(view(`?topic=weekly_report&q=${encodeURIComponent('Tuần trước bán thế nào?')}`));
+    // Providing ?q for that topic on a new entry sends once with its default source + artifactVersion
+    rerender(view(`?topic=weekly_report&q=${encodeURIComponent('Tuần trước bán thế nào?')}`, 'entry-wr-2'));
     await waitFor(() => {
       expect(sentBodies).toHaveLength(2);
     });
@@ -766,8 +792,11 @@ describe('ChatScreen v2 (URL topic context)', () => {
     });
     expect(sentBodies[1].text).toBe('Tuần trước bán thế nào?');
 
-    // Returning to the first URL topic never re-sends
-    rerender(view(initialSearch));
+    // Returning to the first entryKey loads history and never re-sends
+    rerender(view(initialSearch, 'entry-sim-1'));
+    await waitFor(() => {
+      expect(fakeDs.getMessages).toHaveBeenCalledWith('conv-1');
+    });
     expect(sentBodies).toHaveLength(2);
   });
 
@@ -884,11 +913,15 @@ describe('ChatScreen v2 (URL topic context)', () => {
     });
   });
 
-  it('reuses cached conversation from sessionStorage via getMessages instead of sendTurn', async () => {
+  it('restores cached conversation by entryKey via getMessages instead of sendTurn, and ignores legacy topic cache', async () => {
     const convId = '33333333-3333-4333-8333-333333333333';
     sessionStorage.setItem(
       TOPIC_CONVERSATIONS_STORAGE_KEY,
-      JSON.stringify({ heatmap: convId })
+      JSON.stringify({ heatmap: 'legacy-should-be-ignored' })
+    );
+    sessionStorage.setItem(
+      ENTRY_CONVERSATIONS_STORAGE_KEY,
+      JSON.stringify({ 'entry-hm-known': { topic: 'heatmap', conversationId: convId } })
     );
 
     const fakeDs = createFakeDataSource({
@@ -919,13 +952,7 @@ describe('ChatScreen v2 (URL topic context)', () => {
       } satisfies MessageHistoryResponse),
     });
 
-    render(
-      <MemoryRouter initialEntries={['/chat?topic=heatmap']}>
-        <Routes>
-          <Route path="/chat" element={<ChatScreen dataSource={fakeDs} />} />
-        </Routes>
-      </MemoryRouter>
-    );
+    render(<TopicScreen search="?topic=heatmap" entryKey="entry-hm-known" dataSource={fakeDs} />);
 
     await waitFor(() => {
       expect(fakeDs.getMessages).toHaveBeenCalledWith(convId);
@@ -953,32 +980,55 @@ describe('ChatScreen v2 (URL topic context)', () => {
     expect(screen.getAllByRole('region', { name: 'Cuộc trò chuyện với Moni' })).toHaveLength(1);
   });
 
-  it('switches the rendered conversation when URL search params change and preserves each topic draft and cache', async () => {
+  it('creates separate conversations per navigation entry and restores via getMessages on back to same entryKey', async () => {
     const fakeDs = createFakeDataSource({
       sendTurn: vi.fn().mockResolvedValueOnce(fixtureTurn1).mockResolvedValueOnce(fixtureTurnHeatmap),
+      getMessages: vi.fn().mockResolvedValue({
+        conversationId: '11111111-1111-4111-8111-111111111111',
+        messages: [
+          {
+            messageId: 'm-u-gh',
+            role: 'user',
+            sequenceNo: 1,
+            createdAt: '2026-11-30T10:00:00Z',
+            text: 'Hôm nay thế nào?',
+            clientRequestId: 'req-gh-1',
+            turn: null,
+          },
+          {
+            messageId: 'm-a-gh',
+            role: 'assistant',
+            sequenceNo: 2,
+            createdAt: '2026-11-30T10:00:01Z',
+            text: fixtureTurn1.answerText,
+            clientRequestId: null,
+            turn: fixtureTurn1,
+          },
+        ],
+        nextCursor: null,
+        requestId: 'req-hist-gh',
+      } satisfies MessageHistoryResponse),
     });
-    const view = (search: string) => <TopicScreen search={search} dataSource={fakeDs} />;
-    const { rerender } = render(view(`?topic=golden_hour&q=${encodeURIComponent('Hôm nay thế nào?')}`));
+    const view = (search: string, entryKey: string) => (
+      <TopicScreen search={search} entryKey={entryKey} dataSource={fakeDs} />
+    );
+    const { rerender } = render(view(`?topic=golden_hour&q=${encodeURIComponent('Hôm nay thế nào?')}`, 'nav-1'));
     await waitFor(() => expect(screen.getByText('Moni AI · Khung giờ tăng trưởng')).toBeInTheDocument());
-    fireEvent.change(screen.getByLabelText('Hỏi Moni về cửa hàng'), { target: { value: 'Câu hỏi đang viết' } });
+    expect(screen.getByText('8,79 tr')).toBeInTheDocument();
 
-    rerender(view(`?topic=heatmap&q=${encodeURIComponent('Biểu đồ nói gì?')}`));
+    rerender(view(`?topic=heatmap&q=${encodeURIComponent('Biểu đồ nói gì?')}`, 'nav-2'));
     await waitFor(() => expect(screen.getByText('Moni AI · Phân tích Heatmap')).toBeInTheDocument());
     expect(screen.getByText('Thứ Bảy · 15h–18h')).toBeInTheDocument();
     expect(screen.queryByText('Moni AI · Khung giờ tăng trưởng')).toBeNull();
-    expect(screen.getByLabelText('Hỏi Moni về cửa hàng')).toHaveValue('');
-    fireEvent.change(screen.getByLabelText('Hỏi Moni về cửa hàng'), { target: { value: 'Bản nháp heatmap' } });
-    expect(fakeDs.sendTurn).toHaveBeenCalledTimes(2);
-
-    rerender(view(`?topic=golden_hour&q=${encodeURIComponent('Hôm nay thế nào?')}`));
-    expect(screen.getByText('Moni AI · Khung giờ tăng trưởng')).toBeInTheDocument();
-    expect(screen.queryByText('Moni AI · Phân tích Heatmap')).toBeNull();
-    expect(screen.getByLabelText('Hỏi Moni về cửa hàng')).toHaveValue('Câu hỏi đang viết');
-    rerender(view(`?topic=heatmap&q=${encodeURIComponent('Biểu đồ nói gì?')}`));
-    expect(screen.getByLabelText('Hỏi Moni về cửa hàng')).toHaveValue('Bản nháp heatmap');
     expect(fakeDs.sendTurn).toHaveBeenCalledTimes(2);
     expect(fakeDs.createConversation).toHaveBeenCalledTimes(2);
-    expect(fakeDs.getMessages).not.toHaveBeenCalled();
+
+    // Navigating back to nav-1 restores via getMessages and never re-sends
+    rerender(view(`?topic=golden_hour&q=${encodeURIComponent('Hôm nay thế nào?')}`, 'nav-1'));
+    await waitFor(() => expect(fakeDs.getMessages).toHaveBeenCalledWith('11111111-1111-4111-8111-111111111111'));
+    await waitFor(() => expect(screen.getByText('8,79 tr')).toBeInTheDocument());
+    expect(fakeDs.sendTurn).toHaveBeenCalledTimes(2);
+    expect(fakeDs.createConversation).toHaveBeenCalledTimes(2);
   });
 
   it('uses the latest turn suggestions, filters asked questions, and shares them with the composer', async () => {
@@ -1183,11 +1233,11 @@ describe('ChatScreen v2 (URL topic context)', () => {
     });
 
     render(
-      <MemoryRouter initialEntries={['/chat?topic=heatmap&ctx=not-valid-base64-json']}>
-        <Routes>
-          <Route path="/chat" element={<ChatScreen dataSource={fakeDs} />} />
-        </Routes>
-      </MemoryRouter>
+      <TopicScreen
+        search="?topic=heatmap&ctx=not-valid-base64-json"
+        entryKey="entry-history-1"
+        dataSource={fakeDs}
+      />
     );
 
     expect(fakeDs.listConversations).not.toHaveBeenCalled();
@@ -1212,8 +1262,12 @@ describe('ChatScreen v2 (URL topic context)', () => {
       expect(screen.getByText('8,79 tr')).toBeInTheDocument();
     });
     expect(screen.getByText('Moni AI · Phân tích Heatmap')).toBeInTheDocument();
-    expect(JSON.parse(sessionStorage.getItem(TOPIC_CONVERSATIONS_STORAGE_KEY) || '{}').heatmap)
-      .toBe('22222222-2222-4222-8222-222222222222');
+    expect(
+      JSON.parse(sessionStorage.getItem(ENTRY_CONVERSATIONS_STORAGE_KEY) || '{}')['entry-history-1']
+    ).toEqual({
+      topic: 'heatmap',
+      conversationId: '22222222-2222-4222-8222-222222222222',
+    });
 
     fireEvent.change(screen.getByLabelText('Hỏi Moni về cửa hàng'), { target: { value: 'Bản nháp' } });
     fireEvent.click(screen.getByRole('button', { name: 'Lịch sử trò chuyện' }));
@@ -1226,8 +1280,9 @@ describe('ChatScreen v2 (URL topic context)', () => {
     for (const q of pickGreetingSuggestions(heatmapCfg)) {
       expect(screen.getByRole('button', { name: q })).toBeInTheDocument();
     }
-    expect(JSON.parse(sessionStorage.getItem(TOPIC_CONVERSATIONS_STORAGE_KEY) || '{}').heatmap)
-      .toBeUndefined();
+    expect(
+      JSON.parse(sessionStorage.getItem(ENTRY_CONVERSATIONS_STORAGE_KEY) || '{}')['entry-history-1']
+    ).toBeUndefined();
     expect(fakeDs.sendTurn).not.toHaveBeenCalled();
 
     fireEvent.change(screen.getByLabelText('Hỏi Moni về cửa hàng'), { target: { value: 'Câu hỏi mới' } });
@@ -1267,8 +1322,12 @@ describe('ChatScreen v2 (URL topic context)', () => {
       artifactVersion: 'snap-url-only',
     });
 
-    const view = (search: string) => <TopicScreen search={search} dataSource={fakeDs} />;
-    const { rerender } = render(view(`?ctx=${ctxToken}&q=${encodeURIComponent('Ngày 23/11 thế nào?')}`));
+    const view = (search: string, entryKey: string) => (
+      <TopicScreen search={search} entryKey={entryKey} dataSource={fakeDs} />
+    );
+    const { rerender } = render(
+      view(`?ctx=${ctxToken}&q=${encodeURIComponent('Ngày 23/11 thế nào?')}`, 'entry-nosnap-1')
+    );
 
     await waitFor(() => {
       expect(sentBodies).toHaveLength(1);
@@ -1281,7 +1340,7 @@ describe('ChatScreen v2 (URL topic context)', () => {
     expect(sentBodies[0].entryContext).toEqual(createdContexts[0]);
 
     // Changing to a default URL topic with q sends no entryContext when session has no snapshot
-    rerender(view(`?topic=customers&q=${encodeURIComponent('Khách hàng thế nào?')}`));
+    rerender(view(`?topic=customers&q=${encodeURIComponent('Khách hàng thế nào?')}`, 'entry-nosnap-2'));
     await waitFor(() => {
       expect(sentBodies).toHaveLength(2);
     });
@@ -1290,8 +1349,261 @@ describe('ChatScreen v2 (URL topic context)', () => {
   });
 });
 
+describe('ChatScreen fresh-entry navigation behavior', () => {
+  it('opening /chat?topic=simulation twice with different location keys shows greeting both times and never loads the previous conversation', async () => {
+    sessionStorage.setItem(
+      TOPIC_CONVERSATIONS_STORAGE_KEY,
+      JSON.stringify({ simulation: 'old-topic-conv' })
+    );
+    const fakeDs = createFakeDataSource();
+    const simCfg = getTopicConfig('simulation');
+
+    const first = render(
+      <TopicScreen search="?topic=simulation" entryKey="open-1" dataSource={fakeDs} />
+    );
+    await waitFor(() => expect(fakeDs.createSession).toHaveBeenCalledTimes(1));
+    expect(screen.getByText(simCfg.greeting)).toBeInTheDocument();
+    expect(fakeDs.getMessages).not.toHaveBeenCalled();
+
+    // User sends a message in open-1, binding open-1 -> conv-1
+    fireEvent.click(screen.getByRole('button', { name: simCfg.greetingSuggestions[0] }));
+    await waitFor(() => {
+      expect(fakeDs.sendTurn).toHaveBeenCalledTimes(1);
+      expect(screen.getByText('8,79 tr')).toBeInTheDocument();
+    });
+    first.unmount();
+
+    // Opening /chat?topic=simulation again with a new location key starts fresh with greeting
+    render(<TopicScreen search="?topic=simulation" entryKey="open-2" dataSource={fakeDs} />);
+    await waitFor(() => expect(fakeDs.createSession).toHaveBeenCalledTimes(2));
+    expect(screen.getByText(simCfg.greeting)).toBeInTheDocument();
+    expect(screen.queryByText('8,79 tr')).toBeNull();
+    expect(fakeDs.getMessages).not.toHaveBeenCalled();
+  });
+
+  it('opening /chat?topic=golden_hour&q=X when golden_hour already has an older conversation creates a NEW conversation and sends X once', async () => {
+    sessionStorage.setItem(
+      TOPIC_CONVERSATIONS_STORAGE_KEY,
+      JSON.stringify({ golden_hour: 'old-gh-topic-conv' })
+    );
+    sessionStorage.setItem(
+      ENTRY_CONVERSATIONS_STORAGE_KEY,
+      JSON.stringify({ 'older-gh-entry': { topic: 'golden_hour', conversationId: 'old-gh-entry-conv' } })
+    );
+
+    const fakeDs = createFakeDataSource();
+    render(
+      <TopicScreen
+        search={`?topic=golden_hour&q=${encodeURIComponent('Khung giờ vàng hôm nay sao?')}`}
+        entryKey="fresh-gh-entry"
+        dataSource={fakeDs}
+      />
+    );
+
+    await waitFor(() => {
+      expect(fakeDs.sendTurn).toHaveBeenCalledTimes(1);
+    });
+    expect(fakeDs.createConversation).toHaveBeenCalledTimes(1);
+    expect(fakeDs.getMessages).not.toHaveBeenCalled();
+    expect(vi.mocked(fakeDs.sendTurn).mock.calls[0][0]).toBe('11111111-1111-4111-8111-111111111111');
+    expect(vi.mocked(fakeDs.sendTurn).mock.calls[0][1].text).toBe('Khung giờ vàng hôm nay sao?');
+
+    const stored = JSON.parse(sessionStorage.getItem(ENTRY_CONVERSATIONS_STORAGE_KEY) || '{}');
+    expect(stored['fresh-gh-entry']).toEqual({
+      topic: 'golden_hour',
+      conversationId: '11111111-1111-4111-8111-111111111111',
+    });
+    expect(stored['older-gh-entry']).toEqual({
+      topic: 'golden_hour',
+      conversationId: 'old-gh-entry-conv',
+    });
+  });
+
+  it('stores entryKey -> conversationId as soon as createConversation resolves and remounting with same entryKey restores instead of resending', async () => {
+    let resolveTurn!: (turn: ChatTurn) => void;
+    const pendingTurn = new Promise<ChatTurn>((resolve) => {
+      resolveTurn = resolve;
+    });
+
+    const convId = 'mid-req-conv-1';
+    const fakeDs = createFakeDataSource({
+      createConversation: vi.fn().mockResolvedValue({ conversationId: convId, requestId: 'r-1' }),
+      sendTurn: vi.fn().mockImplementationOnce(() => pendingTurn),
+      getMessages: vi.fn().mockResolvedValue({
+        conversationId: convId,
+        messages: [
+          {
+            messageId: 'm-1',
+            role: 'user',
+            sequenceNo: 1,
+            createdAt: '2026-11-30T10:00:00Z',
+            text: 'Câu hỏi từ biểu đồ?',
+            clientRequestId: 'c-1',
+            turn: null,
+          },
+          {
+            messageId: 'm-2',
+            role: 'assistant',
+            sequenceNo: 2,
+            createdAt: '2026-11-30T10:00:01Z',
+            text: fixtureTurn1.answerText,
+            clientRequestId: null,
+            turn: fixtureTurn1,
+          },
+        ],
+        nextCursor: null,
+        requestId: 'r-hist',
+      } satisfies MessageHistoryResponse),
+    });
+
+    const search = `?topic=golden_hour&q=${encodeURIComponent('Câu hỏi từ biểu đồ?')}`;
+    const first = render(<TopicScreen search={search} entryKey="reload-entry" dataSource={fakeDs} />);
+
+    // Even before sendTurn resolves, entryKey -> conversationId is already persisted
+    await waitFor(() => {
+      const stored = JSON.parse(sessionStorage.getItem(ENTRY_CONVERSATIONS_STORAGE_KEY) || '{}');
+      expect(stored['reload-entry']).toEqual({ topic: 'golden_hour', conversationId: convId });
+    });
+    expect(fakeDs.sendTurn).toHaveBeenCalledTimes(1);
+
+    // Simulate page reload mid-request with the same location key
+    first.unmount();
+    resolveTurn(fixtureTurn1);
+
+    render(<TopicScreen search={search} entryKey="reload-entry" dataSource={fakeDs} />);
+    await waitFor(() => {
+      expect(fakeDs.getMessages).toHaveBeenCalledWith(convId);
+      expect(screen.getByText('8,79 tr')).toBeInTheDocument();
+    });
+    expect(fakeDs.createConversation).toHaveBeenCalledTimes(1);
+    expect(fakeDs.sendTurn).toHaveBeenCalledTimes(1);
+  });
+
+  it('caps moni.chat.entries.v1 at the 20 most recent entries', async () => {
+    const existing: Record<string, { topic: string; conversationId: string }> = {};
+    for (let i = 1; i <= 20; i += 1) {
+      existing[`old-key-${i}`] = { topic: 'simulation', conversationId: `old-conv-${i}` };
+    }
+    sessionStorage.setItem(ENTRY_CONVERSATIONS_STORAGE_KEY, JSON.stringify(existing));
+
+    const fakeDs = createFakeDataSource();
+    const { rerender } = render(
+      <TopicScreen
+        search={`?topic=golden_hour&q=${encodeURIComponent('Câu 21?')}`}
+        entryKey="new-key-21"
+        dataSource={fakeDs}
+      />
+    );
+    await waitFor(() => expect(fakeDs.sendTurn).toHaveBeenCalledTimes(1));
+
+    rerender(
+      <TopicScreen
+        search={`?topic=golden_hour&q=${encodeURIComponent('Câu 22?')}`}
+        entryKey="new-key-22"
+        dataSource={fakeDs}
+      />
+    );
+    await waitFor(() => expect(fakeDs.sendTurn).toHaveBeenCalledTimes(2));
+
+    const stored = JSON.parse(sessionStorage.getItem(ENTRY_CONVERSATIONS_STORAGE_KEY) || '{}');
+    const keys = Object.keys(stored);
+    expect(keys).toHaveLength(20);
+    expect(stored['old-key-1']).toBeUndefined();
+    expect(stored['old-key-2']).toBeUndefined();
+    expect(stored['old-key-3']).toEqual({ topic: 'simulation', conversationId: 'old-conv-3' });
+    expect(stored['new-key-21']).toBeDefined();
+    expect(stored['new-key-22']).toBeDefined();
+  });
+
+  it('real MemoryRouter navigation back to an existing /chat?q=... entry restores history without resending', async () => {
+    const fakeDs = createFakeDataSource({
+      getMessages: vi.fn().mockResolvedValue({
+        conversationId: '11111111-1111-4111-8111-111111111111',
+        messages: [
+          {
+            messageId: 'm-back-1',
+            role: 'user',
+            sequenceNo: 1,
+            createdAt: '2026-11-30T10:00:00Z',
+            text: 'Hôm nay bán sao?',
+            clientRequestId: 'c-back-1',
+            turn: null,
+          },
+          {
+            messageId: 'm-back-2',
+            role: 'assistant',
+            sequenceNo: 2,
+            createdAt: '2026-11-30T10:00:01Z',
+            text: fixtureTurn1.answerText,
+            clientRequestId: null,
+            turn: fixtureTurn1,
+          },
+        ],
+        nextCursor: null,
+        requestId: 'req-back',
+      } satisfies MessageHistoryResponse),
+    });
+
+    const { Link, useNavigate } = await import('react-router-dom');
+    function Flow() {
+      const navigate = useNavigate();
+      return (
+        <div>
+          <Link to={`/chat?topic=golden_hour&q=${encodeURIComponent('Hôm nay bán sao?')}`}>
+            Ask Moni
+          </Link>
+          <button type="button" onClick={() => navigate('/other')}>
+            Go Other
+          </button>
+          <button type="button" onClick={() => navigate(-1)}>
+            Back
+          </button>
+          <Routes>
+            <Route path="/home" element={<div>Home Page</div>} />
+            <Route path="/chat" element={<ChatScreen dataSource={fakeDs} />} />
+            <Route path="/other" element={<div>Other Page</div>} />
+          </Routes>
+        </div>
+      );
+    }
+
+    render(
+      <MemoryRouter initialEntries={['/home']}>
+        <Flow />
+      </MemoryRouter>
+    );
+
+    // 1. Open link with q -> sends once
+    fireEvent.click(screen.getByRole('link', { name: 'Ask Moni' }));
+    await waitFor(() => {
+      expect(fakeDs.sendTurn).toHaveBeenCalledTimes(1);
+      expect(screen.getByText('8,79 tr')).toBeInTheDocument();
+    });
+
+    // 2. Navigate away and come back via browser back (-1) -> same location.key, restores without resending
+    fireEvent.click(screen.getByRole('button', { name: 'Go Other' }));
+    expect(screen.getByText('Other Page')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    await waitFor(() => {
+      expect(fakeDs.getMessages).toHaveBeenCalledWith('11111111-1111-4111-8111-111111111111');
+      expect(screen.getByText('8,79 tr')).toBeInTheDocument();
+    });
+    expect(fakeDs.sendTurn).toHaveBeenCalledTimes(1);
+
+    // 3. Navigate back to /home and click the same link again -> new location.key, creates NEW conversation and sends once
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.getByText('Home Page')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('link', { name: 'Ask Moni' }));
+    await waitFor(() => {
+      expect(fakeDs.createConversation).toHaveBeenCalledTimes(2);
+      expect(fakeDs.sendTurn).toHaveBeenCalledTimes(2);
+    });
+  });
+});
+
 describe('ChatScreen v3 (static-intro topics ep06 / ep07)', () => {
-  it('ep06 shows finance perks card, starter bubble, 2 suggestions, "minh hoạ" label, no "***", and does NOT call createConversation or sendTurn', async () => {
+  it('ep06 shows finance perks card, starter bubble, 3 suggestions, "minh hoạ" label, no "***", and does NOT call createConversation or sendTurn', async () => {
     const fakeDs = createFakeDataSource();
 
     const { container } = render(
@@ -1320,8 +1632,9 @@ describe('ChatScreen v3 (static-intro topics ep06 / ep07)', () => {
     expect(screen.getByText('Nâng hạng hạn mức tự động')).toBeInTheDocument();
     expect(screen.getByText('Thông tin minh hoạ, không phải đề nghị cho vay')).toBeInTheDocument();
     expect(screen.getByText('Gợi ý hỏi tiếp')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Cách tăng hạn mức Vay Nhanh lên 100 triệu?' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Ví Trả Sau cửa hàng tính phí thế nào?' })).toBeInTheDocument();
+    for (const q of config.greetingSuggestions) {
+      expect(screen.getByRole('button', { name: q })).toBeInTheDocument();
+    }
     expect(container.textContent).not.toContain('***');
 
     fireEvent.click(screen.getByRole('button', { name: /Xem mô phỏng tiền vay ngay/ }));
@@ -1339,11 +1652,7 @@ describe('ChatScreen v3 (static-intro topics ep06 / ep07)', () => {
     });
 
     render(
-      <MemoryRouter initialEntries={['/chat?topic=finance_perks']}>
-        <Routes>
-          <Route path="/chat" element={<ChatScreen dataSource={fakeDs} />} />
-        </Routes>
-      </MemoryRouter>
+      <TopicScreen search="?topic=finance_perks" entryKey="ep06-entry" dataSource={fakeDs} />
     );
 
     await waitFor(() => {
@@ -1361,6 +1670,12 @@ describe('ChatScreen v3 (static-intro topics ep06 / ep07)', () => {
       expect(screen.getByText('Đây là hướng dẫn tăng hạn mức Vay Nhanh.')).toBeInTheDocument();
     });
     expect(vi.mocked(fakeDs.sendTurn).mock.calls[0][1].text).toBe(q1);
+    expect(
+      JSON.parse(sessionStorage.getItem(ENTRY_CONVERSATIONS_STORAGE_KEY) || '{}')['ep06-entry']
+    ).toEqual({
+      topic: 'finance_perks',
+      conversationId: '11111111-1111-4111-8111-111111111111',
+    });
 
     const card = screen.getByLabelText('Đặc quyền tài chính cửa hàng');
     const answer = screen.getByText('Đây là hướng dẫn tăng hạn mức Vay Nhanh.');
@@ -1376,11 +1691,11 @@ describe('ChatScreen v3 (static-intro topics ep06 / ep07)', () => {
     expect(screen.getByLabelText('Đặc quyền tài chính cửa hàng')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: q1 })).toBeInTheDocument();
     expect(
-      JSON.parse(sessionStorage.getItem(TOPIC_CONVERSATIONS_STORAGE_KEY) || '{}').finance_perks
+      JSON.parse(sessionStorage.getItem(ENTRY_CONVERSATIONS_STORAGE_KEY) || '{}')['ep06-entry']
     ).toBeUndefined();
   });
 
-  it('hkd_link shows 4 steps, tip box, 2 suggestions, no "***", no API send, and CTA navigates to /doi-tac/tai-khoan', async () => {
+  it('hkd_link shows 4 steps, tip box, 3 suggestions, no "***", no API send, and CTA navigates to /doi-tac/tai-khoan', async () => {
     const fakeDs = createFakeDataSource();
 
     const { container } = render(
@@ -1406,8 +1721,9 @@ describe('ChatScreen v3 (static-intro topics ep06 / ep07)', () => {
     expect(screen.getByText('Nhập thông tin & đối chiếu')).toBeInTheDocument();
     expect(screen.getByText('Xác thực OTP & hoàn tất')).toBeInTheDocument();
     expect(screen.getByText('Mẹo từ Moni:')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Liên kết tài khoản HKD có mất phí không?' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Cần giấy tờ gì để xác thực hộ kinh doanh?' })).toBeInTheDocument();
+    for (const q of config.greetingSuggestions) {
+      expect(screen.getByRole('button', { name: q })).toBeInTheDocument();
+    }
     expect(container.textContent).not.toContain('***');
 
     fireEvent.click(screen.getByRole('button', { name: /Đi tới Tài khoản để liên kết/ }));
@@ -1416,18 +1732,20 @@ describe('ChatScreen v3 (static-intro topics ep06 / ep07)', () => {
 
   it('staticIntro topics and topics without ?q do not auto-send, while ?q auto-sends once', async () => {
     const fakeDs = createFakeDataSource();
-    const view = (search: string) => <TopicScreen search={search} dataSource={fakeDs} />;
+    const view = (search: string, entryKey: string) => (
+      <TopicScreen search={search} entryKey={entryKey} dataSource={fakeDs} />
+    );
 
-    const { rerender } = render(view('?ep=ep07'));
+    const { rerender } = render(view('?ep=ep07', 'entry-ep07'));
     await waitFor(() => expect(fakeDs.createSession).toHaveBeenCalledTimes(1));
     expect(fakeDs.createConversation).not.toHaveBeenCalled();
     expect(fakeDs.sendTurn).not.toHaveBeenCalled();
 
-    rerender(view('?topic=weekly_report'));
+    rerender(view('?topic=weekly_report', 'entry-wr-no-q'));
     expect(fakeDs.createConversation).not.toHaveBeenCalled();
     expect(fakeDs.sendTurn).not.toHaveBeenCalled();
 
-    rerender(view(`?topic=weekly_report&q=${encodeURIComponent('Tóm tắt tuần trước')}`));
+    rerender(view(`?topic=weekly_report&q=${encodeURIComponent('Tóm tắt tuần trước')}`, 'entry-wr-with-q'));
     await waitFor(() => expect(fakeDs.sendTurn).toHaveBeenCalledTimes(1));
     expect(fakeDs.createConversation).toHaveBeenCalledTimes(1);
   });

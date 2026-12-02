@@ -9,7 +9,7 @@ const fixtureHeatmapCard = heatmapTurn.uiCards[0] as HeatmapUiCard;
 const withSpecialStatesCard: HeatmapUiCard = {
   ...fixtureHeatmapCard,
   evidenceId: 'gallery-heatmap-states',
-  title: 'Heatmap Thứ × Giờ (có ô 0 GD & thiếu dữ liệu)',
+  title: 'Biểu đồ Thứ × Giờ (có ô 0 GD & thiếu dữ liệu)',
   data: {
     ...fixtureHeatmapCard.data,
     cells: fixtureHeatmapCard.data.cells.map((cell) => {

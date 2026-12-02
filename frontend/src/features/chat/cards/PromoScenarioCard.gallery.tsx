@@ -21,7 +21,7 @@ const completeRetentionResult: PromoResultDTO = {
       N: { value: 48, unit: 'customers', source: 'observed', rationale: 'Khách cần quan tâm' },
       b: { value: 0.25, unit: 'rate', source: 'assumed', rationale: 'Giả định tỉ lệ phản hồi' },
       r: { value: 0.3, unit: 'rate', source: 'assumed', rationale: 'Giả định tỉ lệ giữ chân nền' },
-      m: { value: 0.45, unit: 'rate', source: 'merchant_provided', rationale: 'Biên lợi nhuận cung cấp' },
+      m: { value: 0.45, unit: 'rate', source: 'merchant_provided', rationale: 'Tỷ lệ lãi trên giá bán cung cấp' },
       q1: { value: null, unit: 'count', source: 'derived', rationale: 'Không dùng cho giữ chân' },
     },
   },
@@ -52,7 +52,7 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
 export function PromoScenarioCardGallery() {
   return (
     <div className="flex flex-col gap-4 p-4 bg-bg max-w-md mx-auto">
-      <Block title="Happy Hour thiếu biên lợi nhuận (từ fixture chat-turns.json)">
+      <Block title="Happy Hour thiếu tỷ lệ lãi (từ fixture chat-turns.json)">
         <PromoScenarioCard result={promoResultFixture} />
       </Block>
 

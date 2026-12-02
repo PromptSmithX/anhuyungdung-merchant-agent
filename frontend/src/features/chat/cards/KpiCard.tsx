@@ -73,7 +73,7 @@ export function KpiCard({ card, loading = false, error = null, onRetry, classNam
 
       <div className="grid grid-cols-2 divide-x divide-border gap-3">
         <div className="flex flex-col gap-1 pr-2 min-w-0">
-          <span className="text-caption text-text-muted">Giá trị giao dịch</span>
+          <span className="text-caption text-text-muted">Tiền khách trả qua MoMo</span>
           <span className="text-heading font-bold text-text tabular-nums leading-tight">
             {formatCompactCurrency(card.totals.paymentValue)}
           </span>
@@ -89,14 +89,14 @@ export function KpiCard({ card, loading = false, error = null, onRetry, classNam
         </div>
 
         <div className="flex flex-col gap-1 pl-3 min-w-0">
-          <span className="text-caption text-text-muted">Số giao dịch</span>
+          <span className="text-caption text-text-muted">Số lần khách trả tiền</span>
           <span className="text-heading font-bold text-text tabular-nums leading-tight">
             {formatNumber(card.totals.transactionCount)}
           </span>
           <span className="text-caption text-text-muted tabular-nums">
             {card.totals.averagePaymentValue !== null
-              ? `${formatCurrency(card.totals.averagePaymentValue)}/giao dịch`
-              : 'Chưa có TB/giao dịch'}
+              ? `${formatCurrency(card.totals.averagePaymentValue)}/lần trả`
+              : 'Chưa tính được tiền trung bình mỗi lần'}
           </span>
         </div>
       </div>

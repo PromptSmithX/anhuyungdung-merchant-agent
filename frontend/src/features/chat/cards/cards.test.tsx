@@ -45,10 +45,11 @@ describe('P0 & v2 UiCard renderers', () => {
     const kpiCard = turn1.uiCards[0] as KpiUiCard;
     const { rerender } = render(<KpiCard card={kpiCard} />);
 
-    expect(screen.getByText('Giá trị giao dịch')).toBeInTheDocument();
+    expect(screen.getByText('Tiền khách trả qua MoMo')).toBeInTheDocument();
     expect(screen.getByText('8,79 tr')).toBeInTheDocument();
+    expect(screen.getByText('Số lần khách trả tiền')).toBeInTheDocument();
     expect(screen.getByText('66')).toBeInTheDocument();
-    expect(screen.getByText('133.227đ/giao dịch')).toBeInTheDocument();
+    expect(screen.getByText('133.227đ/lần trả')).toBeInTheDocument();
     expect(screen.getByText(/6,9% so với Thứ Hai trước/)).toBeInTheDocument();
 
     rerender(
@@ -61,7 +62,7 @@ describe('P0 & v2 UiCard renderers', () => {
       />
     );
     expect(screen.getByText('500.000đ')).toBeInTheDocument();
-    expect(screen.getByText('Chưa có TB/giao dịch')).toBeInTheDocument();
+    expect(screen.getByText('Chưa tính được tiền trung bình mỗi lần')).toBeInTheDocument();
     expect(screen.queryByText(/so với/)).toBeNull();
   });
 
@@ -281,11 +282,13 @@ describe('P0 & v2 UiCard renderers', () => {
 
     expect(screen.getByText('Kế hoạch thử nghiệm')).toBeInTheDocument();
     expect(screen.getByText('Happy Hour')).toBeInTheDocument();
-    expect(screen.getByText('Thiếu biên lợi nhuận')).toBeInTheDocument();
+    expect(screen.getByText('Thiếu tỷ lệ lãi')).toBeInTheDocument();
+    expect(screen.getByText('Tiền trung bình mỗi lần trả (A)')).toBeInTheDocument();
     expect(screen.getAllByText('Dữ liệu').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('Anh/chị cung cấp').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('Giả định').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/Cần thêm:/)).toBeInTheDocument();
+    expect(screen.getByText(/tỷ lệ lãi trên giá bán/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Duyệt|Gửi|Triển khai/i })).toBeNull();
   });
 

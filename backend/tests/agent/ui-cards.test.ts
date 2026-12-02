@@ -95,6 +95,7 @@ describe('buildUiCards', () => {
     const card = cards[0]!;
     expect(card.kind).toBe('kpi_series');
     if (card.kind === 'kpi_series') {
+      expect(card.title).toBe('Tiền khách trả qua MoMo theo ngày');
       expect(card.bars).toHaveLength(31);
       expect(card.truncated).toBe(true);
       expect(card.bars[0]?.key).toBe('2026-10-06');
@@ -130,7 +131,7 @@ describe('buildUiCards', () => {
     expect(card.kind).toBe('kpi_series');
     if (card.kind === 'kpi_series') {
       expect(card.groupBy).toBe('weekday_hour');
-      expect(card.title).toContain('theo giờ');
+      expect(card.title).toBe('Tiền khách trả qua MoMo theo giờ (gộp các thứ)');
       expect(card.truncated).toBe(false);
       expect(card.bars).toEqual([
         { key: '08', label: '08:00–09:00', value: 3000, highlight: 'top' },
@@ -140,6 +141,36 @@ describe('buildUiCards', () => {
     const heatmapCard = cards[1]!;
     expect(heatmapCard.kind).toBe('heatmap');
     expect(() => UiCardSchema.parse(heatmapCard)).not.toThrow();
+
+    const hourRes = await getKpis(
+      ctx,
+      {
+        startDate: '2026-11-23',
+        endDateExclusive: '2026-11-30',
+        groupBy: 'hour',
+        compareWith: 'none',
+        hourStart: null,
+        hourEndExclusive: null,
+      },
+      { hourly: fixture([row('2026-11-23', 8, 1000, 1)]), merchant },
+    );
+    const hourCards = buildUiCards([makeEvidence('ev_hr', 'get_kpis', { group_by: 'hour' }, hourRes)]);
+    expect(hourCards[0]?.title).toBe('Tiền khách trả qua MoMo theo giờ');
+
+    const weekdayRes = await getKpis(
+      ctx,
+      {
+        startDate: '2026-11-23',
+        endDateExclusive: '2026-11-30',
+        groupBy: 'weekday',
+        compareWith: 'none',
+        hourStart: null,
+        hourEndExclusive: null,
+      },
+      { hourly: fixture([row('2026-11-23', 8, 1000, 1)]), merchant },
+    );
+    const weekdayCards = buildUiCards([makeEvidence('ev_wd', 'get_kpis', { group_by: 'weekday' }, weekdayRes)]);
+    expect(weekdayCards[0]?.title).toBe('Tiền khách trả qua MoMo theo thứ');
   });
 
   it('builds a heatmap card with observed, zero and no_coverage cells, 0..1 intensity and peak', async () => {
@@ -181,7 +212,7 @@ describe('buildUiCards', () => {
     expect(hm).toBeDefined();
     expect(() => UiCardSchema.parse(hm)).not.toThrow();
     if (hm?.kind === 'heatmap') {
-      expect(hm.title).toBe('Heatmap Thứ × Giờ');
+      expect(hm.title).toBe('Biểu đồ Thứ × Giờ');
       expect(hm.data.rows.map((r) => r.label)).toEqual(['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']);
       expect(hm.data.columns).toEqual([
         { hourStart: 8, hourEndExclusive: 11, label: '08h–11h' },

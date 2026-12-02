@@ -28,7 +28,7 @@ export function KpiSeriesCardGallery() {
         <KpiSeriesCard
           card={ChatTurnSchema.shape.uiCards.element.parse({
             ...seriesCardFixture,
-            title: 'Giá trị thanh toán theo giờ (6h–21h)',
+            title: 'Tiền khách trả qua MoMo theo giờ (6h–21h)',
             groupBy: 'hour',
             bars: Array.from({ length: 15 }, (_, index) => {
               const hour = index + 6;
@@ -48,7 +48,7 @@ export function KpiSeriesCardGallery() {
         <KpiSeriesCard
           card={{
             ...seriesCardFixture,
-            title: 'Giá trị thanh toán theo ngày (12 ngày gần nhất)',
+            title: 'Tiền khách trả qua MoMo theo ngày (12 ngày gần nhất)',
             groupBy: 'day',
             truncated: true,
             bars: [
