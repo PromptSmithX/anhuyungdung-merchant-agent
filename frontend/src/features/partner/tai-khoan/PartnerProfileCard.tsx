@@ -1,4 +1,5 @@
 import { ChevronRight } from 'lucide-react';
+import { Link, useInRouterContext } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { formatCurrency } from '@/lib/format';
 import { IconHeadsetSupport } from '@/ui/icons/IconHeadsetSupport';
@@ -7,6 +8,7 @@ import type { MerchantProfile } from '../shell/merchant';
 
 export interface PartnerProfileCardProps {
   merchant: MerchantProfile;
+  withdrawalLimitTo?: string;
   onProfileClick?: () => void;
   onWithdrawalLimitClick?: () => void;
   onHotlineClick?: () => void;
@@ -15,18 +17,33 @@ export interface PartnerProfileCardProps {
 
 /**
  * Thẻ hồ sơ thương nhân trong tab "Tài khoản":
- * - Avatar vuông bo 8 (xe hàng nhiều màu trên nền kem)
- * - Tên IN HOA (từ merchant mock) + "Chủ cửa hàng" xám + chevron › xám
- * - Các hàng thông tin: Mã đối tác, Số ví nhận tiền, Hạn mức rút tiền miễn phí, Trạng thái KYB "Đã duyệt"
- * - Hàng hỗ trợ nền xám bo 12: icon headset + hotline màu partner-link-blue
+ * - Avatar vuông bo 8, tên IN HOA (từ merchant mock) + "Chủ cửa hàng" + chevron ›
+ * - Các hàng thông tin: Mã đối tác, Số ví nhận tiền, Hạn mức rút tiền miễn phí (link /doi-tac/rut-tien), Trạng thái KYB "Đã duyệt"
+ * - Hàng hỗ trợ nền xám: link tel: tới hotline hỗ trợ
  */
 export function PartnerProfileCard({
   merchant,
+  withdrawalLimitTo = '/doi-tac/rut-tien',
   onProfileClick,
   onWithdrawalLimitClick,
   onHotlineClick,
   className,
 }: PartnerProfileCardProps) {
+  const inRouter = useInRouterContext();
+  const hotlineHref = `tel:${merchant.supportHotline.replace(/\s+/g, '')}`;
+
+  const withdrawalLimitContent = (
+    <>
+      <span className="text-title text-text-muted leading-tight shrink-0">
+        Hạn mức rút tiền miễn<br />phí
+      </span>
+      <div className="flex items-center gap-0.5 text-title font-semibold text-partner-link-blue tabular">
+        <span>{formatCurrency(merchant.withdrawalLimit)}</span>
+        <ChevronRight className="w-4 h-4 text-partner-link-blue shrink-0" strokeWidth={2.5} aria-hidden="true" />
+      </div>
+    </>
+  );
+
   return (
     <div
       className={cn(
@@ -45,7 +62,7 @@ export function PartnerProfileCard({
             onProfileClick?.();
           }
         }}
-        className="flex items-center justify-between gap-3 cursor-pointer pb-1 transition-colors hover:bg-black/[0.01] active:opacity-80"
+        className="flex items-center justify-between gap-3 cursor-pointer pb-1 transition-colors hover:bg-bg/40 active:opacity-80"
         aria-label={`Hồ sơ ${merchant.name}`}
       >
         <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -80,28 +97,31 @@ export function PartnerProfileCard({
           </span>
         </div>
 
-        {/* Hạn mức rút tiền miễn phí (nhãn 2 dòng chiếm ~55% chiều ngang, giá trị xanh dương + chevron) */}
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={onWithdrawalLimitClick}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              onWithdrawalLimitClick?.();
-            }
-          }}
-          className="flex items-center justify-between gap-2 py-2 cursor-pointer transition-opacity active:opacity-75"
-          aria-label="Hạn mức rút tiền miễn phí"
-        >
-          <span className="text-title text-text-muted leading-tight shrink-0">
-            Hạn mức rút tiền miễn<br />phí
-          </span>
-          <div className="flex items-center gap-0.5 text-title font-semibold text-partner-link-blue tabular">
-            <span>{formatCurrency(merchant.withdrawalLimit)}</span>
-            <ChevronRight className="w-4 h-4 text-partner-link-blue shrink-0" strokeWidth={2.5} aria-hidden="true" />
-          </div>
-        </div>
+        {/* Hạn mức rút tiền miễn phí -> link tới /doi-tac/rut-tien */}
+        {inRouter ? (
+          <Link
+            to={withdrawalLimitTo}
+            onClick={onWithdrawalLimitClick}
+            className="flex items-center justify-between gap-2 py-2 cursor-pointer transition-opacity active:opacity-75"
+            aria-label="Hạn mức rút tiền miễn phí"
+          >
+            {withdrawalLimitContent}
+          </Link>
+        ) : (
+          <a
+            href={withdrawalLimitTo}
+            onClick={(e) => {
+              if (onWithdrawalLimitClick) {
+                e.preventDefault();
+                onWithdrawalLimitClick();
+              }
+            }}
+            className="flex items-center justify-between gap-2 py-2 cursor-pointer transition-opacity active:opacity-75"
+            aria-label="Hạn mức rút tiền miễn phí"
+          >
+            {withdrawalLimitContent}
+          </a>
+        )}
 
         {/* Trạng thái KYB */}
         <div className="flex items-center justify-between gap-2 py-2">
@@ -112,18 +132,11 @@ export function PartnerProfileCard({
         </div>
       </div>
 
-      {/* Hàng hỗ trợ nền xám rất nhạt bo 12 */}
-      <div
-        role="button"
-        tabIndex={0}
+      {/* Hàng hỗ trợ nền xám: tel: link */}
+      <a
+        href={hotlineHref}
         onClick={onHotlineClick}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onHotlineClick?.();
-          }
-        }}
-        className="rounded-xl bg-bg px-3.5 py-3 flex items-center gap-2.5 mt-1 cursor-pointer transition-colors hover:bg-black/[0.02] active:opacity-80"
+        className="rounded-xl bg-bg px-3.5 py-3 flex items-center gap-2.5 mt-1 cursor-pointer transition-colors hover:bg-border/40 active:opacity-80"
       >
         <IconHeadsetSupport size={22} className="text-text-muted shrink-0" />
         <p className="text-title text-text-muted leading-snug">
@@ -132,7 +145,7 @@ export function PartnerProfileCard({
             {merchant.supportHotline}
           </span>
         </p>
-      </div>
+      </a>
     </div>
   );
 }

@@ -9,14 +9,13 @@ import {
   PartnerProfileCard,
   AccountMenuSection,
   ACCOUNT_MENU_SECTIONS,
+  chatHref,
 } from '@/features/partner';
+
+const DEFAULT_ARTIFACT_VERSION = 'snap-2026-11-30-v1';
 
 /**
  * Tab "Tài khoản" miniapp Đối tác MoMo (route `/doi-tac/tai-khoan`).
- * - Header gradient hồng nhạt mode title "Tài khoản" (cuộn chuyển sang trắng).
- * - Thẻ hồ sơ thương nhân: avatar giỏ hàng kem, tên in hoa, các hàng mã, ví, hạn mức, trạng thái KYB, hotline.
- * - 5 nhóm menu data-driven: Quản lý tài khoản, Quản lý thanh toán, Hồ sơ doanh nghiệp, Khác, Trung tâm trợ giúp.
- * - Cuối trang: text "Ver-4133" xám căn giữa + SimulatedDataBadge.
  */
 export function PartnerAccountScreen() {
   const navigate = useNavigate();
@@ -34,18 +33,25 @@ export function PartnerAccountScreen() {
         title="Tài khoản"
         gradient="pink"
         scrollContainerRef={scrollRef}
-        onBack={() => navigate('/')}
+        onBack={() => navigate('/doi-tac/tong-quan')}
         onHome={() => navigate('/')}
-        onSupport={() => comingSoon('Hỗ trợ')}
+        onSupport={() =>
+          navigate(
+            chatHref(
+              { source: 'overview', artifactVersion: DEFAULT_ARTIFACT_VERSION },
+              undefined,
+              'golden_hour'
+            )
+          )
+        }
       />
 
       <div className="px-3 pt-3 pb-8 flex flex-col gap-3 select-none">
         {/* Thẻ hồ sơ đối tác */}
         <PartnerProfileCard
           merchant={MOCK_MERCHANT}
+          withdrawalLimitTo="/doi-tac/rut-tien"
           onProfileClick={() => comingSoon('Hồ sơ đối tác')}
-          onWithdrawalLimitClick={() => comingSoon('Hạn mức rút tiền miễn phí')}
-          onHotlineClick={() => comingSoon(`Tổng đài hỗ trợ ${MOCK_MERCHANT.supportHotline}`)}
         />
 
         {/* 5 nhóm menu quản lý & trợ giúp */}
@@ -60,7 +66,7 @@ export function PartnerAccountScreen() {
         {/* Chân trang: Phiên bản & Dữ liệu mô phỏng */}
         <div className="flex flex-col items-center justify-center gap-2 mt-2">
           <span className="text-body font-semibold text-text-muted tabular">
-            Ver-4133
+            Ver-4138
           </span>
           <SimulatedDataBadge />
         </div>

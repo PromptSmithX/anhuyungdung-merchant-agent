@@ -16,7 +16,9 @@ const NapRutScreen = lazy(() => import('@/screens/NapRutScreen'));
 const PartnerSplashScreen = lazy(() => import('@/screens/PartnerSplashScreen'));
 const PartnerOverviewScreen = lazy(() => import('@/screens/PartnerOverviewScreen'));
 const PartnerLedgerScreen = lazy(() => import('@/screens/PartnerLedgerScreen'));
+const PartnerWithdrawScreen = lazy(() => import('@/screens/PartnerWithdrawScreen'));
 const PartnerFinanceScreen = lazy(() => import('@/screens/PartnerFinanceScreen'));
+const PartnerCommunityScreen = lazy(() => import('@/screens/PartnerCommunityScreen'));
 const PartnerAccountScreen = lazy(() => import('@/screens/PartnerAccountScreen'));
 const GalleryPage = lazy(() => import('@/dev/gallery/GalleryPage'));
 
@@ -96,8 +98,16 @@ export const router = createBrowserRouter([
     element: wrapSuspense(PartnerLedgerScreen),
   },
   {
+    path: '/doi-tac/rut-tien',
+    element: wrapSuspense(PartnerWithdrawScreen),
+  },
+  {
     path: '/doi-tac/tai-chinh',
     element: wrapSuspense(PartnerFinanceScreen),
+  },
+  {
+    path: '/doi-tac/cong-dong',
+    element: wrapSuspense(PartnerCommunityScreen),
   },
   {
     path: '/doi-tac/tai-khoan',

@@ -9,38 +9,40 @@ import {
   MOCK_MERCHANT,
   type PartnerHeaderGradient,
   FinanceCarousel,
+  LoanSimulator,
   PrivilegeConditions,
   FeedbackCard,
   FinanceDisclaimer,
+  chatHref,
   type FinanceProductItem,
 } from '@/features/partner';
 
-const GRADIENTS: PartnerHeaderGradient[] = ['orange', 'purple', 'peach'];
+const GRADIENTS: PartnerHeaderGradient[] = ['peach', 'pink'];
+const DEFAULT_ARTIFACT_VERSION = 'snap-2026-11-30-v1';
 
 export function PartnerFinanceScreen() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const cardParam = searchParams.get('card');
   const parsedCard = cardParam !== null ? parseInt(cardParam, 10) : 0;
-  const initialIndex = !isNaN(parsedCard) ? Math.max(0, Math.min(2, parsedCard)) : 0;
+  const initialIndex = !isNaN(parsedCard) ? Math.max(0, Math.min(1, parsedCard)) : 0;
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [activeIndex, setActiveIndex] = useState<number>(initialIndex);
   const { show, comingSoon, host: toastHost } = useFrameToast();
 
-  // Đồng bộ activeIndex khi URL query thay đổi
   useEffect(() => {
     setActiveIndex(initialIndex);
   }, [initialIndex]);
 
-  const activeGradient = GRADIENTS[activeIndex] || 'orange';
+  const activeGradient = GRADIENTS[activeIndex] || 'peach';
 
   const handleProductDetail = (product: FinanceProductItem) => {
     comingSoon(product.title);
   };
 
-  const handleSimulatorAction = (actionName: string) => {
-    comingSoon(actionName);
+  const handleSimulatorAction = () => {
+    comingSoon('Kiểm tra tất cả gói vay');
   };
 
   const handleFeedback = () => {
@@ -58,62 +60,69 @@ export function PartnerFinanceScreen() {
         title="Hỗ trợ tài chính"
         gradient={activeGradient}
         scrollContainerRef={scrollRef}
-        onBack={() => navigate('/')}
+        onBack={() => navigate('/doi-tac/tong-quan')}
         onHome={() => navigate('/')}
-        onSupport={() => comingSoon('Hỗ trợ')}
+        onSupport={() =>
+          navigate(
+            chatHref(
+              { source: 'overview', artifactVersion: DEFAULT_ARTIFACT_VERSION },
+              undefined,
+              'golden_hour'
+            )
+          )
+        }
       >
-        {/* Lớp phủ gradient ở đỉnh (status bar -> lời chào) theo từng thẻ active */}
         <div
           aria-hidden="true"
           data-testid="header-gradient-overlay"
           className={cn(
             'pointer-events-none absolute inset-x-0 top-0 h-48 -z-5 transition-opacity duration-300',
-            activeGradient === 'orange' &&
-              'bg-gradient-to-b from-partner-orange/25 via-accent/10 to-transparent',
-            activeGradient === 'purple' &&
-              'bg-gradient-to-b from-partner-purple/30 via-brand/10 to-transparent',
             activeGradient === 'peach' &&
-              'bg-gradient-to-b from-partner-red/20 via-partner-orange/15 to-transparent'
+              'bg-gradient-to-b from-partner-peach-soft via-partner-cream/40 to-transparent',
+            activeGradient === 'pink' &&
+              'bg-gradient-to-b from-brand-surface via-brand-soft/40 to-transparent'
           )}
         />
-        <div className="px-3 pt-5 pb-5">
-          <p className="font-bold text-text leading-tight" style={{ fontSize: 19 }}>
+        <div className="px-3 pt-4 pb-4">
+          <p className="text-subheading font-bold text-text leading-tight">
             <span className="font-semibold">Chủ cửa hàng </span>
             <span>{MOCK_MERCHANT.name}</span>
           </p>
-          <p
-            className="font-normal text-text-muted mt-1 leading-snug"
-            style={{ fontSize: 16 }}
-          >
+          <p className="text-body font-normal text-text-muted mt-1 leading-snug">
             đang có những đặc quyền sau:
           </p>
         </div>
       </PartnerHeader>
 
-      <div className="flex flex-col flex-1 pb-6">
-        {/* Carousel ngang snap: Thẻ sản phẩm -> Tiêu đề -> Thẻ mô phỏng */}
+      <div className="flex flex-col flex-1 gap-4 pb-6">
+        {/* Carousel ngang snap: Vay Nhanh & Ví Trả Sau */}
         <FinanceCarousel
           activeIndex={activeIndex}
           onActiveIndexChange={setActiveIndex}
           onProductDetailClick={handleProductDetail}
-          onSimulatorAction={handleSimulatorAction}
         />
 
+        {/* Mô phỏng tiền vay */}
+        <section className="px-3 flex flex-col gap-2.5">
+          <h2 className="text-heading font-bold text-text">Mô phỏng tiền vay</h2>
+          <LoanSimulator onActionClick={handleSimulatorAction} />
+        </section>
+
         {/* Điều kiện sở hữu đặc quyền */}
-        <div className="px-3 mt-5">
+        <div className="px-3">
           <PrivilegeConditions />
         </div>
 
         {/* Thẻ khảo sát ý kiến người dùng */}
-        <div className="px-3 mt-3.5">
+        <div className="px-3">
           <FeedbackCard onFeedback={handleFeedback} />
         </div>
 
         {/* Disclaimer sản phẩm tài chính */}
-        <FinanceDisclaimer className="mt-2" />
+        <FinanceDisclaimer />
 
         {/* Badge dữ liệu mô phỏng cuối trang */}
-        <div className="flex justify-center py-4">
+        <div className="flex justify-center py-2">
           <SimulatedDataBadge />
         </div>
       </div>
