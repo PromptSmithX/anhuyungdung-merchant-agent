@@ -1,4 +1,4 @@
-import type { EntryContext } from '@/contracts';
+import type { ChatTopic, EntryContext } from '@/contracts';
 
 export const DEFAULT_SUGGESTIONS: readonly string[] = [
   'Khách nào sắp rời bỏ?',
@@ -15,6 +15,102 @@ export const MONI_SUGGESTIONS: readonly string[] = [
 ];
 
 export const CONVERSATION_STORAGE_KEY = 'moni.conversationId';
+export const TOPIC_CONVERSATIONS_STORAGE_KEY = 'moni.chat.topics.v1';
+
+export interface TopicFollowUpSuggestion {
+  text: string;
+  jumpToTopic?: ChatTopic;
+}
+
+export interface TopicConfig {
+  topic: ChatTopic;
+  chipLabel: string;
+  agentLabel: string;
+  starterQuestion: string;
+  defaultSource: EntryContext['source'];
+  suggestions: readonly TopicFollowUpSuggestion[];
+}
+
+export function formatGoldenHourLabel(ctx: EntryContext | null | undefined): string | null {
+  if (!ctx || ctx.hourStart === undefined || ctx.hourEndExclusive === undefined) {
+    return null;
+  }
+  return `${ctx.hourStart}h–${ctx.hourEndExclusive}h`;
+}
+
+export function getTopicConfig(
+  topic: ChatTopic,
+  goldenHourLabel?: string | null
+): TopicConfig {
+  switch (topic) {
+    case 'golden_hour':
+      return {
+        topic: 'golden_hour',
+        chipLabel: goldenHourLabel ? `Khung giờ ${goldenHourLabel}` : 'Khung giờ vàng',
+        agentLabel: 'Moni AI · Khung giờ tăng trưởng',
+        starterQuestion: goldenHourLabel
+          ? `Khung giờ ${goldenHourLabel} hôm nay kinh doanh tốt thế nào em?`
+          : 'Hôm nay khung giờ nào kinh doanh tốt nhất em?',
+        defaultSource: 'overview',
+        suggestions: [
+          { text: 'Làm sao để duy trì đà tăng trưởng này?' },
+          { text: 'Các khung giờ khác kinh doanh thế nào?' },
+          { text: 'So sánh khung giờ này trong 7 ngày qua.' },
+        ],
+      };
+    case 'weekly_report':
+      return {
+        topic: 'weekly_report',
+        chipLabel: 'Tuần trước',
+        agentLabel: 'Moni AI · Báo cáo tuần',
+        starterQuestion: 'Tổng hợp tình hình kinh doanh tuần trước giúp chị nhé!',
+        defaultSource: 'weekly_report',
+        suggestions: [
+          { text: 'Vì sao cuối tuần kinh doanh tốt hơn?' },
+          { text: 'Khung giờ nào có nhiều giao dịch nhất tuần trước?' },
+          { text: 'So sánh với tuần liền trước.' },
+        ],
+      };
+    case 'simulation':
+      return {
+        topic: 'simulation',
+        chipLabel: 'Mô phỏng phương án',
+        agentLabel: 'Moni AI · Mô phỏng phương án',
+        starterQuestion: 'Chị nên thử phương án nào để duy trì đà tăng trưởng này?',
+        defaultSource: 'ledger_chart',
+        suggestions: [
+          { text: 'Giá vốn của chị khoảng 70% giá bán.' },
+          { text: 'Thử phương án giảm giá 5%.' },
+          { text: 'Có phương án nào không cần giảm giá không?' },
+        ],
+      };
+    case 'heatmap':
+      return {
+        topic: 'heatmap',
+        chipLabel: 'Heatmap Thứ × Giờ',
+        agentLabel: 'Moni AI · Phân tích Heatmap',
+        starterQuestion: 'Biểu đồ này cho chị biết điều gì về các khung giờ kinh doanh?',
+        defaultSource: 'heatmap',
+        suggestions: [
+          { text: 'Nên làm gì vào khung giờ 14h–17h?' },
+          { text: 'So sánh hoạt động ngày thường và cuối tuần.' },
+          { text: 'Thử mô phỏng chương trình Happy Hour.', jumpToTopic: 'simulation' },
+        ],
+      };
+    case 'customers':
+      return {
+        topic: 'customers',
+        chipLabel: 'Khách cần quan tâm',
+        agentLabel: 'Moni AI · Khách hàng cần quan tâm',
+        starterQuestion: 'Cho chị biết thêm về nhóm khách quen lâu chưa quay lại nhé!',
+        defaultSource: 'customers',
+        suggestions: [
+          { text: 'Mức ưu đãi bao nhiêu là hợp lý?' },
+          { text: 'Cần bao nhiêu khách quay lại để hòa vốn?', jumpToTopic: 'simulation' },
+        ],
+      };
+  }
+}
 
 export const CHAT_MERCHANT_PLACEHOLDER = {
   name: 'NGUYỄN MINH THƯ',

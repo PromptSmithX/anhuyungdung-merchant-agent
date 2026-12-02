@@ -1,14 +1,15 @@
 import type { ReactNode } from 'react';
-import { LedgerResponseSchema } from '@/contracts';
+import { ChatTurnSchema, LedgerResponseSchema } from '@/contracts';
+import chatTurnsFixture from '@/data/mock/fixtures/merchant-api/chat-turns.json';
 import ledgerTodayFixture from '@/data/mock/fixtures/merchant-api/ledger-today.json';
 import { AtRiskSummaryCard, type AtRiskSummaryUiCard } from './AtRiskSummaryCard';
 
 const parsedLedger = LedgerResponseSchema.parse(ledgerTodayFixture);
 const customers = parsedLedger.data!.customers!;
 
-const sampleCard: AtRiskSummaryUiCard = {
+const legacyCard: AtRiskSummaryUiCard = {
   kind: 'at_risk_summary',
-  evidenceId: 'gallery-risk-1',
+  evidenceId: 'gallery-risk-legacy',
   title: 'Nhóm người thanh toán cần quan tâm (180 ngày)',
   atRiskCount: customers.atRiskCount,
   eligibleCount: customers.eligibleCount,
@@ -16,6 +17,9 @@ const sampleCard: AtRiskSummaryUiCard = {
   referencePaymentValue: customers.referencePaymentValue,
   aliases: ['Khách #A12', 'Khách #B08', 'Khách #C19', 'Khách #D04'],
 };
+
+const customersTurn = ChatTurnSchema.parse(chatTurnsFixture.turns[4].turn);
+const v2Card = customersTurn.uiCards[0] as AtRiskSummaryUiCard;
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -31,8 +35,12 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
 export function AtRiskSummaryCardGallery() {
   return (
     <div className="flex flex-col gap-4 p-4 bg-bg max-w-md mx-auto">
-      <Block title="AtRiskSummaryCard từ fixture ledger-today.json">
-        <AtRiskSummaryCard card={sampleCard} />
+      <Block title="AtRiskSummaryCard v2 (đầy đủ profile từ chat-turns.json)">
+        <AtRiskSummaryCard card={v2Card} />
+      </Block>
+
+      <Block title="AtRiskSummaryCard cũ (không có profile, từ ledger-today.json)">
+        <AtRiskSummaryCard card={legacyCard} />
       </Block>
 
       <Block title="Đang tải / Trống / Lỗi">

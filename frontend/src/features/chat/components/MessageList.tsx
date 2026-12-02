@@ -9,6 +9,7 @@ import type { MoniAssistantItem, MoniChatItem } from '../hooks/useMoniChat';
 import { useTypingReveal } from '../hooks/useTypingReveal';
 import { PromoScenarioCard } from '../cards/PromoScenarioCard';
 import { UiCardSlot } from '../cards/UiCardSlot';
+import { dedupeUiCards } from '../cards/dedupeUiCards';
 import { AgentAvatar } from './AgentAvatar';
 import { ChatBubble } from './ChatBubble';
 import { MarkdownText } from './MarkdownText';
@@ -17,6 +18,7 @@ import { ToolResultSlot } from './ToolResultSlot';
 
 export interface MessageListProps {
   items: Array<ChatItem | MoniChatItem>;
+  agentLabel?: string;
   onRetry?: (clientRequestId?: string) => void;
   onStop?: () => void;
   thinking?: boolean;
@@ -45,14 +47,21 @@ function formatAssumptionValue(entry: AssumptionEntry): string | null {
   }
 }
 
-function MoniAssistantTurn({ item }: { item: MoniAssistantItem }) {
+function MoniAssistantTurn({
+  item,
+  agentLabel,
+}: {
+  item: MoniAssistantItem;
+  agentLabel?: string;
+}) {
   const { turn, isFresh } = item;
   const { displayedText, isRevealing, skip } = useTypingReveal(turn.answerText, isFresh);
-  const label = turn.uiCards[0]?.title || 'Moni';
+  const label = agentLabel || turn.uiCards[0]?.title || 'Moni';
+  const visibleCards = dedupeUiCards(turn.uiCards);
 
   const renderedScenarioIds = new Set(
-    turn.uiCards
-      .filter((c): c is Extract<(typeof turn.uiCards)[number], { kind: 'promo_scenario' }> => c.kind === 'promo_scenario')
+    visibleCards
+      .filter((c): c is Extract<(typeof visibleCards)[number], { kind: 'promo_scenario' }> => c.kind === 'promo_scenario')
       .map((c) => c.result.scenario.scenarioId)
   );
   const extraSnapshots = turn.scenarioSnapshots.filter(
@@ -88,7 +97,7 @@ function MoniAssistantTurn({ item }: { item: MoniAssistantItem }) {
         </div>
       )}
 
-      {turn.uiCards.map((card, idx) => (
+      {visibleCards.map((card, idx) => (
         <UiCardSlot key={`${card.evidenceId}-${idx}`} card={card} />
       ))}
 
@@ -132,6 +141,7 @@ function MoniAssistantTurn({ item }: { item: MoniAssistantItem }) {
 
 export function MessageList({
   items,
+  agentLabel,
   onRetry,
   onStop,
   thinking,
@@ -141,7 +151,11 @@ export function MessageList({
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView?.({ block: 'end', behavior: 'smooth' });
+    const reduced =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    endRef.current?.scrollIntoView?.({ block: 'end', behavior: reduced ? 'auto' : 'smooth' });
   }, [items, thinking]);
 
   if (loadingHistory && items.length === 0) {
@@ -203,7 +217,7 @@ export function MessageList({
           }
 
           case 'assistant':
-            return <MoniAssistantTurn key={it.id} item={it} />;
+            return <MoniAssistantTurn key={it.id} item={it} agentLabel={agentLabel} />;
 
           case 'agent':
             return (
