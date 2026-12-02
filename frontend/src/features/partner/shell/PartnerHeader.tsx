@@ -23,6 +23,7 @@ export interface PartnerHeaderProps {
   onBack?: () => void;
   onHome?: () => void;
   onSupport?: () => void;
+  extraActions?: React.ReactNode;
   scrollContainerRef?: React.RefObject<HTMLElement | null>;
   children?: React.ReactNode;
   statusBar?: boolean;
@@ -86,6 +87,7 @@ export function PartnerHeader({
   onBack,
   onHome,
   onSupport,
+  extraActions,
   scrollContainerRef,
   children,
   statusBar = true,
@@ -166,8 +168,9 @@ export function PartnerHeader({
           </div>
         )}
 
-        {/* ActionCapsule bên phải: headset | home */}
-        <div className="shrink-0">
+        {/* ActionCapsule bên phải: extraActions + headset | home */}
+        <div className="shrink-0 flex items-center gap-1.5">
+          {extraActions}
           <ActionCapsule
             tone={isScrolled ? 'plain' : 'glass'}
             className={cn('border border-border/50', isScrolled && 'border-transparent')}

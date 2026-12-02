@@ -11,6 +11,7 @@ export interface MoniInsightCardProps {
   error?: string | null;
   onCta: (insight: Insight) => void;
   variant?: 'overview' | 'inline';
+  highlighted?: boolean;
   className?: string;
 }
 
@@ -58,6 +59,7 @@ export function MoniInsightCard({
   error = null,
   onCta,
   variant = 'overview',
+  highlighted = false,
   className,
 }: MoniInsightCardProps) {
   const totalChars = useMemo(
@@ -182,12 +184,14 @@ export function MoniInsightCard({
     <article
       data-testid="moni-insight-card"
       data-tone={insight.tone}
+      data-highlighted={highlighted ? 'true' : undefined}
       onClick={handleCardClick}
       className={cn(
         'w-full rounded-2xl p-3.5 shadow-card transition-colors select-none cursor-pointer',
         isLimited
           ? 'bg-surface border-2 border-warning/40 ring-1 ring-warning/20 hover:border-warning'
           : 'bg-surface bg-gradient-to-r from-surface via-surface to-brand-soft border-2 border-brand/40 ring-1 ring-brand-soft hover:border-brand',
+        highlighted && 'ring-4 ring-brand/30 border-brand animate-pulse motion-reduce:animate-none',
         className
       )}
     >

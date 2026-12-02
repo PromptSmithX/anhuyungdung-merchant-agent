@@ -16,6 +16,7 @@ export interface RevenueTodayCardProps {
   loading?: boolean;
   error?: string | null;
   onRetry?: () => void;
+  onCardClick?: () => void;
   onTotalAssetsClick?: () => void;
   onPayablesClick?: () => void;
   onNotificationClick?: () => void;
@@ -32,6 +33,7 @@ export function RevenueTodayCard({
   loading = false,
   error = null,
   onRetry,
+  onCardClick,
   onTotalAssetsClick,
   onPayablesClick,
   onNotificationClick,
@@ -42,8 +44,11 @@ export function RevenueTodayCard({
 
   return (
     <article
+      data-testid="revenue-today-card"
+      onClick={onCardClick}
       className={cn(
         'w-full bg-surface border border-partner-peach-border rounded-2xl p-4 shadow-card flex flex-col gap-3 select-none',
+        onCardClick && 'cursor-pointer hover:border-brand/50 transition-colors',
         className
       )}
     >
@@ -55,7 +60,10 @@ export function RevenueTodayCard({
           </h2>
           <button
             type="button"
-            onClick={() => setIsHidden((prev) => !prev)}
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsHidden((prev) => !prev);
+            }}
             aria-label={isHidden ? 'Hiện doanh thu' : 'Ẩn doanh thu'}
             className="text-text-muted hover:text-text cursor-pointer p-0.5 rounded transition-colors"
           >
@@ -63,7 +71,10 @@ export function RevenueTodayCard({
           </button>
           <button
             type="button"
-            onClick={onPayLaterClick}
+            onClick={(e) => {
+              e.stopPropagation();
+              onPayLaterClick?.();
+            }}
             className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-soft border border-brand-border/50 cursor-pointer hover:opacity-90 transition-opacity"
           >
             <span className="text-pill font-semibold text-brand whitespace-nowrap">
@@ -75,7 +86,10 @@ export function RevenueTodayCard({
 
         <button
           type="button"
-          onClick={onNotificationClick}
+          onClick={(e) => {
+            e.stopPropagation();
+            onNotificationClick?.();
+          }}
           aria-label="Thông báo"
           className="p-1 rounded-full text-brand hover:bg-brand-soft cursor-pointer transition-colors shrink-0"
         >
@@ -111,7 +125,15 @@ export function RevenueTodayCard({
         >
           <p className="text-caption text-danger leading-snug">{error}</p>
           {onRetry && (
-            <Button size="sm" variant="outline-brand" onClick={onRetry} className="shrink-0">
+            <Button
+              size="sm"
+              variant="outline-brand"
+              onClick={(e) => {
+                e.stopPropagation();
+                onRetry();
+              }}
+              className="shrink-0"
+            >
               Thử lại
             </Button>
           )}
@@ -146,7 +168,10 @@ export function RevenueTodayCard({
           <div className="rounded-xl border border-border p-3 grid grid-cols-2 divide-x divide-border">
             <button
               type="button"
-              onClick={onTotalAssetsClick}
+              onClick={(e) => {
+                e.stopPropagation();
+                onTotalAssetsClick?.();
+              }}
               className="pr-3 flex flex-col gap-1 text-left cursor-pointer hover:opacity-80 transition-opacity"
             >
               <span className="inline-flex items-center gap-0.5 text-caption text-text-muted">
@@ -160,7 +185,10 @@ export function RevenueTodayCard({
 
             <button
               type="button"
-              onClick={onPayablesClick}
+              onClick={(e) => {
+                e.stopPropagation();
+                onPayablesClick?.();
+              }}
               className="pl-3 flex flex-col gap-1 text-left cursor-pointer hover:opacity-80 transition-opacity"
             >
               <span className="inline-flex items-center gap-0.5 text-caption text-text-muted">
