@@ -17,14 +17,14 @@ export function pickFollowUpSuggestions(
   return suggestions.filter((suggestion) => !asked.has(normalizeQuestion(suggestion.text)));
 }
 
-/** Pick up to 3 deduplicated greeting suggestions: starterQuestion first, then topic suggestions. */
+/** Pick up to `limit` deduplicated greeting suggestions from the topic config. */
 export function pickGreetingSuggestions(
-  config: Pick<TopicConfig, 'starterQuestion' | 'suggestions'>,
+  config: Pick<TopicConfig, 'greetingSuggestions'>,
   limit = 3
 ): string[] {
   const seen = new Set<string>();
   const result: string[] = [];
-  for (const raw of [config.starterQuestion, ...config.suggestions.map((s) => s.text)]) {
+  for (const raw of config.greetingSuggestions) {
     const trimmed = raw.trim();
     const key = normalizeQuestion(trimmed);
     if (!trimmed || seen.has(key)) continue;

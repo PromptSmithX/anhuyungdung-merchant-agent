@@ -120,7 +120,7 @@ function projectKpiCards(item: ToolEvidence): unknown[] {
       {
         kind: 'kpi_series',
         evidenceId: item.evidenceId,
-        title: 'Giá trị thanh toán theo giờ (gộp các thứ)',
+        title: 'Tiền khách trả qua MoMo theo giờ (gộp các thứ)',
         window: data.effectiveWindow,
         groupBy,
         metric: 'payment_value',
@@ -130,7 +130,7 @@ function projectKpiCards(item: ToolEvidence): unknown[] {
       {
         kind: 'heatmap',
         evidenceId: item.evidenceId,
-        title: 'Heatmap Thứ × Giờ',
+        title: 'Biểu đồ Thứ × Giờ',
         data: buildHeatmapFromKpiData(data),
       },
     ];
@@ -140,9 +140,9 @@ function projectKpiCards(item: ToolEvidence): unknown[] {
   const topKey = data.highlights?.top?.[0]?.key ?? null;
   const bottomKey = data.highlights?.bottom?.[0]?.key ?? null;
   const titleByGroup: Record<'day' | 'hour' | 'weekday', string> = {
-    day: 'Giá trị thanh toán theo ngày',
-    hour: 'Giá trị thanh toán theo giờ',
-    weekday: 'Giá trị thanh toán theo thứ',
+    day: 'Tiền khách trả qua MoMo theo ngày',
+    hour: 'Tiền khách trả qua MoMo theo giờ',
+    weekday: 'Tiền khách trả qua MoMo theo thứ',
   };
   return [
     {

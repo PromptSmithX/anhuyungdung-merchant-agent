@@ -50,22 +50,23 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
 
   const ctxParam = searchParams.get('ctx');
   const qParam = searchParams.get('q');
-  const searchKey = searchParams.toString();
+  const entryKey = location.key || 'default';
 
   const initialTopic = useMemo(() => resolveChatTopic(searchParams), [searchParams]);
   const urlCtx = useMemo(() => decodeMoniEntryContext(ctxParam), [ctxParam]);
 
-  const [activeTopic, setActiveTopic] = useState<ChatTopic>(initialTopic);
+  const activeTopic = initialTopic;
   const [historyOpen, setHistoryOpen] = useState(false);
   const [draftByTopic, setDraftByTopic] = useState<Record<ChatTopic, string>>(INITIAL_DRAFTS);
 
-  const prevSearchRef = useRef(searchKey);
+  const prevEntryKeyRef = useRef(entryKey);
   useEffect(() => {
-    if (prevSearchRef.current !== searchKey) {
-      prevSearchRef.current = searchKey;
-      setActiveTopic(resolveChatTopic(searchParams));
+    if (prevEntryKeyRef.current !== entryKey) {
+      prevEntryKeyRef.current = entryKey;
+      setDraftByTopic(INITIAL_DRAFTS);
+      setHistoryOpen(false);
     }
-  }, [searchKey, searchParams]);
+  }, [entryKey]);
 
   const {
     byTopic,
@@ -86,6 +87,7 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
     initialTopic,
     urlCtx,
     urlQuestion: qParam,
+    entryKey,
   });
 
   useEffect(() => {

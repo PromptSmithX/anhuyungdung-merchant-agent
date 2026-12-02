@@ -7,7 +7,7 @@ import {
   type SessionResponse,
 } from '@/contracts';
 import {
-  TOPIC_CONVERSATIONS_STORAGE_KEY,
+  ENTRY_CONVERSATIONS_STORAGE_KEY,
   formatGoldenHourLabel,
   getTopicConfig,
 } from '../constants';
@@ -38,21 +38,39 @@ export interface UseTopicChatsOptions {
   initialTopic: ChatTopic;
   urlCtx?: EntryContext | null;
   urlQuestion?: string | null;
+  entryKey?: string;
 }
 
-type TopicConversationCache = Partial<Record<ChatTopic, string>>;
+export interface EntryConversationCacheItem {
+  topic: ChatTopic;
+  conversationId: string;
+}
 
-function readTopicCache(): TopicConversationCache {
+type EntryConversationCache = Record<string, EntryConversationCacheItem>;
+
+const MAX_ENTRY_CACHE_SIZE = 20;
+const VALID_TOPICS = new Set<string>(CHAT_TOPICS);
+
+function isChatTopic(value: unknown): value is ChatTopic {
+  return typeof value === 'string' && VALID_TOPICS.has(value);
+}
+
+function readEntryCache(): EntryConversationCache {
   try {
-    const raw = sessionStorage.getItem(TOPIC_CONVERSATIONS_STORAGE_KEY);
+    const raw = sessionStorage.getItem(ENTRY_CONVERSATIONS_STORAGE_KEY);
     if (!raw) return {};
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
-    const out: TopicConversationCache = {};
-    for (const topic of CHAT_TOPICS) {
-      const val = (parsed as Record<string, unknown>)[topic];
-      if (typeof val === 'string' && val.trim().length > 0) {
-        out[topic] = val;
+    const out: EntryConversationCache = {};
+    for (const [key, val] of Object.entries(parsed as Record<string, unknown>)) {
+      if (!key || !val || typeof val !== 'object' || Array.isArray(val)) continue;
+      const rec = val as Record<string, unknown>;
+      if (
+        isChatTopic(rec.topic) &&
+        typeof rec.conversationId === 'string' &&
+        rec.conversationId.trim().length > 0
+      ) {
+        out[key] = { topic: rec.topic, conversationId: rec.conversationId };
       }
     }
     return out;
@@ -61,37 +79,59 @@ function readTopicCache(): TopicConversationCache {
   }
 }
 
-function writeTopicCacheId(topic: ChatTopic, conversationId: string): void {
+function writeEntryCacheId(entryKey: string, topic: ChatTopic, conversationId: string): void {
+  if (!entryKey) return;
   try {
-    const next = { ...readTopicCache(), [topic]: conversationId };
-    sessionStorage.setItem(TOPIC_CONVERSATIONS_STORAGE_KEY, JSON.stringify(next));
+    const next = { ...readEntryCache() };
+    delete next[entryKey];
+    next[entryKey] = { topic, conversationId };
+    const entries = Object.entries(next);
+    const capped =
+      entries.length > MAX_ENTRY_CACHE_SIZE
+        ? Object.fromEntries(entries.slice(-MAX_ENTRY_CACHE_SIZE))
+        : next;
+    sessionStorage.setItem(ENTRY_CONVERSATIONS_STORAGE_KEY, JSON.stringify(capped));
   } catch {
     // Ignore storage errors
   }
 }
 
-function removeTopicCacheId(topic: ChatTopic): void {
+function removeEntryCacheId(entryKey: string): void {
+  if (!entryKey) return;
   try {
-    const next = { ...readTopicCache() };
-    delete next[topic];
+    const next = { ...readEntryCache() };
+    if (!(entryKey in next)) return;
+    delete next[entryKey];
     if (Object.keys(next).length === 0) {
-      sessionStorage.removeItem(TOPIC_CONVERSATIONS_STORAGE_KEY);
+      sessionStorage.removeItem(ENTRY_CONVERSATIONS_STORAGE_KEY);
     } else {
-      sessionStorage.setItem(TOPIC_CONVERSATIONS_STORAGE_KEY, JSON.stringify(next));
+      sessionStorage.setItem(ENTRY_CONVERSATIONS_STORAGE_KEY, JSON.stringify(next));
     }
   } catch {
     // Ignore storage errors
   }
 }
 
-function createInitialTopicMap(cache: TopicConversationCache): TopicChatsMap {
+function createEmptyTopicIds(): Record<ChatTopic, string | null> {
+  return {
+    golden_hour: null,
+    weekly_report: null,
+    simulation: null,
+    heatmap: null,
+    customers: null,
+    finance_perks: null,
+    hkd_link: null,
+  };
+}
+
+function createInitialTopicMap(entry?: EntryConversationCacheItem | null): TopicChatsMap {
   const entries = CHAT_TOPICS.map((topic) => [
     topic,
     {
       items: [],
       status: 'idle' as MoniChatStatus,
       historyError: null,
-      conversationId: cache[topic] ?? null,
+      conversationId: entry && entry.topic === topic ? entry.conversationId : null,
     },
   ]);
   return Object.fromEntries(entries) as TopicChatsMap;
@@ -102,32 +142,34 @@ export function useTopicChats({
   initialTopic,
   urlCtx = null,
   urlQuestion = null,
+  entryKey,
 }: UseTopicChatsOptions) {
   const ds = dataSource ?? defaultDataSource;
+  const resolvedEntryKey = entryKey || 'default';
 
-  const initialCacheRef = useRef<TopicConversationCache | null>(null);
-  if (!initialCacheRef.current) {
-    initialCacheRef.current = readTopicCache();
+  const initialEntryRef = useRef<EntryConversationCacheItem | null | undefined>(undefined);
+  if (initialEntryRef.current === undefined) {
+    initialEntryRef.current = readEntryCache()[resolvedEntryKey] ?? null;
   }
 
   const [byTopic, setByTopic] = useState<TopicChatsMap>(() =>
-    createInitialTopicMap(initialCacheRef.current ?? {})
+    createInitialTopicMap(initialEntryRef.current)
   );
   const [session, setSession] = useState<SessionResponse | null>(null);
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
   const [conversationsLoading, setConversationsLoading] = useState(false);
   const [conversationsError, setConversationsError] = useState<string | null>(null);
 
+  const activeEntryKeyRef = useRef<string>(resolvedEntryKey);
   const byTopicRef = useRef<TopicChatsMap>(byTopic);
-  const conversationIdRef = useRef<Record<ChatTopic, string | null>>({
-    golden_hour: initialCacheRef.current.golden_hour ?? null,
-    weekly_report: initialCacheRef.current.weekly_report ?? null,
-    simulation: initialCacheRef.current.simulation ?? null,
-    heatmap: initialCacheRef.current.heatmap ?? null,
-    customers: initialCacheRef.current.customers ?? null,
-    finance_perks: initialCacheRef.current.finance_perks ?? null,
-    hkd_link: initialCacheRef.current.hkd_link ?? null,
-  });
+  const conversationIdRef = useRef<Record<ChatTopic, string | null>>((() => {
+    const ids = createEmptyTopicIds();
+    const cached = initialEntryRef.current;
+    if (cached) {
+      ids[cached.topic] = cached.conversationId;
+    }
+    return ids;
+  })());
   const abortRef = useRef<Partial<Record<ChatTopic, AbortController>>>({});
   const inFlightRef = useRef<Partial<Record<ChatTopic, boolean>>>({});
   const activatedTopicsRef = useRef<Set<ChatTopic>>(new Set());
@@ -141,6 +183,30 @@ export function useTopicChats({
       mountedRef.current = false;
     };
   }, []);
+
+  // Reset in-memory state when navigating to a different history entry.
+  useEffect(() => {
+    if (activeEntryKeyRef.current === resolvedEntryKey) return;
+
+    for (const controller of Object.values(abortRef.current)) {
+      controller?.abort();
+    }
+    abortRef.current = {};
+    inFlightRef.current = {};
+    activatedTopicsRef.current = new Set();
+    activeEntryKeyRef.current = resolvedEntryKey;
+
+    const cached = readEntryCache()[resolvedEntryKey] ?? null;
+    const nextIds = createEmptyTopicIds();
+    if (cached) {
+      nextIds[cached.topic] = cached.conversationId;
+    }
+    conversationIdRef.current = nextIds;
+
+    const nextMap = createInitialTopicMap(cached);
+    byTopicRef.current = nextMap;
+    setByTopic(nextMap);
+  }, [resolvedEntryKey]);
 
   const updateTopicState = useCallback(
     (topic: ChatTopic, updater: (prev: TopicChatState) => TopicChatState) => {
@@ -186,16 +252,18 @@ export function useTopicChats({
       params: {
         clientRequestId: string;
         text: string;
+        entryKey: string;
         entryContext?: EntryContext;
         resolveDefaultContext?: (artifactVersion: string) => EntryContext;
       }
     ) => {
       const controller = new AbortController();
       abortRef.current[topic] = controller;
+      const isActiveEntry = () => activeEntryKeyRef.current === params.entryKey;
 
       try {
         const resolvedSession = await ensureSession();
-        if (controller.signal.aborted) return;
+        if (controller.signal.aborted || !isActiveEntry()) return;
 
         const artifactVersion = resolvedSession?.snapshot?.artifactVersion;
         const effectiveEntryContext =
@@ -216,8 +284,14 @@ export function useTopicChats({
 
         if (!conversationIdRef.current[topic]) {
           const created = await ds.createConversation(effectiveEntryContext);
-          if (controller.signal.aborted) return;
+          if (controller.signal.aborted || !isActiveEntry()) return;
           conversationIdRef.current[topic] = created.conversationId;
+          // Bind entryKey immediately once conversationId exists so mid-request reload won't resend.
+          writeEntryCacheId(params.entryKey, topic, created.conversationId);
+          updateTopicState(topic, (prev) => ({
+            ...prev,
+            conversationId: created.conversationId,
+          }));
         }
 
         const convId = conversationIdRef.current[topic]!;
@@ -231,7 +305,7 @@ export function useTopicChats({
           controller.signal
         );
 
-        if (controller.signal.aborted) return;
+        if (controller.signal.aborted || !isActiveEntry()) return;
 
         if (turn.persisted === false) {
           updateTopicState(topic, (prev) => ({
@@ -250,7 +324,7 @@ export function useTopicChats({
           return;
         }
 
-        writeTopicCacheId(topic, convId);
+        writeEntryCacheId(params.entryKey, topic, convId);
         updateTopicState(topic, (prev) => {
           const updated = prev.items.map((it) =>
             it.kind === 'user' && it.clientRequestId === params.clientRequestId
@@ -275,7 +349,7 @@ export function useTopicChats({
           };
         });
       } catch (err) {
-        if (controller.signal.aborted) return;
+        if (controller.signal.aborted || !isActiveEntry()) return;
 
         const { message, retryable } = extractRetryableError(err);
 
@@ -308,7 +382,11 @@ export function useTopicChats({
           }));
         }
       } finally {
-        if (abortRef.current[topic] === controller && !controller.signal.aborted) {
+        if (
+          abortRef.current[topic] === controller &&
+          !controller.signal.aborted &&
+          isActiveEntry()
+        ) {
           delete abortRef.current[topic];
           inFlightRef.current[topic] = false;
           updateTopicState(topic, (prev) => ({ ...prev, status: 'idle' }));
@@ -319,7 +397,7 @@ export function useTopicChats({
   );
 
   const loadTopicFromCache = useCallback(
-    async (topic: ChatTopic, convId: string) => {
+    async (topic: ChatTopic, convId: string, targetEntryKey: string) => {
       updateTopicState(topic, (prev) => ({
         ...prev,
         status: 'loading-history',
@@ -328,9 +406,11 @@ export function useTopicChats({
       }));
 
       await ensureSession();
+      if (activeEntryKeyRef.current !== targetEntryKey) return;
 
       try {
         const history = await ds.getMessages(convId);
+        if (activeEntryKeyRef.current !== targetEntryKey) return;
         conversationIdRef.current[topic] = history.conversationId;
         const mapped = mapHistoryToItems(history.messages, history.conversationId);
         updateTopicState(topic, (prev) => ({
@@ -341,8 +421,9 @@ export function useTopicChats({
           conversationId: history.conversationId,
         }));
       } catch (err) {
+        if (activeEntryKeyRef.current !== targetEntryKey) return;
         if (isNotFoundError(err)) {
-          removeTopicCacheId(topic);
+          removeEntryCacheId(targetEntryKey);
           conversationIdRef.current[topic] = null;
           updateTopicState(topic, (prev) => ({
             ...prev,
@@ -367,10 +448,11 @@ export function useTopicChats({
     (topic: ChatTopic) => {
       if (activatedTopicsRef.current.has(topic)) return;
 
-      const cachedId = readTopicCache()[topic] ?? conversationIdRef.current[topic];
-      if (cachedId) {
+      const targetEntryKey = resolvedEntryKey;
+      const cachedEntry = readEntryCache()[targetEntryKey];
+      if (cachedEntry && cachedEntry.topic === topic) {
         activatedTopicsRef.current.add(topic);
-        void loadTopicFromCache(topic, cachedId);
+        void loadTopicFromCache(topic, cachedEntry.conversationId, targetEntryKey);
         return;
       }
 
@@ -418,6 +500,7 @@ export function useTopicChats({
       void executeTurn(topic, {
         clientRequestId,
         text: trimmedQ,
+        entryKey: targetEntryKey,
         entryContext: urlCtx ?? undefined,
         resolveDefaultContext: (artifactVersion) => ({
           source: config.defaultSource,
@@ -425,7 +508,15 @@ export function useTopicChats({
         }),
       });
     },
-    [executeTurn, initialTopic, loadTopicFromCache, updateTopicState, urlCtx, urlQuestion]
+    [
+      executeTurn,
+      initialTopic,
+      loadTopicFromCache,
+      resolvedEntryKey,
+      updateTopicState,
+      urlCtx,
+      urlQuestion,
+    ]
   );
 
   const send = useCallback(
@@ -434,6 +525,7 @@ export function useTopicChats({
       const current = byTopicRef.current[topic];
       if (!trimmed || inFlightRef.current[topic] || current.status === 'loading-history') return;
 
+      const targetEntryKey = resolvedEntryKey;
       activatedTopicsRef.current.add(topic);
       inFlightRef.current[topic] = true;
 
@@ -463,13 +555,14 @@ export function useTopicChats({
       await executeTurn(topic, {
         clientRequestId,
         text: trimmed,
+        entryKey: targetEntryKey,
         entryContext: initialEntryContext,
         resolveDefaultContext: !conversationIdRef.current[topic]
           ? (artifactVersion) => ({ source: config.defaultSource, artifactVersion })
           : undefined,
       });
     },
-    [executeTurn, initialTopic, updateTopicState, urlCtx]
+    [executeTurn, initialTopic, resolvedEntryKey, updateTopicState, urlCtx]
   );
 
   const retry = useCallback(
@@ -488,6 +581,7 @@ export function useTopicChats({
 
       if (!failedUser) return;
 
+      const targetEntryKey = resolvedEntryKey;
       inFlightRef.current[topic] = true;
       updateTopicState(topic, (prev) => ({
         ...prev,
@@ -503,13 +597,14 @@ export function useTopicChats({
       await executeTurn(topic, {
         clientRequestId: failedUser.clientRequestId,
         text: failedUser.text,
+        entryKey: targetEntryKey,
         entryContext: failedUser.entryContext,
         resolveDefaultContext: !conversationIdRef.current[topic]
           ? (artifactVersion) => ({ source: config.defaultSource, artifactVersion })
           : undefined,
       });
     },
-    [executeTurn, updateTopicState]
+    [executeTurn, resolvedEntryKey, updateTopicState]
   );
 
   const stop = useCallback(
@@ -519,6 +614,7 @@ export function useTopicChats({
       controller.abort();
       delete abortRef.current[topic];
 
+      const targetEntryKey = resolvedEntryKey;
       const convId = conversationIdRef.current[topic];
       if (!convId) {
         inFlightRef.current[topic] = false;
@@ -529,6 +625,7 @@ export function useTopicChats({
       updateTopicState(topic, (prev) => ({ ...prev, status: 'loading-history' }));
       try {
         const history = await ds.getMessages(convId);
+        if (activeEntryKeyRef.current !== targetEntryKey) return;
         const mapped = mapHistoryToItems(history.messages, history.conversationId);
         updateTopicState(topic, (prev) => ({
           ...prev,
@@ -537,8 +634,9 @@ export function useTopicChats({
           status: 'idle',
         }));
       } catch (err) {
+        if (activeEntryKeyRef.current !== targetEntryKey) return;
         if (isNotFoundError(err)) {
-          removeTopicCacheId(topic);
+          removeEntryCacheId(targetEntryKey);
           conversationIdRef.current[topic] = null;
           updateTopicState(topic, (prev) => ({
             ...prev,
@@ -556,10 +654,12 @@ export function useTopicChats({
           }));
         }
       } finally {
-        inFlightRef.current[topic] = false;
+        if (activeEntryKeyRef.current === targetEntryKey) {
+          inFlightRef.current[topic] = false;
+        }
       }
     },
-    [ds, updateTopicState]
+    [ds, resolvedEntryKey, updateTopicState]
   );
 
   const newConversation = useCallback(
@@ -569,7 +669,7 @@ export function useTopicChats({
       inFlightRef.current[topic] = false;
       activatedTopicsRef.current.add(topic);
       conversationIdRef.current[topic] = null;
-      removeTopicCacheId(topic);
+      removeEntryCacheId(resolvedEntryKey);
       updateTopicState(topic, () => ({
         items: [],
         status: 'idle',
@@ -577,7 +677,7 @@ export function useTopicChats({
         conversationId: null,
       }));
     },
-    [updateTopicState]
+    [resolvedEntryKey, updateTopicState]
   );
 
   const loadConversations = useCallback(async () => {
@@ -609,6 +709,7 @@ export function useTopicChats({
         delete abortRef.current[topic];
         inFlightRef.current[topic] = false;
       }
+      const targetEntryKey = resolvedEntryKey;
       activatedTopicsRef.current.add(topic);
 
       updateTopicState(topic, (prev) => ({
@@ -619,8 +720,9 @@ export function useTopicChats({
 
       try {
         const history = await ds.getMessages(targetConversationId);
+        if (activeEntryKeyRef.current !== targetEntryKey) return;
         conversationIdRef.current[topic] = history.conversationId;
-        writeTopicCacheId(topic, history.conversationId);
+        writeEntryCacheId(targetEntryKey, topic, history.conversationId);
         const mapped = mapHistoryToItems(history.messages, history.conversationId);
         updateTopicState(topic, () => ({
           items: mapped,
@@ -629,9 +731,10 @@ export function useTopicChats({
           conversationId: history.conversationId,
         }));
       } catch (err) {
+        if (activeEntryKeyRef.current !== targetEntryKey) return;
         if (isNotFoundError(err)) {
           if (conversationIdRef.current[topic] === targetConversationId) {
-            removeTopicCacheId(topic);
+            removeEntryCacheId(targetEntryKey);
             conversationIdRef.current[topic] = null;
           }
           updateTopicState(topic, () => ({
@@ -649,19 +752,23 @@ export function useTopicChats({
         }
       }
     },
-    [ds, updateTopicState]
+    [ds, resolvedEntryKey, updateTopicState]
   );
 
   const retryLoadHistory = useCallback(
     (topic: ChatTopic) => {
-      const convId = conversationIdRef.current[topic] ?? readTopicCache()[topic];
+      const targetEntryKey = resolvedEntryKey;
+      const stored = readEntryCache()[targetEntryKey];
+      const convId =
+        conversationIdRef.current[topic] ??
+        (stored?.topic === topic ? stored.conversationId : null);
       if (convId) {
-        void loadTopicFromCache(topic, convId);
+        void loadTopicFromCache(topic, convId, targetEntryKey);
       } else {
         newConversation(topic);
       }
     },
-    [loadTopicFromCache, newConversation]
+    [loadTopicFromCache, newConversation, resolvedEntryKey]
   );
 
   return {

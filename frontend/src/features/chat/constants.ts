@@ -16,6 +16,7 @@ export const MONI_SUGGESTIONS: readonly string[] = [
 
 export const CONVERSATION_STORAGE_KEY = 'moni.conversationId';
 export const TOPIC_CONVERSATIONS_STORAGE_KEY = 'moni.chat.topics.v1';
+export const ENTRY_CONVERSATIONS_STORAGE_KEY = 'moni.chat.entries.v1';
 
 export interface TopicFollowUpSuggestion {
   text: string;
@@ -30,6 +31,7 @@ export interface TopicConfig {
   greeting: string;
   starterQuestion: string;
   defaultSource: EntryContext['source'];
+  greetingSuggestions: readonly string[];
   suggestions: readonly TopicFollowUpSuggestion[];
   staticIntro?: StaticIntroKind;
 }
@@ -56,10 +58,17 @@ export function getTopicConfig(
           ? `Khung giờ ${goldenHourLabel} hôm nay kinh doanh tốt thế nào em?`
           : 'Hôm nay khung giờ nào kinh doanh tốt nhất em?',
         defaultSource: 'overview',
+        greetingSuggestions: [
+          goldenHourLabel
+            ? `Khung giờ ${goldenHourLabel} hôm nay kinh doanh tốt thế nào em?`
+            : 'Hôm nay khung giờ nào bán chạy nhất?',
+          'Làm sao để giữ được đà bán này?',
+          'Các khung giờ khác hôm nay bán thế nào?',
+        ],
         suggestions: [
           { text: 'Làm sao để duy trì đà tăng trưởng này?' },
           { text: 'Các khung giờ khác kinh doanh thế nào?' },
-          { text: 'So sánh khung giờ này trong 7 ngày qua.' },
+          { text: 'Khung giờ này 7 ngày qua thay đổi thế nào?' },
         ],
       };
     case 'weekly_report':
@@ -70,10 +79,15 @@ export function getTopicConfig(
         greeting: 'Chào chị! Moni đã sẵn sàng tóm tắt tình hình bán hàng tuần qua. Chị muốn xem điểm nào trước?',
         starterQuestion: 'Tổng hợp tình hình kinh doanh tuần trước giúp chị nhé!',
         defaultSource: 'weekly_report',
+        greetingSuggestions: [
+          'Tuần trước cửa hàng bán được bao nhiêu?',
+          'Vì sao cuối tuần bán tốt hơn ngày thường?',
+          'Tuần trước bán có tốt hơn tuần trước nữa không?',
+        ],
         suggestions: [
           { text: 'Vì sao cuối tuần kinh doanh tốt hơn?' },
-          { text: 'Khung giờ nào có nhiều giao dịch nhất tuần trước?' },
-          { text: 'So sánh với tuần liền trước.' },
+          { text: 'Khung giờ nào có nhiều lượt trả tiền nhất tuần trước?' },
+          { text: 'Tuần trước bán có tốt hơn tuần trước nữa không?' },
         ],
       };
     case 'simulation':
@@ -84,9 +98,14 @@ export function getTopicConfig(
         greeting: 'Chào chị! Moni có thể cùng chị thử vài phương án để giữ đà bán hàng. Chị muốn bắt đầu từ đâu?',
         starterQuestion: 'Chị nên thử phương án nào để duy trì đà tăng trưởng này?',
         defaultSource: 'ledger_chart',
+        greetingSuggestions: [
+          'Chị nên thử phương án nào để giữ đà bán hàng?',
+          'Có cách nào hút khách mà không cần giảm giá?',
+          'Thử giảm giá 5% thì có lời không?',
+        ],
         suggestions: [
-          { text: 'Giá vốn của chị khoảng 70% giá bán.' },
-          { text: 'Thử phương án giảm giá 5%.' },
+          { text: 'Nếu giá vốn khoảng 70% giá bán thì lãi được bao nhiêu?' },
+          { text: 'Thử giảm giá 5% thì có lời không?' },
           { text: 'Có phương án nào không cần giảm giá không?' },
         ],
       };
@@ -98,10 +117,15 @@ export function getTopicConfig(
         greeting: 'Chào chị! Moni có thể chỉ ra các khung giờ cao điểm và thấp điểm trong tuần. Chị muốn xem phần nào?',
         starterQuestion: 'Biểu đồ này cho chị biết điều gì về các khung giờ kinh doanh?',
         defaultSource: 'heatmap',
+        greetingSuggestions: [
+          'Khung giờ nào bán tốt nhất và chậm nhất trong tuần?',
+          'Nên làm gì vào khung giờ 14h–17h?',
+          'Ngày thường và cuối tuần khác nhau thế nào?',
+        ],
         suggestions: [
           { text: 'Nên làm gì vào khung giờ 14h–17h?' },
-          { text: 'So sánh hoạt động ngày thường và cuối tuần.' },
-          { text: 'Thử mô phỏng chương trình Happy Hour.' },
+          { text: 'Ngày thường và cuối tuần khác nhau thế nào?' },
+          { text: 'Thử chạy Happy Hour khung thấp điểm thì có lời không?' },
         ],
       };
     case 'customers':
@@ -112,12 +136,22 @@ export function getTopicConfig(
         greeting: 'Chào chị! Moni giúp chị rà lại nhóm khách quen lâu chưa ghé cửa hàng. Chị muốn xem thông tin gì trước?',
         starterQuestion: 'Cho chị biết thêm về nhóm khách quen lâu chưa quay lại nhé!',
         defaultSource: 'customers',
+        greetingSuggestions: [
+          'Nhóm khách quen nào lâu chưa ghé cửa hàng?',
+          'Mức ưu đãi bao nhiêu để mời khách quay lại là hợp lý?',
+          'Cần bao nhiêu khách quay lại để hòa vốn?',
+        ],
         suggestions: [
           { text: 'Mức ưu đãi bao nhiêu là hợp lý?' },
           { text: 'Cần bao nhiêu khách quay lại để hòa vốn?' },
         ],
       };
-    case 'finance_perks':
+    case 'finance_perks': {
+      const questions = [
+        'Cách tăng hạn mức Vay Nhanh lên 100 triệu?',
+        'Ví Trả Sau cửa hàng tính phí thế nào?',
+        'Điều kiện để mở Ví Trả Sau cửa hàng là gì?',
+      ] as const;
       return {
         topic: 'finance_perks',
         chipLabel: 'Đặc quyền tài chính',
@@ -125,13 +159,17 @@ export function getTopicConfig(
         greeting: 'Chào chị! Moni tổng hợp các đặc quyền tài chính dành cho cửa hàng. Chị muốn tìm hiểu gói nào?',
         starterQuestion: 'Khám phá đặc quyền tài chính dành riêng cho cửa hàng của mình nhé Moni!',
         defaultSource: 'overview',
-        suggestions: [
-          { text: 'Cách tăng hạn mức Vay Nhanh lên 100 triệu?' },
-          { text: 'Ví Trả Sau cửa hàng tính phí thế nào?' },
-        ],
+        greetingSuggestions: questions,
+        suggestions: questions.map((text) => ({ text })),
         staticIntro: 'finance_perks',
       };
-    case 'hkd_link':
+    }
+    case 'hkd_link': {
+      const questions = [
+        'Liên kết tài khoản HKD có mất phí không?',
+        'Cần giấy tờ gì để xác thực hộ kinh doanh?',
+        'Liên kết xong mất bao lâu để nhận tiền về tài khoản?',
+      ] as const;
       return {
         topic: 'hkd_link',
         chipLabel: 'Liên kết TK HKD',
@@ -139,12 +177,11 @@ export function getTopicConfig(
         greeting: 'Chào chị! Moni có thể hướng dẫn chị liên kết tài khoản Hộ Kinh Doanh nhanh gọn. Chị cần hỗ trợ bước nào?',
         starterQuestion: 'Hướng dẫn mình cách thêm liên kết tài khoản hộ kinh doanh nhé Moni!',
         defaultSource: 'overview',
-        suggestions: [
-          { text: 'Liên kết tài khoản HKD có mất phí không?' },
-          { text: 'Cần giấy tờ gì để xác thực hộ kinh doanh?' },
-        ],
+        greetingSuggestions: questions,
+        suggestions: questions.map((text) => ({ text })),
         staticIntro: 'hkd_link',
       };
+    }
   }
 }
 
