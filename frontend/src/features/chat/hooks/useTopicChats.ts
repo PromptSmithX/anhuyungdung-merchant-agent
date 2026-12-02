@@ -301,6 +301,8 @@ export function useTopicChats({
 
         const convId = conversationIdRef.current[topic]!;
         let streamedAnyDelta = false;
+        let streamStartedAt = Date.now();
+        let finalElapsedMs: number | undefined;
         updateTopicState(topic, (prev) => ({
           ...prev,
           live: createInitialLiveState(),
@@ -315,7 +317,13 @@ export function useTopicChats({
           },
           (event) => {
             if (controller.signal.aborted || !isActiveEntry()) return;
-            if (event.type === 'answer_delta') streamedAnyDelta = true;
+            if (event.type === 'turn_started') {
+              streamStartedAt = Date.now();
+            } else if (event.type === 'answer_delta') {
+              streamedAnyDelta = true;
+            } else if (event.type === 'final') {
+              finalElapsedMs = Math.max(0, Date.now() - streamStartedAt);
+            }
             updateTopicState(topic, (prev) => ({
               ...prev,
               live: reduceLiveEvent(prev.live, event),
@@ -325,6 +333,7 @@ export function useTopicChats({
         );
 
         if (controller.signal.aborted || !isActiveEntry()) return;
+        const elapsedMs = finalElapsedMs ?? Math.max(0, Date.now() - streamStartedAt);
 
         if (turn.persisted === false) {
           updateTopicState(topic, (prev) => ({
@@ -366,6 +375,7 @@ export function useTopicChats({
                 turn,
                 isFresh: true,
                 wasStreamed: streamedAnyDelta,
+                elapsedMs,
               },
             ],
           };

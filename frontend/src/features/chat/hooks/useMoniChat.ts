@@ -36,6 +36,8 @@ export type MoniAssistantItem = {
   isFresh: boolean;
   /** True when answerText was already streamed via answer_delta events. */
   wasStreamed?: boolean;
+  /** Real wall-clock duration (ms) measured for a turn received live in this session. */
+  elapsedMs?: number;
 };
 
 export interface MoniLiveState {
@@ -225,6 +227,8 @@ export function useMoniChat(options?: UseMoniChatOptions) {
 
         const convId = conversationIdRef.current;
         let streamedAnyDelta = false;
+        let streamStartedAt = Date.now();
+        let finalElapsedMs: number | undefined;
         setLive(createInitialLiveState());
 
         const turn = await ds.sendTurnStream(
@@ -236,13 +240,20 @@ export function useMoniChat(options?: UseMoniChatOptions) {
           },
           (event) => {
             if (controller.signal.aborted) return;
-            if (event.type === 'answer_delta') streamedAnyDelta = true;
+            if (event.type === 'turn_started') {
+              streamStartedAt = Date.now();
+            } else if (event.type === 'answer_delta') {
+              streamedAnyDelta = true;
+            } else if (event.type === 'final') {
+              finalElapsedMs = Math.max(0, Date.now() - streamStartedAt);
+            }
             setLive((prev) => reduceLiveEvent(prev, event));
           },
           controller.signal
         );
 
         if (controller.signal.aborted) return;
+        const elapsedMs = finalElapsedMs ?? Math.max(0, Date.now() - streamStartedAt);
         setLive(null);
 
         if (turn.persisted === false) {
@@ -276,6 +287,7 @@ export function useMoniChat(options?: UseMoniChatOptions) {
               turn,
               isFresh: true,
               wasStreamed: streamedAnyDelta,
+              elapsedMs,
             },
           ];
         });

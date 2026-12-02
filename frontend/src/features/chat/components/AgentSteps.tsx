@@ -16,6 +16,7 @@ export interface AgentStepsProps {
   steps: ChatStep[];
   checking?: boolean;
   hasText?: boolean;
+  elapsedMs?: number;
   defaultOpen?: boolean;
   className?: string;
 }
@@ -34,9 +35,16 @@ function ToolStepIcon({ toolName }: { toolName: AgentToolName }) {
   }
 }
 
-function formatDurationSeconds(ms: number): string {
-  const rounded = Math.round((ms / 1000) * 10) / 10;
-  return rounded.toLocaleString('vi-VN', { maximumFractionDigits: 1 }).replace('.', ',');
+function formatElapsedSeconds(ms?: number): string | null {
+  if (typeof ms !== 'number' || !Number.isFinite(ms) || ms <= 0) return null;
+  const seconds = ms / 1000;
+  if (seconds >= 9.95) {
+    return `${Math.round(seconds)} giây`;
+  }
+  const rounded = Math.round(seconds * 10) / 10;
+  if (rounded <= 0) return null;
+  const formatted = rounded.toLocaleString('vi-VN', { maximumFractionDigits: 1 }).replace('.', ',');
+  return `${formatted} giây`;
 }
 
 function AgentStepRow({ step }: { step: ChatStep }) {
@@ -94,6 +102,7 @@ export function AgentSteps({
   steps,
   checking = false,
   hasText = false,
+  elapsedMs,
   defaultOpen = false,
   className,
 }: AgentStepsProps) {
@@ -140,12 +149,10 @@ export function AgentSteps({
 
   if (steps.length === 0) return null;
 
-  const timedSteps = steps.filter((s) => typeof s.durationMs === 'number');
-  const totalMs = timedSteps.reduce((sum, s) => sum + (s.durationMs ?? 0), 0);
-  const summaryText =
-    timedSteps.length > 0
-      ? `Moni đã dùng ${steps.length} công cụ · ${formatDurationSeconds(totalMs)} giây`
-      : `Moni đã dùng ${steps.length} công cụ`;
+  const durationText = formatElapsedSeconds(elapsedMs);
+  const summaryText = durationText
+    ? `Moni đã dùng ${steps.length} công cụ · ${durationText}`
+    : `Moni đã dùng ${steps.length} công cụ`;
 
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>

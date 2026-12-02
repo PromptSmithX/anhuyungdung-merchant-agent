@@ -81,7 +81,7 @@ function MoniAssistantTurn({
         <span className="text-caption font-medium text-text-muted truncate">{label}</span>
       </div>
 
-      <AgentSteps mode="folded" steps={turn.steps} />
+      <AgentSteps mode="folded" steps={turn.steps} elapsedMs={item.elapsedMs} />
 
       {displayedText && (
         <div

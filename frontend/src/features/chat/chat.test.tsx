@@ -661,6 +661,9 @@ describe('useMoniChat', () => {
       }),
     });
 
+    let now = 1_000_000;
+    vi.spyOn(Date, 'now').mockImplementation(() => now);
+
     function Probe() {
       const { items, live, status, send } = useMoniChat({ dataSource: fakeDs });
       return (
@@ -669,6 +672,9 @@ describe('useMoniChat', () => {
           <span data-testid="status">{status}</span>
           <span data-testid="live">{live ? JSON.stringify(live) : 'null'}</span>
           <span data-testid="items">{items.map((i) => i.kind).join(',')}</span>
+          <span data-testid="elapsed">
+            {items.find((i) => i.kind === 'assistant')?.elapsedMs ?? 'none'}
+          </span>
         </div>
       );
     }
@@ -691,6 +697,7 @@ describe('useMoniChat', () => {
     });
 
     act(() => {
+      now += 6000;
       emitEvent({ type: 'step', step: stepDone });
       emitEvent({ type: 'checking' });
     });
@@ -701,6 +708,7 @@ describe('useMoniChat', () => {
     });
 
     act(() => {
+      now += 11200;
       emitEvent({ type: 'answer_delta', text: 'Hôm nay ' });
       emitEvent({ type: 'answer_delta', text: 'bán tốt.' });
     });
@@ -719,6 +727,7 @@ describe('useMoniChat', () => {
       expect(screen.getByTestId('status').textContent).toBe('idle');
       expect(screen.getByTestId('live').textContent).toBe('null');
       expect(screen.getByTestId('items').textContent).toBe('user,assistant');
+      expect(screen.getByTestId('elapsed').textContent).toBe('17200');
     });
   });
 });
@@ -1890,6 +1899,9 @@ describe('ChatScreen v3 (static-intro topics ep06 / ep07)', () => {
       }),
     });
 
+    let now = 2_000_000;
+    vi.spyOn(Date, 'now').mockImplementation(() => now);
+
     render(
       <TopicScreen
         search={`?topic=golden_hour&q=${encodeURIComponent('Hôm nay bán thế nào?')}`}
@@ -1908,6 +1920,7 @@ describe('ChatScreen v3 (static-intro topics ep06 / ep07)', () => {
     expect(screen.getByLabelText('Đang xử lý')).toBeInTheDocument();
 
     act(() => {
+      now += 6000;
       emitEvent({ type: 'step', step: step1Done });
       emitEvent({ type: 'checking' });
     });
@@ -1915,11 +1928,12 @@ describe('ChatScreen v3 (static-intro topics ep06 / ep07)', () => {
     expect(screen.getByText('Moni đang kiểm tra lại số liệu…')).toBeInTheDocument();
 
     act(() => {
+      now += 11200;
       emitEvent({ type: 'answer_delta', text: 'Hôm nay (30/11), cửa hàng bán rất tốt.' });
     });
     expect(screen.getByText('Hôm nay (30/11), cửa hàng bán rất tốt.')).toBeInTheDocument();
     expect(screen.getByLabelText('Đang trả lời')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Moni đã dùng 1 công cụ · 4,2 giây/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Moni đã dùng 1 công cụ' })).toBeInTheDocument();
     expect(screen.queryByText('8,79 tr')).toBeNull();
 
     await act(async () => {
@@ -1931,7 +1945,7 @@ describe('ChatScreen v3 (static-intro topics ep06 / ep07)', () => {
       expect(screen.getByText('8,79 tr')).toBeInTheDocument();
       expect(screen.queryByLabelText('Đang trả lời')).toBeNull();
     });
-    const foldedBtn = screen.getByRole('button', { name: /Moni đã dùng 1 công cụ · 4,2 giây/ });
+    const foldedBtn = screen.getByRole('button', { name: 'Moni đã dùng 1 công cụ · 17 giây' });
     expect(foldedBtn).toHaveAttribute('aria-expanded', 'false');
 
     // Second turn: click Stop mid-stream aborts and clears live state
