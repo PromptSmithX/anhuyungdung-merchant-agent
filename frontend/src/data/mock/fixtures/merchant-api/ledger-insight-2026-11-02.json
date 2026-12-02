@@ -7,7 +7,18 @@
   "errorCode": null,
   "requestId": "eb1f0ba1-331b-47e3-8f5d-52b8d6b2f9fb",
   "data": {
+    "kind": "same_weekday",
+    "label": "Doanh thu ngày 02/11",
+    "totals": {
+      "paymentValue": 7646000,
+      "transactionCount": 59,
+      "averagePaymentValue": 129593.22
+    },
     "targetDate": "2026-11-02",
+    "window": {
+      "startLocalDate": "2026-11-02",
+      "endLocalDateExclusive": "2026-11-03"
+    },
     "sameWeekday": {
       "targetDate": "2026-11-02",
       "isoWeekday": 1,

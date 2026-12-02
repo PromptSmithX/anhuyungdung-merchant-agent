@@ -17,6 +17,7 @@ import {
   type ConversationListResponse,
   type EntryContext,
   type LedgerInsightResponse,
+  type LedgerInsightQuery,
   type LedgerQuery,
   type LedgerResponse,
   type MessageHistoryResponse,
@@ -24,7 +25,7 @@ import {
   type SendTurnBody,
   type SessionResponse,
 } from '@/contracts';
-import { MerchantApiError, type DataSource } from '../DataSource';
+import { MerchantApiError, normalizeLedgerInsightQuery, type DataSource } from '../DataSource';
 import {
   StoreSummarySchema,
   type StoreSummary,
@@ -351,10 +352,24 @@ export class MockDataSource implements DataSource {
     return ledger;
   }
 
-  async getLedgerInsight(targetDate: string, signal?: AbortSignal): Promise<LedgerInsightResponse> {
-    const validDate = LocalDateSchema.parse(targetDate);
+  async getLedgerInsight(
+    query: LedgerInsightQuery | string,
+    signal?: AbortSignal
+  ): Promise<LedgerInsightResponse> {
+    const q = normalizeLedgerInsightQuery(query);
     await this.delay(this.minDelay, this.maxDelay, signal);
 
+    // v2 fixtures: ledger-insight-{recent_day-<date> | week-<monday> | month-<YYYY-MM>}.json;
+    // same_weekday keeps the legacy name ledger-insight-<date>.json.
+    if (q.kind !== 'same_weekday') {
+      const key =
+        q.kind === 'week' ? `week-${q.startDate}` : q.kind === 'month' ? `month-${q.month}` : `recent_day-${q.targetDate}`;
+      const rawV2 = getRawFixture(`./fixtures/merchant-api/ledger-insight-${key}.json`);
+      if (rawV2) return LedgerInsightResponseSchema.parse(rawV2);
+      return this.insufficientInsight();
+    }
+
+    const validDate = LocalDateSchema.parse(q.targetDate);
     const raw = getRawFixture(`./fixtures/merchant-api/ledger-insight-${validDate}.json`);
     if (raw) {
       return LedgerInsightResponseSchema.parse(raw);
@@ -373,7 +388,11 @@ export class MockDataSource implements DataSource {
           errorCode: null,
           requestId: newUuid(),
           data: {
+            kind: 'same_weekday',
+            label: todayLedger.data.label,
+            totals: todayLedger.data.totals,
             targetDate: validDate,
+            window: todayLedger.data.window,
             sameWeekday: todayLedger.data.sameWeekday,
             insight: todayLedger.data.insight,
           },
@@ -381,6 +400,10 @@ export class MockDataSource implements DataSource {
       }
     }
 
+    return this.insufficientInsight();
+  }
+
+  private insufficientInsight(): LedgerInsightResponse {
     return LedgerInsightResponseSchema.parse({
       status: 'insufficient_data',
       dataAsOf: '2026-11-30T17:00:00Z',

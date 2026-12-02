@@ -676,6 +676,81 @@
       },
       "referencePaymentValue": 50258.69,
       "rule": "Người thanh toán có khoảng cách từ lần thanh toán gần nhất lớn hơn 2 lần chu kỳ thanh toán trung vị của chính họ. Đây không phải xác suất rời bỏ, và người thanh toán chưa chắc là người mua."
-    }
+    },
+    "recentDays": null,
+    "weeks": [
+      {
+        "key": "2026-10-19",
+        "startDate": "2026-10-19",
+        "endDateExclusive": "2026-10-26",
+        "label": "19–25/10",
+        "rangeLabel": "19/10 – 25/10",
+        "paymentValue": 64555000,
+        "transactionCount": 528,
+        "partial": false
+      },
+      {
+        "key": "2026-10-26",
+        "startDate": "2026-10-26",
+        "endDateExclusive": "2026-11-02",
+        "label": "26/10–01/11",
+        "rangeLabel": "26/10 – 01/11",
+        "paymentValue": 61397000,
+        "transactionCount": 499,
+        "partial": false
+      },
+      {
+        "key": "2026-11-02",
+        "startDate": "2026-11-02",
+        "endDateExclusive": "2026-11-09",
+        "label": "02–08/11",
+        "rangeLabel": "02/11 – 08/11",
+        "paymentValue": 59499000,
+        "transactionCount": 478,
+        "partial": false
+      },
+      {
+        "key": "2026-11-09",
+        "startDate": "2026-11-09",
+        "endDateExclusive": "2026-11-16",
+        "label": "09–15/11",
+        "rangeLabel": "09/11 – 15/11",
+        "paymentValue": 68061000,
+        "transactionCount": 488,
+        "partial": false
+      },
+      {
+        "key": "2026-11-16",
+        "startDate": "2026-11-16",
+        "endDateExclusive": "2026-11-23",
+        "label": "16–22/11",
+        "rangeLabel": "16/11 – 22/11",
+        "paymentValue": 63505000,
+        "transactionCount": 535,
+        "partial": false
+      },
+      {
+        "key": "2026-11-23",
+        "startDate": "2026-11-23",
+        "endDateExclusive": "2026-11-30",
+        "label": "23–29/11",
+        "rangeLabel": "23/11 – 29/11",
+        "paymentValue": 60031000,
+        "transactionCount": 1243,
+        "partial": false
+      },
+      {
+        "key": "2026-11-30",
+        "startDate": "2026-11-30",
+        "endDateExclusive": "2026-12-07",
+        "label": "30/11–06/12",
+        "rangeLabel": "30/11 – 06/12",
+        "paymentValue": 8793000,
+        "transactionCount": 66,
+        "partial": true
+      }
+    ],
+    "months": null,
+    "selectedBucketKey": "2026-11-23"
   }
 }

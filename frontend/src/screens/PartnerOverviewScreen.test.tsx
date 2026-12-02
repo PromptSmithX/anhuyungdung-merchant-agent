@@ -121,7 +121,7 @@ describe('PartnerOverviewScreen (Tổng quan tích hợp dữ liệu P0)', () =>
 
     const routeEl = await screen.findByTestId('chat-route');
     expect(routeEl.textContent).toMatch(/^\/chat\?ctx=.*&q=/);
-    expect(decodeURIComponent(routeEl.textContent ?? '')).toContain('30/11');
+    expect(decodeURIComponent(routeEl.textContent ?? '')).toContain('9h–12h'); // v2 fixture: golden-hour insight
   });
 
   it('bấm "Hỏi Moni phân tích" ở Trợ thủ tài chính điều hướng tới /chat?ctx=...&q=...', async () => {

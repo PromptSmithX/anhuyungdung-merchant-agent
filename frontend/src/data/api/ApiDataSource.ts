@@ -16,6 +16,7 @@ import {
   type ConversationListResponse,
   type EntryContext,
   type LedgerInsightResponse,
+  type LedgerInsightQuery,
   type LedgerQuery,
   type LedgerResponse,
   type MessageHistoryResponse,
@@ -23,7 +24,7 @@ import {
   type SendTurnBody,
   type SessionResponse,
 } from '@/contracts';
-import { MerchantApiError, type DataSource } from '../DataSource';
+import { MerchantApiError, normalizeLedgerInsightQuery, type DataSource } from '../DataSource';
 import type {
   StoreSummary,
   ToolName,
@@ -239,8 +240,15 @@ export class ApiDataSource implements DataSource {
     });
   }
 
-  getLedgerInsight(targetDate: string, signal?: AbortSignal): Promise<LedgerInsightResponse> {
-    const params = new URLSearchParams({ targetDate });
+  getLedgerInsight(
+    query: LedgerInsightQuery | string,
+    signal?: AbortSignal
+  ): Promise<LedgerInsightResponse> {
+    const q = normalizeLedgerInsightQuery(query);
+    const params = new URLSearchParams({ kind: q.kind });
+    if (q.targetDate) params.set('targetDate', q.targetDate);
+    if (q.startDate) params.set('startDate', q.startDate);
+    if (q.month) params.set('month', q.month);
     return this.requestJson(
       `/api/merchant/ledger/insight?${params.toString()}`,
       LedgerInsightResponseSchema,

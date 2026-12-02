@@ -67,35 +67,37 @@
       ]
     },
     "insight": {
-      "insightKey": "same_weekday:overview:2026-11-30:snap-2026-11-30-v1",
+      "insightKey": "golden_hour:overview:2026-11-30:snap-2026-11-30-v1",
       "tone": "positive",
       "segments": [
         {
-          "text": "Thứ Hai 30/11 cửa hàng ghi nhận ",
+          "text": "Chúc mừng anh/chị có một ngày kinh doanh đầy năng suất! Đặc biệt, giá trị thanh toán trong khung giờ ",
           "bold": false
         },
         {
-          "text": "8.793.000đ",
+          "text": "9h–12h",
           "bold": true
         },
         {
-          "text": " qua MoMo, cao hơn ",
+          "text": " tăng ",
           "bold": false
         },
         {
-          "text": "8,1%",
+          "text": "25,0%",
           "bold": true
         },
         {
-          "text": " so với trung vị các Thứ Hai gần đây. Cùng Moni xem khung giờ nào đóng góp nhiều nhất nhé!",
+          "text": " so với hôm qua. Hãy cùng Moni khám phá thêm cơ hội để duy trì đà tăng trưởng nhé!",
           "bold": false
         }
       ],
       "ctaLabel": "Khám phá cùng Moni",
-      "suggestedQuestion": "Ngày 30/11 cửa hàng bán thế nào so với các Thứ Hai trước?",
+      "suggestedQuestion": "Khung giờ 9h–12h hôm nay kinh doanh tốt thế nào em?",
       "entryContext": {
         "source": "overview",
         "targetDate": "2026-11-30",
+        "hourStart": 9,
+        "hourEndExclusive": 12,
         "artifactVersion": "snap-2026-11-30-v1"
       }
     },
@@ -117,6 +119,13 @@
           "channelLabel": "Nhận tiền qua QR"
         },
         {
+          "transactionAt": "2026-11-30T12:41:00Z",
+          "localDate": "2026-11-30",
+          "localTime": "19:41",
+          "amount": 150000,
+          "channelLabel": "Nhận tiền Ví Trả Sau"
+        },
+        {
           "transactionAt": "2026-11-30T12:40:46Z",
           "localDate": "2026-11-30",
           "localTime": "19:40",
@@ -131,13 +140,103 @@
           "channelLabel": "Nhận tiền qua QR"
         },
         {
+          "transactionAt": "2026-11-30T12:22:00Z",
+          "localDate": "2026-11-30",
+          "localTime": "19:22",
+          "amount": 95000,
+          "channelLabel": "Nhận tiền chuyển khoản"
+        },
+        {
           "transactionAt": "2026-11-30T12:14:40Z",
           "localDate": "2026-11-30",
           "localTime": "19:14",
           "amount": 202000,
           "channelLabel": "Nhận tiền qua QR"
+        },
+        {
+          "transactionAt": "2026-11-30T12:05:00Z",
+          "localDate": "2026-11-30",
+          "localTime": "19:05",
+          "amount": 320000,
+          "channelLabel": "Nhận tiền qua QR"
+        },
+        {
+          "transactionAt": "2026-11-30T11:47:00Z",
+          "localDate": "2026-11-30",
+          "localTime": "18:47",
+          "amount": 185000,
+          "channelLabel": "Nhận tiền Ví Trả Sau"
+        },
+        {
+          "transactionAt": "2026-11-30T11:30:00Z",
+          "localDate": "2026-11-30",
+          "localTime": "18:30",
+          "amount": 410000,
+          "channelLabel": "Nhận tiền chuyển khoản"
         }
       ]
+    },
+    "goldenHour": {
+      "date": "2026-11-30",
+      "comparisonDate": "2026-11-29",
+      "comparisonLabel": "so với hôm qua",
+      "hourStart": 9,
+      "hourEndExclusive": 12,
+      "label": "9h–12h",
+      "paymentValue": 2418000,
+      "previousPaymentValue": 1934000,
+      "growthRate": 0.2503,
+      "buckets": [
+        {
+          "hourStart": 6,
+          "hourEndExclusive": 9,
+          "label": "6–9h",
+          "paymentValue": 742000,
+          "highlight": false
+        },
+        {
+          "hourStart": 9,
+          "hourEndExclusive": 12,
+          "label": "9–12h",
+          "paymentValue": 2418000,
+          "highlight": true
+        },
+        {
+          "hourStart": 12,
+          "hourEndExclusive": 15,
+          "label": "12–15h",
+          "paymentValue": 1655000,
+          "highlight": false
+        },
+        {
+          "hourStart": 15,
+          "hourEndExclusive": 18,
+          "label": "15–18h",
+          "paymentValue": 1390000,
+          "highlight": false
+        },
+        {
+          "hourStart": 18,
+          "hourEndExclusive": 21,
+          "label": "18–21h",
+          "paymentValue": 2588000,
+          "highlight": false
+        }
+      ]
+    },
+    "customers": {
+      "atRiskCount": 48,
+      "eligibleCount": 444,
+      "identificationCoverage": 0.673496452489888,
+      "identifiedCount": 10157,
+      "transactionCount": 15081,
+      "windowDays": 180,
+      "snapshotWindow": {
+        "startLocalDate": "2026-06-04",
+        "endLocalDateExclusive": "2026-12-01"
+      },
+      "referencePaymentValue": 50258.69,
+      "rule": "Người thanh toán có khoảng cách từ lần thanh toán gần nhất lớn hơn 2 lần chu kỳ thanh toán trung vị của chính họ. Đây không phải xác suất rời bỏ, và người thanh toán chưa chắc là người mua."
     }
   }
 }

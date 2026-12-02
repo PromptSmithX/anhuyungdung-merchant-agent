@@ -1,0 +1,59 @@
+{
+  "status": "success",
+  "dataAsOf": "2026-11-30T17:00:00Z",
+  "artifactVersion": "snap-2026-11-30-v1",
+  "coverage": {},
+  "limitations": [],
+  "errorCode": null,
+  "requestId": "mock-req-ledger-insight",
+  "data": {
+    "kind": "month",
+    "label": "Doanh thu tháng 10",
+    "totals": {
+      "paymentValue": 289190000,
+      "transactionCount": 3086,
+      "averagePaymentValue": 93710.3
+    },
+    "targetDate": null,
+    "window": {
+      "startLocalDate": "2026-10-01",
+      "endLocalDateExclusive": "2026-11-01"
+    },
+    "sameWeekday": null,
+    "insight": {
+      "insightKey": "month:ledger_chart:2026-10:snap-2026-11-30-v1",
+      "tone": "positive",
+      "segments": [
+        {
+          "text": "Tháng 10 đạt ",
+          "bold": false
+        },
+        {
+          "text": "289.190.000đ",
+          "bold": true
+        },
+        {
+          "text": ", tăng ",
+          "bold": false
+        },
+        {
+          "text": "16,8%",
+          "bold": true
+        },
+        {
+          "text": " so với tháng 9 (247.607.000đ). Cùng Moni thử mô phỏng phương án để duy trì đà tăng trưởng nhé!",
+          "bold": false
+        }
+      ],
+      "ctaLabel": "Phân tích chi tiết tháng 10",
+      "suggestedQuestion": "Phân tích kết quả kinh doanh tháng 10 giúp chị nhé!",
+      "entryContext": {
+        "source": "ledger_chart",
+        "period": "month",
+        "startDate": "2026-10-01",
+        "endDateExclusive": "2026-11-01",
+        "artifactVersion": "snap-2026-11-30-v1"
+      }
+    }
+  }
+}

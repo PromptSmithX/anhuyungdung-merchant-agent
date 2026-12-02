@@ -814,6 +814,65 @@
       },
       "referencePaymentValue": 50258.69,
       "rule": "Người thanh toán có khoảng cách từ lần thanh toán gần nhất lớn hơn 2 lần chu kỳ thanh toán trung vị của chính họ. Đây không phải xác suất rời bỏ, và người thanh toán chưa chắc là người mua."
-    }
+    },
+    "recentDays": null,
+    "weeks": null,
+    "months": [
+      {
+        "key": "2026-06",
+        "monthKey": "2026-06",
+        "label": "T06",
+        "monthLabel": "tháng 6",
+        "paymentValue": 231480000,
+        "transactionCount": 2470,
+        "partial": true
+      },
+      {
+        "key": "2026-07",
+        "monthKey": "2026-07",
+        "label": "T07",
+        "monthLabel": "tháng 7",
+        "paymentValue": 258912000,
+        "transactionCount": 2763,
+        "partial": false
+      },
+      {
+        "key": "2026-08",
+        "monthKey": "2026-08",
+        "label": "T08",
+        "monthLabel": "tháng 8",
+        "paymentValue": 276938000,
+        "transactionCount": 2956,
+        "partial": false
+      },
+      {
+        "key": "2026-09",
+        "monthKey": "2026-09",
+        "label": "T09",
+        "monthLabel": "tháng 9",
+        "paymentValue": 247607000,
+        "transactionCount": 2643,
+        "partial": false
+      },
+      {
+        "key": "2026-10",
+        "monthKey": "2026-10",
+        "label": "T10",
+        "monthLabel": "tháng 10",
+        "paymentValue": 289190000,
+        "transactionCount": 3086,
+        "partial": false
+      },
+      {
+        "key": "2026-11",
+        "monthKey": "2026-11",
+        "label": "T11",
+        "monthLabel": "tháng 11",
+        "paymentValue": 270883000,
+        "transactionCount": 2891,
+        "partial": false
+      }
+    ],
+    "selectedBucketKey": "2026-11"
   }
 }

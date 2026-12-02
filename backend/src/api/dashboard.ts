@@ -501,6 +501,8 @@ export async function handleOverview(ctx: RequestContext, deps: DashboardDeps): 
       supported: true,
       items: recentItems,
     },
+    goldenHour: null, // TODO(B1 v2): golden hour vs yesterday
+    customers: null, // TODO(B1 v2): 180-day at-risk cohort summary
   };
 
   const status = worstStatus([
@@ -770,6 +772,10 @@ export async function handleLedger(
     insight,
     heatmap: heatmapRes.heatmap,
     customers: customerAttention,
+    recentDays: null, // TODO(B1 v2)
+    weeks: null, // TODO(B1 v2)
+    months: null, // TODO(B1 v2)
+    selectedBucketKey: null, // TODO(B1 v2)
   };
 
   const status = worstStatus([
@@ -865,7 +871,11 @@ export async function handleLedgerInsight(
   });
 
   const data: LedgerInsightData = {
+    kind: 'same_weekday', // TODO(B1 v2): recent_day | week | month
+    label: `Doanh thu ngày ${formatShortDate(targetDate)}`,
+    totals: null, // TODO(B1 v2)
     targetDate,
+    window: { startLocalDate: targetDate, endLocalDateExclusive: addDays(targetDate, 1) },
     sameWeekday,
     insight,
   };

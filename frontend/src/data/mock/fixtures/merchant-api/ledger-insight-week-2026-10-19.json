@@ -1,0 +1,51 @@
+{
+  "status": "success",
+  "dataAsOf": "2026-11-30T17:00:00Z",
+  "artifactVersion": "snap-2026-11-30-v1",
+  "coverage": {},
+  "limitations": [],
+  "errorCode": null,
+  "requestId": "mock-req-ledger-insight",
+  "data": {
+    "kind": "week",
+    "label": "Doanh thu tuần 19/10 – 25/10",
+    "totals": {
+      "paymentValue": 64555000,
+      "transactionCount": 528,
+      "averagePaymentValue": 122263.26
+    },
+    "targetDate": null,
+    "window": {
+      "startLocalDate": "2026-10-19",
+      "endLocalDateExclusive": "2026-10-26"
+    },
+    "sameWeekday": null,
+    "insight": {
+      "insightKey": "week:ledger_chart:2026-10-19:snap-2026-11-30-v1",
+      "tone": "neutral",
+      "segments": [
+        {
+          "text": "Tuần 19/10 – 25/10 ghi nhận ",
+          "bold": false
+        },
+        {
+          "text": "64.555.000đ",
+          "bold": true
+        },
+        {
+          "text": " qua MoMo. Cùng Moni xem xu hướng theo ngày và thử phương án phù hợp nhé!",
+          "bold": false
+        }
+      ],
+      "ctaLabel": "Phân tích tuần 19/10 – 25/10",
+      "suggestedQuestion": "Tuần 19/10 – 25/10 cửa hàng kinh doanh thế nào?",
+      "entryContext": {
+        "source": "ledger_chart",
+        "period": "week",
+        "startDate": "2026-10-19",
+        "endDateExclusive": "2026-10-26",
+        "artifactVersion": "snap-2026-11-30-v1"
+      }
+    }
+  }
+}

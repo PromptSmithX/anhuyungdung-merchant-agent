@@ -12,12 +12,25 @@ import type {
   LedgerQuery,
   LedgerResponse,
   LedgerInsightResponse,
+  LedgerInsightQuery,
   EntryContext,
   ConversationListResponse,
   MessageHistoryResponse,
   SendTurnBody,
   ChatTurn,
 } from '@/contracts';
+import { LedgerInsightQuerySchema } from '@/contracts';
+
+/** Legacy bare date → same_weekday; validates the v2 query shape (one key per kind). */
+export function normalizeLedgerInsightQuery(query: LedgerInsightQuery | string): LedgerInsightQuery {
+  const q = LedgerInsightQuerySchema.parse(
+    typeof query === 'string' ? { kind: 'same_weekday', targetDate: query } : query
+  );
+  const need =
+    q.kind === 'week' ? q.startDate : q.kind === 'month' ? q.month : q.targetDate;
+  if (!need) throw new Error(`LedgerInsightQuery kind=${q.kind} thiếu tham số`);
+  return q;
+}
 
 /** Typed failure from the Moni merchant API (non-2xx ApiError body, network failure, or schema mismatch). */
 export class MerchantApiError extends Error {
@@ -58,8 +71,14 @@ export interface DataSource {
   getOverview(signal?: AbortSignal): Promise<OverviewResponse>;
   /** GET /api/merchant/ledger */
   getLedger(query: LedgerQuery, signal?: AbortSignal): Promise<LedgerResponse>;
-  /** GET /api/merchant/ledger/insight?targetDate= */
-  getLedgerInsight(targetDate: string, signal?: AbortSignal): Promise<LedgerInsightResponse>;
+  /**
+   * GET /api/merchant/ledger/insight?kind=&targetDate=|startDate=|month=
+   * v2: pass a LedgerInsightQuery. A bare date string is the legacy form (= kind same_weekday).
+   */
+  getLedgerInsight(
+    query: LedgerInsightQuery | string,
+    signal?: AbortSignal
+  ): Promise<LedgerInsightResponse>;
   /** POST /api/conversations */
   createConversation(entryContext?: EntryContext): Promise<{ conversationId: string; requestId: string }>;
   /** GET /api/conversations */

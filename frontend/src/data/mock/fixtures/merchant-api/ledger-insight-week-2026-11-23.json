@@ -1,0 +1,59 @@
+{
+  "status": "success",
+  "dataAsOf": "2026-11-30T17:00:00Z",
+  "artifactVersion": "snap-2026-11-30-v1",
+  "coverage": {},
+  "limitations": [],
+  "errorCode": null,
+  "requestId": "mock-req-ledger-insight",
+  "data": {
+    "kind": "week",
+    "label": "Doanh thu tuần 23/11 – 29/11",
+    "totals": {
+      "paymentValue": 60031000,
+      "transactionCount": 1243,
+      "averagePaymentValue": 48295.25
+    },
+    "targetDate": null,
+    "window": {
+      "startLocalDate": "2026-11-23",
+      "endLocalDateExclusive": "2026-11-30"
+    },
+    "sameWeekday": null,
+    "insight": {
+      "insightKey": "week:ledger_chart:2026-11-23:snap-2026-11-30-v1",
+      "tone": "constructive",
+      "segments": [
+        {
+          "text": "Tuần 23/11 – 29/11 đạt ",
+          "bold": false
+        },
+        {
+          "text": "60.031.000đ",
+          "bold": true
+        },
+        {
+          "text": ", giảm ",
+          "bold": false
+        },
+        {
+          "text": "5,5%",
+          "bold": true
+        },
+        {
+          "text": " so với tuần 16/11 – 22/11 (63.505.000đ). Cùng Moni rà soát các khung giờ thấp điểm để tìm cơ hội cải thiện nhé!",
+          "bold": false
+        }
+      ],
+      "ctaLabel": "Thử phương án cho tuần tới",
+      "suggestedQuestion": "Tổng hợp tình hình kinh doanh tuần trước giúp chị nhé!",
+      "entryContext": {
+        "source": "ledger_chart",
+        "period": "week",
+        "startDate": "2026-11-23",
+        "endDateExclusive": "2026-11-30",
+        "artifactVersion": "snap-2026-11-30-v1"
+      }
+    }
+  }
+}

@@ -640,6 +640,123 @@
       },
       "referencePaymentValue": 50258.69,
       "rule": "Người thanh toán có khoảng cách từ lần thanh toán gần nhất lớn hơn 2 lần chu kỳ thanh toán trung vị của chính họ. Đây không phải xác suất rời bỏ, và người thanh toán chưa chắc là người mua."
-    }
+    },
+    "recentDays": [
+      {
+        "date": "2026-11-17",
+        "isoWeekday": 2,
+        "label": "17/11",
+        "paymentValue": 7756000,
+        "transactionCount": 67,
+        "observed": true
+      },
+      {
+        "date": "2026-11-18",
+        "isoWeekday": 3,
+        "label": "18/11",
+        "paymentValue": 7762000,
+        "transactionCount": 77,
+        "observed": true
+      },
+      {
+        "date": "2026-11-19",
+        "isoWeekday": 4,
+        "label": "19/11",
+        "paymentValue": 8234000,
+        "transactionCount": 64,
+        "observed": true
+      },
+      {
+        "date": "2026-11-20",
+        "isoWeekday": 5,
+        "label": "20/11",
+        "paymentValue": 8243000,
+        "transactionCount": 66,
+        "observed": true
+      },
+      {
+        "date": "2026-11-21",
+        "isoWeekday": 6,
+        "label": "21/11",
+        "paymentValue": 11872000,
+        "transactionCount": 100,
+        "observed": true
+      },
+      {
+        "date": "2026-11-22",
+        "isoWeekday": 7,
+        "label": "22/11",
+        "paymentValue": 11884000,
+        "transactionCount": 101,
+        "observed": true
+      },
+      {
+        "date": "2026-11-23",
+        "isoWeekday": 1,
+        "label": "23/11",
+        "paymentValue": 8222000,
+        "transactionCount": 159,
+        "observed": true
+      },
+      {
+        "date": "2026-11-24",
+        "isoWeekday": 2,
+        "label": "24/11",
+        "paymentValue": 8232000,
+        "transactionCount": 177,
+        "observed": true
+      },
+      {
+        "date": "2026-11-25",
+        "isoWeekday": 3,
+        "label": "25/11",
+        "paymentValue": 8253000,
+        "transactionCount": 163,
+        "observed": true
+      },
+      {
+        "date": "2026-11-26",
+        "isoWeekday": 4,
+        "label": "26/11",
+        "paymentValue": 8790000,
+        "transactionCount": 251,
+        "observed": true
+      },
+      {
+        "date": "2026-11-27",
+        "isoWeekday": 5,
+        "label": "27/11",
+        "paymentValue": 8792000,
+        "transactionCount": 180,
+        "observed": true
+      },
+      {
+        "date": "2026-11-28",
+        "isoWeekday": 6,
+        "label": "28/11",
+        "paymentValue": 12623000,
+        "transactionCount": 179,
+        "observed": true
+      },
+      {
+        "date": "2026-11-29",
+        "isoWeekday": 7,
+        "label": "29/11",
+        "paymentValue": 5119000,
+        "transactionCount": 134,
+        "observed": true
+      },
+      {
+        "date": "2026-11-30",
+        "isoWeekday": 1,
+        "label": "30/11",
+        "paymentValue": 8793000,
+        "transactionCount": 66,
+        "observed": true
+      }
+    ],
+    "weeks": null,
+    "months": null,
+    "selectedBucketKey": null
   }
 }
