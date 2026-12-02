@@ -6,6 +6,8 @@ import { DEFAULT_SUGGESTIONS, MONI_SUGGESTIONS } from '../constants';
 export interface ChatWelcomeProps {
   storeName?: string;
   variant?: 'default' | 'moni';
+  message?: string;
+  suggestions?: readonly string[];
   onSelect?: (text: string) => void;
   disabled?: boolean;
 }
@@ -29,41 +31,46 @@ const CAPABILITIES = [
 ];
 
 export function ChatWelcome({
-  storeName = 'Tiệm Bánh An Nhiên',
+  storeName,
   variant = 'default',
+  message,
+  suggestions,
   onSelect,
   disabled,
 }: ChatWelcomeProps) {
   if (variant === 'moni') {
+    const resolvedSuggestions = suggestions ?? MONI_SUGGESTIONS;
+    const resolvedMessage =
+      message ?? 'Chào chị! Hôm nay chị muốn Moni xem giúp điều gì về cửa hàng?';
+
     return (
       <div className="flex flex-col items-center text-center px-4 py-6 gap-4">
-        <AgentAvatar variant="moni" size="lg" />
+        <AgentAvatar variant="moni" size="lg" expression="wink" />
         <div className="flex flex-col gap-1.5 max-w-sm">
           <h2 className="text-subheading font-bold text-text">Xin chào! Moni sẵn sàng hỗ trợ</h2>
-          <p className="text-body text-text-muted leading-relaxed">
-            Đồng hành cùng <span className="font-semibold text-text">{storeName}</span>. Hãy hỏi Moni
-            về doanh thu, khung giờ bán chạy hoặc kịch bản khuyến mãi nhé.
-          </p>
+          <p className="text-body text-text-muted leading-relaxed">{resolvedMessage}</p>
         </div>
 
-        <div className="w-full max-w-sm flex flex-col gap-2 mt-1">
-          <span className="text-caption font-semibold text-text-muted text-left px-1">
-            Gợi ý câu hỏi nhanh:
-          </span>
-          <div className="flex flex-col gap-2">
-            {MONI_SUGGESTIONS.map((suggestion) => (
-              <button
-                key={suggestion}
-                type="button"
-                disabled={disabled}
-                onClick={() => onSelect?.(suggestion)}
-                className="w-full text-left px-3.5 py-2.5 rounded-lg bg-surface border border-border shadow-xs text-body text-text hover:border-brand-border hover:bg-brand-soft/60 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {suggestion}
-              </button>
-            ))}
+        {resolvedSuggestions.length > 0 && (
+          <div className="w-full max-w-sm flex flex-col gap-2 mt-1">
+            <span className="text-caption font-semibold text-text-muted text-left px-1">
+              Gợi ý câu hỏi nhanh:
+            </span>
+            <div className="flex flex-col gap-2">
+              {resolvedSuggestions.map((suggestion) => (
+                <button
+                  key={suggestion}
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => onSelect?.(suggestion)}
+                  className="w-full text-left px-3.5 py-2.5 rounded-lg bg-surface border border-border shadow-xs text-body text-text hover:border-brand-border hover:bg-brand-soft/60 transition-colors motion-reduce:transition-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {suggestion}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     );
   }
@@ -74,8 +81,15 @@ export function ChatWelcome({
       <div className="flex flex-col gap-1 max-w-sm">
         <h2 className="text-subheading font-bold text-text">Xin chào, mình là Trợ lý AI</h2>
         <p className="text-caption text-text-muted leading-relaxed">
-          Đồng hành cùng <span className="font-semibold text-text">{storeName}</span>. Hỏi mình bất cứ
-          điều gì về tình hình kinh doanh, mình sẽ phân tích và hiển thị thẻ trực quan.
+          {storeName ? (
+            <>
+              Đồng hành cùng <span className="font-semibold text-text">{storeName}</span>.{' '}
+            </>
+          ) : (
+            'Đồng hành cùng cửa hàng của chị. '
+          )}
+          Hỏi mình bất cứ điều gì về tình hình kinh doanh, mình sẽ phân tích và hiển thị thẻ trực
+          quan.
         </p>
       </div>
 

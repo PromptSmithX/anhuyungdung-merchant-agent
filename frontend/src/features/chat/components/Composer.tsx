@@ -76,10 +76,14 @@ export function Composer({
                 role="menuitem"
                 disabled={isBusy}
                 onClick={() => {
-                  setValue(item);
+                  if (isBusy) return;
+                  const text = item.trim();
+                  if (!text) return;
+                  onSend(text);
+                  setValue('');
                   setMenuOpen(false);
                 }}
-                className="text-left px-2.5 py-2 rounded-md text-body text-text hover:bg-brand-soft hover:text-brand transition-colors cursor-pointer disabled:opacity-50"
+                className="text-left px-2.5 py-2 rounded-md text-body text-text hover:bg-brand-soft hover:text-brand transition-colors motion-reduce:transition-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {item}
               </button>

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { MONI_SUGGESTIONS } from '../constants';
 import { Composer } from './Composer';
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
@@ -26,6 +27,14 @@ export function ComposerGallery() {
       <Block title="Placeholder tùy biến">
         <Composer
           placeholder="Hỏi về khuyến mãi hoặc doanh thu…"
+          onSend={() => undefined}
+        />
+      </Block>
+
+      <Block title="Moni variant (Nút mở gợi ý gửi ngay)">
+        <Composer
+          variant="moni"
+          suggestions={MONI_SUGGESTIONS}
           onSend={() => undefined}
         />
       </Block>

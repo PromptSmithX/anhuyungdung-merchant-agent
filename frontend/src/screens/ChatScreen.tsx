@@ -11,6 +11,7 @@ import { MOCK_MERCHANT } from '@/features/partner';
 import {
   AgentAvatar,
   ChatBubble,
+  ChatWelcome,
   Composer,
   FinancePerksIntroCard,
   HistoryPanel,
@@ -21,6 +22,7 @@ import {
   formatGoldenHourLabel,
   getTopicConfig,
   pickFollowUpSuggestions,
+  pickGreetingSuggestions,
   resolveChatTopic,
   useTopicChats,
   type ChatTopic,
@@ -90,8 +92,6 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
     activateTopic(activeTopic);
   }, [activateTopic, activeTopic]);
 
-  const composerInputRef = useRef<HTMLInputElement | null>(null);
-
   const goldenHourCtx =
     initialTopic === 'golden_hour' ||
     urlCtx?.source === 'overview' ||
@@ -102,12 +102,21 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
 
   const activeConfig = getTopicConfig(activeTopic, goldenHourLabel);
   const activeState = byTopic[activeTopic];
+  const showGreeting =
+    activeState.items.length === 0 &&
+    activeState.status !== 'loading-history' &&
+    !activeState.historyError &&
+    !activeConfig.staticIntro;
+  const greetingSuggestions = pickGreetingSuggestions(activeConfig);
   const hasAssistantTurn = activeState.items.some((item) => item.kind === 'assistant');
   const suggestions = pickFollowUpSuggestions(activeState.items, activeConfig.suggestions);
   const showSuggestions =
     (hasAssistantTurn || Boolean(activeConfig.staticIntro)) &&
-    activeState.status === 'idle' &&
+    activeState.status !== 'loading-history' &&
     suggestions.length > 0;
+  const composerSuggestions = showGreeting
+    ? greetingSuggestions
+    : suggestions.map((s) => s.text);
 
   const handleClose = () => {
     const historyState = window.history.state as { idx?: number } | null;
@@ -125,11 +134,6 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
   const handleOpenHistory = () => {
     setHistoryOpen(true);
     void loadConversations();
-  };
-
-  const fillComposerForTopic = (topic: ChatTopic, text: string) => {
-    setDraftByTopic((prev) => ({ ...prev, [topic]: text }));
-    composerInputRef.current?.focus();
   };
 
   const snapshotDate = formatFullLocalDate(session?.snapshot?.referenceLocalDate);
@@ -219,6 +223,16 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
                 retryText="Thử lại"
               />
             </div>
+          ) : showGreeting ? (
+            <div className="my-auto py-2">
+              <ChatWelcome
+                variant="moni"
+                message={activeConfig.greeting}
+                suggestions={greetingSuggestions}
+                onSelect={(text) => void send(activeTopic, text)}
+                disabled={activeState.status === 'sending'}
+              />
+            </div>
           ) : (
             <>
               {activeConfig.staticIntro && (
@@ -269,8 +283,9 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
                       <button
                         key={suggestion.text}
                         type="button"
-                        onClick={() => fillComposerForTopic(activeTopic, suggestion.text)}
-                        className="suggest-chip text-left px-3 py-1 rounded-full bg-surface border border-brand-border/40 text-brand text-caption font-semibold hover:bg-brand-soft transition-colors motion-reduce:transition-none cursor-pointer"
+                        disabled={activeState.status === 'sending'}
+                        onClick={() => void send(activeTopic, suggestion.text)}
+                        className="suggest-chip text-left px-3 py-1 rounded-full bg-surface border border-brand-border/40 text-brand text-caption font-semibold hover:bg-brand-soft transition-colors motion-reduce:transition-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         {suggestion.text}
                       </button>
@@ -291,7 +306,6 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
         {/* Fixed Composer */}
         <Composer
           variant="moni"
-          inputRef={composerInputRef}
           value={draftByTopic[activeTopic]}
           onChange={(val) =>
             setDraftByTopic((prev) => ({
@@ -309,7 +323,7 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
           onStop={() => void stop(activeTopic)}
           sending={activeState.status === 'sending'}
           disabled={activeState.status === 'loading-history'}
-          suggestions={suggestions.map((s) => s.text)}
+          suggestions={composerSuggestions}
         />
 
         {/* History Drawer */}

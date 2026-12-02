@@ -1,4 +1,4 @@
-import type { TopicFollowUpSuggestion } from './constants';
+import type { TopicConfig, TopicFollowUpSuggestion } from './constants';
 import type { MoniChatItem } from './hooks/useMoniChat';
 
 const normalizeQuestion = (text: string): string =>
@@ -15,4 +15,22 @@ export function pickFollowUpSuggestions(
     items.filter((item) => item.kind === 'user').map((item) => normalizeQuestion(item.text))
   );
   return suggestions.filter((suggestion) => !asked.has(normalizeQuestion(suggestion.text)));
+}
+
+/** Pick up to 3 deduplicated greeting suggestions: starterQuestion first, then topic suggestions. */
+export function pickGreetingSuggestions(
+  config: Pick<TopicConfig, 'starterQuestion' | 'suggestions'>,
+  limit = 3
+): string[] {
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const raw of [config.starterQuestion, ...config.suggestions.map((s) => s.text)]) {
+    const trimmed = raw.trim();
+    const key = normalizeQuestion(trimmed);
+    if (!trimmed || seen.has(key)) continue;
+    seen.add(key);
+    result.push(trimmed);
+    if (result.length >= limit) break;
+  }
+  return result;
 }
