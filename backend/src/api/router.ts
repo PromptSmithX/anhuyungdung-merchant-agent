@@ -7,6 +7,7 @@ import {
   handleListMessages,
   handleSendMessage,
   handleSendMessageStream,
+  type StreamDepsOverride,
 } from './chat';
 import { handleLedger, handleLedgerInsight, handleOverview } from './dashboard';
 import { ApiHttpError, jsonError, withNoStore } from './errors';
@@ -29,7 +30,7 @@ export async function handleApiRequest(
   request: Request,
   env: Env,
   execCtx?: ExecutionContext,
-  depsOverride?: Partial<ReturnType<typeof createAppDeps>>,
+  depsOverride?: StreamDepsOverride,
 ): Promise<Response> {
   const url = new URL(request.url);
   if (request.method === 'GET' && url.pathname === '/health') {

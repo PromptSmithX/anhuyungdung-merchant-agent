@@ -447,6 +447,80 @@ describe('Chat SSE stream & step DTO', () => {
     ]);
   });
 
+  it('skips invalid onEvent shapes without breaking writeChain and still ends with final and closes', async () => {
+    const { cookie } = await createSession();
+    const conversationId = await createConversation(cookie);
+
+    const res = await handleApiRequest(
+      new Request(`http://localhost/api/conversations/${conversationId}/messages/stream`, {
+        method: 'POST',
+        headers: {
+          Cookie: cookie,
+          Origin: 'http://localhost',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          clientRequestId: crypto.randomUUID(),
+          text: 'Kiểm tra sự kiện lỗi',
+        }),
+      }),
+      baseEnv,
+      undefined,
+      {
+        model: createScriptedModelClient([]),
+        runTurn: async (_ctx, turnInput, deps) => {
+          deps.onEvent?.({
+            type: 'step',
+            step: {
+              stepId: 123 as unknown as string,
+              toolName: 'get_kpis',
+              label: 'Invalid step',
+              detail: null,
+              status: 'running',
+              durationMs: null,
+            },
+          });
+          deps.onEvent?.({ type: 'checking' });
+          return {
+            status: 'success',
+            conversationId: turnInput.conversationId,
+            userMessageId: 'u-1',
+            assistantMessageId: 'a-1',
+            answerText: 'Hoàn tất bình thường.',
+            verifiedEvidence: [],
+            scenarioSnapshots: [],
+            assumptions: [],
+            limitations: [],
+            followUpQuestion: null,
+            suggestedQuestions: [],
+            trace: [],
+            persisted: true,
+            retryable: false,
+            errorCode: null,
+            usage: { modelCalls: 1, toolCalls: 0, inputTokens: 1, outputTokens: 1, latencyMs: 5 },
+          };
+        },
+      },
+    );
+
+    expect(res.status).toBe(200);
+    const { events } = await readSseEvents(res);
+    expect(events.map((e) => e.type)).toEqual([
+      'turn_started',
+      'checking',
+      'answer_delta',
+      'answer_delta',
+      'final',
+    ]);
+    const finalEvent = events.at(-1) as Extract<ChatStreamEvent, { type: 'final' }>;
+    expect(finalEvent.turn.answerText).toBe('Hoàn tất bình thường.');
+    const deltaText = events
+      .filter((e): e is Extract<ChatStreamEvent, { type: 'answer_delta' }> => e.type === 'answer_delta')
+      .map((e) => e.text)
+      .join('');
+    expect(deltaText).toBe('Hoàn tất bình thường.');
+  });
+
   it('chunkAnswerText splits into ~2-4 word chunks preserving all whitespace and newlines', () => {
     const samples = [
       'Hôm nay quán thu 2.725.000 đ.\nCao nhất lúc 16:00–17:00 với 14 lần trả.',

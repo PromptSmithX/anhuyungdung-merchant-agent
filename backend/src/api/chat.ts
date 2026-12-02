@@ -377,13 +377,17 @@ export async function handleSendMessage(
   );
 }
 
+export type StreamDepsOverride = Partial<AppDeps> & {
+  runTurn?: typeof runAgentTurn;
+};
+
 export async function handleSendMessageStream(
   request: Request,
   ctx: RequestContext,
   conversationId: string,
   env: Env,
   execCtx?: ExecutionContext,
-  depsOverride?: Partial<AppDeps>,
+  depsOverride?: StreamDepsOverride,
 ): Promise<Response> {
   const prep = await prepareSendTurn(request, ctx, conversationId, env, depsOverride);
   if (!prep.ok) return prep.errorResponse;
@@ -395,24 +399,31 @@ export async function handleSendMessageStream(
   let writeChain = Promise.resolve();
 
   const enqueueEvent = (event: ChatStreamEvent): Promise<void> => {
-    writeChain = writeChain.then(async () => {
-      if (clientDisconnected) return;
-      const validated = ChatStreamEventSchema.parse(event);
-      const payload = encoder.encode(`data: ${JSON.stringify(validated)}\n\n`);
-      try {
-        await writer.write(payload);
-      } catch {
-        clientDisconnected = true;
-      }
-    });
+    writeChain = writeChain
+      .then(async () => {
+        if (clientDisconnected) return;
+        const validated = ChatStreamEventSchema.safeParse(event);
+        if (!validated.success) return;
+        try {
+          const payload = encoder.encode(`data: ${JSON.stringify(validated.data)}\n\n`);
+          await writer.write(payload);
+        } catch {
+          clientDisconnected = true;
+        }
+      })
+      .catch(() => {
+        // Keep writeChain settled so subsequent events and writer.close() always execute.
+      });
     return writeChain;
   };
+
+  const executeTurn = depsOverride?.runTurn ?? runAgentTurn;
 
   const bgPromise = (async () => {
     try {
       void enqueueEvent({ type: 'turn_started', requestId: ctx.requestId });
 
-      const result = await runAgentTurn(
+      const result = await executeTurn(
         ctx,
         {
           conversationId,
@@ -473,7 +484,7 @@ export async function handleSendMessageStream(
         }
       }
     } finally {
-      await writeChain;
+      await writeChain.catch(() => {});
       try {
         await writer.close();
       } catch {
