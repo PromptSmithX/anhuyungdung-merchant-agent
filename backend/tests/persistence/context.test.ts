@@ -15,6 +15,7 @@ const outcome = (promo: ReturnType<typeof simulatePromotion>['data']): VerifiedT
   status: 'success',
   answerText: 'KÃ¡ÂºÂ¿t quÃ¡ÂºÂ£',
   followUpQuestion: null,
+  suggestedQuestions: [],
   limitations: [],
   assumptions: [],
   evidence: [],
@@ -138,13 +139,16 @@ describe('conversation persistence', () => {
     const state = await repo.loadConversation(ctx, 'c');
     const input = { conversationId: 'c', clientRequestId: 'r1', text: 'First' };
     await commit(ctx, input, state, outcome(first()));
-    const stale = await commit(ctx, { ...input, clientRequestId: 'r2' }, state, outcome(first()));
+    const stale = await commit(ctx, { ...input, clientRequestId: 'r2' }, state, {
+      ...outcome(first()), suggestedQuestions: ['Nên làm gì tiếp?'],
+    });
     expect(stale.errorCode).toBe('CONVERSATION_CONFLICT');
     expect(stale.answerText).toBe(
       'Chưa lưu được câu trả lời do hội thoại vừa thay đổi hoặc lỗi lưu trữ. Vui lòng gửi lại.',
     );
     expect(stale.verifiedEvidence).toEqual([]);
     expect(stale.scenarioSnapshots).toEqual([]);
+    expect(stale.suggestedQuestions).toEqual([]);
     expect((await repo.listHistory(ctx, 'c')).messages).toHaveLength(2);
   });
 
