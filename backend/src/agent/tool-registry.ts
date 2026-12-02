@@ -1,4 +1,5 @@
 import type { RequestContext, ServiceResult, ToolEvidence, ToolName } from '../domain/context';
+import { daysBetween } from '../domain/dates';
 import type {
   CompactEvidence, ConversationState, CustomerStatsRepo, FunctionToolDef, HourlyRepo,
 } from '../domain/ports';
@@ -234,7 +235,16 @@ export function projectedData(item: ToolEvidence): Record<string, unknown> {
   const data: Record<string, unknown> = { ...projected.keyValues };
   if (item.toolName === 'customers_at_risk') {
     data.cohort_ref = item.evidenceId;
-    data.items = bounded((item.result.data as AtRiskData | null)?.items ?? []);
+    const atRisk = item.result.data as AtRiskData | null;
+    data.items = bounded(atRisk?.items ?? []);
+    if (atRisk) {
+      data.cohort_payment_value = atRisk.cohortPaymentTotal;
+      data.window_days = daysBetween(
+        atRisk.snapshotWindow.startLocalDate,
+        atRisk.snapshotWindow.endLocalDateExclusive,
+      );
+      data.profile = bounded(atRisk.profile);
+    }
   }
   if (item.toolName === 'get_kpis' && item.result.data) {
     const kpi = item.result.data as KpiData;
