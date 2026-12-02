@@ -312,9 +312,11 @@ export function MessageList({
         ) : (
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 min-w-0">
                 <AgentAvatar variant="moni" size="xs" expression="thinking" />
-                <span className="text-caption font-medium text-text-muted">Moni đang phân tích…</span>
+                <span className="text-caption font-medium text-text-muted truncate">
+                  {agentLabel || 'Moni'}
+                </span>
               </div>
               {onStop && (
                 <Button type="button" variant="secondary" size="sm" onClick={onStop}>
@@ -322,9 +324,12 @@ export function MessageList({
                 </Button>
               )}
             </div>
-            {live && (live.steps.length > 0 || live.checking) && (
-              <AgentSteps mode="live" steps={live.steps} checking={live.checking} />
-            )}
+            <AgentSteps
+              mode="live"
+              steps={live?.steps ?? []}
+              checking={live?.checking ?? false}
+              hasText={Boolean(live?.text)}
+            />
           </div>
         ))}
 
