@@ -195,10 +195,10 @@ export function useTopicChats({
         const resolvedSession = await ensureSession();
         if (controller.signal.aborted) return;
 
-        const artifactVersion =
-          resolvedSession?.snapshot.artifactVersion ?? 'snap-2026-11-30-v1';
+        const artifactVersion = resolvedSession?.snapshot?.artifactVersion;
         const effectiveEntryContext =
-          params.entryContext ?? params.resolveDefaultContext?.(artifactVersion);
+          params.entryContext ??
+          (artifactVersion ? params.resolveDefaultContext?.(artifactVersion) : undefined);
 
         if (effectiveEntryContext) {
           // Persist resolved entryContext onto the pending user bubble so Retry preserves it.

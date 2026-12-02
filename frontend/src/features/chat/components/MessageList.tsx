@@ -23,6 +23,7 @@ export interface MessageListProps {
   onStop?: () => void;
   thinking?: boolean;
   loadingHistory?: boolean;
+  autoScroll?: boolean;
   className?: string;
 }
 
@@ -146,17 +147,23 @@ export function MessageList({
   onStop,
   thinking,
   loadingHistory,
+  autoScroll = true,
   className,
 }: MessageListProps) {
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (!autoScroll || (items.length === 0 && !thinking)) return;
     const reduced =
       typeof window !== 'undefined' &&
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    endRef.current?.scrollIntoView?.({ block: 'end', behavior: reduced ? 'auto' : 'smooth' });
-  }, [items, thinking]);
+    endRef.current?.scrollIntoView?.({
+      block: 'end',
+      inline: 'nearest',
+      behavior: reduced ? 'auto' : 'smooth',
+    });
+  }, [autoScroll, items, thinking]);
 
   if (loadingHistory && items.length === 0) {
     return (

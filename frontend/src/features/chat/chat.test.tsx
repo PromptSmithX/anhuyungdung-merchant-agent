@@ -911,4 +911,97 @@ describe('ChatScreen v2 (5 topic tabs)', () => {
       expect(screen.getByText('8,79 tr')).toBeInTheDocument();
     });
   });
+
+  it('omits entryContext for default tabs when session has no snapshot, while keeping URL ctx as-is', async () => {
+    const sentBodies: SendTurnBody[] = [];
+    const createdContexts: Array<EntryContext | undefined> = [];
+
+    const sessionWithoutSnapshot = {
+      ...parsedSession,
+      snapshot: undefined,
+    } as unknown as SessionResponse;
+
+    const fakeDs = createFakeDataSource({
+      createSession: vi.fn().mockResolvedValue(sessionWithoutSnapshot),
+      createConversation: vi.fn(async (ctx) => {
+        createdContexts.push(ctx);
+        return {
+          conversationId: `conv-nosnap-${createdContexts.length}`,
+          requestId: `r-${createdContexts.length}`,
+        };
+      }),
+      sendTurn: vi.fn(async (_convId, body) => {
+        sentBodies.push(body);
+        return fixtureTurn1;
+      }),
+    });
+
+    const ctxToken = encodeEntryContext({
+      source: 'ledger_chart',
+      targetDate: '2026-11-23',
+      artifactVersion: 'snap-url-only',
+    });
+
+    render(
+      <MemoryRouter initialEntries={[`/chat?ctx=${ctxToken}`]}>
+        <Routes>
+          <Route path="/chat" element={<ChatScreen dataSource={fakeDs} />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(sentBodies).toHaveLength(1);
+    });
+    expect(createdContexts[0]).toEqual({
+      source: 'ledger_chart',
+      targetDate: '2026-11-23',
+      artifactVersion: 'snap-url-only',
+    });
+    expect(sentBodies[0].entryContext).toEqual(createdContexts[0]);
+
+    // Switching to a default tab sends no entryContext when session has no snapshot
+    fireEvent.click(screen.getByRole('tab', { name: 'Khách cần quan tâm' }));
+    await waitFor(() => {
+      expect(sentBodies).toHaveLength(2);
+    });
+    expect(createdContexts[1]).toBeUndefined();
+    expect(sentBodies[1].entryContext).toBeUndefined();
+  });
+
+  it('scrolls active topic chip with inline: nearest', async () => {
+    const scrollCalls: Array<{ text: string | null; arg: ScrollIntoViewOptions | boolean | undefined }> = [];
+    const origScrollIntoView = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = vi.fn(function (
+      this: Element,
+      arg?: ScrollIntoViewOptions | boolean
+    ) {
+      if (this.getAttribute('role') === 'tab') {
+        scrollCalls.push({ text: this.textContent, arg });
+      }
+      return origScrollIntoView?.call(this, arg);
+    });
+
+    try {
+      const fakeDs = createFakeDataSource();
+      render(
+        <MemoryRouter initialEntries={['/chat?topic=customers']}>
+          <Routes>
+            <Route path="/chat" element={<ChatScreen dataSource={fakeDs} />} />
+          </Routes>
+        </MemoryRouter>
+      );
+
+      await waitFor(() => {
+        expect(fakeDs.sendTurn).toHaveBeenCalledTimes(1);
+      });
+
+      expect(scrollCalls).toContainEqual({
+        text: 'Khách cần quan tâm',
+        arg: { behavior: 'auto', inline: 'nearest', block: 'nearest' },
+      });
+    } finally {
+      Element.prototype.scrollIntoView = origScrollIntoView;
+    }
+  });
 });

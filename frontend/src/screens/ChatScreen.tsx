@@ -94,13 +94,31 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
   const chipRefs = useRef<Partial<Record<ChatTopic, HTMLButtonElement | null>>>({});
   const hasMountedRef = useRef(false);
   useEffect(() => {
-    const chip = chipRefs.current[activeTopic];
-    chip?.scrollIntoView?.({
-      behavior: !hasMountedRef.current || prefersReducedMotion() ? 'auto' : 'smooth',
-      inline: 'center',
-      block: 'nearest',
-    });
+    const scrollChip = (behavior: ScrollBehavior) => {
+      const chip = chipRefs.current[activeTopic];
+      chip?.scrollIntoView?.({
+        behavior,
+        inline: 'nearest',
+        block: 'nearest',
+      });
+    };
+
+    scrollChip(!hasMountedRef.current || prefersReducedMotion() ? 'auto' : 'smooth');
     hasMountedRef.current = true;
+
+    let cancelled = false;
+    const fonts = typeof document !== 'undefined' ? document.fonts : undefined;
+    if (fonts && fonts.status !== 'loaded' && fonts.ready) {
+      void fonts.ready.then(() => {
+        if (!cancelled) {
+          scrollChip('auto');
+        }
+      });
+    }
+
+    return () => {
+      cancelled = true;
+    };
   }, [activeTopic]);
 
   const composerInputRef = useRef<HTMLInputElement | null>(null);
@@ -180,9 +198,9 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
     swipeStartRef.current = null;
   };
 
-  const snapshotDate = formatFullLocalDate(session?.snapshot.referenceLocalDate);
+  const snapshotDate = formatFullLocalDate(session?.snapshot?.referenceLocalDate);
   const snapshotCaption =
-    session?.snapshot.label ??
+    session?.snapshot?.label ??
     (snapshotDate ? `Dữ liệu mô phỏng · đến ${snapshotDate}` : 'Dữ liệu mô phỏng');
 
   return (
@@ -275,7 +293,7 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
             id="topic-chip-bar"
             role="tablist"
             aria-label="Ngữ cảnh hội thoại Moni AI"
-            className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pt-1"
+            className="-mx-4 px-4 scroll-px-4 flex items-center gap-1.5 overflow-x-auto scrollbar-none pt-1"
           >
             {topicConfigs.map((cfg) => {
               const isActive = cfg.topic === activeTopic;
@@ -310,15 +328,15 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
           onPointerDown={handlePointerDown}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerCancel}
-          className="flex-1 min-h-0 overflow-hidden relative touch-pan-y"
+          className="flex-1 min-h-0 overflow-clip relative touch-pan-y"
         >
           <div
             id="chat-swipe-track"
             data-testid="chat-swipe-track"
             className="flex h-full transition-transform duration-300 ease-out motion-reduce:transition-none"
             style={{
-              width: '500%',
-              transform: `translateX(-${activeIndex * 20}%)`,
+              width: `${topicConfigs.length * 100}%`,
+              transform: `translateX(-${(activeIndex * 100) / topicConfigs.length}%)`,
             }}
           >
             {topicConfigs.map((cfg) => {
@@ -332,15 +350,18 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
                   role="tabpanel"
                   aria-label={cfg.chipLabel}
                   aria-hidden={!isActive}
-                  className="w-1/5 shrink-0 h-full overflow-y-auto flex flex-col scroll-smooth motion-reduce:scroll-auto"
+                  className="shrink-0 h-full overflow-y-auto overflow-x-hidden px-4 flex flex-col scroll-smooth motion-reduce:scroll-auto"
+                  style={{ width: `${100 / topicConfigs.length}%` }}
                 >
                   {topicState.historyError && topicState.items.length === 0 ? (
-                    <ErrorState
-                      title="Không tải được lịch sử trò chuyện"
-                      message={topicState.historyError}
-                      onRetry={() => retryLoadHistory(cfg.topic)}
-                      retryText="Thử lại"
-                    />
+                    <div className="py-4">
+                      <ErrorState
+                        title="Không tải được lịch sử trò chuyện"
+                        message={topicState.historyError}
+                        onRetry={() => retryLoadHistory(cfg.topic)}
+                        retryText="Thử lại"
+                      />
+                    </div>
                   ) : (
                     <>
                       <MessageList
@@ -348,12 +369,14 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
                         agentLabel={cfg.agentLabel}
                         thinking={topicState.status === 'sending'}
                         loadingHistory={topicState.status === 'loading-history'}
+                        autoScroll={isActive}
+                        className="px-0 py-4"
                         onRetry={(clientRequestId) => void retry(cfg.topic, clientRequestId)}
                         onStop={() => void stop(cfg.topic)}
                       />
 
                       {hasAssistantTurn && topicState.status === 'idle' && (
-                        <div className="px-4 pb-3 flex flex-col gap-1.5">
+                        <div className="pb-3 flex flex-col gap-1.5">
                           <span className="text-caption font-semibold text-text-muted">
                             Gợi ý hỏi tiếp
                           </span>
@@ -388,7 +411,7 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
                       )}
 
                       {topicState.items.length > 0 && (
-                        <div className="px-4 pb-3 flex justify-center">
+                        <div className="pb-3 flex justify-center">
                           <SimulatedDataBadge label={snapshotCaption} dotColor="brand" />
                         </div>
                       )}
