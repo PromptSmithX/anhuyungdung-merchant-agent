@@ -813,7 +813,8 @@
         "endLocalDateExclusive": "2026-12-01"
       },
       "referencePaymentValue": 50258.69,
-      "rule": "Người thanh toán có khoảng cách từ lần thanh toán gần nhất lớn hơn 2 lần chu kỳ thanh toán trung vị của chính họ. Đây không phải xác suất rời bỏ, và người thanh toán chưa chắc là người mua."
+      "rule": "Người thanh toán có khoảng cách từ lần thanh toán gần nhất lớn hơn 2 lần chu kỳ thanh toán trung vị của chính họ. Đây không phải xác suất rời bỏ, và người thanh toán chưa chắc là người mua.",
+      "cohortPaymentValue": 24120000
     },
     "recentDays": null,
     "weeks": null,
@@ -821,7 +822,7 @@
       {
         "key": "2026-06",
         "monthKey": "2026-06",
-        "label": "T06",
+        "label": "T6",
         "monthLabel": "tháng 6",
         "paymentValue": 231480000,
         "transactionCount": 2470,
@@ -830,7 +831,7 @@
       {
         "key": "2026-07",
         "monthKey": "2026-07",
-        "label": "T07",
+        "label": "T7",
         "monthLabel": "tháng 7",
         "paymentValue": 258912000,
         "transactionCount": 2763,
@@ -839,7 +840,7 @@
       {
         "key": "2026-08",
         "monthKey": "2026-08",
-        "label": "T08",
+        "label": "T8",
         "monthLabel": "tháng 8",
         "paymentValue": 276938000,
         "transactionCount": 2956,
@@ -848,7 +849,7 @@
       {
         "key": "2026-09",
         "monthKey": "2026-09",
-        "label": "T09",
+        "label": "T9",
         "monthLabel": "tháng 9",
         "paymentValue": 247607000,
         "transactionCount": 2643,

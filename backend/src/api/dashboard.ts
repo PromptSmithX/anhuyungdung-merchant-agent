@@ -739,6 +739,7 @@ export async function handleLedger(
         windowDays: daysBetween(ctx.snapshot.startLocalDate, ctx.snapshot.endLocalDateExclusive),
         snapshotWindow: customersRes.data.snapshotWindow,
         referencePaymentValue: customersRes.data.referencePaymentValue,
+        cohortPaymentValue: customersRes.data.cohortPaymentTotal,
         rule: 'Người thanh toán có khoảng cách từ lần thanh toán gần nhất lớn hơn 2 lần chu kỳ thanh toán trung vị của chính họ. Đây không phải xác suất rời bỏ, và người thanh toán chưa chắc là người mua.',
       }
     : null;

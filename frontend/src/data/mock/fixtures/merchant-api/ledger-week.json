@@ -675,7 +675,8 @@
         "endLocalDateExclusive": "2026-12-01"
       },
       "referencePaymentValue": 50258.69,
-      "rule": "Người thanh toán có khoảng cách từ lần thanh toán gần nhất lớn hơn 2 lần chu kỳ thanh toán trung vị của chính họ. Đây không phải xác suất rời bỏ, và người thanh toán chưa chắc là người mua."
+      "rule": "Người thanh toán có khoảng cách từ lần thanh toán gần nhất lớn hơn 2 lần chu kỳ thanh toán trung vị của chính họ. Đây không phải xác suất rời bỏ, và người thanh toán chưa chắc là người mua.",
+      "cohortPaymentValue": 24120000
     },
     "recentDays": null,
     "weeks": [

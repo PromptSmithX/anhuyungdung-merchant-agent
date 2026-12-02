@@ -183,6 +183,8 @@ export const CustomerAttentionSchema = z.object({
   windowDays: z.number().int(), // 180 — fixed cohort snapshot, does NOT follow ledger filter
   snapshotWindow: WindowSchema,
   referencePaymentValue: z.number().nullable(),
+  // v2: sum of the at-risk cohort's historical payment value ("Tổng giá trị từng thanh toán"); null if unknown
+  cohortPaymentValue: z.number().nullable(),
   rule: z.string(), // Vietnamese explanation of recency > 2× median interval
 });
 export type CustomerAttention = z.infer<typeof CustomerAttentionSchema>;
