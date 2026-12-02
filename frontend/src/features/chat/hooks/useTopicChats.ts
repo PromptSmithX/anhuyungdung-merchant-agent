@@ -366,10 +366,10 @@ export function useTopicChats({
   const activateTopic = useCallback(
     (topic: ChatTopic) => {
       if (activatedTopicsRef.current.has(topic)) return;
-      activatedTopicsRef.current.add(topic);
 
       const cachedId = readTopicCache()[topic] ?? conversationIdRef.current[topic];
       if (cachedId) {
+        activatedTopicsRef.current.add(topic);
         void loadTopicFromCache(topic, cachedId);
         return;
       }
@@ -385,12 +385,16 @@ export function useTopicChats({
           : null;
       const config = getTopicConfig(topic, formatGoldenHourLabel(goldenHourCtx));
       if (config.staticIntro) {
+        activatedTopicsRef.current.add(topic);
         return;
       }
 
       const trimmedQ = urlQuestion?.trim() ?? '';
-      const starterText = isUrlTopic && trimmedQ ? trimmedQ : config.starterQuestion;
+      if (!isUrlTopic || !trimmedQ) {
+        return;
+      }
 
+      activatedTopicsRef.current.add(topic);
       inFlightRef.current[topic] = true;
       const clientRequestId = generateClientRequestId();
 
@@ -403,9 +407,9 @@ export function useTopicChats({
           {
             kind: 'user',
             id: clientRequestId,
-            text: starterText,
+            text: trimmedQ,
             clientRequestId,
-            entryContext: isUrlTopic && urlCtx ? urlCtx : undefined,
+            entryContext: urlCtx ?? undefined,
             state: 'pending',
           },
         ],
@@ -413,8 +417,8 @@ export function useTopicChats({
 
       void executeTurn(topic, {
         clientRequestId,
-        text: starterText,
-        entryContext: isUrlTopic && urlCtx ? urlCtx : undefined,
+        text: trimmedQ,
+        entryContext: urlCtx ?? undefined,
         resolveDefaultContext: (artifactVersion) => ({
           source: config.defaultSource,
           artifactVersion,
@@ -433,6 +437,11 @@ export function useTopicChats({
       activatedTopicsRef.current.add(topic);
       inFlightRef.current[topic] = true;
 
+      const isFirstTurn = !conversationIdRef.current[topic] && current.items.length === 0;
+      const initialEntryContext =
+        isFirstTurn && topic === initialTopic && urlCtx ? urlCtx : undefined;
+      const config = getTopicConfig(topic);
+
       const clientRequestId = generateClientRequestId();
       updateTopicState(topic, (prev) => ({
         ...prev,
@@ -445,14 +454,22 @@ export function useTopicChats({
             id: clientRequestId,
             text: trimmed,
             clientRequestId,
+            entryContext: initialEntryContext,
             state: 'pending',
           },
         ],
       }));
 
-      await executeTurn(topic, { clientRequestId, text: trimmed });
+      await executeTurn(topic, {
+        clientRequestId,
+        text: trimmed,
+        entryContext: initialEntryContext,
+        resolveDefaultContext: !conversationIdRef.current[topic]
+          ? (artifactVersion) => ({ source: config.defaultSource, artifactVersion })
+          : undefined,
+      });
     },
-    [executeTurn, updateTopicState]
+    [executeTurn, initialTopic, updateTopicState, urlCtx]
   );
 
   const retry = useCallback(

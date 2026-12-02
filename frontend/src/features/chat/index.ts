@@ -26,7 +26,7 @@ export type {
   UseTopicChatsOptions,
 } from './hooks/useTopicChats';
 export { useTypingReveal } from './hooks/useTypingReveal';
-export { pickFollowUpSuggestions } from './pickFollowUpSuggestions';
+export { pickFollowUpSuggestions, pickGreetingSuggestions } from './pickFollowUpSuggestions';
 export { ChatBubble } from './components/ChatBubble';
 export type { ChatBubbleProps } from './components/ChatBubble';
 export { ToolCallIndicator } from './components/ToolCallIndicator';

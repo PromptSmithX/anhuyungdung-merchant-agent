@@ -3,10 +3,15 @@ import { ChatTurnSchema } from '@/contracts';
 import chatTurnsFixture from '@/data/mock/fixtures/merchant-api/chat-turns.json';
 import { Chip } from '@/ui/Chip';
 import { SimulatedDataBadge } from '@/patterns/SimulatedDataBadge';
+import { getTopicConfig } from '../constants';
 import type { MoniChatItem } from '../hooks/useMoniChat';
+import { pickGreetingSuggestions } from '../pickFollowUpSuggestions';
 import { ChatWelcome } from './ChatWelcome';
 import { Composer } from './Composer';
 import { MessageList } from './MessageList';
+
+const simulationConfig = getTopicConfig('simulation');
+const simulationGreetingSuggestions = pickGreetingSuggestions(simulationConfig);
 
 const QUESTIONS = [
   'Hôm nay (30/11) cửa hàng bán thế nào?',
@@ -102,8 +107,15 @@ export function MessageListGallery() {
             </div>
           </div>
 
-          <div className="flex-1 min-h-0 overflow-y-auto flex flex-col justify-center">
-            <ChatWelcome variant="moni" onSelect={() => undefined} />
+          <div className="flex-1 min-h-0 overflow-y-auto flex flex-col">
+            <div className="my-auto py-2">
+              <ChatWelcome
+                variant="moni"
+                message={simulationConfig.greeting}
+                suggestions={simulationGreetingSuggestions}
+                onSelect={() => undefined}
+              />
+            </div>
           </div>
 
           <div className="px-4 py-2 flex items-center bg-surface/80 border-t border-border/60">

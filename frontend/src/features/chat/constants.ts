@@ -27,6 +27,7 @@ export interface TopicConfig {
   topic: ChatTopic;
   chipLabel: string;
   agentLabel: string;
+  greeting: string;
   starterQuestion: string;
   defaultSource: EntryContext['source'];
   suggestions: readonly TopicFollowUpSuggestion[];
@@ -50,6 +51,7 @@ export function getTopicConfig(
         topic: 'golden_hour',
         chipLabel: goldenHourLabel ? `Khung giờ ${goldenHourLabel}` : 'Khung giờ vàng',
         agentLabel: 'Moni AI · Khung giờ tăng trưởng',
+        greeting: 'Chào chị! Hôm nay chị muốn Moni xem giúp điều gì về cửa hàng?',
         starterQuestion: goldenHourLabel
           ? `Khung giờ ${goldenHourLabel} hôm nay kinh doanh tốt thế nào em?`
           : 'Hôm nay khung giờ nào kinh doanh tốt nhất em?',
@@ -65,6 +67,7 @@ export function getTopicConfig(
         topic: 'weekly_report',
         chipLabel: 'Tuần trước',
         agentLabel: 'Moni AI · Báo cáo tuần',
+        greeting: 'Chào chị! Moni đã sẵn sàng tóm tắt tình hình bán hàng tuần qua. Chị muốn xem điểm nào trước?',
         starterQuestion: 'Tổng hợp tình hình kinh doanh tuần trước giúp chị nhé!',
         defaultSource: 'weekly_report',
         suggestions: [
@@ -78,6 +81,7 @@ export function getTopicConfig(
         topic: 'simulation',
         chipLabel: 'Mô phỏng phương án',
         agentLabel: 'Moni AI · Mô phỏng phương án',
+        greeting: 'Chào chị! Moni có thể cùng chị thử vài phương án để giữ đà bán hàng. Chị muốn bắt đầu từ đâu?',
         starterQuestion: 'Chị nên thử phương án nào để duy trì đà tăng trưởng này?',
         defaultSource: 'ledger_chart',
         suggestions: [
@@ -91,6 +95,7 @@ export function getTopicConfig(
         topic: 'heatmap',
         chipLabel: 'Heatmap Thứ × Giờ',
         agentLabel: 'Moni AI · Phân tích Heatmap',
+        greeting: 'Chào chị! Moni có thể chỉ ra các khung giờ cao điểm và thấp điểm trong tuần. Chị muốn xem phần nào?',
         starterQuestion: 'Biểu đồ này cho chị biết điều gì về các khung giờ kinh doanh?',
         defaultSource: 'heatmap',
         suggestions: [
@@ -104,6 +109,7 @@ export function getTopicConfig(
         topic: 'customers',
         chipLabel: 'Khách cần quan tâm',
         agentLabel: 'Moni AI · Khách hàng cần quan tâm',
+        greeting: 'Chào chị! Moni giúp chị rà lại nhóm khách quen lâu chưa ghé cửa hàng. Chị muốn xem thông tin gì trước?',
         starterQuestion: 'Cho chị biết thêm về nhóm khách quen lâu chưa quay lại nhé!',
         defaultSource: 'customers',
         suggestions: [
@@ -116,6 +122,7 @@ export function getTopicConfig(
         topic: 'finance_perks',
         chipLabel: 'Đặc quyền tài chính',
         agentLabel: 'Moni AI · Đặc quyền tài chính',
+        greeting: 'Chào chị! Moni tổng hợp các đặc quyền tài chính dành cho cửa hàng. Chị muốn tìm hiểu gói nào?',
         starterQuestion: 'Khám phá đặc quyền tài chính dành riêng cho cửa hàng của mình nhé Moni!',
         defaultSource: 'overview',
         suggestions: [
@@ -129,6 +136,7 @@ export function getTopicConfig(
         topic: 'hkd_link',
         chipLabel: 'Liên kết TK HKD',
         agentLabel: 'Moni AI · Liên kết tài khoản HKD',
+        greeting: 'Chào chị! Moni có thể hướng dẫn chị liên kết tài khoản Hộ Kinh Doanh nhanh gọn. Chị cần hỗ trợ bước nào?',
         starterQuestion: 'Hướng dẫn mình cách thêm liên kết tài khoản hộ kinh doanh nhé Moni!',
         defaultSource: 'overview',
         suggestions: [
