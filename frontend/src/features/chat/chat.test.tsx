@@ -1053,3 +1053,147 @@ describe('ChatScreen v2 (URL topic context)', () => {
     expect(sentBodies[1].entryContext).toBeUndefined();
   });
 });
+
+describe('ChatScreen v3 (static-intro topics ep06 / ep07)', () => {
+  it('ep06 shows finance perks card, starter bubble, 2 suggestions, "minh hoạ" label, no "***", and does NOT call createConversation or sendTurn', async () => {
+    const fakeDs = createFakeDataSource();
+
+    const { container } = render(
+      <MemoryRouter initialEntries={['/chat?ep=ep06']}>
+        <Routes>
+          <Route path="/chat" element={<ChatScreen dataSource={fakeDs} />} />
+          <Route path="/doi-tac/tai-chinh" element={<div>Finance Screen</div>} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(fakeDs.createSession).toHaveBeenCalledTimes(1);
+    });
+
+    expect(fakeDs.createConversation).not.toHaveBeenCalled();
+    expect(fakeDs.sendTurn).not.toHaveBeenCalled();
+
+    const config = getTopicConfig('finance_perks');
+    expect(screen.getByText(config.starterQuestion)).toBeInTheDocument();
+    expect(screen.getByText(config.agentLabel)).toBeInTheDocument();
+    expect(screen.getByText('Vay Nhanh Kinh Doanh')).toBeInTheDocument();
+    expect(screen.getByText('Tới 100Tr')).toBeInTheDocument();
+    expect(screen.getByText('Ví Trả Sau Cửa Hàng')).toBeInTheDocument();
+    expect(screen.getByText('Miễn lãi 45 ngày')).toBeInTheDocument();
+    expect(screen.getByText('Nâng hạng hạn mức tự động')).toBeInTheDocument();
+    expect(screen.getByText('Thông tin minh hoạ, không phải đề nghị cho vay')).toBeInTheDocument();
+    expect(screen.getByText('Gợi ý hỏi tiếp')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cách tăng hạn mức Vay Nhanh lên 100 triệu?' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ví Trả Sau cửa hàng tính phí thế nào?' })).toBeInTheDocument();
+    expect(container.textContent).not.toContain('***');
+
+    fireEvent.click(screen.getByRole('button', { name: /Xem mô phỏng tiền vay ngay/ }));
+    expect(screen.getByText('Finance Screen')).toBeInTheDocument();
+  });
+
+  it('ep06 tapping suggestion fills composer, sending creates conversation with answer below card, and new conversation resets to static intro', async () => {
+    const fakeDs = createFakeDataSource({
+      sendTurn: vi.fn().mockResolvedValue({
+        ...fixtureTurn1,
+        answerText: 'Đây là hướng dẫn tăng hạn mức Vay Nhanh.',
+        uiCards: [],
+        suggestedQuestions: [],
+      }),
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/chat?topic=finance_perks']}>
+        <Routes>
+          <Route path="/chat" element={<ChatScreen dataSource={fakeDs} />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(fakeDs.createSession).toHaveBeenCalledTimes(1);
+    });
+    expect(fakeDs.createConversation).not.toHaveBeenCalled();
+    expect(fakeDs.sendTurn).not.toHaveBeenCalled();
+
+    const q1 = 'Cách tăng hạn mức Vay Nhanh lên 100 triệu?';
+    fireEvent.click(screen.getByRole('button', { name: q1 }));
+    const input = screen.getByLabelText('Hỏi Moni về cửa hàng');
+    expect(input).toHaveValue(q1);
+    expect(input).toHaveFocus();
+    expect(fakeDs.createConversation).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Gửi câu hỏi' }));
+
+    await waitFor(() => {
+      expect(fakeDs.createConversation).toHaveBeenCalledTimes(1);
+      expect(fakeDs.sendTurn).toHaveBeenCalledTimes(1);
+      expect(screen.getByText('Đây là hướng dẫn tăng hạn mức Vay Nhanh.')).toBeInTheDocument();
+    });
+
+    const card = screen.getByLabelText('Đặc quyền tài chính cửa hàng');
+    const answer = screen.getByText('Đây là hướng dẫn tăng hạn mức Vay Nhanh.');
+    expect(
+      Boolean(card.compareDocumentPosition(answer) & Node.DOCUMENT_POSITION_FOLLOWING)
+    ).toBe(true);
+
+    // History panel "Cuộc trò chuyện mới" resets back to static intro state
+    fireEvent.click(screen.getByRole('button', { name: 'Lịch sử trò chuyện' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cuộc trò chuyện mới' }));
+
+    expect(screen.queryByText('Đây là hướng dẫn tăng hạn mức Vay Nhanh.')).toBeNull();
+    expect(screen.getByLabelText('Đặc quyền tài chính cửa hàng')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: q1 })).toBeInTheDocument();
+    expect(
+      JSON.parse(sessionStorage.getItem(TOPIC_CONVERSATIONS_STORAGE_KEY) || '{}').finance_perks
+    ).toBeUndefined();
+  });
+
+  it('hkd_link shows 4 steps, tip box, 2 suggestions, no "***", no API send, and CTA navigates to /doi-tac/tai-khoan', async () => {
+    const fakeDs = createFakeDataSource();
+
+    const { container } = render(
+      <MemoryRouter initialEntries={['/chat?topic=hkd_link']}>
+        <Routes>
+          <Route path="/chat" element={<ChatScreen dataSource={fakeDs} />} />
+          <Route path="/doi-tac/tai-khoan" element={<div>Account Screen</div>} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(fakeDs.createSession).toHaveBeenCalledTimes(1);
+    });
+    expect(fakeDs.createConversation).not.toHaveBeenCalled();
+    expect(fakeDs.sendTurn).not.toHaveBeenCalled();
+
+    const config = getTopicConfig('hkd_link');
+    expect(screen.getByText(config.starterQuestion)).toBeInTheDocument();
+    expect(screen.getByText(config.agentLabel)).toBeInTheDocument();
+    expect(screen.getByText('Mở mục Quản lý liên kết')).toBeInTheDocument();
+    expect(screen.getByText('Chọn Thêm tài khoản HKD')).toBeInTheDocument();
+    expect(screen.getByText('Nhập thông tin & đối chiếu')).toBeInTheDocument();
+    expect(screen.getByText('Xác thực OTP & hoàn tất')).toBeInTheDocument();
+    expect(screen.getByText('Mẹo từ Moni:')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Liên kết tài khoản HKD có mất phí không?' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cần giấy tờ gì để xác thực hộ kinh doanh?' })).toBeInTheDocument();
+    expect(container.textContent).not.toContain('***');
+
+    fireEvent.click(screen.getByRole('button', { name: /Đi tới Tài khoản để liên kết/ }));
+    expect(screen.getByText('Account Screen')).toBeInTheDocument();
+  });
+
+  it('existing auto-send topics still auto-send once while staticIntro topics do not', async () => {
+    const fakeDs = createFakeDataSource();
+    const view = (search: string) => <TopicScreen search={search} dataSource={fakeDs} />;
+
+    const { rerender } = render(view('?ep=ep07'));
+    await waitFor(() => expect(fakeDs.createSession).toHaveBeenCalledTimes(1));
+    expect(fakeDs.createConversation).not.toHaveBeenCalled();
+    expect(fakeDs.sendTurn).not.toHaveBeenCalled();
+
+    rerender(view('?topic=weekly_report'));
+    await waitFor(() => expect(fakeDs.sendTurn).toHaveBeenCalledTimes(1));
+    expect(fakeDs.createConversation).toHaveBeenCalledTimes(1);
+  });
+});

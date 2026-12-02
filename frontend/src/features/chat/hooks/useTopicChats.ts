@@ -384,6 +384,10 @@ export function useTopicChats({
           ? urlCtx
           : null;
       const config = getTopicConfig(topic, formatGoldenHourLabel(goldenHourCtx));
+      if (config.staticIntro) {
+        return;
+      }
+
       const trimmedQ = urlQuestion?.trim() ?? '';
       const starterText = isUrlTopic && trimmedQ ? trimmedQ : config.starterQuestion;
 
