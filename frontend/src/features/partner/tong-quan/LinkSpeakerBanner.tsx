@@ -9,8 +9,17 @@ export interface LinkSpeakerBannerProps {
 export function LinkSpeakerBanner({ onLink, className }: LinkSpeakerBannerProps) {
   return (
     <div
+      role="button"
+      tabIndex={0}
+      onClick={onLink}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onLink?.();
+        }
+      }}
       className={cn(
-        'w-full bg-partner-yellow-banner border border-partner-yellow-border rounded-2xl p-3 shadow-xs flex items-center gap-3 select-none',
+        'w-full bg-partner-yellow-banner border border-partner-yellow-border rounded-2xl p-3 shadow-xs flex items-center gap-3 select-none cursor-pointer hover:border-brand/40 transition-colors',
         className
       )}
     >
@@ -37,7 +46,10 @@ export function LinkSpeakerBanner({ onLink, className }: LinkSpeakerBannerProps)
 
         <button
           type="button"
-          onClick={onLink}
+          onClick={(e) => {
+            e.stopPropagation();
+            onLink?.();
+          }}
           className="self-end mt-1 flex items-center gap-0.5 text-label font-bold text-brand hover:opacity-80 cursor-pointer transition-opacity"
         >
           <span>Liên kết</span>

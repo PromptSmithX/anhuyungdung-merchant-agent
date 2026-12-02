@@ -1,7 +1,6 @@
 import type { ReactNode, RefObject } from 'react';
 import { MobileFrame } from '@/patterns/MobileFrame';
 import { TabBar, type TabBarItem } from '@/patterns/TabBar';
-import { useFrameToast } from '@/patterns/useFrameToast';
 import {
   IconPartnerTabOverview,
   IconPartnerTabLedger,
@@ -56,8 +55,7 @@ export interface PartnerLayoutProps {
 /**
  * Khung giao diện dùng chung cho miniapp "Đối tác MoMo":
  * - Khung điện thoại MobileFrame với status bar đè lên trên.
- * - TabBar 5 mục ở slot đáy (bottomBar), mục active có vạch hồng thương hiệu ở mép trên.
- * - Tab "Cộng đồng" chặn điều hướng và kích hoạt toast "Cộng đồng: Sắp ra mắt".
+ * - TabBar 5 mục ở slot đáy (bottomBar): Tổng quan, Sổ thu chi, Tài chính, Cộng đồng, Tài khoản.
  */
 export function PartnerLayout({
   activePath,
@@ -67,30 +65,15 @@ export function PartnerLayout({
   children,
   header,
 }: PartnerLayoutProps) {
-  const { comingSoon, host: internalToastHost } = useFrameToast();
-
-  const handleTabClick = (item: TabBarItem, _idx: number, e?: React.MouseEvent) => {
-    if (item.id === 'community' || item.to === '#' || item.to.includes('cong-dong')) {
-      e?.preventDefault();
-      comingSoon('Cộng đồng');
-    }
-  };
-
   return (
     <MobileFrame
       contentClassName="p-0 overflow-hidden -mt-11 z-0"
-      overlay={
-        <>
-          {frameOverlay}
-          {internalToastHost}
-        </>
-      }
+      overlay={frameOverlay}
       bottomBar={
         <TabBar
           variant="sub-app"
           items={PARTNER_TAB_ITEMS}
           activePath={activePath}
-          onTabClick={handleTabClick}
         />
       }
     >

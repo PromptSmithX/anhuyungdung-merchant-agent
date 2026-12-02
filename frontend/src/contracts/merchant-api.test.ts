@@ -44,6 +44,26 @@ describe('merchant-api fixtures match the P0 contract', () => {
     for (const n of names) expect(() => LedgerInsightResponseSchema.parse(fixtures[n])).not.toThrow();
   });
 
+  it('v2 ledger comparison buckets follow the period', () => {
+    const today = LedgerResponseSchema.parse(byName('ledger-today.json')).data!;
+    expect(today.recentDays).toHaveLength(14);
+    expect(today.weeks).toBeNull();
+    const week = LedgerResponseSchema.parse(byName('ledger-week.json')).data!;
+    expect(week.weeks!.at(-1)!.partial).toBe(true);
+    expect(week.selectedBucketKey).toBe('2026-11-23');
+    const month = LedgerResponseSchema.parse(byName('ledger-month.json')).data!;
+    expect(month.months!.at(-1)!.label).toBe('T11');
+    const custom = LedgerResponseSchema.parse(byName('ledger-custom.json')).data!;
+    expect([custom.recentDays, custom.weeks, custom.months]).toEqual([null, null, null]);
+  });
+
+  it('v2 overview golden hour + customers', () => {
+    const o = OverviewResponseSchema.parse(byName('overview.json')).data!;
+    expect(o.goldenHour?.buckets.filter((b) => b.highlight)).toHaveLength(1);
+    expect(o.customers?.atRiskCount).toBe(48);
+    expect(o.recentPayments.items.length).toBeGreaterThan(3);
+  });
+
   it('chat turns', () => {
     const file = byName('chat-turns.json') as { turns: { turn: unknown }[]; fallback: unknown };
     for (const t of file.turns) expect(() => ChatTurnSchema.parse(t.turn)).not.toThrow();

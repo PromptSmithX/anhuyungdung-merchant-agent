@@ -5,14 +5,26 @@ import { clipToSnapshot, getPeriodPresets } from '../domain/periods';
 import type { CustomerStatsRepo, HourlyRepo, HourlyRow, MerchantProfile, MerchantRepo } from '../domain/ports';
 import type { PaymentRepo } from '../repositories/payment.repo';
 import { detectAnomaly, type AnomalyData } from '../services/anomaly-detection';
-import { getCustomersAtRisk } from '../services/customer-analytics';
 import { getKpis } from '../services/payment-analytics';
 import {
+  addMonths,
+  buildCustomerAttention,
+  buildGoldenHour,
+  buildHourSlots,
+  buildMonthBuckets,
+  buildRecentDays,
+  buildWeekBuckets,
+  calendarMonthRange,
+  effectiveSnapshot,
+  formatWeekRangeLabel,
+  getNewestCompleteMonthKey,
+  getNewestCompleteWeekKey,
+} from './dashboard-v2';
+import {
   HeatmapCellStateSchema,
+  LedgerInsightQuerySchema,
   LedgerPeriodSchema,
   LedgerQuerySchema,
-  LocalDateSchema,
-  type CustomerAttention,
   type Heatmap,
   type LedgerData,
   type LedgerInsightData,
@@ -21,7 +33,15 @@ import {
   type WindowSchema,
 } from './dto';
 import { ApiHttpError, jsonOk } from './errors';
-import { buildSameWeekdayInsight, formatShortDate, getWeekdayLabel } from './insight';
+import {
+  buildGoldenHourInsight,
+  buildMonthInsight,
+  buildRecentDayInsight,
+  buildSameWeekdayInsight,
+  buildWeekInsight,
+  formatShortDate,
+  getWeekdayLabel,
+} from './insight';
 import { getSnapshotMeta } from '../config';
 import type { z } from 'zod';
 
@@ -76,22 +96,6 @@ async function requireMerchant(ctx: RequestContext, deps: DashboardDeps): Promis
     throw new ApiHttpError(503, 'UNAVAILABLE', 'Không tìm thấy thông tin cửa hàng.', true);
   }
   return merchant;
-}
-
-function addMonths(year: number, month: number, delta: number): { year: number; month: number } {
-  const zeroBased = year * 12 + (month - 1) + delta;
-  return { year: Math.floor(zeroBased / 12), month: (zeroBased % 12) + 1 };
-}
-
-function calendarMonthWindow(year: number, month: number) {
-  const next = addMonths(year, month, 1);
-  const pad2 = (n: number) => String(n).padStart(2, '0');
-  return {
-    monthKey: `${year}-${pad2(month)}`,
-    label: `T${pad2(month)}`,
-    startLocalDate: `${year}-${pad2(month)}-01`,
-    endLocalDateExclusive: `${next.year}-${pad2(next.month)}-01`,
-  };
 }
 
 async function buildSameWeekdayDTO(
@@ -179,15 +183,11 @@ async function buildHeatmap(
     { isoWeekday: 7, label: 'CN' },
   ];
 
-  const columns: Heatmap['columns'] = [];
-  for (let h = openingHour; h < closingHour; h += 3) {
-    const end = Math.min(h + 3, closingHour);
-    columns.push({
-      hourStart: h,
-      hourEndExclusive: end,
-      label: `${String(h).padStart(2, '0')}h–${String(end).padStart(2, '0')}h`,
-    });
-  }
+  const columns: Heatmap['columns'] = buildHourSlots(openingHour, closingHour).map((slot) => ({
+    hourStart: slot.hourStart,
+    hourEndExclusive: slot.hourEndExclusive,
+    label: `${String(slot.hourStart).padStart(2, '0')}h–${String(slot.hourEndExclusive).padStart(2, '0')}h`,
+  }));
 
   const [kpiRes, hourlyRows] = await Promise.all([
     getKpis(
@@ -361,59 +361,65 @@ export async function handleOverview(ctx: RequestContext, deps: DashboardDeps): 
 
   const monthSpecs = [-3, -2, -1, 0].map((delta) => {
     const { year, month } = addMonths(refYear, refMonth, delta);
-    const cal = calendarMonthWindow(year, month);
+    const cal = calendarMonthRange(year, month);
     const clip = clipToSnapshot(cal.startLocalDate, cal.endLocalDateExclusive, ctx.snapshot);
-    return { ...cal, clip };
+    return { ...cal, label: cal.paddedLabel, clip };
   });
 
-  const [todayKpi, monthKpis, anomalyRes, recentItems] = await Promise.all([
-    getKpis(
-      ctx,
-      {
-        startDate: ref,
-        endDateExclusive: addDays(ref, 1),
-        groupBy: 'none',
-        compareWith: 'none',
-        hourStart: null,
-        hourEndExclusive: null,
-      },
-      { hourly: deps.hourly, merchant },
-    ),
-    Promise.all(
-      monthSpecs.map((m) =>
-        m.clip.empty
-          ? Promise.resolve(null)
-          : getKpis(
-              ctx,
-              {
-                startDate: m.clip.effectiveStart,
-                endDateExclusive: m.clip.effectiveEndExclusive,
-                groupBy: 'none',
-                compareWith: 'none',
-                hourStart: null,
-                hourEndExclusive: null,
-              },
-              { hourly: deps.hourly, merchant },
-            ),
+  const [todayKpi, monthKpis, anomalyRes, recentItems, goldenHour, customersRes] =
+    await Promise.all([
+      getKpis(
+        ctx,
+        {
+          startDate: ref,
+          endDateExclusive: addDays(ref, 1),
+          groupBy: 'none',
+          compareWith: 'none',
+          hourStart: null,
+          hourEndExclusive: null,
+        },
+        { hourly: deps.hourly, merchant },
       ),
-    ),
-    detectAnomaly(
-      ctx,
-      {
-        targetDate: ref,
-        metric: 'payment_value',
-        lookbackWeeks: 8,
-        hourEndExclusive: null,
-      },
-      { hourly: deps.hourly, merchant },
-    ),
-    deps.payments.getRecentPayments({
-      merchantId: ctx.merchantId,
-      beforeUtc: ctx.snapshot.dataAsOf,
-      timezone: merchant.timezone,
-      limit: 5,
-    }),
-  ]);
+      Promise.all(
+        monthSpecs.map((m) =>
+          m.clip.empty
+            ? Promise.resolve(null)
+            : getKpis(
+                ctx,
+                {
+                  startDate: m.clip.effectiveStart,
+                  endDateExclusive: m.clip.effectiveEndExclusive,
+                  groupBy: 'none',
+                  compareWith: 'none',
+                  hourStart: null,
+                  hourEndExclusive: null,
+                },
+                { hourly: deps.hourly, merchant },
+              ),
+        ),
+      ),
+      detectAnomaly(
+        ctx,
+        {
+          targetDate: ref,
+          metric: 'payment_value',
+          lookbackWeeks: 8,
+          hourEndExclusive: null,
+        },
+        { hourly: deps.hourly, merchant },
+      ),
+      deps.payments.getRecentPayments({
+        merchantId: ctx.merchantId,
+        beforeUtc: ctx.snapshot.dataAsOf,
+        timezone: merchant.timezone,
+        limit: 10,
+      }),
+      buildGoldenHour(ctx, merchant, deps.hourly),
+      buildCustomerAttention(ctx, merchant, {
+        customers: deps.customers,
+        hourly: deps.hourly,
+      }),
+    ]);
 
   const bars: OverviewData['month']['bars'] = [];
   const barCoverages: Array<{ partial: boolean; ratio: number; paymentValue: number }> = [];
@@ -462,13 +468,23 @@ export async function handleOverview(ctx: RequestContext, deps: DashboardDeps): 
     averagePaymentValue: null,
   };
 
-  const insight = buildSameWeekdayInsight({
-    source: 'overview',
-    targetDate: ref,
-    artifactVersion: ctx.snapshot.version,
-    anomaly: anomalyRes.data,
-    observedTotals: todayTotals,
-  });
+  const insight =
+    goldenHour && goldenHour.growthRate !== null
+      ? buildGoldenHourInsight({
+          date: goldenHour.date,
+          hourStart: goldenHour.hourStart,
+          hourEndExclusive: goldenHour.hourEndExclusive,
+          label: goldenHour.label,
+          growthRate: goldenHour.growthRate,
+          artifactVersion: ctx.snapshot.version,
+        })
+      : buildSameWeekdayInsight({
+          source: 'overview',
+          targetDate: ref,
+          artifactVersion: ctx.snapshot.version,
+          anomaly: anomalyRes.data,
+          observedTotals: todayTotals,
+        });
 
   const data: OverviewData = {
     snapshot: snapshotMeta,
@@ -501,17 +517,21 @@ export async function handleOverview(ctx: RequestContext, deps: DashboardDeps): 
       supported: true,
       items: recentItems,
     },
+    goldenHour,
+    customers: customersRes.customers,
   };
 
   const status = worstStatus([
     todayKpi.status,
     ...activeMonthKpis.map((k) => k.status),
     anomalyRes.status,
+    customersRes.status,
   ]);
   const limitations = dedupLimitations([
     todayKpi.limitations,
     ...activeMonthKpis.map((k) => k.limitations),
     anomalyRes.limitations,
+    customersRes.limitations,
   ]);
 
   return jsonOk({
@@ -523,6 +543,7 @@ export async function handleOverview(ctx: RequestContext, deps: DashboardDeps): 
       todayExpectedHours: todayKpi.coverage.expectedHours,
       monthObservedHours: currentMonthKpi?.coverage.observedHours ?? 0,
       monthExpectedHours: currentMonthKpi?.coverage.expectedHours ?? 0,
+      identificationCoverage: customersRes.identificationCoverage,
     },
     limitations,
     errorCode: null,
@@ -638,15 +659,37 @@ export async function handleLedger(
   }
 
   const merchant = await requireMerchant(ctx, deps);
-  const heatmapWindow: Window =
+  let heatmapWindow: Window =
     period === 'today'
       ? {
           startLocalDate: presets.this_month.startLocalDate,
           endLocalDateExclusive: presets.this_month.endLocalDateExclusive,
         }
       : window;
+  const heatmapBucketKey =
+    period === 'week'
+      ? getNewestCompleteWeekKey(ctx.snapshot)
+      : period === 'month'
+        ? getNewestCompleteMonthKey(ctx.snapshot)
+        : null;
+  if (heatmapBucketKey) {
+    const bucketWindow =
+      period === 'week'
+        ? {
+            startLocalDate: heatmapBucketKey,
+            endLocalDateExclusive: addDays(heatmapBucketKey, 7),
+          }
+        : calendarMonthRange(Number(heatmapBucketKey.slice(0, 4)), Number(heatmapBucketKey.slice(5, 7)));
+    heatmapWindow = {
+      startLocalDate:
+        bucketWindow.startLocalDate < ctx.snapshot.startLocalDate
+          ? ctx.snapshot.startLocalDate
+          : bucketWindow.startLocalDate,
+      endLocalDateExclusive: bucketWindow.endLocalDateExclusive,
+    };
+  }
 
-  const [ledgerKpi, heatmapRes, customersRes, anomalyRes] = await Promise.all([
+  const [ledgerKpi, heatmapRes, customersRes, anomalyRes, comparisonBuckets] = await Promise.all([
     getKpis(
       ctx,
       {
@@ -660,11 +703,10 @@ export async function handleLedger(
       { hourly: deps.hourly, merchant },
     ),
     buildHeatmap(ctx, heatmapWindow, { hourly: deps.hourly, merchant }),
-    getCustomersAtRisk(
-      ctx,
-      { limit: 5, sortBy: 'risk_ratio' },
-      { customers: deps.customers, hourly: deps.hourly, merchant },
-    ),
+    buildCustomerAttention(ctx, merchant, {
+      customers: deps.customers,
+      hourly: deps.hourly,
+    }),
     detectAnomaly(
       ctx,
       {
@@ -675,6 +717,25 @@ export async function handleLedger(
       },
       { hourly: deps.hourly, merchant },
     ),
+    (async () => {
+      if (period === 'today') {
+        return {
+          recentDays: await buildRecentDays(ctx, selectedDate, merchant, deps.hourly),
+          weeks: null,
+          months: null,
+          selectedBucketKey: null,
+        };
+      }
+      if (period === 'week') {
+        const { weeks, selectedBucketKey } = await buildWeekBuckets(ctx, merchant, deps.hourly);
+        return { recentDays: null, weeks, months: null, selectedBucketKey };
+      }
+      if (period === 'month') {
+        const { months, selectedBucketKey } = await buildMonthBuckets(ctx, merchant, deps.hourly);
+        return { recentDays: null, weeks: null, months, selectedBucketKey };
+      }
+      return { recentDays: null, weeks: null, months: null, selectedBucketKey: null };
+    })(),
   ]);
 
   const daily: LedgerData['daily'] = (ledgerKpi.data?.series ?? []).map((b) => ({
@@ -727,20 +788,6 @@ export async function handleLedger(
     observedTotals: observedForInsight,
   });
 
-  const customerAttention: CustomerAttention | null = customersRes.data
-    ? {
-        atRiskCount: customersRes.data.atRiskCount,
-        eligibleCount: customersRes.data.eligibleCount,
-        identificationCoverage: customersRes.coverage.identificationCoverage,
-        identifiedCount: customersRes.coverage.identifiedCount,
-        transactionCount: customersRes.coverage.transactionCount,
-        windowDays: daysBetween(ctx.snapshot.startLocalDate, ctx.snapshot.endLocalDateExclusive),
-        snapshotWindow: customersRes.data.snapshotWindow,
-        referencePaymentValue: customersRes.data.referencePaymentValue,
-        rule: 'Người thanh toán có khoảng cách từ lần thanh toán gần nhất lớn hơn 2 lần chu kỳ thanh toán trung vị của chính họ. Đây không phải xác suất rời bỏ, và người thanh toán chưa chắc là người mua.',
-      }
-    : null;
-
   const extraLimitations: string[] = [];
   if (period === 'today') {
     extraLimitations.push(
@@ -769,7 +816,11 @@ export async function handleLedger(
     sameWeekday,
     insight,
     heatmap: heatmapRes.heatmap,
-    customers: customerAttention,
+    customers: customersRes.customers,
+    recentDays: comparisonBuckets.recentDays,
+    weeks: comparisonBuckets.weeks,
+    months: comparisonBuckets.months,
+    selectedBucketKey: comparisonBuckets.selectedBucketKey,
   };
 
   const status = worstStatus([
@@ -793,7 +844,7 @@ export async function handleLedger(
     coverage: {
       observedHours: ledgerKpi.coverage.observedHours,
       expectedHours: ledgerKpi.coverage.expectedHours,
-      identificationCoverage: customersRes.coverage.identificationCoverage,
+      identificationCoverage: customersRes.identificationCoverage,
     },
     limitations,
     errorCode: null,
@@ -802,85 +853,492 @@ export async function handleLedger(
   });
 }
 
+function toKpiTotals(t: {
+  paymentValue: number;
+  transactionCount: number;
+  averagePaymentValue: number | null;
+}) {
+  return {
+    paymentValue: t.paymentValue,
+    transactionCount: t.transactionCount,
+    averagePaymentValue: t.averagePaymentValue,
+  };
+}
+
+function insufficientInsightResponse(
+  ctx: RequestContext,
+  limitation: string,
+  extraLimitations: string[] = [],
+  coverage: Record<string, unknown> = {},
+): Response {
+  return jsonOk({
+    status: 'insufficient_data',
+    dataAsOf: ctx.snapshot.dataAsOf,
+    artifactVersion: ctx.snapshot.version,
+    coverage,
+    limitations: dedupLimitations([[limitation], extraLimitations]),
+    errorCode: null,
+    requestId: ctx.requestId,
+    data: null,
+  });
+}
+
 export async function handleLedgerInsight(
   ctx: RequestContext,
   url: URL,
   deps: DashboardDeps,
 ): Promise<Response> {
-  const rawDate = url.searchParams.get('targetDate') || '';
-  const parsed = LocalDateSchema.safeParse(rawDate);
-  if (!parsed.success || !isInsideSnapshot(parsed.data, ctx)) {
-    throw new ApiHttpError(
-      400,
-      'INVALID_INPUT',
-      'Ngày targetDate không hợp lệ hoặc nằm ngoài phạm vi dữ liệu.',
-    );
+  const rawKind = url.searchParams.get('kind') || undefined;
+  const rawTargetDate = url.searchParams.get('targetDate') || undefined;
+  const rawStartDate = url.searchParams.get('startDate') || undefined;
+  const rawMonth = url.searchParams.get('month') || undefined;
+
+  const normalizedQuery = {
+    kind:
+      rawKind ??
+      (rawTargetDate !== undefined && rawStartDate === undefined && rawMonth === undefined
+        ? 'same_weekday'
+        : undefined),
+    targetDate: rawTargetDate,
+    startDate: rawStartDate,
+    month: rawMonth,
+  };
+
+  const parsed = LedgerInsightQuerySchema.safeParse(normalizedQuery);
+  if (!parsed.success) {
+    throw new ApiHttpError(400, 'INVALID_INPUT', 'Tham số truy vấn phân tích không hợp lệ.');
   }
 
-  const targetDate = parsed.data;
+  const { kind, targetDate, startDate, month } = parsed.data;
   const merchant = await requireMerchant(ctx, deps);
-  const anomalyRes = await detectAnomaly(
-    ctx,
-    {
-      targetDate,
-      metric: 'payment_value',
-      lookbackWeeks: 8,
-      hourEndExclusive: null,
-    },
-    { hourly: deps.hourly, merchant },
-  );
+  const snap = effectiveSnapshot(ctx.snapshot);
 
-  let observedTotals: { paymentValue: number; transactionCount: number } | null = null;
-  if (!anomalyRes.data) {
-    const dayKpi = await getKpis(
+  if (kind === 'same_weekday') {
+    if (!targetDate || !isInsideSnapshot(targetDate, ctx)) {
+      throw new ApiHttpError(
+        400,
+        'INVALID_INPUT',
+        'Ngày targetDate không hợp lệ hoặc nằm ngoài phạm vi dữ liệu.',
+      );
+    }
+
+    const [anomalyRes, dayKpi] = await Promise.all([
+      detectAnomaly(
+        ctx,
+        {
+          targetDate,
+          metric: 'payment_value',
+          lookbackWeeks: 8,
+          hourEndExclusive: null,
+        },
+        { hourly: deps.hourly, merchant },
+      ),
+      getKpis(
+        ctx,
+        {
+          startDate: targetDate,
+          endDateExclusive: addDays(targetDate, 1),
+          groupBy: 'none',
+          compareWith: 'none',
+          hourStart: null,
+          hourEndExclusive: null,
+        },
+        { hourly: deps.hourly, merchant },
+      ),
+    ]);
+
+    if (!dayKpi.data || dayKpi.coverage.observedHours === 0) {
+      return insufficientInsightResponse(
+        ctx,
+        'Chưa có dữ liệu thanh toán cho ngày đã chọn.',
+        dayKpi.limitations,
+        {
+          observedHours: dayKpi.coverage.observedHours,
+          expectedHours: dayKpi.coverage.expectedHours,
+        },
+      );
+    }
+
+    const totals = toKpiTotals(dayKpi.data.totals);
+    const observedTotals = !anomalyRes.data
+      ? { paymentValue: totals.paymentValue, transactionCount: totals.transactionCount }
+      : null;
+
+    const sameWeekday = await buildSameWeekdayDTO(ctx, targetDate, anomalyRes.data, {
+      hourly: deps.hourly,
+      merchant,
+    });
+    const insight = buildSameWeekdayInsight({
+      source: 'ledger_chart',
+      targetDate,
+      artifactVersion: ctx.snapshot.version,
+      anomaly: anomalyRes.data,
+      observedTotals,
+    });
+
+    const data: LedgerInsightData = {
+      kind: 'same_weekday',
+      label: `Doanh thu ngày ${formatShortDate(targetDate)}`,
+      totals,
+      targetDate,
+      window: { startLocalDate: targetDate, endLocalDateExclusive: addDays(targetDate, 1) },
+      sameWeekday,
+      insight,
+    };
+
+    return jsonOk({
+      status: anomalyRes.status,
+      dataAsOf: ctx.snapshot.dataAsOf,
+      artifactVersion: ctx.snapshot.version,
+      coverage: {
+        observedHours: anomalyRes.coverage.observedHours,
+        expectedHours: anomalyRes.coverage.expectedHours,
+        baselineObserved: anomalyRes.coverage.baselineObserved,
+        baselineCandidates: anomalyRes.coverage.baselineCandidates,
+      },
+      limitations: dedupLimitations([anomalyRes.limitations]),
+      errorCode: null,
+      requestId: ctx.requestId,
+      data,
+    });
+  }
+
+  if (kind === 'recent_day') {
+    if (!targetDate || !isInsideSnapshot(targetDate, ctx)) {
+      throw new ApiHttpError(
+        400,
+        'INVALID_INPUT',
+        'Ngày targetDate không hợp lệ hoặc nằm ngoài phạm vi dữ liệu.',
+      );
+    }
+
+    const rawPrevStart = addDays(targetDate, -7);
+    const prevStart =
+      rawPrevStart > ctx.snapshot.startLocalDate ? rawPrevStart : ctx.snapshot.startLocalDate;
+    const hasPrevWindow = prevStart < targetDate;
+
+    const [dayKpi, prevKpi] = await Promise.all([
+      getKpis(
+        ctx,
+        {
+          startDate: targetDate,
+          endDateExclusive: addDays(targetDate, 1),
+          groupBy: 'none',
+          compareWith: 'none',
+          hourStart: null,
+          hourEndExclusive: null,
+        },
+        { hourly: deps.hourly, merchant },
+      ),
+      hasPrevWindow
+        ? getKpis(
+            ctx,
+            {
+              startDate: prevStart,
+              endDateExclusive: targetDate,
+              groupBy: 'day',
+              compareWith: 'none',
+              hourStart: null,
+              hourEndExclusive: null,
+            },
+            { hourly: deps.hourly, merchant },
+          )
+        : Promise.resolve(null),
+    ]);
+
+    if (!dayKpi.data || dayKpi.coverage.observedHours === 0) {
+      return insufficientInsightResponse(
+        ctx,
+        'Chưa có dữ liệu thanh toán cho ngày đã chọn.',
+        dayKpi.limitations,
+        {
+          observedHours: dayKpi.coverage.observedHours,
+          expectedHours: dayKpi.coverage.expectedHours,
+        },
+      );
+    }
+
+    const observedPrev = (prevKpi?.data?.series ?? []).filter((b) => b.observedHours > 0);
+    if (observedPrev.length === 0) {
+      return insufficientInsightResponse(
+        ctx,
+        'Chưa đủ dữ liệu của 7 ngày trước đó để đối chiếu.',
+        dayKpi.limitations,
+        {
+          observedHours: dayKpi.coverage.observedHours,
+          expectedHours: dayKpi.coverage.expectedHours,
+        },
+      );
+    }
+
+    const prevValues = observedPrev.map((b) => b.paymentValue);
+    const prevMean = prevValues.reduce((sum, v) => sum + v, 0) / prevValues.length;
+    const prevMax = Math.max(...prevValues);
+    const totals = toKpiTotals(dayKpi.data.totals);
+
+    if (!(totals.paymentValue >= prevMax && totals.paymentValue > 0) && prevMean <= 0) {
+      return insufficientInsightResponse(
+        ctx,
+        'Chưa đủ dữ liệu của 7 ngày trước đó để đối chiếu.',
+        dayKpi.limitations,
+        {
+          observedHours: dayKpi.coverage.observedHours,
+          expectedHours: dayKpi.coverage.expectedHours,
+        },
+      );
+    }
+
+    const insight = buildRecentDayInsight({
+      targetDate,
+      isReferenceDate: targetDate === ctx.snapshot.referenceLocalDate,
+      artifactVersion: ctx.snapshot.version,
+      paymentValue: totals.paymentValue,
+      prevMean,
+      prevMax,
+    });
+
+    const data: LedgerInsightData = {
+      kind: 'recent_day',
+      label: `Doanh thu ngày ${formatShortDate(targetDate)}`,
+      totals,
+      targetDate,
+      window: { startLocalDate: targetDate, endLocalDateExclusive: addDays(targetDate, 1) },
+      sameWeekday: null,
+      insight,
+    };
+
+    return jsonOk({
+      status: dayKpi.status,
+      dataAsOf: ctx.snapshot.dataAsOf,
+      artifactVersion: ctx.snapshot.version,
+      coverage: {
+        observedHours: dayKpi.coverage.observedHours,
+        expectedHours: dayKpi.coverage.expectedHours,
+      },
+      limitations: dedupLimitations([dayKpi.limitations]),
+      errorCode: null,
+      requestId: ctx.requestId,
+      data,
+    });
+  }
+
+  if (kind === 'week') {
+    if (!startDate || !isLocalDate(startDate) || isoWeekday(startDate) !== 1) {
+      throw new ApiHttpError(
+        400,
+        'INVALID_INPUT',
+        'Ngày startDate của tuần phải là ngày Thứ Hai hợp lệ.',
+      );
+    }
+
+    const endDateExclusive = addDays(startDate, 7);
+    const clip = clipToSnapshot(startDate, endDateExclusive, snap);
+    if (clip.empty) {
+      throw new ApiHttpError(400, 'INVALID_INPUT', 'Tuần được chọn nằm ngoài phạm vi dữ liệu.');
+    }
+
+    const prevStart = addDays(startDate, -7);
+    const prevEndEx = startDate;
+    const prevClip = clipToSnapshot(prevStart, prevEndEx, snap);
+
+    const [currKpi, prevKpi] = await Promise.all([
+      getKpis(
+        ctx,
+        {
+          startDate: clip.effectiveStart,
+          endDateExclusive: clip.effectiveEndExclusive,
+          groupBy: 'none',
+          compareWith: 'none',
+          hourStart: null,
+          hourEndExclusive: null,
+        },
+        { hourly: deps.hourly, merchant },
+      ),
+      prevClip.empty
+        ? Promise.resolve(null)
+        : getKpis(
+            ctx,
+            {
+              startDate: prevClip.effectiveStart,
+              endDateExclusive: prevClip.effectiveEndExclusive,
+              groupBy: 'none',
+              compareWith: 'none',
+              hourStart: null,
+              hourEndExclusive: null,
+            },
+            { hourly: deps.hourly, merchant },
+          ),
+    ]);
+
+    if (!currKpi.data || currKpi.coverage.observedHours === 0) {
+      return insufficientInsightResponse(
+        ctx,
+        'Chưa có dữ liệu thanh toán cho tuần đã chọn.',
+        currKpi.limitations,
+        {
+          observedHours: currKpi.coverage.observedHours,
+          expectedHours: currKpi.coverage.expectedHours,
+        },
+      );
+    }
+
+    const rangeLabel = formatWeekRangeLabel(startDate, endDateExclusive);
+    const totals = toKpiTotals(currKpi.data.totals);
+    const prev =
+      prevKpi && prevKpi.data && prevKpi.coverage.observedHours > 0
+        ? {
+            rangeLabel: formatWeekRangeLabel(prevStart, prevEndEx),
+            paymentValue: prevKpi.data.totals.paymentValue,
+            partial: prevClip.clipped,
+          }
+        : null;
+
+    const window = {
+      startLocalDate: clip.effectiveStart,
+      endLocalDateExclusive: clip.effectiveEndExclusive,
+    };
+
+    const insight = buildWeekInsight({
+      startDate,
+      rangeLabel,
+      window,
+      paymentValue: totals.paymentValue,
+      partial: clip.clipped,
+      isNewestComplete: startDate === getNewestCompleteWeekKey(ctx.snapshot),
+      prev,
+      artifactVersion: ctx.snapshot.version,
+    });
+
+    const data: LedgerInsightData = {
+      kind: 'week',
+      label: `Doanh thu tuần ${rangeLabel}`,
+      totals,
+      targetDate: null,
+      window,
+      sameWeekday: null,
+      insight,
+    };
+
+    return jsonOk({
+      status: currKpi.status,
+      dataAsOf: ctx.snapshot.dataAsOf,
+      artifactVersion: ctx.snapshot.version,
+      coverage: {
+        observedHours: currKpi.coverage.observedHours,
+        expectedHours: currKpi.coverage.expectedHours,
+      },
+      limitations: dedupLimitations([currKpi.limitations]),
+      errorCode: null,
+      requestId: ctx.requestId,
+      data,
+    });
+  }
+
+  // kind === 'month'
+  if (!month) {
+    throw new ApiHttpError(400, 'INVALID_INPUT', 'Thiếu tham số month (YYYY-MM).');
+  }
+  const year = Number(month.slice(0, 4));
+  const monthNum = Number(month.slice(5, 7));
+  if (!Number.isInteger(monthNum) || monthNum < 1 || monthNum > 12) {
+    throw new ApiHttpError(400, 'INVALID_INPUT', 'Tháng month không hợp lệ.');
+  }
+
+  const cal = calendarMonthRange(year, monthNum);
+  const clip = clipToSnapshot(cal.startLocalDate, cal.endLocalDateExclusive, snap);
+  if (clip.empty) {
+    throw new ApiHttpError(400, 'INVALID_INPUT', 'Tháng được chọn nằm ngoài phạm vi dữ liệu.');
+  }
+
+  const prevYm = addMonths(year, monthNum, -1);
+  const prevCal = calendarMonthRange(prevYm.year, prevYm.month);
+  const prevClip = clipToSnapshot(prevCal.startLocalDate, prevCal.endLocalDateExclusive, snap);
+
+  const [currKpi, prevKpi] = await Promise.all([
+    getKpis(
       ctx,
       {
-        startDate: targetDate,
-        endDateExclusive: addDays(targetDate, 1),
+        startDate: clip.effectiveStart,
+        endDateExclusive: clip.effectiveEndExclusive,
         groupBy: 'none',
         compareWith: 'none',
         hourStart: null,
         hourEndExclusive: null,
       },
       { hourly: deps.hourly, merchant },
+    ),
+    prevClip.empty
+      ? Promise.resolve(null)
+      : getKpis(
+          ctx,
+          {
+            startDate: prevClip.effectiveStart,
+            endDateExclusive: prevClip.effectiveEndExclusive,
+            groupBy: 'none',
+            compareWith: 'none',
+            hourStart: null,
+            hourEndExclusive: null,
+          },
+          { hourly: deps.hourly, merchant },
+        ),
+  ]);
+
+  if (!currKpi.data || currKpi.coverage.observedHours === 0) {
+    return insufficientInsightResponse(
+      ctx,
+      'Chưa có dữ liệu thanh toán cho tháng đã chọn.',
+      currKpi.limitations,
+      {
+        observedHours: currKpi.coverage.observedHours,
+        expectedHours: currKpi.coverage.expectedHours,
+      },
     );
-    if (dayKpi.data && dayKpi.coverage.observedHours > 0) {
-      observedTotals = {
-        paymentValue: dayKpi.data.totals.paymentValue,
-        transactionCount: dayKpi.data.totals.transactionCount,
-      };
-    }
   }
 
-  const sameWeekday = await buildSameWeekdayDTO(ctx, targetDate, anomalyRes.data, {
-    hourly: deps.hourly,
-    merchant,
-  });
-  const insight = buildSameWeekdayInsight({
-    source: 'ledger_chart',
-    targetDate,
+  const totals = toKpiTotals(currKpi.data.totals);
+  const prev =
+    prevKpi && prevKpi.data && prevKpi.coverage.observedHours > 0
+      ? {
+          monthKey: prevCal.monthKey,
+          paymentValue: prevKpi.data.totals.paymentValue,
+          partial: prevClip.clipped,
+        }
+      : null;
+
+  const window = {
+    startLocalDate: clip.effectiveStart,
+    endLocalDateExclusive: clip.effectiveEndExclusive,
+  };
+
+  const insight = buildMonthInsight({
+    monthKey: cal.monthKey,
+    window,
+    paymentValue: totals.paymentValue,
+    partial: clip.clipped,
+    isNewestComplete: cal.monthKey === getNewestCompleteMonthKey(ctx.snapshot),
+    prev,
     artifactVersion: ctx.snapshot.version,
-    anomaly: anomalyRes.data,
-    observedTotals,
   });
 
   const data: LedgerInsightData = {
-    targetDate,
-    sameWeekday,
+    kind: 'month',
+    label: `Doanh thu ${cal.monthLabel}`,
+    totals,
+    targetDate: null,
+    window,
+    sameWeekday: null,
     insight,
   };
 
   return jsonOk({
-    status: anomalyRes.status,
+    status: currKpi.status,
     dataAsOf: ctx.snapshot.dataAsOf,
     artifactVersion: ctx.snapshot.version,
     coverage: {
-      observedHours: anomalyRes.coverage.observedHours,
-      expectedHours: anomalyRes.coverage.expectedHours,
-      baselineObserved: anomalyRes.coverage.baselineObserved,
-      baselineCandidates: anomalyRes.coverage.baselineCandidates,
+      observedHours: currKpi.coverage.observedHours,
+      expectedHours: currKpi.coverage.expectedHours,
     },
-    limitations: dedupLimitations([anomalyRes.limitations]),
+    limitations: dedupLimitations([currKpi.limitations]),
     errorCode: null,
     requestId: ctx.requestId,
     data,

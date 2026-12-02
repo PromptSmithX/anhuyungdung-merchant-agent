@@ -1,0 +1,57 @@
+{
+  "status": "success",
+  "dataAsOf": "2026-11-30T17:00:00Z",
+  "artifactVersion": "snap-2026-11-30-v1",
+  "coverage": {},
+  "limitations": [],
+  "errorCode": null,
+  "requestId": "mock-req-ledger-insight",
+  "data": {
+    "kind": "recent_day",
+    "label": "Doanh thu ngày 21/11",
+    "totals": {
+      "paymentValue": 11872000,
+      "transactionCount": 100,
+      "averagePaymentValue": 118720.0
+    },
+    "targetDate": "2026-11-21",
+    "window": {
+      "startLocalDate": "2026-11-21",
+      "endLocalDateExclusive": "2026-11-22"
+    },
+    "sameWeekday": null,
+    "insight": {
+      "insightKey": "recent_day:ledger_chart:2026-11-21:snap-2026-11-30-v1",
+      "tone": "positive",
+      "segments": [
+        {
+          "text": "Thứ Bảy 21/11 cửa hàng ghi nhận ",
+          "bold": false
+        },
+        {
+          "text": "11.872.000đ",
+          "bold": true
+        },
+        {
+          "text": " qua MoMo, cao hơn ",
+          "bold": false
+        },
+        {
+          "text": "19,0%",
+          "bold": true
+        },
+        {
+          "text": " so với trung bình 7 ngày trước đó. Cùng Moni xem chi tiết theo từng khung giờ nhé!",
+          "bold": false
+        }
+      ],
+      "ctaLabel": "Phân tích chi tiết ngày 21/11",
+      "suggestedQuestion": "Ngày 21/11 cửa hàng bán thế nào so với 7 ngày trước đó?",
+      "entryContext": {
+        "source": "ledger_chart",
+        "targetDate": "2026-11-21",
+        "artifactVersion": "snap-2026-11-30-v1"
+      }
+    }
+  }
+}

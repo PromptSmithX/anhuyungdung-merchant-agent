@@ -8,6 +8,7 @@ export interface BankWithdrawCardProps {
   momoWalletAmount: number;
   pocketAmount: number;
   freeLimitRemaining: number;
+  onHeaderClick?: () => void;
   onWithdrawMomo?: () => void;
   onWithdrawPocket?: () => void;
   className?: string;
@@ -17,6 +18,7 @@ export function BankWithdrawCard({
   momoWalletAmount,
   pocketAmount,
   freeLimitRemaining,
+  onHeaderClick,
   onWithdrawMomo,
   onWithdrawPocket,
   className,
@@ -28,9 +30,16 @@ export function BankWithdrawCard({
         className
       )}
     >
-      <h2 className="text-title font-bold text-text leading-snug">
-        Rút tiền về ngân hàng
-      </h2>
+      <button
+        type="button"
+        onClick={onHeaderClick}
+        className="w-full flex items-center justify-between text-left cursor-pointer hover:opacity-80 transition-opacity"
+      >
+        <h2 className="text-title font-bold text-text leading-snug">
+          Rút tiền về ngân hàng
+        </h2>
+        <ChevronRight className="w-4 h-4 text-text-muted shrink-0" aria-hidden="true" />
+      </button>
 
       <div className="grid grid-cols-2 gap-2.5 items-stretch">
         <button

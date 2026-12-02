@@ -33,9 +33,56 @@ export function decodeEntryContext(value: string | null | undefined): EntryConte
   }
 }
 
-/** Build the chat route for a portlet CTA. */
-export function chatHref(ctx: EntryContext, suggestedQuestion?: string): string {
+// ---------- v2: chat topic tabs (Stitch prototype ep01..ep05) ----------
+// Frontend-only: the topic picks which of the 5 chat tabs opens; the backend never sees it.
+export const CHAT_TOPICS = ['golden_hour', 'weekly_report', 'simulation', 'heatmap', 'customers'] as const;
+export type ChatTopic = (typeof CHAT_TOPICS)[number];
+
+const EP_ALIAS: Record<string, ChatTopic> = {
+  ep01: 'golden_hour',
+  ep02: 'weekly_report',
+  ep03: 'simulation',
+  ep04: 'heatmap',
+  ep05: 'customers',
+};
+
+/** Default tab for an entry source (prototype mapping). */
+export function topicFromSource(source: EntryContext['source'] | null | undefined): ChatTopic {
+  switch (source) {
+    case 'weekly_report':
+      return 'weekly_report';
+    case 'ledger_chart':
+      return 'simulation';
+    case 'heatmap':
+      return 'heatmap';
+    case 'customers':
+      return 'customers';
+    default:
+      return 'golden_hour'; // overview, growth, ledger, none
+  }
+}
+
+/** Accepts a ChatTopic or a legacy prototype alias (ep01..ep05). Null when unknown. Never throws. */
+export function parseChatTopic(value: string | null | undefined): ChatTopic | null {
+  if (!value) return null;
+  if ((CHAT_TOPICS as readonly string[]).includes(value)) return value as ChatTopic;
+  return EP_ALIAS[value] ?? null;
+}
+
+/**
+ * Resolve the tab to open from /chat search params:
+ * explicit `topic` (or `ep`) > topicFromSource(ctx.source) > 'golden_hour'.
+ */
+export function resolveChatTopic(params: URLSearchParams): ChatTopic {
+  const explicit = parseChatTopic(params.get('topic')) ?? parseChatTopic(params.get('ep'));
+  if (explicit) return explicit;
+  return topicFromSource(decodeEntryContext(params.get('ctx'))?.source);
+}
+
+/** Build the chat route for a portlet CTA. `topic` defaults to topicFromSource(ctx.source) when omitted. */
+export function chatHref(ctx: EntryContext, suggestedQuestion?: string, topic?: ChatTopic): string {
   const params = new URLSearchParams({ ctx: encodeEntryContext(ctx) });
   if (suggestedQuestion) params.set('q', suggestedQuestion);
+  if (topic) params.set('topic', topic);
   return `/chat?${params.toString()}`;
 }

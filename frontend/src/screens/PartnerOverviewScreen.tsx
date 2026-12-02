@@ -1,6 +1,7 @@
-import { useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useFrameToast } from '@/patterns/useFrameToast';
+import { Toast, ToastProvider, ToastTitle, ToastViewport } from '@/ui';
+import { IconMoniSparkle } from '@/ui/icons';
 import { SimulatedDataBadge } from '@/patterns/SimulatedDataBadge';
 import {
   PartnerLayout,
@@ -10,6 +11,9 @@ import {
   MOCK_BANK_WITHDRAW,
   RevenueTodayCard,
   MoniInsightCard,
+  MoniOnboardingSheet,
+  readOnboardingSeen,
+  markOnboardingSeen,
   BankWithdrawCard,
   RecentActivityCard,
   PartnerServiceRow,
@@ -22,12 +26,63 @@ import {
   chatHref,
 } from '@/features/partner';
 
+const COMING_SOON_TOAST_DURATION_MS = 2500;
+
 export function PartnerOverviewScreen() {
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement | null>(null);
-  const { comingSoon, host: toastHost } = useFrameToast();
+
+  const [toastState, setToastState] = useState<{
+    key: number;
+    message: string | null;
+    open: boolean;
+  }>({ key: 0, message: null, open: false });
+
+  const [onboardingOpen, setOnboardingOpen] = useState<boolean>(() => !readOnboardingSeen());
+  const [highlightMoni, setHighlightMoni] = useState(false);
 
   const { overview, snapshot, envelope, isLoading, isError, error, refetch } = useOverview();
+
+  const comingSoon = useCallback((feature: string) => {
+    setToastState((prev) => ({
+      key: prev.key + 1,
+      message: `${feature} — Sắp ra mắt`,
+      open: true,
+    }));
+  }, []);
+
+  useEffect(() => {
+    if (!toastState.open) return;
+    const timer = window.setTimeout(() => {
+      setToastState((prev) => ({ ...prev, open: false }));
+    }, COMING_SOON_TOAST_DURATION_MS);
+    return () => window.clearTimeout(timer);
+  }, [toastState.open, toastState.key]);
+
+  useEffect(() => {
+    if (onboardingOpen) {
+      markOnboardingSeen();
+    }
+  }, [onboardingOpen]);
+
+  useEffect(() => {
+    if (!highlightMoni) return;
+    const timer = window.setTimeout(() => setHighlightMoni(false), 3200);
+    return () => window.clearTimeout(timer);
+  }, [highlightMoni]);
+
+  const handleCloseOnboarding = useCallback((completedViaCta: boolean) => {
+    setOnboardingOpen(false);
+    markOnboardingSeen();
+    if (completedViaCta) {
+      setHighlightMoni(true);
+    }
+  }, []);
+
+  const handleReplayOnboarding = useCallback(() => {
+    setHighlightMoni(false);
+    setOnboardingOpen(true);
+  }, []);
 
   const errorMessage = isError
     ? error instanceof Error
@@ -38,6 +93,23 @@ export function PartnerOverviewScreen() {
       : null;
 
   const artifactVersion = snapshot?.artifactVersion ?? 'snap-2026-11-30-v1';
+
+  const toastHost = (
+    <ToastProvider swipeDirection="up">
+      {toastState.message && (
+        <Toast
+          key={toastState.key}
+          variant="dark"
+          open={toastState.open}
+          onOpenChange={(open) => setToastState((prev) => ({ ...prev, open }))}
+          duration={COMING_SOON_TOAST_DURATION_MS}
+        >
+          <ToastTitle>{toastState.message}</ToastTitle>
+        </Toast>
+      )}
+      <ToastViewport />
+    </ToastProvider>
+  );
 
   return (
     <PartnerLayout
@@ -56,7 +128,17 @@ export function PartnerOverviewScreen() {
         onBack={() => navigate('/')}
         onHome={() => navigate('/')}
         onSupport={() =>
-          navigate(chatHref({ source: 'overview', artifactVersion }))
+          navigate(chatHref({ source: 'overview', artifactVersion }, undefined, 'golden_hour'))
+        }
+        extraActions={
+          <button
+            type="button"
+            onClick={handleReplayOnboarding}
+            aria-label="Xem lại giới thiệu Moni AI"
+            className="h-7 w-7 rounded-full bg-surface/80 border border-border/50 text-brand flex items-center justify-center cursor-pointer hover:bg-brand-soft transition-colors"
+          >
+            <IconMoniSparkle size={16} />
+          </button>
         }
         className="sticky top-0 z-20"
       />
@@ -72,6 +154,7 @@ export function PartnerOverviewScreen() {
           loading={isLoading}
           error={errorMessage}
           onRetry={() => void refetch()}
+          onCardClick={() => navigate('/doi-tac/so-thu-chi')}
           onTotalAssetsClick={() => comingSoon('Tổng tài sản')}
           onPayablesClick={() => comingSoon('Khoản cần trả')}
           onNotificationClick={() => comingSoon('Thông báo')}
@@ -84,21 +167,23 @@ export function PartnerOverviewScreen() {
           loading={isLoading}
           error={errorMessage}
           variant="overview"
+          highlighted={highlightMoni}
           onCta={(ins) =>
-            navigate(chatHref(ins.entryContext, ins.suggestedQuestion))
+            navigate(chatHref(ins.entryContext, ins.suggestedQuestion, 'golden_hour'))
           }
         />
 
-        {/* 3. Rút tiền về ngân hàng (mock tĩnh ngoài phạm vi MA.01) */}
+        {/* 3. Rút tiền về ngân hàng */}
         <BankWithdrawCard
           momoWalletAmount={MOCK_BANK_WITHDRAW.momoWalletAmount}
           pocketAmount={MOCK_BANK_WITHDRAW.pocketAmount}
           freeLimitRemaining={MOCK_BANK_WITHDRAW.freeLimitRemaining}
-          onWithdrawMomo={() => comingSoon('Rút tiền từ Ví MoMo')}
-          onWithdrawPocket={() => comingSoon('Rút tiền từ Túi Thần Tài')}
+          onHeaderClick={() => navigate('/doi-tac/rut-tien')}
+          onWithdrawMomo={() => navigate('/doi-tac/rut-tien?source=vi-momo')}
+          onWithdrawPocket={() => navigate('/doi-tac/rut-tien?source=tui-than-tai')}
         />
 
-        {/* 4. Hoạt động gần đây */}
+        {/* 4. Hoạt động gần đây (3 mục đầu, "Xem thêm" mở toàn bộ) */}
         <RecentActivityCard
           items={overview?.recentPayments.items}
           supported={overview?.recentPayments.supported ?? true}
@@ -112,11 +197,11 @@ export function PartnerOverviewScreen() {
         {/* 5. Hàng dịch vụ */}
         <PartnerServiceRow
           onSelectService={(s) => comingSoon(s.title)}
-          onSeeAll={() => comingSoon('Tất cả dịch vụ')}
+          onSeeAll={() => comingSoon('Xem tất cả')}
         />
 
         {/* 6. Banner liên kết Loa với tài khoản kinh doanh */}
-        <LinkSpeakerBanner onLink={() => comingSoon('Liên kết Loa')} />
+        <LinkSpeakerBanner onLink={() => comingSoon('Liên kết Loa với tài khoản kinh doanh')} />
 
         {/* 7. Tăng trưởng cùng MoMo (gồm Trợ thủ tài chính dữ liệu thật) */}
         <GrowthCarousel
@@ -126,32 +211,33 @@ export function PartnerOverviewScreen() {
           bars={overview?.month.bars}
           loading={isLoading}
           error={errorMessage}
-          onFeaturedClick={() => comingSoon('Tăng trưởng cùng MoMo')}
-          onLoanClick={() => comingSoon('Vay nhanh')}
+          onHeaderClick={() => navigate('/doi-tac/tai-chinh')}
+          onFeaturedClick={() => navigate('/doi-tac/tai-chinh')}
           onAnalyzeFinance={() =>
             navigate(
               chatHref(
-                { source: 'growth', period: 'month', artifactVersion },
-                'Doanh thu tháng này của cửa hàng thế nào?'
+                { source: 'growth', artifactVersion },
+                'Phân tích doanh thu các tháng gần đây giúp chị nhé!',
+                'golden_hour'
               )
             )
           }
-          onAddRevenue={() => comingSoon('Thêm doanh thu')}
+          onAddRevenue={() => navigate('/doi-tac/tai-chinh')}
         />
 
-        {/* 8. Khoản dự phòng kinh doanh (mock tĩnh) */}
+        {/* 8. Khoản dự phòng kinh doanh */}
         <BusinessReserveSection
-          onHeaderClick={() => comingSoon('Khoản dự phòng kinh doanh')}
-          onSelectItem={(item) => comingSoon(item.title)}
+          onHeaderClick={() => navigate('/doi-tac/tai-chinh')}
+          onSelectItem={() => navigate('/doi-tac/tai-chinh')}
         />
 
         {/* 9. Banner giới thiệu Loa nhận tiền mặt từ 150k */}
-        <SpeakerReferralBanner onReferClick={() => comingSoon('Giới thiệu Loa')} />
+        <SpeakerReferralBanner onReferClick={() => comingSoon('Giới thiệu Loa MoMo')} />
 
         {/* 10. Tin mới Nhà kinh doanh */}
         <BusinessNewsFeed
-          onSeeMore={() => comingSoon('Tin mới Nhà kinh doanh')}
-          onPostClick={(p) => comingSoon(p.posterTitle)}
+          onSeeMore={() => navigate('/doi-tac/cong-dong')}
+          onPostClick={() => navigate('/doi-tac/cong-dong')}
         />
 
         {/* Nhãn dữ liệu mô phỏng */}
@@ -159,6 +245,14 @@ export function PartnerOverviewScreen() {
           <SimulatedDataBadge label={snapshot?.label ?? 'Dữ liệu mô phỏng'} />
         </div>
       </div>
+
+      {/* Onboarding 3-slide Moni AI */}
+      <MoniOnboardingSheet
+        open={onboardingOpen}
+        goldenHour={overview?.goldenHour ?? null}
+        customers={overview?.customers ?? null}
+        onClose={handleCloseOnboarding}
+      />
     </PartnerLayout>
   );
 }

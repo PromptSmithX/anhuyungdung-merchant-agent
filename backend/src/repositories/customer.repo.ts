@@ -1,4 +1,4 @@
-import type { CustomerStatsRepo, CustomerStatsRow } from '../domain/ports';
+import type { CustomerStatsRepo, CustomerStatsRow, CustomerTransactionRow } from '../domain/ports';
 export function createD1CustomerStatsRepo(db: D1Database): CustomerStatsRepo {
   return {
     async getCustomerStats(q) {
@@ -13,6 +13,22 @@ export function createD1CustomerStatsRepo(db: D1Database): CustomerStatsRepo {
         )
         .bind(q.merchantId, q.artifactVersion)
         .all<CustomerStatsRow>();
+      return result.results;
+    },
+    async getCustomerTransactions(q) {
+      if (q.customerIds.length === 0) return [];
+      const result = await db
+        .prepare(
+          `SELECT transaction_at AS transactionAt, amount_vnd AS amountVnd
+           FROM fact_payment_transaction
+           WHERE merchant_id = ?
+             AND status = 'success'
+             AND customer_id IN (SELECT value FROM json_each(?))
+             AND transaction_at >= ?
+             AND transaction_at < ?`,
+        )
+        .bind(q.merchantId, JSON.stringify(q.customerIds), q.startUtc, q.endUtcExclusive)
+        .all<CustomerTransactionRow>();
       return result.results;
     },
   };

@@ -112,6 +112,11 @@ describe('tool registry', () => {
     expect(first.evidence?.result.data).toMatchObject({
       scenario: { params: { N: { value: 1 }, A: { value: 100 }, m: { source: 'merchant_provided' } } },
     });
+    expect(cohort.output.data).toMatchObject({
+      cohort_payment_value: 400,
+      window_days: 183,
+      profile: { averagePaymentValue: 100, typicalCycleDays: 4 },
+    });
   });
 
   it('uses complete KPI evidence for happy-hour baseline and memoizes identical simulations', async () => {

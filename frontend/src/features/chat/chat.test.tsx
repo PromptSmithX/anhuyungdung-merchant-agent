@@ -9,6 +9,7 @@ import {
   type ChatEvent,
   type ChatTurn,
   type ConversationListResponse,
+  type EntryContext,
   type MessageHistoryResponse,
   type SendTurnBody,
   type SessionResponse,
@@ -23,6 +24,7 @@ import {
   MarkdownText,
   getToolDetailRoute,
   CONVERSATION_STORAGE_KEY,
+  TOPIC_CONVERSATIONS_STORAGE_KEY,
   type ToolRendererMap,
 } from './index';
 import { ChatScreen } from '@/screens/ChatScreen';
@@ -31,11 +33,15 @@ const parsedSession: SessionResponse = sessionFixture as SessionResponse;
 const fixtureTurn1: ChatTurn = ChatTurnSchema.parse(chatTurnsFixture.turns[0].turn);
 const fixtureTurn2: ChatTurn = ChatTurnSchema.parse(chatTurnsFixture.turns[1].turn);
 const fixtureTurn3: ChatTurn = ChatTurnSchema.parse(chatTurnsFixture.turns[2].turn);
+const fixtureTurnHeatmap: ChatTurn = ChatTurnSchema.parse(chatTurnsFixture.turns[3].turn);
+const fixtureTurnCustomers: ChatTurn = ChatTurnSchema.parse(chatTurnsFixture.turns[4].turn);
 
 function createFakeDataSource(overrides: Partial<DataSource> = {}): DataSource {
   const notUsed = () => {
     throw new Error('Unexpected legacy method call');
   };
+
+  let convSeq = 0;
 
   return {
     getStores: notUsed,
@@ -46,9 +52,12 @@ function createFakeDataSource(overrides: Partial<DataSource> = {}): DataSource {
     getOverview: notUsed,
     getLedger: notUsed,
     getLedgerInsight: notUsed,
-    createConversation: vi.fn().mockResolvedValue({
-      conversationId: '11111111-1111-4111-8111-111111111111',
-      requestId: 'req-conv-1',
+    createConversation: vi.fn().mockImplementation(async () => {
+      convSeq += 1;
+      return {
+        conversationId: `11111111-1111-4111-8111-11111111111${convSeq}`,
+        requestId: `req-conv-${convSeq}`,
+      };
     }),
     listConversations: vi.fn().mockResolvedValue({
       items: [
@@ -75,6 +84,15 @@ function createFakeDataSource(overrides: Partial<DataSource> = {}): DataSource {
 
 beforeEach(() => {
   sessionStorage.clear();
+  window.history.replaceState(null, '', '/');
+  if (typeof globalThis.PointerEvent === 'undefined') {
+    class JsdomPointerEvent extends MouseEvent {}
+    Object.defineProperty(globalThis, 'PointerEvent', {
+      configurable: true,
+      writable: true,
+      value: JsdomPointerEvent,
+    });
+  }
 });
 
 afterEach(() => {
@@ -82,6 +100,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.useRealTimers();
   sessionStorage.clear();
+  window.history.replaceState(null, '', '/');
 });
 
 describe('useChatStream (legacy)', () => {
@@ -353,53 +372,6 @@ describe('useMoniChat', () => {
     expect(screen.getByTestId('len').textContent).toBe('0');
   });
 
-  it('history replay loads saved messages and renders UiCards', async () => {
-    const convId = '33333333-3333-4333-8333-333333333333';
-    sessionStorage.setItem(CONVERSATION_STORAGE_KEY, convId);
-
-    const fakeDs = createFakeDataSource({
-      getMessages: vi.fn().mockResolvedValue({
-        conversationId: convId,
-        messages: [
-          {
-            messageId: 'm-u-1',
-            role: 'user',
-            sequenceNo: 1,
-            createdAt: '2026-11-30T10:00:00Z',
-            text: 'Khung giờ nào mạnh?',
-            clientRequestId: '44444444-4444-4444-8444-444444444444',
-            turn: null,
-          },
-          {
-            messageId: 'm-a-1',
-            role: 'assistant',
-            sequenceNo: 2,
-            createdAt: '2026-11-30T10:00:02Z',
-            text: fixtureTurn2.answerText,
-            clientRequestId: null,
-            turn: fixtureTurn2,
-          },
-        ],
-        nextCursor: null,
-        requestId: 'req-h-2',
-      } satisfies MessageHistoryResponse),
-    });
-
-    render(
-      <MemoryRouter initialEntries={['/chat']}>
-        <Routes>
-          <Route path="/chat" element={<ChatScreen dataSource={fakeDs} />} />
-        </Routes>
-      </MemoryRouter>
-    );
-
-    await waitFor(() => {
-      expect(screen.getByText('Khung giờ nào mạnh?')).toBeInTheDocument();
-      expect(screen.getByText(fixtureTurn2.answerText)).toBeInTheDocument();
-      expect(screen.getByText('09h–12h')).toBeInTheDocument();
-    });
-  });
-
   it('stop() aborts in-flight sendTurn and reloads server history before allowing next send', async () => {
     const convId = '55555555-5555-4555-8555-555555555555';
     let capturedSignal: AbortSignal | undefined;
@@ -474,40 +446,76 @@ describe('useMoniChat', () => {
       expect(screen.getByTestId('items').textContent).toBe('user,assistant');
     });
   });
+});
 
-  it('non-retryable error renders error bubble without retry button', async () => {
-    const fakeDs = createFakeDataSource({
-      sendTurn: vi
-        .fn()
-        .mockRejectedValue(new MerchantApiError('INVALID_INPUT', 'Câu hỏi không hợp lệ.', 400, false, 'req-400')),
+describe('ChatScreen v2 (5 topic tabs)', () => {
+  it('resolves topic from ?topic, ?ep, and ?ctx.source, and derives golden-hour label', async () => {
+    const ctxGolden = encodeEntryContext({
+      source: 'overview',
+      hourStart: 9,
+      hourEndExclusive: 12,
+      artifactVersion: 'snap-2026-11-30-v1',
     });
 
-    render(
-      <MemoryRouter initialEntries={['/chat']}>
+    const fakeDs = createFakeDataSource();
+
+    const { unmount } = render(
+      <MemoryRouter initialEntries={[`/chat?ctx=${ctxGolden}`]}>
         <Routes>
           <Route path="/chat" element={<ChatScreen dataSource={fakeDs} />} />
         </Routes>
       </MemoryRouter>
     );
 
-    const input = await screen.findByLabelText('Hỏi Moni về cửa hàng');
-    fireEvent.change(input, { target: { value: 'Test bad input' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Gửi câu hỏi' }));
+    const tab0 = screen.getByRole('tab', { name: 'Khung giờ 9h–12h' });
+    expect(tab0).toHaveAttribute('aria-selected', 'true');
 
     await waitFor(() => {
-      expect(screen.getByRole('alert')).toHaveTextContent('Câu hỏi không hợp lệ.');
+      expect(fakeDs.sendTurn).toHaveBeenCalledTimes(1);
     });
-    expect(screen.queryByRole('button', { name: 'Thử lại' })).toBeNull();
-  });
-});
+    expect(
+      (fakeDs.sendTurn as ReturnType<typeof vi.fn>).mock.calls[0][1].text
+    ).toBe('Khung giờ 9h–12h hôm nay kinh doanh tốt thế nào em?');
 
-describe('ChatScreen P0 integration', () => {
-  it('valid ?ctx=...&q=... shows dismissible context chip, prefills composer, never auto-sends, and attaches ctx once', async () => {
+    unmount();
+    sessionStorage.clear();
+
+    const fakeDs2 = createFakeDataSource({
+      sendTurn: vi.fn().mockResolvedValue(fixtureTurnHeatmap),
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/chat?ep=ep04']}>
+        <Routes>
+          <Route path="/chat" element={<ChatScreen dataSource={fakeDs2} />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole('tab', { name: 'Heatmap Thứ × Giờ' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+    await waitFor(() => {
+      expect(screen.getByText('Thứ Bảy · 15h–18h')).toBeInTheDocument();
+    });
+  });
+
+  it('auto-sends exactly once per topic under React.StrictMode and passes URL ctx + q', async () => {
     const sentBodies: SendTurnBody[] = [];
+    const createdContexts: Array<EntryContext | undefined> = [];
+
     const fakeDs = createFakeDataSource({
+      createConversation: vi.fn(async (ctx) => {
+        createdContexts.push(ctx);
+        return {
+          conversationId: `conv-${createdContexts.length}`,
+          requestId: `r-${createdContexts.length}`,
+        };
+      }),
       sendTurn: vi.fn(async (_convId, body) => {
         sentBodies.push(body);
-        return sentBodies.length === 1 ? fixtureTurn1 : fixtureTurn3;
+        return sentBodies.length === 1 ? fixtureTurn3 : fixtureTurn2;
       }),
     });
 
@@ -518,54 +526,332 @@ describe('ChatScreen P0 integration', () => {
     });
 
     render(
-      <MemoryRouter
-        initialEntries={[`/chat?ctx=${ctxToken}&q=${encodeURIComponent('Ngày 23/11 bán thế nào?')}`]}
-      >
+      <React.StrictMode>
+        <MemoryRouter
+          initialEntries={[`/chat?ctx=${ctxToken}&q=${encodeURIComponent('Ngày 23/11 bán thế nào?')}`]}
+        >
+          <Routes>
+            <Route path="/chat" element={<ChatScreen dataSource={fakeDs} />} />
+          </Routes>
+        </MemoryRouter>
+      </React.StrictMode>
+    );
+
+    expect(screen.getByRole('tab', { name: 'Mô phỏng phương án' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+
+    await waitFor(() => {
+      expect(sentBodies).toHaveLength(1);
+    });
+    expect(fakeDs.createConversation).toHaveBeenCalledTimes(1);
+    expect(createdContexts[0]).toEqual({
+      source: 'ledger_chart',
+      targetDate: '2026-11-23',
+      artifactVersion: 'snap-2026-11-30-v1',
+    });
+    expect(sentBodies[0].text).toBe('Ngày 23/11 bán thế nào?');
+    expect(sentBodies[0].entryContext).toEqual(createdContexts[0]);
+    expect(screen.getByText('Moni AI · Mô phỏng phương án')).toBeInTheDocument();
+
+    // Cached conversationId is persisted in sessionStorage
+    const stored = JSON.parse(sessionStorage.getItem(TOPIC_CONVERSATIONS_STORAGE_KEY) || '{}');
+    expect(stored.simulation).toBe('conv-1');
+
+    // Switching to another tab sends once for that tab with its default source + artifactVersion
+    fireEvent.click(screen.getByRole('tab', { name: 'Tuần trước' }));
+    await waitFor(() => {
+      expect(sentBodies).toHaveLength(2);
+    });
+    expect(createdContexts[1]).toEqual({
+      source: 'weekly_report',
+      artifactVersion: 'snap-2026-11-30-v1',
+    });
+
+    // Reopening the first tab never re-sends
+    fireEvent.click(screen.getByRole('tab', { name: 'Mô phỏng phương án' }));
+    expect(sentBodies).toHaveLength(2);
+  });
+
+  it('reuses cached conversation from sessionStorage via getMessages instead of sendTurn', async () => {
+    const convId = '33333333-3333-4333-8333-333333333333';
+    sessionStorage.setItem(
+      TOPIC_CONVERSATIONS_STORAGE_KEY,
+      JSON.stringify({ heatmap: convId })
+    );
+
+    const fakeDs = createFakeDataSource({
+      getMessages: vi.fn().mockResolvedValue({
+        conversationId: convId,
+        messages: [
+          {
+            messageId: 'm-u-hm',
+            role: 'user',
+            sequenceNo: 1,
+            createdAt: '2026-11-30T10:00:00Z',
+            text: 'Biểu đồ này cho chị biết điều gì về các khung giờ kinh doanh?',
+            clientRequestId: '44444444-4444-4444-8444-444444444444',
+            turn: null,
+          },
+          {
+            messageId: 'm-a-hm',
+            role: 'assistant',
+            sequenceNo: 2,
+            createdAt: '2026-11-30T10:00:02Z',
+            text: fixtureTurnHeatmap.answerText,
+            clientRequestId: null,
+            turn: fixtureTurnHeatmap,
+          },
+        ],
+        nextCursor: null,
+        requestId: 'req-h-hm',
+      } satisfies MessageHistoryResponse),
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/chat?topic=heatmap']}>
         <Routes>
           <Route path="/chat" element={<ChatScreen dataSource={fakeDs} />} />
         </Routes>
       </MemoryRouter>
     );
 
-    // Wait for session caption from snapshot
     await waitFor(() => {
-      expect(screen.getByText('Dữ liệu mô phỏng · đến 30/11/2026')).toBeInTheDocument();
+      expect(fakeDs.getMessages).toHaveBeenCalledWith(convId);
+      expect(screen.getByText('Thứ Bảy · 15h–18h')).toBeInTheDocument();
     });
-
-    // Context chip visible, input prefilled, NO auto-send
-    expect(screen.getByText('Từ: Sổ thu chi · 23/11')).toBeInTheDocument();
-    const input = screen.getByLabelText('Hỏi Moni về cửa hàng') as HTMLInputElement;
-    expect(input.value).toBe('Ngày 23/11 bán thế nào?');
+    expect(fakeDs.createConversation).not.toHaveBeenCalled();
     expect(fakeDs.sendTurn).not.toHaveBeenCalled();
-
-    // First send attaches entryContext then clears the chip
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Gửi câu hỏi' }));
-    });
-
-    await waitFor(() => {
-      expect(sentBodies).toHaveLength(1);
-    });
-    expect(sentBodies[0].entryContext).toEqual({
-      source: 'ledger_chart',
-      targetDate: '2026-11-23',
-      artifactVersion: 'snap-2026-11-30-v1',
-    });
-    expect(screen.queryByText('Từ: Sổ thu chi · 23/11')).toBeNull();
-
-    // Second send does NOT carry entryContext
-    fireEvent.change(input, { target: { value: 'Nên làm gì tiếp?' } });
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Gửi câu hỏi' }));
-    });
-
-    await waitFor(() => {
-      expect(sentBodies).toHaveLength(2);
-    });
-    expect(sentBodies[1].entryContext).toBeUndefined();
+    expect(screen.getByText('Moni AI · Phân tích Heatmap')).toBeInTheDocument();
   });
 
-  it('invalid ?ctx=bad is ignored silently and history panel loads conversations lazily', async () => {
+  it('switches tabs via chip, dot, and pointer swipe while ignoring swipes from buttons', async () => {
+    const fakeDs = createFakeDataSource();
+
+    render(
+      <MemoryRouter initialEntries={['/chat']}>
+        <Routes>
+          <Route path="/chat" element={<ChatScreen dataSource={fakeDs} />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(fakeDs.sendTurn).toHaveBeenCalledTimes(1);
+    });
+
+    const track = screen.getByTestId('chat-swipe-track');
+    const viewport = screen.getByTestId('chat-swipe-viewport');
+    expect(track.style.transform).toBe('translateX(-0%)');
+
+    // Switch via dot 1 ("Tuần trước")
+    const dot1 = screen.getByRole('button', { name: 'Chủ đề 2: Tuần trước' });
+    fireEvent.click(dot1);
+    expect(screen.getByRole('tab', { name: 'Tuần trước' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+    expect(track.style.transform).toBe('translateX(-20%)');
+
+    // Switch via chip ("Mô phỏng phương án")
+    fireEvent.click(screen.getByRole('tab', { name: 'Mô phỏng phương án' }));
+    expect(track.style.transform).toBe('translateX(-40%)');
+
+    // Swipe left (dx = -100, dy = 10) -> goes to index 3 ("Heatmap Thứ × Giờ")
+    fireEvent.pointerDown(viewport, { clientX: 300, clientY: 200 });
+    fireEvent.pointerUp(viewport, { clientX: 200, clientY: 210 });
+    expect(screen.getByRole('tab', { name: 'Heatmap Thứ × Giờ' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+    expect(track.style.transform).toBe('translateX(-60%)');
+
+    // Swipe right (dx = +100) -> goes back to index 2 ("Mô phỏng phương án")
+    fireEvent.pointerDown(viewport, { clientX: 120, clientY: 200 });
+    fireEvent.pointerUp(viewport, { clientX: 220, clientY: 205 });
+    expect(screen.getByRole('tab', { name: 'Mô phỏng phương án' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+
+    // Swipe starting on a button inside viewport is ignored
+    const anyButton = screen.getAllByRole('button')[0];
+    fireEvent.pointerDown(anyButton, { clientX: 300, clientY: 200 });
+    fireEvent.pointerUp(viewport, { clientX: 150, clientY: 200 });
+    expect(screen.getByRole('tab', { name: 'Mô phỏng phương án' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+
+    await waitFor(() => {
+      expect(fakeDs.sendTurn).toHaveBeenCalledTimes(4);
+    });
+  });
+
+  it('suggestion chip fills composer and focuses it without sending; jump button switches to simulation', async () => {
+    const fakeDs = createFakeDataSource({
+      sendTurn: vi.fn().mockResolvedValue(fixtureTurnHeatmap),
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/chat?topic=heatmap']}>
+        <Routes>
+          <Route path="/chat" element={<ChatScreen dataSource={fakeDs} />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Gợi ý hỏi tiếp')).toBeInTheDocument();
+    });
+    expect(fakeDs.sendTurn).toHaveBeenCalledTimes(1);
+
+    const input = screen.getByLabelText('Hỏi Moni về cửa hàng') as HTMLInputElement;
+    const suggestBtn = screen.getByRole('button', {
+      name: 'Nên làm gì vào khung giờ 14h–17h?',
+    });
+    fireEvent.click(suggestBtn);
+
+    expect(input.value).toBe('Nên làm gì vào khung giờ 14h–17h?');
+    expect(document.activeElement).toBe(input);
+    expect(fakeDs.sendTurn).toHaveBeenCalledTimes(1);
+
+    // Jump-slide-btn switches to simulation tab and fills its composer
+    const jumpBtn = screen.getByRole('button', {
+      name: 'Thử mô phỏng chương trình Happy Hour.',
+    });
+    expect(jumpBtn.className).toContain('jump-slide-btn');
+    fireEvent.click(jumpBtn);
+
+    expect(screen.getByRole('tab', { name: 'Mô phỏng phương án' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+    expect(input.value).toBe('Thử mô phỏng chương trình Happy Hour.');
+    expect(document.activeElement).toBe(input);
+
+    // Wait for simulation tab's auto-send to settle, then send a free-text message on active tab
+    await waitFor(() => {
+      expect(fakeDs.sendTurn).toHaveBeenCalledTimes(2);
+    });
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Gửi câu hỏi' }));
+    });
+    await waitFor(() => {
+      expect(fakeDs.sendTurn).toHaveBeenCalledTimes(3);
+    });
+  });
+
+  it('keeps user bubble with retry on persisted=false and handles non-retryable error', async () => {
+    const unpersistedTurn: ChatTurn = {
+      ...fixtureTurn1,
+      persisted: false,
+      retryable: true,
+      answerText: 'Chưa lưu được.',
+    };
+    const fakeDs = createFakeDataSource({
+      sendTurn: vi
+        .fn()
+        .mockResolvedValueOnce(unpersistedTurn)
+        .mockResolvedValueOnce(fixtureTurnCustomers),
+    });
+
+    const { unmount } = render(
+      <MemoryRouter initialEntries={['/chat?ep=ep05']}>
+        <Routes>
+          <Route path="/chat" element={<ChatScreen dataSource={fakeDs} />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Thử lại' })).toBeInTheDocument();
+    });
+    // Does not re-send automatically
+    expect(fakeDs.sendTurn).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }));
+    await waitFor(() => {
+      expect(screen.getByText('Moni AI · Khách hàng cần quan tâm')).toBeInTheDocument();
+      expect(screen.getByText('24.120.000đ')).toBeInTheDocument();
+    });
+
+    unmount();
+    sessionStorage.clear();
+
+    const nonRetryableDs = createFakeDataSource({
+      sendTurn: vi
+        .fn()
+        .mockRejectedValue(
+          new MerchantApiError('INVALID_INPUT', 'Câu hỏi không hợp lệ.', 400, false, 'req-400')
+        ),
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/chat']}>
+        <Routes>
+          <Route path="/chat" element={<ChatScreen dataSource={nonRetryableDs} />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent('Câu hỏi không hợp lệ.');
+    });
+    expect(screen.queryByRole('button', { name: 'Thử lại' })).toBeNull();
+  });
+
+  it('close button uses origin fallback route when no in-app history and navigate(-1) when history exists', async () => {
+    const fakeDs = createFakeDataSource();
+
+    // 1. golden_hour fallback -> /doi-tac/tong-quan
+    const { unmount } = render(
+      <MemoryRouter initialEntries={['/chat']}>
+        <Routes>
+          <Route path="/chat" element={<ChatScreen dataSource={fakeDs} />} />
+          <Route path="/doi-tac/tong-quan" element={<div>Overview Route</div>} />
+          <Route path="/doi-tac/so-thu-chi" element={<div>Ledger Route</div>} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Đóng' }));
+    expect(screen.getByText('Overview Route')).toBeInTheDocument();
+    unmount();
+
+    // 2. non-golden_hour fallback -> /doi-tac/so-thu-chi
+    const { unmount: unmount2 } = render(
+      <MemoryRouter initialEntries={['/chat?topic=heatmap']}>
+        <Routes>
+          <Route path="/chat" element={<ChatScreen dataSource={fakeDs} />} />
+          <Route path="/doi-tac/tong-quan" element={<div>Overview Route</div>} />
+          <Route path="/doi-tac/so-thu-chi" element={<div>Ledger Route</div>} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Đóng' }));
+    expect(screen.getByText('Ledger Route')).toBeInTheDocument();
+    unmount2();
+
+    // 3. With in-app history -> navigate(-1)
+    window.history.replaceState({ idx: 1 }, '', '/chat');
+    render(
+      <MemoryRouter initialEntries={['/previous-page', '/chat?topic=heatmap']} initialIndex={1}>
+        <Routes>
+          <Route path="/previous-page" element={<div>Previous Page</div>} />
+          <Route path="/chat" element={<ChatScreen dataSource={fakeDs} />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Đóng' }));
+    expect(screen.getByText('Previous Page')).toBeInTheDocument();
+  });
+
+  it('ignores invalid ?ctx=bad silently and opens HistoryPanel lazily', async () => {
     const fakeDs = createFakeDataSource({
       getMessages: vi.fn().mockResolvedValue({
         conversationId: '22222222-2222-4222-8222-222222222222',
@@ -602,10 +888,12 @@ describe('ChatScreen P0 integration', () => {
       </MemoryRouter>
     );
 
-    expect(screen.queryByText(/Từ:/)).toBeNull();
+    expect(screen.getByRole('tab', { name: 'Khung giờ vàng' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
     expect(fakeDs.listConversations).not.toHaveBeenCalled();
 
-    // Open history drawer lazily
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Lịch sử trò chuyện' }));
     });
@@ -615,7 +903,6 @@ describe('ChatScreen P0 integration', () => {
       expect(screen.getByText('Hôm nay bán thế nào?')).toBeInTheDocument();
     });
 
-    // Tap conversation to replay
     await act(async () => {
       fireEvent.click(screen.getByText('Hôm nay bán thế nào?'));
     });
@@ -623,5 +910,98 @@ describe('ChatScreen P0 integration', () => {
     await waitFor(() => {
       expect(screen.getByText('8,79 tr')).toBeInTheDocument();
     });
+  });
+
+  it('omits entryContext for default tabs when session has no snapshot, while keeping URL ctx as-is', async () => {
+    const sentBodies: SendTurnBody[] = [];
+    const createdContexts: Array<EntryContext | undefined> = [];
+
+    const sessionWithoutSnapshot = {
+      ...parsedSession,
+      snapshot: undefined,
+    } as unknown as SessionResponse;
+
+    const fakeDs = createFakeDataSource({
+      createSession: vi.fn().mockResolvedValue(sessionWithoutSnapshot),
+      createConversation: vi.fn(async (ctx) => {
+        createdContexts.push(ctx);
+        return {
+          conversationId: `conv-nosnap-${createdContexts.length}`,
+          requestId: `r-${createdContexts.length}`,
+        };
+      }),
+      sendTurn: vi.fn(async (_convId, body) => {
+        sentBodies.push(body);
+        return fixtureTurn1;
+      }),
+    });
+
+    const ctxToken = encodeEntryContext({
+      source: 'ledger_chart',
+      targetDate: '2026-11-23',
+      artifactVersion: 'snap-url-only',
+    });
+
+    render(
+      <MemoryRouter initialEntries={[`/chat?ctx=${ctxToken}`]}>
+        <Routes>
+          <Route path="/chat" element={<ChatScreen dataSource={fakeDs} />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(sentBodies).toHaveLength(1);
+    });
+    expect(createdContexts[0]).toEqual({
+      source: 'ledger_chart',
+      targetDate: '2026-11-23',
+      artifactVersion: 'snap-url-only',
+    });
+    expect(sentBodies[0].entryContext).toEqual(createdContexts[0]);
+
+    // Switching to a default tab sends no entryContext when session has no snapshot
+    fireEvent.click(screen.getByRole('tab', { name: 'Khách cần quan tâm' }));
+    await waitFor(() => {
+      expect(sentBodies).toHaveLength(2);
+    });
+    expect(createdContexts[1]).toBeUndefined();
+    expect(sentBodies[1].entryContext).toBeUndefined();
+  });
+
+  it('scrolls active topic chip with inline: nearest', async () => {
+    const scrollCalls: Array<{ text: string | null; arg: ScrollIntoViewOptions | boolean | undefined }> = [];
+    const origScrollIntoView = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = vi.fn(function (
+      this: Element,
+      arg?: ScrollIntoViewOptions | boolean
+    ) {
+      if (this.getAttribute('role') === 'tab') {
+        scrollCalls.push({ text: this.textContent, arg });
+      }
+      return origScrollIntoView?.call(this, arg);
+    });
+
+    try {
+      const fakeDs = createFakeDataSource();
+      render(
+        <MemoryRouter initialEntries={['/chat?topic=customers']}>
+          <Routes>
+            <Route path="/chat" element={<ChatScreen dataSource={fakeDs} />} />
+          </Routes>
+        </MemoryRouter>
+      );
+
+      await waitFor(() => {
+        expect(fakeDs.sendTurn).toHaveBeenCalledTimes(1);
+      });
+
+      expect(scrollCalls).toContainEqual({
+        text: 'Khách cần quan tâm',
+        arg: { behavior: 'auto', inline: 'nearest', block: 'nearest' },
+      });
+    } finally {
+      Element.prototype.scrollIntoView = origScrollIntoView;
+    }
   });
 });

@@ -86,7 +86,7 @@ describe('ApiDataSource (Moni P0 merchant API)', () => {
     );
     expect(fetchMock).toHaveBeenNthCalledWith(
       2,
-      'https://demo.example.com/api/merchant/ledger/insight?targetDate=2026-11-23',
+      'https://demo.example.com/api/merchant/ledger/insight?kind=same_weekday&targetDate=2026-11-23',
       expect.objectContaining({ signal: controller.signal, credentials: 'include' })
     );
   });

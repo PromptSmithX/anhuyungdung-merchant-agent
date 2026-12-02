@@ -1,0 +1,59 @@
+{
+  "status": "success",
+  "dataAsOf": "2026-11-30T17:00:00Z",
+  "artifactVersion": "snap-2026-11-30-v1",
+  "coverage": {},
+  "limitations": [],
+  "errorCode": null,
+  "requestId": "mock-req-ledger-insight",
+  "data": {
+    "kind": "month",
+    "label": "Doanh thu tháng 9",
+    "totals": {
+      "paymentValue": 247607000,
+      "transactionCount": 2643,
+      "averagePaymentValue": 93684.07
+    },
+    "targetDate": null,
+    "window": {
+      "startLocalDate": "2026-09-01",
+      "endLocalDateExclusive": "2026-10-01"
+    },
+    "sameWeekday": null,
+    "insight": {
+      "insightKey": "month:ledger_chart:2026-09:snap-2026-11-30-v1",
+      "tone": "constructive",
+      "segments": [
+        {
+          "text": "Tháng 9 đạt ",
+          "bold": false
+        },
+        {
+          "text": "247.607.000đ",
+          "bold": true
+        },
+        {
+          "text": ", giảm ",
+          "bold": false
+        },
+        {
+          "text": "10,6%",
+          "bold": true
+        },
+        {
+          "text": " so với tháng 8 (276.938.000đ). Cùng Moni rà soát các khung giờ thấp điểm để tìm cơ hội cải thiện nhé!",
+          "bold": false
+        }
+      ],
+      "ctaLabel": "Phân tích chi tiết tháng 9",
+      "suggestedQuestion": "Phân tích kết quả kinh doanh tháng 9 giúp chị nhé!",
+      "entryContext": {
+        "source": "ledger_chart",
+        "period": "month",
+        "startDate": "2026-09-01",
+        "endDateExclusive": "2026-10-01",
+        "artifactVersion": "snap-2026-11-30-v1"
+      }
+    }
+  }
+}

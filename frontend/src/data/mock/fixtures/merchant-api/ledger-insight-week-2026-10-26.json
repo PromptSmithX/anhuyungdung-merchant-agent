@@ -1,0 +1,59 @@
+{
+  "status": "success",
+  "dataAsOf": "2026-11-30T17:00:00Z",
+  "artifactVersion": "snap-2026-11-30-v1",
+  "coverage": {},
+  "limitations": [],
+  "errorCode": null,
+  "requestId": "mock-req-ledger-insight",
+  "data": {
+    "kind": "week",
+    "label": "Doanh thu tuần 26/10 – 01/11",
+    "totals": {
+      "paymentValue": 61397000,
+      "transactionCount": 499,
+      "averagePaymentValue": 123040.08
+    },
+    "targetDate": null,
+    "window": {
+      "startLocalDate": "2026-10-26",
+      "endLocalDateExclusive": "2026-11-02"
+    },
+    "sameWeekday": null,
+    "insight": {
+      "insightKey": "week:ledger_chart:2026-10-26:snap-2026-11-30-v1",
+      "tone": "constructive",
+      "segments": [
+        {
+          "text": "Tuần 26/10 – 01/11 đạt ",
+          "bold": false
+        },
+        {
+          "text": "61.397.000đ",
+          "bold": true
+        },
+        {
+          "text": ", giảm ",
+          "bold": false
+        },
+        {
+          "text": "4,9%",
+          "bold": true
+        },
+        {
+          "text": " so với tuần 19/10 – 25/10 (64.555.000đ). Cùng Moni rà soát các khung giờ thấp điểm để tìm cơ hội cải thiện nhé!",
+          "bold": false
+        }
+      ],
+      "ctaLabel": "Phân tích tuần 26/10 – 01/11",
+      "suggestedQuestion": "Tuần 26/10 – 01/11 cửa hàng kinh doanh thế nào?",
+      "entryContext": {
+        "source": "ledger_chart",
+        "period": "week",
+        "startDate": "2026-10-26",
+        "endDateExclusive": "2026-11-02",
+        "artifactVersion": "snap-2026-11-30-v1"
+      }
+    }
+  }
+}

@@ -183,9 +183,53 @@ export const CustomerAttentionSchema = z.object({
   windowDays: z.number().int(), // 180 — fixed cohort snapshot, does NOT follow ledger filter
   snapshotWindow: WindowSchema,
   referencePaymentValue: z.number().nullable(),
+  // v2: sum of the at-risk cohort's historical payment value ("Tổng giá trị từng thanh toán"); null if unknown
+  cohortPaymentValue: z.number().nullable(),
   rule: z.string(), // Vietnamese explanation of recency > 2× median interval
 });
 export type CustomerAttention = z.infer<typeof CustomerAttentionSchema>;
+
+// v2: optional distribution profile of the at-risk cohort (chat "Khách cần quan tâm" tab).
+// Every list may be empty when the data cannot support it — UI hides that block.
+export const ShareBucketSchema = z.object({
+  key: z.string(), // stable id, e.g. "08-11" | "lt_50k" | "lt_30d"
+  label: z.string(), // "08h–11h" | "Dưới 50.000đ" | "Dưới 30 ngày"
+  share: z.number().min(0).max(1).nullable(), // fraction of the cohort's transactions (customers for recency)
+  count: z.number().int(), // transactions (hour/value bands) or customers (recency bands)
+});
+export const CustomerProfileSchema = z.object({
+  averagePaymentValue: z.number().nullable(), // cohort average per transaction
+  typicalCycleDays: z.number().nullable(), // median of per-customer median interval
+  hourShare: z.array(ShareBucketSchema).max(8), // by merchant opening-hour 3h slots (same as heatmap columns)
+  valueBands: z.array(ShareBucketSchema).max(5),
+  recencyBands: z.array(ShareBucketSchema).max(5), // count = customers
+});
+export type CustomerProfile = z.infer<typeof CustomerProfileSchema>;
+
+// v2: "Khung giờ vàng hôm nay" — the hour slot with the largest growth vs the previous day.
+export const GoldenHourSchema = z.object({
+  date: LocalDateSchema, // = referenceLocalDate
+  comparisonDate: LocalDateSchema, // the day before
+  comparisonLabel: z.string(), // "so với hôm qua"
+  hourStart: z.number().int(),
+  hourEndExclusive: z.number().int(),
+  label: z.string(), // "9h–11h"
+  paymentValue: z.number(),
+  previousPaymentValue: z.number(),
+  growthRate: z.number().nullable(), // fraction; null when previous slot is 0
+  buckets: z
+    .array(
+      z.object({
+        hourStart: z.number().int(),
+        hourEndExclusive: z.number().int(),
+        label: z.string(), // "6–8h"
+        paymentValue: z.number(),
+        highlight: z.boolean(), // true only for the golden slot
+      }),
+    )
+    .max(8),
+});
+export type GoldenHour = z.infer<typeof GoldenHourSchema>;
 
 // ---------- GET /api/merchant/overview ----------
 
@@ -214,11 +258,13 @@ export const OverviewDataSchema = z.object({
       .array(z.object({ month: z.string(), label: z.string(), paymentValue: z.number(), partial: z.boolean() }))
       .max(6), // e.g. T08..T11
   }),
-  insight: InsightSchema.nullable(),
+  insight: InsightSchema.nullable(), // v2: golden-hour insight when goldenHour != null, else same-weekday
   recentPayments: z.object({
     supported: z.boolean(), // false => show "Chưa hỗ trợ xem danh sách giao dịch trong bản demo"
-    items: z.array(RecentPaymentSchema).max(5),
+    items: z.array(RecentPaymentSchema).max(10), // v2: UI shows 3, "Xem thêm" expands the rest
   }),
+  goldenHour: GoldenHourSchema.nullable(), // v2: onboarding slide 1 + Moni card
+  customers: CustomerAttentionSchema.nullable(), // v2: onboarding slide 2 (same 180-day cohort as ledger)
 });
 export const OverviewResponseSchema = envelopeSchema(OverviewDataSchema);
 export type OverviewData = z.infer<typeof OverviewDataSchema>;
@@ -235,6 +281,37 @@ export const LedgerQuerySchema = z.object({
   selectedDate: LocalDateSchema.optional(),
 });
 export type LedgerQuery = z.infer<typeof LedgerQuerySchema>;
+
+export const LedgerDayBarSchema = z.object({
+  date: LocalDateSchema,
+  isoWeekday: z.number().int().min(1).max(7),
+  label: z.string(), // "01/12"
+  paymentValue: z.number(),
+  transactionCount: z.number().int(),
+  observed: z.boolean(),
+});
+export const LedgerWeekBarSchema = z.object({
+  key: z.string(), // = startDate
+  startDate: LocalDateSchema, // Monday
+  endDateExclusive: LocalDateSchema,
+  label: z.string(), // axis: "23–29/11" | "26/10–01/11"
+  rangeLabel: z.string(), // "23/11 – 29/11"
+  paymentValue: z.number(),
+  transactionCount: z.number().int(),
+  partial: z.boolean(), // window clipped by snapshot (current week)
+});
+export const LedgerMonthBarSchema = z.object({
+  key: z.string(), // = monthKey
+  monthKey: z.string(), // "2026-11"
+  label: z.string(), // axis: "T11"
+  monthLabel: z.string(), // "tháng 11"
+  paymentValue: z.number(),
+  transactionCount: z.number().int(),
+  partial: z.boolean(),
+});
+export type LedgerDayBar = z.infer<typeof LedgerDayBarSchema>;
+export type LedgerWeekBar = z.infer<typeof LedgerWeekBarSchema>;
+export type LedgerMonthBar = z.infer<typeof LedgerMonthBarSchema>;
 
 export const LedgerDataSchema = z.object({
   snapshot: SnapshotMetaSchema,
@@ -255,16 +332,42 @@ export const LedgerDataSchema = z.object({
   insight: InsightSchema.nullable(),
   heatmap: HeatmapSchema.nullable(),
   customers: CustomerAttentionSchema.nullable(),
+  // v2 comparison portlet. By period: today → recentDays, week → weeks, month → months; the other
+  // two are null; custom → all null. Ascending; last item is the newest; never after referenceLocalDate.
+  recentDays: z.array(LedgerDayBarSchema).max(14).nullable(), // 14 days ending at selectedDate
+  weeks: z.array(LedgerWeekBarSchema).max(8).nullable(), // ISO weeks (Mon–Sun); current week partial
+  months: z.array(LedgerMonthBarSchema).max(8).nullable(), // calendar months; current month partial
+  // Default selection for week/month: `key` of the newest NON-partial bucket; null for today/custom.
+  selectedBucketKey: z.string().nullable(),
 });
 export const LedgerResponseSchema = envelopeSchema(LedgerDataSchema);
 export type LedgerData = z.infer<typeof LedgerDataSchema>;
 export type LedgerResponse = z.infer<typeof LedgerResponseSchema>;
 
-// ---------- GET /api/merchant/ledger/insight?targetDate=YYYY-MM-DD ----------
+// ---------- GET /api/merchant/ledger/insight ----------
+// v2 query: kind=recent_day|same_weekday&targetDate=YYYY-MM-DD
+//           kind=week&startDate=YYYY-MM-DD (Monday)   kind=month&month=YYYY-MM
+// Back-compat: only targetDate given => kind=same_weekday.
+// Insight text is template-built (never LLM). CTA of ledger insights opens chat topic "simulation".
+
+export const LedgerInsightKindSchema = z.enum(['recent_day', 'same_weekday', 'week', 'month']);
+export type LedgerInsightKind = z.infer<typeof LedgerInsightKindSchema>;
+export const LedgerInsightQuerySchema = z.object({
+  kind: LedgerInsightKindSchema,
+  targetDate: LocalDateSchema.optional(),
+  startDate: LocalDateSchema.optional(),
+  month: z.string().regex(/^\d{4}-\d{2}$/, 'YYYY-MM').optional(),
+});
+export type LedgerInsightQuery = z.infer<typeof LedgerInsightQuerySchema>;
 
 export const LedgerInsightDataSchema = z.object({
-  targetDate: LocalDateSchema,
-  sameWeekday: SameWeekdaySchema.nullable(),
+  kind: LedgerInsightKindSchema,
+  // revenue portlet label: "Doanh thu ngày 01/12" | "Doanh thu tuần 23/11 – 29/11" | "Doanh thu tháng 11"
+  label: z.string(),
+  totals: KpiTotalsSchema.nullable(),
+  targetDate: LocalDateSchema.nullable(), // null for week/month
+  window: WindowSchema.nullable(),
+  sameWeekday: SameWeekdaySchema.nullable(), // only for same_weekday
   insight: InsightSchema.nullable(),
 });
 export const LedgerInsightResponseSchema = envelopeSchema(LedgerInsightDataSchema);
@@ -358,6 +461,14 @@ export const UiCardSchema = z.discriminatedUnion('kind', [
     identificationCoverage: z.number().nullable(),
     referencePaymentValue: z.number().nullable(),
     aliases: z.array(z.string()).max(5), // display aliases only, never customer IDs
+    cohortPaymentValue: z.number().nullable().optional(), // v2: "Tổng giá trị từng thanh toán"
+    windowDays: z.number().int().nullable().optional(), // v2: 180
+    profile: CustomerProfileSchema.nullable().optional(), // v2: distributions; absent on old history
+  }),
+  z.object({
+    kind: z.literal('heatmap'), // v2: weekday × hour-slot grid (from a weekday_hour KPI result)
+    ...CardBase,
+    data: HeatmapSchema,
   }),
   z.object({
     kind: z.literal('promo_scenario'),

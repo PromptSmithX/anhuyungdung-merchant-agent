@@ -4,6 +4,7 @@ import { KpiSeriesCard } from './KpiSeriesCard';
 import { SameWeekdayCard } from './SameWeekdayCard';
 import { AtRiskSummaryCard } from './AtRiskSummaryCard';
 import { PromoScenarioCard } from './PromoScenarioCard';
+import { HeatmapCard } from './HeatmapCard';
 
 export interface UiCardSlotProps {
   card: UiCard;
@@ -23,6 +24,8 @@ export function UiCardSlot({ card, className }: UiCardSlotProps) {
       return <SameWeekdayCard card={card} className={className} />;
     case 'at_risk_summary':
       return <AtRiskSummaryCard card={card} className={className} />;
+    case 'heatmap':
+      return <HeatmapCard card={card} className={className} />;
     case 'promo_scenario':
       return <PromoScenarioCard result={card.result} title={card.title} className={className} />;
     default:

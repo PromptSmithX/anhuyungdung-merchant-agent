@@ -7,8 +7,8 @@ export interface LedgerPeriodOption {
 
 export const LEDGER_PERIOD_OPTIONS: LedgerPeriodOption[] = [
   { id: 'today', label: 'Hôm nay' },
-  { id: 'week', label: 'Tuần này' },
-  { id: 'month', label: 'Tháng này' },
+  { id: 'week', label: 'Tuần' },
+  { id: 'month', label: 'Tháng' },
   { id: 'custom', label: 'Tùy chỉnh' },
 ];
 
