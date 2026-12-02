@@ -32,7 +32,8 @@
               "label": "so với Thứ Hai trước",
               "paymentValueGrowthRate": 0.0694,
               "transactionCountGrowthRate": -0.0571
-            }
+            },
+            "explanation": "Hôm nay tiền khách trả qua MoMo cao hơn Thứ Hai tuần trước, nhưng số lần trả ít hơn: mỗi lần khách trả nhiều tiền hơn. Chị nên xem lại món nào bán chạy để chuẩn bị đủ hàng."
           }
         ],
         "scenarioSnapshots": [],
@@ -106,7 +107,8 @@
                 "highlight": "bottom"
               }
             ],
-            "truncated": false
+            "truncated": false,
+            "explanation": "Cột hồng đậm là giờ bán tốt nhất, cột xám nhạt là giờ vắng nhất. Khách tập trung buổi chiều tối, nên chuẩn bị hàng và người trước giờ cao điểm; giờ vắng có thể thử ưu đãi nhẹ để kéo khách."
           }
         ],
         "scenarioSnapshots": [],
@@ -137,12 +139,12 @@
         "conversationId": "00000000-0000-4000-8000-000000000001",
         "userMessageId": "mock-u-3",
         "assistantMessageId": "mock-a-3",
-        "answerText": "Anh/chị có thể cân nhắc thử nghiệm Happy Hour giảm 10% từ 18h–21h trong 7 ngày. Moni chưa có biên lợi nhuận của tiệm nên chưa kết luận lãi/lỗ được.",
+        "answerText": "Khung 14h–17h đang vắng khách, chị có thể thử giảm 10% trong 7 ngày để kéo thêm khách vào giờ này. Moni tính thử thì mỗi ngày có thể lời thêm khoảng 10.000đ.",
         "uiCards": [
           {
             "kind": "promo_scenario",
             "evidenceId": "mock-ev-3",
-            "title": "Kế hoạch thử nghiệm",
+            "title": "Thử nghiệm Happy Hour",
             "result": {
               "scenario": {
                 "scenarioId": "mock-sc-1",
@@ -160,10 +162,10 @@
                     "rationale": "Không dùng cho Happy Hour"
                   },
                   "A": {
-                    "value": 104500,
+                    "value": 50000,
                     "unit": "vnd",
                     "source": "observed",
-                    "rationale": "Giá trị thanh toán trung bình khung 18h–21h"
+                    "rationale": "Giá trị thanh toán trung bình khung 14h–17h"
                   },
                   "b": {
                     "value": null,
@@ -180,77 +182,220 @@
                   "d": {
                     "value": 0.1,
                     "unit": "rate",
-                    "source": "merchant_provided",
-                    "rationale": "Mức giảm anh/chị chọn"
+                    "source": "assumed",
+                    "rationale": "Moni tạm tính"
                   },
                   "m": {
-                    "value": null,
+                    "value": 0.5,
                     "unit": "rate",
                     "source": "assumed",
-                    "rationale": "Chưa có biên lợi nhuận"
+                    "rationale": "Moni tạm tính"
                   },
                   "F": {
                     "value": 0,
                     "unit": "vnd",
                     "source": "assumed",
-                    "rationale": "Giả định không có chi phí cố định"
+                    "rationale": "Moni tạm tính"
                   },
                   "H": {
                     "value": 7,
                     "unit": "days",
-                    "source": "merchant_provided",
-                    "rationale": "Thời gian thử nghiệm"
+                    "source": "assumed",
+                    "rationale": "Moni tạm tính"
                   },
                   "q0": {
-                    "value": 12.4,
+                    "value": 10,
                     "unit": "count",
                     "source": "observed",
-                    "rationale": "Số giao dịch trung bình mỗi ngày trong khung"
+                    "rationale": "Số lượt trả trung bình mỗi ngày trong khung 14h–17h"
                   },
                   "q1": {
-                    "value": null,
+                    "value": 13,
                     "unit": "count",
                     "source": "assumed",
-                    "rationale": "Chưa ước lượng"
+                    "rationale": "Moni tạm tính: lượt mua tăng thêm 30%"
                   }
                 }
               },
               "outputs": {
                 "k": null,
                 "i": null,
-                "delta": null,
-                "deltaVnd": null,
-                "mMin": null,
+                "delta": 10000.00000000001,
+                "deltaVnd": 10000,
+                "mMin": 0.43333333333333335,
                 "kMin": null,
-                "q1Min": null
+                "q1Min": 13
               },
-              "feasibility": "unknown_missing_margin",
+              "feasibility": "profitable",
               "thresholds": {
                 "marginThresholdReachable": null,
                 "purchaseThresholdReachable": null
               },
-              "unresolvedParameters": [
-                "m",
-                "q1"
-              ],
+              "unresolvedParameters": [],
               "formulas": []
+            },
+            "explanation": null,
+            "view": {
+              "headline": "Thử nghiệm Happy Hour",
+              "badge": "Đề xuất",
+              "planRows": [
+                {
+                  "label": "Khung giờ thử nghiệm",
+                  "value": "14h–17h"
+                },
+                {
+                  "label": "Thời gian thử nghiệm",
+                  "value": "7 ngày"
+                },
+                {
+                  "label": "Mức ưu đãi",
+                  "value": "10%"
+                }
+              ],
+              "goal": "Tăng số lượt khách trả tiền trong khung giờ vắng khách.",
+              "periodLabel": "Tính thử 1 ngày",
+              "before": {
+                "label": "Trước khuyến mại",
+                "amountVnd": 500000,
+                "sub": "10 lượt · 0% giảm"
+              },
+              "after": {
+                "label": "Sau khuyến mại",
+                "amountVnd": 585000,
+                "sub": "13 lượt · giảm 10%"
+              },
+              "deltaGrossProfitVnd": 10000,
+              "detailRows": [
+                {
+                  "label": "Giá trị 1 lượt mua",
+                  "value": "50.000đ"
+                },
+                {
+                  "label": "Lãi gộp tạm tính",
+                  "value": "50%"
+                },
+                {
+                  "label": "Chi phí làm thêm",
+                  "value": "0đ"
+                },
+                {
+                  "label": "Lãi gộp tối thiểu để có lời",
+                  "value": "43,3%"
+                }
+              ],
+              "assumptionNotes": [
+                "Lãi gộp 50% và mức giảm 10%: Moni tạm tính.",
+                "Lượt mua tăng thêm 30% khi có ưu đãi: Moni tạm tính.",
+                "Giá trị 1 lượt 50.000đ: lấy từ tiền khách thường trả."
+              ],
+              "usesDefaults": true
             }
           }
         ],
-        "scenarioSnapshots": [],
+        "scenarioSnapshots": [
+          {
+            "scenario": {
+              "scenarioId": "mock-sc-1",
+              "previousScenarioId": null,
+              "mode": "happy_hour",
+              "formulaVersion": "promo-formula-1",
+              "evidenceRefs": [
+                "mock-ev-2"
+              ],
+              "params": {
+                "N": {
+                  "value": null,
+                  "unit": "customers",
+                  "source": "derived",
+                  "rationale": "Không dùng cho Happy Hour"
+                },
+                "A": {
+                  "value": 50000,
+                  "unit": "vnd",
+                  "source": "observed",
+                  "rationale": "Giá trị thanh toán trung bình khung 14h–17h"
+                },
+                "b": {
+                  "value": null,
+                  "unit": "rate",
+                  "source": "derived",
+                  "rationale": "Không dùng cho Happy Hour"
+                },
+                "r": {
+                  "value": null,
+                  "unit": "rate",
+                  "source": "derived",
+                  "rationale": "Không dùng cho Happy Hour"
+                },
+                "d": {
+                  "value": 0.1,
+                  "unit": "rate",
+                  "source": "assumed",
+                  "rationale": "Moni tạm tính"
+                },
+                "m": {
+                  "value": 0.5,
+                  "unit": "rate",
+                  "source": "assumed",
+                  "rationale": "Moni tạm tính"
+                },
+                "F": {
+                  "value": 0,
+                  "unit": "vnd",
+                  "source": "assumed",
+                  "rationale": "Moni tạm tính"
+                },
+                "H": {
+                  "value": 7,
+                  "unit": "days",
+                  "source": "assumed",
+                  "rationale": "Moni tạm tính"
+                },
+                "q0": {
+                  "value": 10,
+                  "unit": "count",
+                  "source": "observed",
+                  "rationale": "Số lượt trả trung bình mỗi ngày trong khung 14h–17h"
+                },
+                "q1": {
+                  "value": 13,
+                  "unit": "count",
+                  "source": "assumed",
+                  "rationale": "Moni tạm tính: lượt mua tăng thêm 30%"
+                }
+              }
+            },
+            "outputs": {
+              "k": null,
+              "i": null,
+              "delta": 10000.00000000001,
+              "deltaVnd": 10000,
+              "mMin": 0.43333333333333335,
+              "kMin": null,
+              "q1Min": 13
+            },
+            "feasibility": "profitable",
+            "thresholds": {
+              "marginThresholdReachable": null,
+              "purchaseThresholdReachable": null
+            },
+            "unresolvedParameters": [],
+            "formulas": []
+          }
+        ],
         "assumptions": [
           {
-            "parameter": "F",
-            "value": 0,
-            "unit": "vnd",
+            "parameter": "m",
+            "value": 0.5,
+            "unit": "rate",
             "source": "assumed",
-            "rationale": "Giả định không có chi phí cố định"
+            "rationale": "Moni tạm tính"
           }
         ],
         "limitations": [
-          "Chưa có biên lợi nhuận nên chưa tính được lãi/lỗ."
+          "Kết quả tính thử, không phải lợi nhuận thực tế."
         ],
-        "followUpQuestion": "Anh/chị cho Moni biết giá vốn khoảng bao nhiêu phần trăm giá bán để tính ngưỡng hoà vốn nhé?",
+        "followUpQuestion": "Bình thường bán 100.000đ thì tiền vốn của chị khoảng bao nhiêu? Moni sẽ tính lại cho sát hơn.",
         "suggestedQuestions": [
           "Giảm 5% thì có lời hơn không?",
           "Có cách nào hút khách mà không cần giảm giá?"
@@ -768,7 +913,8 @@
                 "hourStart": 15
               },
               "valueBasis": "avg_payment_value_per_observed_day"
-            }
+            },
+            "explanation": "Ô càng đậm là khung giờ khách trả tiền càng nhiều. Các ô đậm lặp lại vào cùng khung giờ mỗi ngày, nên đây là giờ chị nên ưu tiên chuẩn bị hàng."
           }
         ],
         "scenarioSnapshots": [],
@@ -890,7 +1036,8 @@
                   "count": 11
                 }
               ]
-            }
+            },
+            "explanation": "Đây là những khách từng mua quen nhưng lâu rồi chưa quay lại. Họ hay mua vào buổi chiều, mỗi lần trả mức tiền trung bình. Chị có thể nhắn hỏi thăm hoặc tặng ưu đãi nhỏ cho lần mua tới để kéo họ quay lại."
           }
         ],
         "scenarioSnapshots": [],
@@ -905,6 +1052,286 @@
         "retryable": false,
         "errorCode": null,
         "requestId": "mock-req-cus",
+        "dataAsOf": "2026-11-30T17:00:00Z",
+        "artifactVersion": "snap-2026-11-30-v1"
+      }
+    },
+    {
+      "match": [
+        "giữ chân",
+        "lâu chưa quay lại",
+        "ưu đãi"
+      ],
+      "turn": {
+        "status": "partial",
+        "conversationId": "00000000-0000-4000-8000-000000000001",
+        "userMessageId": "mock-u-3",
+        "assistantMessageId": "mock-a-3",
+        "answerText": "Chị có thể tặng ưu đãi 10% cho lần mua tới của 48 khách lâu chưa quay lại, chạy thử 7 ngày. Moni tính thử thì có thể lời thêm khoảng 48.000đ so với không làm gì.",
+        "uiCards": [
+          {
+            "kind": "promo_scenario",
+            "evidenceId": "ev_promo_retention",
+            "title": "Ưu đãi cho khách lâu chưa quay lại",
+            "result": {
+              "scenario": {
+                "scenarioId": "sc_retention_demo",
+                "previousScenarioId": null,
+                "mode": "targeted_retention",
+                "formulaVersion": "promo-formula-1",
+                "evidenceRefs": [
+                  "mock-ev-2"
+                ],
+                "params": {
+                  "N": {
+                    "value": 48,
+                    "unit": "customers",
+                    "source": "observed",
+                    "rationale": "Số khách lâu chưa quay lại"
+                  },
+                  "A": {
+                    "value": 50259,
+                    "unit": "vnd",
+                    "source": "derived",
+                    "rationale": "Tiền khách thường trả mỗi lần"
+                  },
+                  "b": {
+                    "value": 0.2,
+                    "unit": "rate",
+                    "source": "assumed",
+                    "rationale": "Moni tạm tính"
+                  },
+                  "r": {
+                    "value": 0.3,
+                    "unit": "rate",
+                    "source": "assumed",
+                    "rationale": "Moni tạm tính"
+                  },
+                  "d": {
+                    "value": 0.1,
+                    "unit": "rate",
+                    "source": "assumed",
+                    "rationale": "Moni tạm tính"
+                  },
+                  "m": {
+                    "value": 0.5,
+                    "unit": "rate",
+                    "source": "assumed",
+                    "rationale": "Moni tạm tính"
+                  },
+                  "F": {
+                    "value": 0,
+                    "unit": "vnd",
+                    "source": "assumed",
+                    "rationale": "Moni tạm tính"
+                  },
+                  "H": {
+                    "value": 7,
+                    "unit": "days",
+                    "source": "assumed",
+                    "rationale": "Moni tạm tính"
+                  },
+                  "q0": {
+                    "value": null,
+                    "unit": "count",
+                    "source": "derived",
+                    "rationale": "Không dùng cho nhóm khách"
+                  },
+                  "q1": {
+                    "value": null,
+                    "unit": "count",
+                    "source": "derived",
+                    "rationale": "Không dùng cho nhóm khách"
+                  }
+                }
+              },
+              "outputs": {
+                "k": 14.399999999999999,
+                "i": 4.799999999999999,
+                "delta": 48248.63999999998,
+                "deltaVnd": 48249,
+                "mMin": 0.30000000000000004,
+                "kMin": 13,
+                "q1Min": null
+              },
+              "feasibility": "profitable",
+              "thresholds": {
+                "marginThresholdReachable": null,
+                "purchaseThresholdReachable": null
+              },
+              "unresolvedParameters": [],
+              "formulas": []
+            },
+            "explanation": null,
+            "view": {
+              "headline": "Ưu đãi cho khách lâu chưa quay lại",
+              "badge": "Đề xuất",
+              "planRows": [
+                {
+                  "label": "Nhóm khách",
+                  "value": "48 khách"
+                },
+                {
+                  "label": "Thời gian thử nghiệm",
+                  "value": "7 ngày"
+                },
+                {
+                  "label": "Mức ưu đãi",
+                  "value": "10% cho lần mua tới"
+                }
+              ],
+              "goal": "Kéo thêm khách quen quay lại mua trong 7 ngày.",
+              "periodLabel": "Tính thử 7 ngày",
+              "before": {
+                "label": "Không có ưu đãi",
+                "amountVnd": 482486,
+                "sub": "khoảng 10 khách quay lại"
+              },
+              "after": {
+                "label": "Có ưu đãi",
+                "amountVnd": 651357,
+                "sub": "khoảng 14 khách · giảm 10%"
+              },
+              "deltaGrossProfitVnd": 48249,
+              "detailRows": [
+                {
+                  "label": "Tiền khách thường trả mỗi lần",
+                  "value": "50.259đ"
+                },
+                {
+                  "label": "Lãi gộp tạm tính",
+                  "value": "50%"
+                },
+                {
+                  "label": "Chi phí làm thêm",
+                  "value": "0đ"
+                },
+                {
+                  "label": "Lãi gộp tối thiểu để có lời",
+                  "value": "30%"
+                }
+              ],
+              "assumptionNotes": [
+                "Không có ưu đãi, khoảng 20% khách tự quay lại: Moni tạm tính.",
+                "Có ưu đãi, khoảng 30% khách quay lại: Moni tạm tính.",
+                "Lãi gộp 50% và mức giảm 10%: Moni tạm tính."
+              ],
+              "usesDefaults": true
+            }
+          }
+        ],
+        "scenarioSnapshots": [
+          {
+            "scenario": {
+              "scenarioId": "sc_retention_demo",
+              "previousScenarioId": null,
+              "mode": "targeted_retention",
+              "formulaVersion": "promo-formula-1",
+              "evidenceRefs": [
+                "mock-ev-2"
+              ],
+              "params": {
+                "N": {
+                  "value": 48,
+                  "unit": "customers",
+                  "source": "observed",
+                  "rationale": "Số khách lâu chưa quay lại"
+                },
+                "A": {
+                  "value": 50259,
+                  "unit": "vnd",
+                  "source": "derived",
+                  "rationale": "Tiền khách thường trả mỗi lần"
+                },
+                "b": {
+                  "value": 0.2,
+                  "unit": "rate",
+                  "source": "assumed",
+                  "rationale": "Moni tạm tính"
+                },
+                "r": {
+                  "value": 0.3,
+                  "unit": "rate",
+                  "source": "assumed",
+                  "rationale": "Moni tạm tính"
+                },
+                "d": {
+                  "value": 0.1,
+                  "unit": "rate",
+                  "source": "assumed",
+                  "rationale": "Moni tạm tính"
+                },
+                "m": {
+                  "value": 0.5,
+                  "unit": "rate",
+                  "source": "assumed",
+                  "rationale": "Moni tạm tính"
+                },
+                "F": {
+                  "value": 0,
+                  "unit": "vnd",
+                  "source": "assumed",
+                  "rationale": "Moni tạm tính"
+                },
+                "H": {
+                  "value": 7,
+                  "unit": "days",
+                  "source": "assumed",
+                  "rationale": "Moni tạm tính"
+                },
+                "q0": {
+                  "value": null,
+                  "unit": "count",
+                  "source": "derived",
+                  "rationale": "Không dùng cho nhóm khách"
+                },
+                "q1": {
+                  "value": null,
+                  "unit": "count",
+                  "source": "derived",
+                  "rationale": "Không dùng cho nhóm khách"
+                }
+              }
+            },
+            "outputs": {
+              "k": 14.399999999999999,
+              "i": 4.799999999999999,
+              "delta": 48248.63999999998,
+              "deltaVnd": 48249,
+              "mMin": 0.30000000000000004,
+              "kMin": 13,
+              "q1Min": null
+            },
+            "feasibility": "profitable",
+            "thresholds": {
+              "marginThresholdReachable": null,
+              "purchaseThresholdReachable": null
+            },
+            "unresolvedParameters": [],
+            "formulas": []
+          }
+        ],
+        "assumptions": [
+          {
+            "parameter": "m",
+            "value": 0.5,
+            "unit": "rate",
+            "source": "assumed",
+            "rationale": "Moni tạm tính"
+          }
+        ],
+        "limitations": [
+          "Kết quả tính thử, không phải lợi nhuận thực tế."
+        ],
+        "followUpQuestion": "Chị muốn giảm bao nhiêu phần trăm cho lần mua tới? Moni sẽ tính lại.",
+        "suggestedQuestions": [
+          "Giảm 5% thì có lời hơn không?",
+          "Có cách nào hút khách mà không cần giảm giá?"
+        ],
+        "persisted": true,
+        "retryable": false,
+        "errorCode": null,
+        "requestId": "mock-req-3",
         "dataAsOf": "2026-11-30T17:00:00Z",
         "artifactVersion": "snap-2026-11-30-v1"
       }
