@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildGoldenHour,
   buildHourSlots,
   buildMonthBuckets,
   buildRecentDays,
@@ -151,6 +152,112 @@ describe('dashboard v2 helpers', () => {
         identifiedCount: 1,
         identifiedPaymentValue: 80_000,
       });
+    }
+
+    const res = await handleOverview(makeCtx(), makeDeps(rows));
+    expect(res.status).toBe(200);
+    const body = OverviewResponseSchema.parse(await res.json());
+    expect(body.data!.goldenHour).toBeNull();
+    expect(body.data!.insight?.insightKey).toBe('same_weekday:overview:2026-11-30:snap-2026-11-30-v1');
+  });
+
+  it('never selects a slot with a missing hour yesterday even when its growth is largest, keeping its bucket entry', async () => {
+    const rows: HourlyRow[] = [];
+    const pushRow = (localDate: string, localHour: number, paymentValue: number) => {
+      rows.push({
+        localDate,
+        localHour,
+        paymentValue,
+        transactionCount: paymentValue > 0 ? 1 : 0,
+        identifiedCount: 0,
+        identifiedPaymentValue: 0,
+      });
+    };
+
+    // Today (2026-11-30): all hours 6..20 observed.
+    // Yesterday (2026-11-29): slot 15-18 is missing hour 15 (only 16 & 17 -> 6,000 vs today 5,430,000 = +90,400%).
+    // Slot 9-12 has full coverage both days (today 1,500,000 vs yesterday 1,000,000 = +50%) and includes an explicit 0 row.
+    for (let h = 6; h < 21; h++) {
+      if (h === 15) {
+        pushRow('2026-11-30', h, 769_000);
+      } else if (h === 16) {
+        pushRow('2026-11-29', h, 2_000);
+        pushRow('2026-11-30', h, 2_725_000);
+      } else if (h === 17) {
+        pushRow('2026-11-29', h, 4_000);
+        pushRow('2026-11-30', h, 1_936_000);
+      } else if (h === 9) {
+        pushRow('2026-11-29', h, 0);
+        pushRow('2026-11-30', h, 500_000);
+      } else if (h === 10 || h === 11) {
+        pushRow('2026-11-29', h, 500_000);
+        pushRow('2026-11-30', h, 500_000);
+      } else {
+        pushRow('2026-11-29', h, 200_000);
+        pushRow('2026-11-30', h, 100_000);
+      }
+    }
+
+    const gh = await buildGoldenHour(makeCtx(), merchant, makeHourlyRepo(rows));
+    expect(gh).not.toBeNull();
+    expect(gh!.hourStart).toBe(9);
+    expect(gh!.hourEndExclusive).toBe(12);
+    expect(gh!.growthRate).toBeCloseTo(0.5, 10);
+    expect(gh!.buckets).toHaveLength(5);
+    expect(gh!.buckets[1]!.highlight).toBe(true);
+    expect(gh!.buckets[3]).toEqual({
+      hourStart: 15,
+      hourEndExclusive: 18,
+      label: '15–18h',
+      paymentValue: 5_430_000,
+      highlight: false,
+    });
+
+    // Also verify a missing hour today disqualifies a slot in selectGoldenHour.
+    const slots = buildHourSlots(6, 21);
+    const todayGap = selectGoldenHour({
+      date: '2026-11-30',
+      comparisonDate: '2026-11-29',
+      slots,
+      todayValues: [100, 1500, 5000, 100, 100],
+      yesterdayValues: [100, 1000, 500, 100, 100],
+      todayObservedHours: [3, 3, 2, 3, 3],
+      yesterdayObservedHours: [3, 3, 3, 3, 3],
+    });
+    expect(todayGap).not.toBeNull();
+    expect(todayGap!.hourStart).toBe(9);
+    expect(todayGap!.buckets[2]).toEqual({
+      hourStart: 12,
+      hourEndExclusive: 15,
+      label: '12–15h',
+      paymentValue: 5000,
+      highlight: false,
+    });
+  });
+
+  it('returns null goldenHour and falls back to same-weekday insight when every slot has a coverage gap', async () => {
+    const rows: HourlyRow[] = [];
+    // Omit the first hour of every 3-hour slot yesterday (hours 6, 9, 12, 15, 18),
+    // even though every slot shows positive growth from its observed hours.
+    for (let h = 6; h < 21; h++) {
+      rows.push({
+        localDate: '2026-11-30',
+        localHour: h,
+        paymentValue: 500_000,
+        transactionCount: 5,
+        identifiedCount: 0,
+        identifiedPaymentValue: 0,
+      });
+      if ((h - 6) % 3 !== 0) {
+        rows.push({
+          localDate: '2026-11-29',
+          localHour: h,
+          paymentValue: 100_000,
+          transactionCount: 1,
+          identifiedCount: 0,
+          identifiedPaymentValue: 0,
+        });
+      }
     }
 
     const res = await handleOverview(makeCtx(), makeDeps(rows));

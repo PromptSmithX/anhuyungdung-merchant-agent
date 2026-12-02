@@ -111,8 +111,9 @@ export async function buildCustomerAttention(
 }
 
 /**
- * Pick the 3-hour slot with the largest positive growthRate vs yesterday among slots where both
- * values are > 0; break ties by the larger absolute increase (then earlier hourStart).
+ * Pick the 3-hour slot with the largest positive growthRate vs yesterday among comparable slots
+ * (full hourly-row coverage on both days) where both values are > 0; break ties by the larger
+ * absolute increase (then earlier hourStart).
  */
 export function selectGoldenHour(input: {
   date: string;
@@ -120,13 +121,30 @@ export function selectGoldenHour(input: {
   slots: HourSlot[];
   todayValues: number[];
   yesterdayValues: number[];
+  todayObservedHours?: number[];
+  yesterdayObservedHours?: number[];
 }): GoldenHour | null {
-  const { date, comparisonDate, slots, todayValues, yesterdayValues } = input;
+  const {
+    date,
+    comparisonDate,
+    slots,
+    todayValues,
+    yesterdayValues,
+    todayObservedHours,
+    yesterdayObservedHours,
+  } = input;
   let bestIdx = -1;
   let bestGrowth = 0;
   let bestDiff = 0;
 
   for (let i = 0; i < slots.length; i++) {
+    const slot = slots[i]!;
+    const slotLength = slot.hourEndExclusive - slot.hourStart;
+    if (slotLength <= 0) continue;
+    const todayCov = todayObservedHours ? (todayObservedHours[i] ?? 0) : slotLength;
+    const prevCov = yesterdayObservedHours ? (yesterdayObservedHours[i] ?? 0) : slotLength;
+    if (todayCov !== slotLength || prevCov !== slotLength) continue;
+
     const todayVal = todayValues[i] ?? 0;
     const prevVal = yesterdayValues[i] ?? 0;
     if (todayVal <= 0 || prevVal <= 0) continue;
@@ -193,6 +211,8 @@ export async function buildGoldenHour(
 
   const todayValues = new Array<number>(slots.length).fill(0);
   const yesterdayValues = new Array<number>(slots.length).fill(0);
+  const todayHours = Array.from({ length: slots.length }, () => new Set<number>());
+  const yesterdayHours = Array.from({ length: slots.length }, () => new Set<number>());
 
   for (const r of rows) {
     const idx = Math.floor((r.localHour - merchant.openingHour) / 3);
@@ -201,8 +221,10 @@ export async function buildGoldenHour(
     if (r.localHour < slot.hourStart || r.localHour >= slot.hourEndExclusive) continue;
     if (r.localDate === ref) {
       todayValues[idx] = (todayValues[idx] ?? 0) + r.paymentValue;
+      todayHours[idx]!.add(r.localHour);
     } else if (r.localDate === comparisonDate) {
       yesterdayValues[idx] = (yesterdayValues[idx] ?? 0) + r.paymentValue;
+      yesterdayHours[idx]!.add(r.localHour);
     }
   }
 
@@ -212,6 +234,8 @@ export async function buildGoldenHour(
     slots,
     todayValues,
     yesterdayValues,
+    todayObservedHours: todayHours.map((s) => s.size),
+    yesterdayObservedHours: yesterdayHours.map((s) => s.size),
   });
 }
 
