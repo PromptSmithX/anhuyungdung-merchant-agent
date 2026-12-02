@@ -51,7 +51,7 @@ export {
   getEntryContextDefaultQuestion,
   getToolDetailRoute,
 } from './constants';
-export type { TopicConfig, TopicFollowUpSuggestion } from './constants';
+export type { StaticIntroKind, TopicConfig, TopicFollowUpSuggestion } from './constants';
 export { Composer } from './components/Composer';
 export type { ComposerProps } from './components/Composer';
 export { MessageList } from './components/MessageList';
@@ -80,6 +80,10 @@ export { HeatmapCard } from './cards/HeatmapCard';
 export type { HeatmapCardProps, HeatmapUiCard } from './cards/HeatmapCard';
 export { PromoScenarioCard } from './cards/PromoScenarioCard';
 export type { PromoScenarioCardProps } from './cards/PromoScenarioCard';
+export { FinancePerksIntroCard } from './cards/FinancePerksIntroCard';
+export type { FinancePerksIntroCardProps } from './cards/FinancePerksIntroCard';
+export { HkdLinkGuideCard } from './cards/HkdLinkGuideCard';
+export type { HkdLinkGuideCardProps } from './cards/HkdLinkGuideCard';
 export { UiCardSlot } from './cards/UiCardSlot';
 export type { UiCardSlotProps } from './cards/UiCardSlot';
 export { dedupeUiCards } from './cards/dedupeUiCards';

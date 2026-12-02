@@ -12,6 +12,7 @@ import {
   CommunityGroupCard,
   CommunityTopicsList,
   CommunityPostCard,
+  MoniFloatingButton,
   chatHref,
   type CommunityPost,
 } from '@/features/partner';
@@ -43,6 +44,16 @@ export function PartnerCommunityScreen({
       activePath="/doi-tac/cong-dong"
       scrollRef={scrollRef}
       frameOverlay={toastHost}
+      overlay={
+        <MoniFloatingButton
+          to={chatHref(
+            { source: 'overview', artifactVersion: DEFAULT_ARTIFACT_VERSION },
+            undefined,
+            'hkd_link'
+          )}
+          onNavigate={navigate}
+        />
+      }
       header={
         <PartnerHeader
           mode="title"
@@ -63,7 +74,7 @@ export function PartnerCommunityScreen({
         />
       }
     >
-      <div className="px-3 pt-2 pb-10 flex flex-col gap-3">
+      <div className="px-3 pt-2 pb-20 flex flex-col gap-3">
         <CommunityGroupCard
           group={COMMUNITY_GROUP}
           onDetailClick={() => comingSoon('Chi tiết nhóm')}

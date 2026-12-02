@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { History, ShoppingCart, X } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { ActionCapsule } from '@/patterns/ActionCapsule';
 import { MobileFrame } from '@/patterns/MobileFrame';
 import { SimulatedDataBadge } from '@/patterns/SimulatedDataBadge';
@@ -8,8 +9,12 @@ import { ErrorState } from '@/ui/ErrorState';
 import { IconArrowBack } from '@/ui/icons';
 import { MOCK_MERCHANT } from '@/features/partner';
 import {
+  AgentAvatar,
+  ChatBubble,
   Composer,
+  FinancePerksIntroCard,
   HistoryPanel,
+  HkdLinkGuideCard,
   MessageList,
   decodeMoniEntryContext,
   formatFullLocalDate,
@@ -32,6 +37,8 @@ const INITIAL_DRAFTS: Record<ChatTopic, string> = {
   simulation: '',
   heatmap: '',
   customers: '',
+  finance_perks: '',
+  hkd_link: '',
 };
 
 export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
@@ -97,6 +104,10 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
   const activeState = byTopic[activeTopic];
   const hasAssistantTurn = activeState.items.some((item) => item.kind === 'assistant');
   const suggestions = pickFollowUpSuggestions(activeState.items, activeConfig.suggestions);
+  const showSuggestions =
+    (hasAssistantTurn || Boolean(activeConfig.staticIntro)) &&
+    activeState.status === 'idle' &&
+    suggestions.length > 0;
 
   const handleClose = () => {
     const historyState = window.history.state as { idx?: number } | null;
@@ -210,17 +221,45 @@ export function ChatScreen({ dataSource }: ChatScreenProps = {}) {
             </div>
           ) : (
             <>
+              {activeConfig.staticIntro && (
+                <div className="pt-4 flex flex-col gap-3">
+                  <ChatBubble role="user" variant="moni">
+                    {activeConfig.starterQuestion}
+                  </ChatBubble>
+
+                  <div className="flex items-center gap-2">
+                    <AgentAvatar variant="moni" size="xs" />
+                    <span className="text-caption font-medium text-text-muted truncate">
+                      {activeConfig.agentLabel}
+                    </span>
+                  </div>
+
+                  {activeConfig.staticIntro === 'finance_perks' ? (
+                    <FinancePerksIntroCard onNavigate={(path) => navigate(path)} />
+                  ) : (
+                    <HkdLinkGuideCard onNavigate={(path) => navigate(path)} />
+                  )}
+                </div>
+              )}
+
               <MessageList
                 items={activeState.items}
                 agentLabel={activeConfig.agentLabel}
                 thinking={activeState.status === 'sending'}
                 loadingHistory={activeState.status === 'loading-history'}
-                className="px-0 py-4"
+                className={cn(
+                  'px-0',
+                  activeConfig.staticIntro &&
+                    activeState.items.length === 0 &&
+                    activeState.status === 'idle'
+                    ? 'py-1.5'
+                    : 'py-4'
+                )}
                 onRetry={(clientRequestId) => void retry(activeTopic, clientRequestId)}
                 onStop={() => void stop(activeTopic)}
               />
 
-              {hasAssistantTurn && activeState.status === 'idle' && suggestions.length > 0 && (
+              {showSuggestions && (
                 <div className="pb-3 flex flex-col gap-1.5">
                   <span className="text-caption font-semibold text-text-muted">
                     Gợi ý hỏi tiếp

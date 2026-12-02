@@ -21,6 +21,8 @@ export interface TopicFollowUpSuggestion {
   text: string;
 }
 
+export type StaticIntroKind = 'finance_perks' | 'hkd_link';
+
 export interface TopicConfig {
   topic: ChatTopic;
   chipLabel: string;
@@ -28,6 +30,7 @@ export interface TopicConfig {
   starterQuestion: string;
   defaultSource: EntryContext['source'];
   suggestions: readonly TopicFollowUpSuggestion[];
+  staticIntro?: StaticIntroKind;
 }
 
 export function formatGoldenHourLabel(ctx: EntryContext | null | undefined): string | null {
@@ -107,6 +110,32 @@ export function getTopicConfig(
           { text: 'Mức ưu đãi bao nhiêu là hợp lý?' },
           { text: 'Cần bao nhiêu khách quay lại để hòa vốn?' },
         ],
+      };
+    case 'finance_perks':
+      return {
+        topic: 'finance_perks',
+        chipLabel: 'Đặc quyền tài chính',
+        agentLabel: 'Moni AI · Đặc quyền tài chính',
+        starterQuestion: 'Khám phá đặc quyền tài chính dành riêng cho cửa hàng của mình nhé Moni!',
+        defaultSource: 'overview',
+        suggestions: [
+          { text: 'Cách tăng hạn mức Vay Nhanh lên 100 triệu?' },
+          { text: 'Ví Trả Sau cửa hàng tính phí thế nào?' },
+        ],
+        staticIntro: 'finance_perks',
+      };
+    case 'hkd_link':
+      return {
+        topic: 'hkd_link',
+        chipLabel: 'Liên kết TK HKD',
+        agentLabel: 'Moni AI · Liên kết tài khoản HKD',
+        starterQuestion: 'Hướng dẫn mình cách thêm liên kết tài khoản hộ kinh doanh nhé Moni!',
+        defaultSource: 'overview',
+        suggestions: [
+          { text: 'Liên kết tài khoản HKD có mất phí không?' },
+          { text: 'Cần giấy tờ gì để xác thực hộ kinh doanh?' },
+        ],
+        staticIntro: 'hkd_link',
       };
   }
 }

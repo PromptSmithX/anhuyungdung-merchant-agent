@@ -109,4 +109,13 @@ describe('PartnerCommunityScreen (/doi-tac/cong-dong)', () => {
     const like8 = screen.getByRole('button', { name: 'Thích (8)' });
     expect(like8).toHaveClass('text-brand');
   });
+
+  it('nút nổi Moni điều hướng tới /chat với topic=hkd_link', () => {
+    renderCommunityScreen();
+
+    const floatingBtn = screen.getByRole('link', { name: 'Mở chat với Moni AI' });
+    fireEvent.click(floatingBtn);
+    const chatLoc = screen.getByTestId('chat-route').textContent ?? '';
+    expect(chatLoc).toMatch(/^\/chat\?ctx=.*topic=hkd_link/);
+  });
 });

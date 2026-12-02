@@ -35,7 +35,16 @@ export function decodeEntryContext(value: string | null | undefined): EntryConte
 
 // ---------- v2: chat topic tabs (Stitch prototype ep01..ep05) ----------
 // Frontend-only: the topic picks which of the 5 chat tabs opens; the backend never sees it.
-export const CHAT_TOPICS = ['golden_hour', 'weekly_report', 'simulation', 'heatmap', 'customers'] as const;
+export const CHAT_TOPICS = [
+  'golden_hour',
+  'weekly_report',
+  'simulation',
+  'heatmap',
+  'customers',
+  // v3 (BA agent UX update): static intro topics, opened from the floating Moni on Finance / Community.
+  'finance_perks',
+  'hkd_link',
+] as const;
 export type ChatTopic = (typeof CHAT_TOPICS)[number];
 
 const EP_ALIAS: Record<string, ChatTopic> = {
@@ -44,6 +53,8 @@ const EP_ALIAS: Record<string, ChatTopic> = {
   ep03: 'simulation',
   ep04: 'heatmap',
   ep05: 'customers',
+  ep06: 'finance_perks',
+  ep07: 'hkd_link',
 };
 
 /** Default tab for an entry source (prototype mapping). */
@@ -62,7 +73,7 @@ export function topicFromSource(source: EntryContext['source'] | null | undefine
   }
 }
 
-/** Accepts a ChatTopic or a legacy prototype alias (ep01..ep05). Null when unknown. Never throws. */
+/** Accepts a ChatTopic or a legacy prototype alias (ep01..ep07). Null when unknown. Never throws. */
 export function parseChatTopic(value: string | null | undefined): ChatTopic | null {
   if (!value) return null;
   if ((CHAT_TOPICS as readonly string[]).includes(value)) return value as ChatTopic;

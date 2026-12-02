@@ -125,6 +125,8 @@ export function useTopicChats({
     simulation: initialCacheRef.current.simulation ?? null,
     heatmap: initialCacheRef.current.heatmap ?? null,
     customers: initialCacheRef.current.customers ?? null,
+    finance_perks: initialCacheRef.current.finance_perks ?? null,
+    hkd_link: initialCacheRef.current.hkd_link ?? null,
   });
   const abortRef = useRef<Partial<Record<ChatTopic, AbortController>>>({});
   const inFlightRef = useRef<Partial<Record<ChatTopic, boolean>>>({});
@@ -382,6 +384,10 @@ export function useTopicChats({
           ? urlCtx
           : null;
       const config = getTopicConfig(topic, formatGoldenHourLabel(goldenHourCtx));
+      if (config.staticIntro) {
+        return;
+      }
+
       const trimmedQ = urlQuestion?.trim() ?? '';
       const starterText = isUrlTopic && trimmedQ ? trimmedQ : config.starterQuestion;
 

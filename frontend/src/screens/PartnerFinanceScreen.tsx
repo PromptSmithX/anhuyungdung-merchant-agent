@@ -13,6 +13,7 @@ import {
   PrivilegeConditions,
   FeedbackCard,
   FinanceDisclaimer,
+  MoniFloatingButton,
   chatHref,
   type FinanceProductItem,
 } from '@/features/partner';
@@ -54,6 +55,16 @@ export function PartnerFinanceScreen() {
       activePath="/doi-tac/tai-chinh"
       scrollRef={scrollRef}
       frameOverlay={toastHost}
+      overlay={
+        <MoniFloatingButton
+          to={chatHref(
+            { source: 'overview', artifactVersion: DEFAULT_ARTIFACT_VERSION },
+            undefined,
+            'finance_perks'
+          )}
+          onNavigate={navigate}
+        />
+      }
     >
       <PartnerHeader
         mode="title"
@@ -94,7 +105,7 @@ export function PartnerFinanceScreen() {
         </div>
       </PartnerHeader>
 
-      <div className="flex flex-col flex-1 gap-4 pb-6">
+      <div className="flex flex-col flex-1 gap-4 pb-20">
         {/* Carousel ngang snap: Vay Nhanh & Ví Trả Sau */}
         <FinanceCarousel
           activeIndex={activeIndex}
