@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="790" viewBox="0 0 1600 790" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<defs><filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#1A2340" flood-opacity="0.10"/></filter><filter id="sh2" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="9" flood-color="#A50064" flood-opacity="0.22"/></filter><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#E3E7EE"/></pattern><linearGradient id="momo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C2187A"/><stop offset="1" stop-color="#8A0054"/></linearGradient><marker id="ah5B6B7A" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1.5 10.5 6 1 10.5 3.4 6z" fill="#5B6B7A"/></marker><marker id="ahA50064" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1.5 10.5 6 1 10.5 3.4 6z" fill="#A50064"/></marker><marker id="ahD81B60" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1.5 10.5 6 1 10.5 3.4 6z" fill="#D81B60"/></marker></defs>
+<rect x="0.5" y="0.5" width="1599" height="789" rx="18" fill="#FFFFFF" stroke="#E3E7EE"/>
+<rect x="0.5" y="0.5" width="1599" height="789" rx="18" fill="url(#dots)"/>
+<rect x="40" y="175" width="350" height="540" rx="20" fill="#ECEFF1" fill-opacity=".38" stroke="#546E7A" stroke-width="1.5" stroke-dasharray="7 5"/>
+<rect x="60" y="160" width="165.2" height="30" rx="15" fill="#FFFFFF" stroke="#546E7A" stroke-width="1.5"/>
+<g transform="translate(71.0,167.0) scale(0.6667)"><rect x="4" y="4" width="16" height="11" rx="1.8" fill="none" stroke="#546E7A" stroke-width="1.8"/><path d="M1.5 19h21" stroke="#546E7A" stroke-width="2.2" stroke-linecap="round"/></g>
+<text x="98.0" y="180.0" font-size="13" fill="#263238" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">Máy dev (local)</text>
+<rect x="440" y="175" width="340" height="540" rx="20" fill="#ECEFF1" fill-opacity=".38" stroke="#546E7A" stroke-width="1.5" stroke-dasharray="7 5"/>
+<rect x="460" y="160" width="157.7" height="30" rx="15" fill="#FFFFFF" stroke="#546E7A" stroke-width="1.5"/>
+<g transform="translate(471.0,167.0) scale(0.6667)"><path d="M8 6 2.5 12 8 18M16 6l5.5 6-5.5 6M14 4l-4 16" fill="none" stroke="#546E7A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="498.0" y="180.0" font-size="13" fill="#263238" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">Build &amp; Deploy</text>
+<rect x="830" y="175" width="500" height="540" rx="20" fill="#FFF4EA" fill-opacity=".38" stroke="#F38020" stroke-width="1.5" stroke-dasharray="7 5"/>
+<rect x="850" y="160" width="165.2" height="30" rx="15" fill="#FFFFFF" stroke="#F38020" stroke-width="1.5"/>
+<g transform="translate(861.0,167.0) scale(0.6667)"><path d="M5.6 18.5h13.2a4 4 0 0 0 .5-8 6.3 6.3 0 0 0-12.1-1.4A4.8 4.8 0 0 0 5.6 18.5z" fill="#F38020"/><path d="M16.2 18.5h4.3a2.7 2.7 0 0 0-.4-5.3 3.6 3.6 0 0 0-3.4 2.4z" fill="#FBAD41"/></g>
+<text x="888.0" y="180.0" font-size="13" fill="#B85600" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">Cloudflare Edge</text>
+<rect x="70" y="215" width="290" height="118" rx="14" fill="#FFFFFF" stroke="#1565C0" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M70.8,256.8 V229.0 Q70.8,215.8 84.0,215.8 H346.0 Q359.2,215.8 359.2,229.0 V256.8 Z" fill="#E3F2FD"/>
+<path d="M70.8,257 H359.2" stroke="#1565C0" stroke-opacity=".25"/>
+<rect x="70" y="395" width="290" height="118" rx="14" fill="#FFFFFF" stroke="#5E35B1" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M70.8,436.8 V409.0 Q70.8,395.8 84.0,395.8 H346.0 Q359.2,395.8 359.2,409.0 V436.8 Z" fill="#EDE7F6"/>
+<path d="M70.8,437 H359.2" stroke="#5E35B1" stroke-opacity=".25"/>
+<path d="M145,583 V675 A70.0,13 0 0 0 285,675 V583" fill="#FFF8E1" stroke="#E09A00" stroke-width="1.6" filter="url(#sh)"/>
+<ellipse cx="215.0" cy="583" rx="70.0" ry="13" fill="#FFFDF5" stroke="#E09A00" stroke-width="1.6"/>
+<rect x="470" y="215" width="280" height="118" rx="14" fill="#FFFFFF" stroke="#1565C0" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M470.8,256.8 V229.0 Q470.8,215.8 484.0,215.8 H736.0 Q749.2,215.8 749.2,229.0 V256.8 Z" fill="#E3F2FD"/>
+<path d="M470.8,257 H749.2" stroke="#1565C0" stroke-opacity=".25"/>
+<rect x="470" y="395" width="280" height="118" rx="14" fill="#FFFFFF" stroke="#5E35B1" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M470.8,436.8 V409.0 Q470.8,395.8 484.0,395.8 H736.0 Q749.2,395.8 749.2,409.0 V436.8 Z" fill="#EDE7F6"/>
+<path d="M470.8,437 H749.2" stroke="#5E35B1" stroke-opacity=".25"/>
+<rect x="470" y="570" width="280" height="118" rx="14" fill="#FFFFFF" stroke="#E09A00" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M470.8,611.8 V584.0 Q470.8,570.8 484.0,570.8 H736.0 Q749.2,570.8 749.2,584.0 V611.8 Z" fill="#FFF8E1"/>
+<path d="M470.8,612 H749.2" stroke="#E09A00" stroke-opacity=".25"/>
+<rect x="860" y="300" width="250" height="175" rx="14" fill="url(#momo)" filter="url(#sh2)"/>
+<path d="M860,342 V314 Q860,300 874,300 H1096 Q1110,300 1110,314 V342 Z" fill="#000000" opacity="0.12"/>
+<rect x="860" y="560" width="250" height="118" rx="14" fill="#FFFFFF" stroke="#1565C0" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M860.8,601.8 V574.0 Q860.8,560.8 874.0,560.8 H1096.0 Q1109.2,560.8 1109.2,574.0 V601.8 Z" fill="#E3F2FD"/>
+<path d="M860.8,602 H1109.2" stroke="#1565C0" stroke-opacity=".25"/>
+<rect x="1150" y="205" width="160" height="128" rx="14" fill="#FFFFFF" stroke="#546E7A" stroke-width="1.6" filter="url(#sh)" stroke-dasharray="6 4"/>
+<path d="M1150.8,246.8 V219.0 Q1150.8,205.8 1164.0,205.8 H1296.0 Q1309.2,205.8 1309.2,219.0 V246.8 Z" fill="#ECEFF1"/>
+<path d="M1150.8,247 H1309.2" stroke="#546E7A" stroke-opacity=".25"/>
+<path d="M1165,433 V547 A70.0,13 0 0 0 1305,547 V433" fill="#FFF8E1" stroke="#E09A00" stroke-width="1.6" filter="url(#sh)"/>
+<ellipse cx="1235.0" cy="433" rx="70.0" ry="13" fill="#FFFDF5" stroke="#E09A00" stroke-width="1.6"/>
+<circle cx="1465" cy="219" r="44" fill="#FCE4F1" stroke="#A50064" stroke-width="1.6" filter="url(#sh)"/>
+<rect x="1400" y="545" width="165" height="130" rx="14" fill="#FFFFFF" stroke="#546E7A" stroke-width="1.6" filter="url(#sh)" stroke-dasharray="6 4"/>
+<path d="M1400.8,586.8 V559.0 Q1400.8,545.8 1414.0,545.8 H1551.0 Q1564.2,545.8 1564.2,559.0 V586.8 Z" fill="#ECEFF1"/>
+<path d="M1400.8,587 H1564.2" stroke="#546E7A" stroke-opacity=".25"/>
+<path d="M215.0,333.0 L215.0,395.0" fill="none" stroke="#5B6B7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah5B6B7A)"/>
+<path d="M215.0,513.0 L215.0,570.0" fill="none" stroke="#5B6B7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah5B6B7A)"/>
+<path d="M390.0,450.0 L440.0,450.0" fill="none" stroke="#5B6B7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#ah5B6B7A)"/>
+<path d="M610.0,333.0 L610.0,395.0" fill="none" stroke="#5B6B7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah5B6B7A)"/>
+<path d="M750.0,450.0 L860.0,450.0" fill="none" stroke="#A50064" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ahA50064)"/>
+<path d="M750.0,640.0 L788.0,640.0 Q800.0,640.0 800.0,652.0 L800.0,688.0 Q800.0,700.0 812.0,700.0 L1223.0,700.0 Q1235.0,700.0 1235.0,688.0 L1235.0,560.0" fill="none" stroke="#5B6B7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah5B6B7A)"/>
+<path d="M1150.0,270.0 L997.0,270.0 Q985.0,270.0 985.0,282.0 L985.0,300.0" fill="none" stroke="#5B6B7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#ah5B6B7A)"/>
+<path d="M1110.0,455.0 L1165.0,455.0" fill="none" stroke="#5B6B7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah5B6B7A)"/>
+<path d="M985.0,475.0 L985.0,560.0" fill="none" stroke="#5B6B7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah5B6B7A)"/>
+<path d="M1465.0,330.0 L1465.0,358.0 Q1465.0,370.0 1453.0,370.0 L1110.0,370.0" fill="none" stroke="#A50064" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ahA50064)"/>
+<path d="M1110.0,405.0 L1343.0,405.0 Q1355.0,405.0 1355.0,417.0 L1355.0,598.0 Q1355.0,610.0 1367.0,610.0 L1400.0,610.0" fill="none" stroke="#D81B60" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ahD81B60)"/>
+<rect x="40" y="38" width="6" height="64" rx="3" fill="url(#momo)"/>
+<text x="62.0" y="56.0" font-size="12" fill="#A50064" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" letter-spacing="1.6">DEPLOYMENT</text>
+<text x="62.0" y="86.0" font-size="28" fill="#1B1F2A" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">Từ máy dev lên Cloudflare Edge</text>
+<text x="62.0" y="108.0" font-size="14.5" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Code chạy ở đâu khi dev và khi demo? Cấu hình: backend/wrangler.toml · [env.demo].</text>
+<g transform="translate(83.0,225.0) scale(0.9167)"><path d="M1.5 4.2 12 22.5 22.5 4.2 12 6.3z" fill="#646CFF"/><path d="M13.6 1.6 8.4 2.7l-.6 9.6 2.9-.6-.8 4.6 6-9.8-3.1.6.8-5.5z" fill="#FFC517"/></g>
+<text x="114.0" y="242.0" font-size="15" fill="#0D3C78" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">Vite dev server</text>
+<text x="84.0" y="278.0" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">:5173 · HMR</text>
+<text x="84.0" y="296.5" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">proxy /api → :8787</text>
+<g transform="translate(83.0,405.0) scale(0.9167)"><path d="M5.6 18.5h13.2a4 4 0 0 0 .5-8 6.3 6.3 0 0 0-12.1-1.4A4.8 4.8 0 0 0 5.6 18.5z" fill="#F38020"/><path d="M16.2 18.5h4.3a2.7 2.7 0 0 0-.4-5.3 3.6 3.6 0 0 0-3.4 2.4z" fill="#FBAD41"/></g>
+<text x="114.0" y="422.0" font-size="15" fill="#311B92" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">wrangler dev --local</text>
+<text x="84.0" y="458.0" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">:8787</text>
+<text x="84.0" y="476.5" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">DEV_HARNESS=1 · /dev/*</text>
+<text x="215.0" y="622.0" font-size="14.5" fill="#6D4C00" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="middle">D1 local</text>
+<text x="215.0" y="641.0" font-size="12" fill="#6D5A2E" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">moni-ai-local</text>
+<g transform="translate(483.0,225.0) scale(0.9167)"><path d="M1.5 4.2 12 22.5 22.5 4.2 12 6.3z" fill="#646CFF"/><path d="M13.6 1.6 8.4 2.7l-.6 9.6 2.9-.6-.8 4.6 6-9.8-3.1.6.8-5.5z" fill="#FFC517"/></g>
+<text x="514.0" y="242.0" font-size="15" fill="#0D3C78" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">pnpm build</text>
+<text x="484.0" y="278.0" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">frontend → frontend/dist</text>
+<g transform="translate(483.0,405.0) scale(0.9167)"><path d="M5.6 18.5h13.2a4 4 0 0 0 .5-8 6.3 6.3 0 0 0-12.1-1.4A4.8 4.8 0 0 0 5.6 18.5z" fill="#F38020"/><path d="M16.2 18.5h4.3a2.7 2.7 0 0 0-.4-5.3 3.6 3.6 0 0 0-3.4 2.4z" fill="#FBAD41"/></g>
+<text x="514.0" y="422.0" font-size="15" fill="#311B92" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">wrangler deploy</text>
+<text x="484.0" y="458.0" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">--env demo</text>
+<text x="484.0" y="476.5" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Worker + Assets</text>
+<g transform="translate(483.0,580.0) scale(0.9167)"><rect x="2" y="2" width="13" height="13" rx="4" fill="#3776AB"/><rect x="9" y="9" width="13" height="13" rx="4" fill="#FFD43B"/><circle cx="6" cy="5.5" r="1.2" fill="#FFFFFF"/><circle cx="18" cy="18.5" r="1.2" fill="#3776AB"/></g>
+<text x="514.0" y="597.0" font-size="15" fill="#6D4C00" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">D1 migrations + seed</text>
+<text x="484.0" y="633.0" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">0001 · 0002 · seed.sql</text>
+<text x="484.0" y="651.5" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">scripts/seed.py</text>
+<g transform="translate(873.0,310.0) scale(0.9167)"><path d="M5.6 18.5h13.2a4 4 0 0 0 .5-8 6.3 6.3 0 0 0-12.1-1.4A4.8 4.8 0 0 0 5.6 18.5z" fill="#F38020"/><path d="M16.2 18.5h4.3a2.7 2.7 0 0 0-.4-5.3 3.6 3.6 0 0 0-3.4 2.4z" fill="#FBAD41"/></g>
+<text x="904.0" y="327.0" font-size="14" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">Worker moni-ai-demo</text>
+<text x="874.0" y="363.0" font-size="12.5" fill="#FFE3F2" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">*.workers.dev</text>
+<text x="874.0" y="381.5" font-size="12.5" fill="#FFE3F2" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">run_worker_first:</text>
+<text x="874.0" y="400.0" font-size="12.5" fill="#FFE3F2" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">/api/*  ·  /health</text>
+<g transform="translate(873.0,570.0) scale(0.9167)"><path d="M12 2 21 6.5v11L12 22 3 17.5v-11z" fill="none" stroke="#1565C0" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 6.5 12 11l9-4.5M12 11v11" fill="none" stroke="#1565C0" stroke-width="1.8"/></g>
+<text x="904.0" y="587.0" font-size="15" fill="#0D3C78" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">Static Assets</text>
+<text x="874.0" y="623.0" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">frontend/dist</text>
+<text x="874.0" y="641.5" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">SPA fallback</text>
+<g transform="translate(1163.0,215.0) scale(0.9167)"><rect x="4" y="10.5" width="16" height="11" rx="2.5" fill="#546E7A"/><path d="M7.5 10.5V7.5a4.5 4.5 0 0 1 9 0v3" fill="none" stroke="#546E7A" stroke-width="2"/></g>
+<text x="1194.0" y="232.0" font-size="15" fill="#263238" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">Secrets</text>
+<text x="1164.0" y="268.0" font-size="11" fill="#4A5563" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace">SESSION_SECRET</text>
+<text x="1164.0" y="285.0" font-size="11" fill="#4A5563" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace">OPENAI_API_KEY</text>
+<text x="1235.0" y="472.0" font-size="14.5" fill="#6D4C00" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="middle">D1</text>
+<text x="1235.0" y="491.0" font-size="12" fill="#6D5A2E" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">moni-ai-</text>
+<text x="1235.0" y="510.0" font-size="12" fill="#6D5A2E" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">production</text>
+<g transform="translate(1443.0,195.0) scale(1.8333)"><circle cx="12" cy="7.5" r="4.5" fill="#A50064"/><path d="M3.5 22a8.5 8.5 0 0 1 17 0z" fill="#A50064"/></g>
+<text x="1465.0" y="287.0" font-size="15" fill="#5A0037" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="middle">Trình duyệt</text>
+<text x="1465.0" y="307.0" font-size="12.5" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Ban giám khảo / user</text>
+<g transform="translate(1413.0,555.0) scale(0.9167)"><rect x="0.5" y="0.5" width="23" height="23" rx="6" fill="#10141A"/><g fill="none" stroke="#FFFFFF" stroke-width="1.5"><ellipse cx="12" cy="12" rx="7.2" ry="3.4"/><ellipse cx="12" cy="12" rx="7.2" ry="3.4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="7.2" ry="3.4" transform="rotate(120 12 12)"/></g></g>
+<text x="1444.0" y="572.0" font-size="15" fill="#263238" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">OpenAI</text>
+<text x="1414.0" y="608.0" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Responses API</text>
+<text x="1414.0" y="626.5" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">gpt (OPENAI_MODEL)</text>
+<rect x="40" y="750" width="14" height="14" rx="4" fill="#FCE4F1" stroke="#A50064" stroke-width="1.6"/>
+<text x="60.0" y="761.5" font-size="12" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Hệ thống Moni AI</text>
+<rect x="185.68" y="750" width="14" height="14" rx="4" fill="#E3F2FD" stroke="#1565C0" stroke-width="1.6"/>
+<text x="205.7" y="761.5" font-size="12" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Frontend</text>
+<rect x="279.52" y="750" width="14" height="14" rx="4" fill="#EDE7F6" stroke="#5E35B1" stroke-width="1.6"/>
+<text x="299.5" y="761.5" font-size="12" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Backend / API</text>
+<rect x="405.76" y="750" width="14" height="14" rx="4" fill="#FFF8E1" stroke="#E09A00" stroke-width="1.6"/>
+<text x="425.8" y="761.5" font-size="12" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Dữ liệu</text>
+<rect x="493.12" y="750" width="14" height="14" rx="4" fill="#ECEFF1" stroke="#546E7A" stroke-width="1.6" stroke-dasharray="3 2"/>
+<text x="513.1" y="761.5" font-size="12" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Hệ thống ngoài</text>
+<rect x="625.84" y="750" width="14" height="14" rx="4" fill="#FFF4EA" stroke="#F38020" stroke-width="1.6"/>
+<text x="645.8" y="761.5" font-size="12" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Cloudflare</text>
+<text x="1560.0" y="761.5" font-size="12" fill="#98A1AE" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" text-anchor="end">Moni AI · Architecture v1.0 · 2026-12-03</text>
+<rect x="174.9" y="353" width="80.1" height="22" rx="11" fill="#FFFFFF" stroke="#5B6B7A" stroke-opacity=".45"/>
+<text x="215.0" y="368.0" font-size="11.5" fill="#37474F" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle">proxy /api</text>
+<rect x="777.4" y="439" width="55.3" height="22" rx="11" fill="#FFFFFF" stroke="#A50064" stroke-opacity=".45"/>
+<text x="805.0" y="454.0" font-size="11.5" fill="#A50064" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle">upload</text>
+<rect x="947.5" y="689" width="104.9" height="22" rx="11" fill="#FFFFFF" stroke="#5B6B7A" stroke-opacity=".45"/>
+<text x="1000.0" y="704.0" font-size="11.5" fill="#37474F" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle">migrate + seed</text>
+<rect x="1018.7" y="259" width="92.5" height="22" rx="11" fill="#FFFFFF" stroke="#5B6B7A" stroke-opacity=".45"/>
+<text x="1065.0" y="274.0" font-size="11.5" fill="#37474F" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle">env bindings</text>
+<rect x="1118.7" y="421" width="36.6" height="22" rx="11" fill="#FFFFFF" stroke="#5B6B7A" stroke-opacity=".45"/>
+<text x="1137.0" y="436.0" font-size="11.5" fill="#37474F" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle">SQL</text>
+<rect x="926.3" y="506" width="117.4" height="22" rx="11" fill="#FFFFFF" stroke="#5B6B7A" stroke-opacity=".45"/>
+<text x="985.0" y="521.0" font-size="11.5" fill="#37474F" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle">còn lại → ASSETS</text>
+<rect x="1355.5" y="359" width="49.0" height="22" rx="11" fill="#FFFFFF" stroke="#A50064" stroke-opacity=".45"/>
+<text x="1380.0" y="374.0" font-size="11.5" fill="#A50064" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle">HTTPS</text>
+<rect x="1330.5" y="489" width="49.0" height="22" rx="11" fill="#FFFFFF" stroke="#D81B60" stroke-opacity=".45"/>
+<text x="1355.0" y="504.0" font-size="11.5" fill="#D81B60" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle">HTTPS</text>
+</svg>

@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="800" viewBox="0 0 1600 800" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<defs><filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#1A2340" flood-opacity="0.10"/></filter><filter id="sh2" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="9" flood-color="#A50064" flood-opacity="0.22"/></filter><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#E3E7EE"/></pattern><linearGradient id="momo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C2187A"/><stop offset="1" stop-color="#8A0054"/></linearGradient><marker id="ah5B6B7A" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1.5 10.5 6 1 10.5 3.4 6z" fill="#5B6B7A"/></marker><marker id="ahD81B60" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1.5 10.5 6 1 10.5 3.4 6z" fill="#D81B60"/></marker></defs>
+<rect x="0.5" y="0.5" width="1599" height="799" rx="18" fill="#FFFFFF" stroke="#E3E7EE"/>
+<rect x="0.5" y="0.5" width="1599" height="799" rx="18" fill="url(#dots)"/>
+<rect x="250" y="175" width="1120" height="560" rx="20" fill="#FFF4EA" fill-opacity=".38" stroke="#F38020" stroke-width="1.5" stroke-dasharray="7 5"/>
+<rect x="270" y="160" width="328.2" height="30" rx="15" fill="#FFFFFF" stroke="#F38020" stroke-width="1.5"/>
+<g transform="translate(281.0,167.0) scale(0.6667)"><path d="M5.6 18.5h13.2a4 4 0 0 0 .5-8 6.3 6.3 0 0 0-12.1-1.4A4.8 4.8 0 0 0 5.6 18.5z" fill="#F38020"/><path d="M16.2 18.5h4.3a2.7 2.7 0 0 0-.4-5.3 3.6 3.6 0 0 0-3.4 2.4z" fill="#FBAD41"/></g>
+<text x="308.0" y="180.0" font-size="13" fill="#B85600" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">Cloudflare Edge · Worker moni-ai-demo</text>
+<circle cx="130" cy="374" r="44" fill="#FCE4F1" stroke="#A50064" stroke-width="1.6" filter="url(#sh)"/>
+<rect x="285" y="300" width="220" height="270" rx="14" fill="#FFFFFF" stroke="#1565C0" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M285.8,341.8 V314.0 Q285.8,300.8 299.0,300.8 H491.00000000000006 Q504.20000000000005,300.8 504.20000000000005,314.0 V341.8 Z" fill="#E3F2FD"/>
+<path d="M285.8,342 H504.2" stroke="#1565C0" stroke-opacity=".25"/>
+<rect x="600" y="300" width="220" height="270" rx="14" fill="#FFFFFF" stroke="#5E35B1" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M600.8,341.8 V314.0 Q600.8,300.8 614.0,300.8 H805.9999999999999 Q819.1999999999999,300.8 819.1999999999999,314.0 V341.8 Z" fill="#EDE7F6"/>
+<path d="M600.8,342 H819.2" stroke="#5E35B1" stroke-opacity=".25"/>
+<rect x="950" y="215" width="210" height="205" rx="14" fill="#FFFFFF" stroke="#D81B60" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M950.8,256.8 V229.0 Q950.8,215.8 964.0,215.8 H1146.0 Q1159.2,215.8 1159.2,229.0 V256.8 Z" fill="#FCE4EC"/>
+<path d="M950.8,257 H1159.2" stroke="#D81B60" stroke-opacity=".25"/>
+<rect x="950" y="480" width="210" height="205" rx="14" fill="#FFFFFF" stroke="#2E7D32" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M950.8,521.8 V494.0 Q950.8,480.8 964.0,480.8 H1146.0 Q1159.2,480.8 1159.2,494.0 V521.8 Z" fill="#E8F5E9"/>
+<path d="M950.8,522 H1159.2" stroke="#2E7D32" stroke-opacity=".25"/>
+<path d="M1215,393 V567 A67.5,13 0 0 0 1350,567 V393" fill="#FFF8E1" stroke="#E09A00" stroke-width="1.6" filter="url(#sh)"/>
+<ellipse cx="1282.5" cy="393" rx="67.5" ry="13" fill="#FFFDF5" stroke="#E09A00" stroke-width="1.6"/>
+<rect x="1420" y="215" width="150" height="175" rx="14" fill="#FFFFFF" stroke="#546E7A" stroke-width="1.6" filter="url(#sh)" stroke-dasharray="6 4"/>
+<path d="M1420.8,256.8 V229.0 Q1420.8,215.8 1434.0,215.8 H1556.0 Q1569.2,215.8 1569.2,229.0 V256.8 Z" fill="#ECEFF1"/>
+<path d="M1420.8,257 H1569.2" stroke="#546E7A" stroke-opacity=".25"/>
+<path d="M178.0,400.0 L285.0,400.0" fill="none" stroke="#5B6B7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah5B6B7A)"/>
+<path d="M505.0,400.0 L600.0,400.0" fill="none" stroke="#5B6B7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah5B6B7A)"/>
+<path d="M600.0,480.0 L505.0,480.0" fill="none" stroke="#5B6B7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#ah5B6B7A)"/>
+<path d="M820.0,390.0 L873.0,390.0 Q885.0,390.0 885.0,378.0 L885.0,330.0 Q885.0,318.0 897.0,318.0 L950.0,318.0" fill="none" stroke="#D81B60" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ahD81B60)"/>
+<path d="M820.0,500.0 L873.0,500.0 Q885.0,500.0 885.0,512.0 L885.0,570.0 Q885.0,582.0 897.0,582.0 L950.0,582.0" fill="none" stroke="#5B6B7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah5B6B7A)"/>
+<path d="M1055.0,420.0 L1055.0,480.0" fill="none" stroke="#D81B60" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ahD81B60)"/>
+<path d="M1160.0,300.0 L1270.0,300.0 Q1282.0,300.0 1282.0,312.0 L1282.0,380.0" fill="none" stroke="#5B6B7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah5B6B7A)"/>
+<path d="M1160.0,630.0 L1270.0,630.0 Q1282.0,630.0 1282.0,618.0 L1282.0,580.0" fill="none" stroke="#5B6B7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah5B6B7A)"/>
+<path d="M1160.0,250.0 L1420.0,250.0" fill="none" stroke="#D81B60" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ahD81B60)"/>
+<rect x="40" y="38" width="6" height="64" rx="3" fill="url(#momo)"/>
+<text x="62.0" y="56.0" font-size="12" fill="#A50064" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" letter-spacing="1.6">C4 · LEVEL 2 · CONTAINER</text>
+<text x="62.0" y="86.0" font-size="28" fill="#1B1F2A" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">Các khối triển khai của Moni AI</text>
+<text x="62.0" y="108.0" font-size="14.5" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Hệ thống gồm những khối nào, chạy ở đâu và giao tiếp qua giao thức gì?</text>
+<g transform="translate(108.0,350.0) scale(1.8333)"><circle cx="12" cy="7.5" r="4.5" fill="#A50064"/><path d="M3.5 22a8.5 8.5 0 0 1 17 0z" fill="#A50064"/></g>
+<text x="130.0" y="442.0" font-size="15" fill="#5A0037" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="middle">Chủ shop</text>
+<text x="130.0" y="462.0" font-size="12.5" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Trình duyệt / WebView</text>
+<g transform="translate(298.0,310.0) scale(0.9167)"><circle cx="12" cy="12" r="2.2" fill="#149ECA"/><g fill="none" stroke="#149ECA" stroke-width="1.3"><ellipse cx="12" cy="12" rx="10.5" ry="4.1"/><ellipse cx="12" cy="12" rx="10.5" ry="4.1" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10.5" ry="4.1" transform="rotate(120 12 12)"/></g></g>
+<text x="329.0" y="327.0" font-size="15" fill="#0D3C78" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">Web SPA</text>
+<text x="299.0" y="363.0" font-size="12.5" fill="#1565C0" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="600">React 19 · Vite 6</text>
+<text x="299.0" y="383.0" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Giao diện MoMo</text>
+<text x="299.0" y="401.5" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Mini-app Đối tác</text>
+<text x="299.0" y="420.0" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Chat Moni (SSE)</text>
+<rect x="297" y="516" width="99.2" height="20" rx="10" fill="#E3F2FD" stroke="#1565C0" stroke-opacity=".35"/>
+<text x="346.6" y="530.0" font-size="11" fill="#0D3C78" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="600" text-anchor="middle">TanStack Query</text>
+<rect x="402.16" y="516" width="57.6" height="20" rx="10" fill="#E3F2FD" stroke="#1565C0" stroke-opacity=".35"/>
+<text x="431.0" y="530.0" font-size="11" fill="#0D3C78" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="600" text-anchor="middle">Zustand</text>
+<rect x="297" y="540" width="75.4" height="20" rx="10" fill="#E3F2FD" stroke="#1565C0" stroke-opacity=".35"/>
+<text x="334.7" y="554.0" font-size="11" fill="#0D3C78" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="600" text-anchor="middle">Tailwind 4</text>
+<rect x="378.4" y="540" width="63.5" height="20" rx="10" fill="#E3F2FD" stroke="#1565C0" stroke-opacity=".35"/>
+<text x="410.2" y="554.0" font-size="11" fill="#0D3C78" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="600" text-anchor="middle">Recharts</text>
+<g transform="translate(613.0,310.0) scale(0.9167)"><path d="M5.6 18.5h13.2a4 4 0 0 0 .5-8 6.3 6.3 0 0 0-12.1-1.4A4.8 4.8 0 0 0 5.6 18.5z" fill="#F38020"/><path d="M16.2 18.5h4.3a2.7 2.7 0 0 0-.4-5.3 3.6 3.6 0 0 0-3.4 2.4z" fill="#FBAD41"/></g>
+<text x="644.0" y="327.0" font-size="15" fill="#311B92" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">API Worker</text>
+<text x="614.0" y="363.0" font-size="12.5" fill="#5E35B1" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="600">TypeScript · zod</text>
+<text x="614.0" y="383.0" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Router /api/*</text>
+<text x="614.0" y="401.5" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Session cookie HMAC</text>
+<text x="614.0" y="420.0" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Origin check</text>
+<text x="614.0" y="438.5" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Rate-limit</text>
+<rect x="612" y="540" width="93.2" height="20" rx="10" fill="#EDE7F6" stroke="#5E35B1" stroke-opacity=".35"/>
+<text x="658.6" y="554.0" font-size="11" fill="#311B92" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="600" text-anchor="middle">fetch handler</text>
+<rect x="711.22" y="540" width="33.8" height="20" rx="10" fill="#EDE7F6" stroke="#5E35B1" stroke-opacity=".35"/>
+<text x="728.1" y="554.0" font-size="11" fill="#311B92" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="600" text-anchor="middle">SSE</text>
+<g transform="translate(963.0,225.0) scale(0.9167)"><path d="M12 1.5 14.2 9.8 22.5 12 14.2 14.2 12 22.5 9.8 14.2 1.5 12 9.8 9.8z" fill="#D81B60"/><path d="M19.5 2 20.3 4.2 22.5 5 20.3 5.8 19.5 8 18.7 5.8 16.5 5 18.7 4.2z" fill="#D81B60" opacity=".6"/></g>
+<text x="994.0" y="242.0" font-size="15" fill="#880E4F" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">Moni Agent</text>
+<text x="964.0" y="278.0" font-size="12.5" fill="#D81B60" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="600">Orchestrator + 5 tools</text>
+<text x="964.0" y="298.0" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">≤5 lượt model</text>
+<text x="964.0" y="316.5" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">≤8 tool calls</text>
+<text x="964.0" y="335.0" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Grounding số liệu</text>
+<text x="964.0" y="353.5" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Dựng UI cards</text>
+<g transform="translate(963.0,490.0) scale(0.9167)"><rect x="3" y="12" width="4" height="9" rx="1.2" fill="#2E7D32"/><rect x="10" y="7" width="4" height="14" rx="1.2" fill="#2E7D32"/><rect x="17" y="3" width="4" height="18" rx="1.2" fill="#2E7D32"/></g>
+<text x="994.0" y="507.0" font-size="15" fill="#1B5E20" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">Analytics Services</text>
+<text x="964.0" y="543.0" font-size="12.5" fill="#2E7D32" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="600">Tính số tất định</text>
+<text x="964.0" y="563.0" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">KPI · doanh thu</text>
+<text x="964.0" y="581.5" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Bất thường</text>
+<text x="964.0" y="600.0" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Khách sắp rời</text>
+<text x="964.0" y="618.5" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Mô phỏng KM</text>
+<g transform="translate(1272.5,416.0) scale(0.8333)"><ellipse cx="12" cy="5" rx="8.5" ry="3" fill="none" stroke="#E09A00" stroke-width="1.8"/><path d="M3.5 5v14c0 1.7 3.8 3 8.5 3s8.5-1.3 8.5-3V5" fill="none" stroke="#E09A00" stroke-width="1.8"/><path d="M3.5 12c0 1.7 3.8 3 8.5 3s8.5-1.3 8.5-3" fill="none" stroke="#E09A00" stroke-width="1.8"/></g>
+<text x="1282.5" y="454.0" font-size="14.5" fill="#6D4C00" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="middle">D1</text>
+<text x="1282.5" y="473.0" font-size="12" fill="#6D5A2E" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">SQLite</text>
+<text x="1282.5" y="492.0" font-size="12" fill="#6D5A2E" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">moni-ai-</text>
+<text x="1282.5" y="511.0" font-size="12" fill="#6D5A2E" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">production</text>
+<g transform="translate(1433.0,225.0) scale(0.9167)"><rect x="0.5" y="0.5" width="23" height="23" rx="6" fill="#10141A"/><g fill="none" stroke="#FFFFFF" stroke-width="1.5"><ellipse cx="12" cy="12" rx="7.2" ry="3.4"/><ellipse cx="12" cy="12" rx="7.2" ry="3.4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="7.2" ry="3.4" transform="rotate(120 12 12)"/></g></g>
+<text x="1464.0" y="242.0" font-size="15" fill="#263238" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">OpenAI</text>
+<text x="1434.0" y="278.0" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Responses API</text>
+<text x="1434.0" y="296.5" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">JSON schema</text>
+<text x="1434.0" y="315.0" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">moni_answer</text>
+<rect x="40" y="760" width="14" height="14" rx="4" fill="#E3F2FD" stroke="#1565C0" stroke-width="1.6"/>
+<text x="60.0" y="771.5" font-size="12" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Frontend</text>
+<rect x="133.84" y="760" width="14" height="14" rx="4" fill="#EDE7F6" stroke="#5E35B1" stroke-width="1.6"/>
+<text x="153.8" y="771.5" font-size="12" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Backend / API</text>
+<rect x="260.08000000000004" y="760" width="14" height="14" rx="4" fill="#FCE4EC" stroke="#D81B60" stroke-width="1.6"/>
+<text x="280.1" y="771.5" font-size="12" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">AI Agent</text>
+<rect x="353.9200000000001" y="760" width="14" height="14" rx="4" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.6"/>
+<text x="373.9" y="771.5" font-size="12" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Service tất định</text>
+<rect x="499.6000000000001" y="760" width="14" height="14" rx="4" fill="#FFF8E1" stroke="#E09A00" stroke-width="1.6"/>
+<text x="519.6" y="771.5" font-size="12" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Dữ liệu</text>
+<rect x="586.96" y="760" width="14" height="14" rx="4" fill="#ECEFF1" stroke="#546E7A" stroke-width="1.6" stroke-dasharray="3 2"/>
+<text x="607.0" y="771.5" font-size="12" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Hệ thống ngoài</text>
+<rect x="719.6800000000001" y="760" width="14" height="14" rx="4" fill="#FFF4EA" stroke="#F38020" stroke-width="1.6"/>
+<text x="739.7" y="771.5" font-size="12" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Cloudflare</text>
+<text x="1560.0" y="771.5" font-size="12" fill="#98A1AE" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" text-anchor="end">Moni AI · Architecture v1.0 · 2026-12-03</text>
+<rect x="207.0" y="389.0" width="49.0" height="22" rx="11" fill="#FFFFFF" stroke="#5B6B7A" stroke-opacity=".45"/>
+<text x="231.5" y="404.0" font-size="11.5" fill="#37474F" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle">HTTPS</text>
+<rect x="509.3" y="389.0" width="86.3" height="22" rx="11" fill="#FFFFFF" stroke="#5B6B7A" stroke-opacity=".45"/>
+<text x="552.5" y="404.0" font-size="11.5" fill="#37474F" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle">REST · JSON</text>
+<rect x="512.5" y="469.0" width="80.1" height="22" rx="11" fill="#FFFFFF" stroke="#5B6B7A" stroke-opacity=".45"/>
+<text x="552.5" y="484.0" font-size="11.5" fill="#37474F" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle">SSE stream</text>
+<rect x="832.5" y="343" width="104.9" height="22" rx="11" fill="#FFFFFF" stroke="#D81B60" stroke-opacity=".45"/>
+<text x="885.0" y="358.0" font-size="11.5" fill="#D81B60" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle">chạy lượt chat</text>
+<rect x="848.1" y="530" width="73.9" height="22" rx="11" fill="#FFFFFF" stroke="#5B6B7A" stroke-opacity=".45"/>
+<text x="885.0" y="545.0" font-size="11.5" fill="#37474F" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle">dashboard</text>
+<rect x="1021.2" y="439.0" width="67.7" height="22" rx="11" fill="#FFFFFF" stroke="#D81B60" stroke-opacity=".45"/>
+<text x="1055.0" y="454.0" font-size="11.5" fill="#D81B60" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle">gọi tool</text>
+<rect x="1188.2" y="289" width="67.7" height="22" rx="11" fill="#FFFFFF" stroke="#5B6B7A" stroke-opacity=".45"/>
+<text x="1222.0" y="304.0" font-size="11.5" fill="#37474F" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle">lưu turn</text>
+<rect x="1203.7" y="619" width="36.6" height="22" rx="11" fill="#FFFFFF" stroke="#5B6B7A" stroke-opacity=".45"/>
+<text x="1222.0" y="634.0" font-size="11.5" fill="#37474F" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle">SQL</text>
+<rect x="1246.8" y="239" width="86.3" height="22" rx="11" fill="#FFFFFF" stroke="#D81B60" stroke-opacity=".45"/>
+<text x="1290.0" y="254.0" font-size="11.5" fill="#D81B60" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle">LLM · HTTPS</text>
+</svg>

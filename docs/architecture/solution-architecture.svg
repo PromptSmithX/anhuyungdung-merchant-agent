@@ -1,0 +1,342 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="Moni AI — Solution Architecture (as deployed)">
+<title>Moni AI — Solution Architecture (as deployed)</title>
+<defs><marker id="m15803D" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#15803D"/></marker><marker id="m2563EB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#2563EB"/></marker><marker id="m4B5563" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#4B5563"/></marker><marker id="m6B7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#6B7280"/></marker><marker id="mA50064" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#A50064"/></marker><marker id="mF38020" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#F38020"/></marker></defs>
+<rect width="1920" height="1080" fill="#FFFFFF"/>
+<g id="title">
+<text x="40.0" y="48.5" font-size="26" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Moni AI — Solution Architecture (as deployed)</text>
+<text x="40.0" y="69.6" font-size="13" fill="#6B7280" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">Release a476549 · Cloudflare Worker moni-ai-demo + D1 moni-ai-production · data snapshot snap-2026-11-30-v1 (synthetic merchant)</text>
+</g>
+<g id="legend_ai">
+<rect x="1065" y="34" width="147" height="24" rx="12.0" fill="#FCE7F3" stroke="none" stroke-width="0"/>
+<text x="1138.5" y="49.8" font-size="10.5" fill="#86004F" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">AI &amp; user experience</text>
+</g>
+<g id="legend_infra">
+<rect x="1219" y="34" width="178" height="24" rx="12.0" fill="#FFEDD5" stroke="none" stroke-width="0"/>
+<text x="1308.0" y="49.8" font-size="10.5" fill="#9A3F06" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Cloudflare infrastructure</text>
+</g>
+<g id="legend_data">
+<rect x="1405" y="34" width="98" height="24" rx="12.0" fill="#DBEAFE" stroke="none" stroke-width="0"/>
+<text x="1454.0" y="49.8" font-size="10.5" fill="#1E40AF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Data storage</text>
+</g>
+<g id="legend_det">
+<rect x="1511" y="34" width="221" height="24" rx="12.0" fill="#DCFCE7" stroke="none" stroke-width="0"/>
+<text x="1621.5" y="49.8" font-size="10.5" fill="#166534" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Deterministic logic &amp; validation</text>
+</g>
+<g id="legend_ext">
+<rect x="1739" y="34" width="141" height="24" rx="12.0" fill="#E5E7EB" stroke="none" stroke-width="0"/>
+<text x="1809.5" y="49.8" font-size="10.5" fill="#374151" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">External dependency</text>
+</g>
+<g id="z_browser">
+<rect x="40" y="110" width="300" height="820" rx="14" fill="none" stroke="#A50064" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="54.0" y="136.2" font-size="12" fill="#86004F" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">MERCHANT DEVICE · BROWSER</text>
+</g>
+<g id="merchant">
+<rect x="64" y="150" width="252" height="80" rx="10" fill="#FDF2F8" stroke="#A50064" stroke-width="1.6"/>
+<text x="122.0" y="179.6" font-size="15" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Merchant</text>
+<text x="122.0" y="196.3" font-size="12" fill="#4B5563" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">Shop owner in the</text>
+<text x="122.0" y="212.1" font-size="12" fill="#4B5563" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">MoMo Đối tác mini-app</text>
+</g>
+<g id="merchant_icon">
+<svg x="80" y="172" width="34" height="34" viewBox="0 0 24 24"><path fill="#A50064" d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-5.2 0-9 2.7-9 6.2V22h18v-1.8C21 16.7 17.2 14 12 14Z"/></svg>
+</g>
+<g id="spa">
+<rect x="60" y="270" width="260" height="640" rx="10" fill="#FFFFFF" stroke="#A50064" stroke-width="1.6"/>
+<text x="76.0" y="296.2" font-size="10" fill="#86004F" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">FRONTEND · SINGLE-PAGE APP</text>
+<text x="76.0" y="314.5" font-size="15" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Moni AI web app</text>
+<text x="76.0" y="331.2" font-size="12" fill="#4B5563" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">React 19 · TypeScript · Vite 6</text>
+<text x="76.0" y="347.1" font-size="12" fill="#4B5563" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">Tailwind 4 · TanStack Query · Zod</text>
+</g>
+<g id="spa_icon_react">
+<svg x="78" y="352" width="22" height="22" viewBox="0 0 24 24"><path fill="#61DAFB" d="M14.23 12.004a2.236 2.236 0 0 1-2.235 2.236 2.236 2.236 0 0 1-2.236-2.236 2.236 2.236 0 0 1 2.235-2.236 2.236 2.236 0 0 1 2.236 2.236zm2.648-10.69c-1.346 0-3.107.96-4.888 2.622-1.78-1.653-3.542-2.602-4.887-2.602-.41 0-.783.093-1.106.278-1.375.793-1.683 3.264-.973 6.365C1.98 8.917 0 10.42 0 12.004c0 1.59 1.99 3.097 5.043 4.03-.704 3.113-.39 5.588.988 6.38.32.187.69.275 1.102.275 1.345 0 3.107-.96 4.888-2.624 1.78 1.654 3.542 2.603 4.887 2.603.41 0 .783-.09 1.106-.275 1.374-.792 1.683-3.263.973-6.365C22.02 15.096 24 13.59 24 12.004c0-1.59-1.99-3.097-5.043-4.032.704-3.11.39-5.587-.988-6.38-.318-.184-.688-.277-1.092-.278zm-.005 1.09v.006c.225 0 .406.044.558.127.666.382.955 1.835.73 3.704-.054.46-.142.945-.25 1.44-.96-.236-2.006-.417-3.107-.534-.66-.905-1.345-1.727-2.035-2.447 1.592-1.48 3.087-2.292 4.105-2.295zm-9.77.02c1.012 0 2.514.808 4.11 2.28-.686.72-1.37 1.537-2.02 2.442-1.107.117-2.154.298-3.113.538-.112-.49-.195-.964-.254-1.42-.23-1.868.054-3.32.714-3.707.19-.09.4-.127.563-.132zm4.882 3.05c.455.468.91.992 1.36 1.564-.44-.02-.89-.034-1.345-.034-.46 0-.915.01-1.36.034.44-.572.895-1.096 1.345-1.565zM12 8.1c.74 0 1.477.034 2.202.093.406.582.802 1.203 1.183 1.86.372.64.71 1.29 1.018 1.946-.308.655-.646 1.31-1.013 1.95-.38.66-.773 1.288-1.18 1.87-.728.063-1.466.098-2.21.098-.74 0-1.477-.035-2.202-.093-.406-.582-.802-1.204-1.183-1.86-.372-.64-.71-1.29-1.018-1.946.303-.657.646-1.313 1.013-1.954.38-.66.773-1.286 1.18-1.868.728-.064 1.466-.098 2.21-.098zm-3.635.254c-.24.377-.48.763-.704 1.16-.225.39-.435.782-.635 1.174-.265-.656-.49-1.31-.676-1.947.64-.15 1.315-.283 2.015-.386zm7.26 0c.695.103 1.365.23 2.006.387-.18.632-.405 1.282-.66 1.933-.2-.39-.41-.783-.64-1.174-.225-.392-.465-.774-.705-1.146zm3.063.675c.484.15.944.317 1.375.498 1.732.74 2.852 1.708 2.852 2.476-.005.768-1.125 1.74-2.857 2.475-.42.18-.88.342-1.355.493-.28-.958-.646-1.956-1.1-2.98.45-1.017.81-2.01 1.085-2.964zm-13.395.004c.278.96.645 1.957 1.1 2.98-.45 1.017-.812 2.01-1.086 2.964-.484-.15-.944-.318-1.37-.5-1.732-.737-2.852-1.706-2.852-2.474 0-.768 1.12-1.742 2.852-2.476.42-.18.88-.342 1.356-.494zm11.678 4.28c.265.657.49 1.312.676 1.948-.64.157-1.316.29-2.016.39.24-.375.48-.762.705-1.158.225-.39.435-.788.636-1.18zm-9.945.02c.2.392.41.783.64 1.175.23.39.465.772.705 1.143-.695-.102-1.365-.23-2.006-.386.18-.63.406-1.282.66-1.933zM17.92 16.32c.112.493.2.968.254 1.423.23 1.868-.054 3.32-.714 3.708-.147.09-.338.128-.563.128-1.012 0-2.514-.807-4.11-2.28.686-.72 1.37-1.536 2.02-2.44 1.107-.118 2.154-.3 3.113-.54zm-11.83.01c.96.234 2.006.415 3.107.532.66.905 1.345 1.727 2.035 2.446-1.595 1.483-3.092 2.295-4.11 2.295-.22-.005-.406-.05-.553-.132-.666-.38-.955-1.834-.73-3.703.054-.46.142-.944.25-1.438zm4.56.64c.44.02.89.034 1.345.034.46 0 .915-.01 1.36-.034-.44.572-.895 1.095-1.345 1.565-.455-.47-.91-.993-1.36-1.565z"/></svg>
+</g>
+<g id="spa_icon_typescript">
+<svg x="114" y="352" width="22" height="22" viewBox="0 0 24 24"><path fill="#3178C6" d="M1.125 0C.502 0 0 .502 0 1.125v21.75C0 23.498.502 24 1.125 24h21.75c.623 0 1.125-.502 1.125-1.125V1.125C24 .502 23.498 0 22.875 0zm17.363 9.75c.612 0 1.154.037 1.627.111a6.38 6.38 0 0 1 1.306.34v2.458a3.95 3.95 0 0 0-.643-.361 5.093 5.093 0 0 0-.717-.26 5.453 5.453 0 0 0-1.426-.2c-.3 0-.573.028-.819.086a2.1 2.1 0 0 0-.623.242c-.17.104-.3.229-.393.374a.888.888 0 0 0-.14.49c0 .196.053.373.156.529.104.156.252.304.443.444s.423.276.696.41c.273.135.582.274.926.416.47.197.892.407 1.266.628.374.222.695.473.963.753.268.279.472.598.614.957.142.359.214.776.214 1.253 0 .657-.125 1.21-.373 1.656a3.033 3.033 0 0 1-1.012 1.085 4.38 4.38 0 0 1-1.487.596c-.566.12-1.163.18-1.79.18a9.916 9.916 0 0 1-1.84-.164 5.544 5.544 0 0 1-1.512-.493v-2.63a5.033 5.033 0 0 0 3.237 1.2c.333 0 .624-.03.872-.09.249-.06.456-.144.623-.25.166-.108.29-.234.373-.38a1.023 1.023 0 0 0-.074-1.089 2.12 2.12 0 0 0-.537-.5 5.597 5.597 0 0 0-.807-.444 27.72 27.72 0 0 0-1.007-.436c-.918-.383-1.602-.852-2.053-1.405-.45-.553-.676-1.222-.676-2.005 0-.614.123-1.141.369-1.582.246-.441.58-.804 1.004-1.089a4.494 4.494 0 0 1 1.47-.629 7.536 7.536 0 0 1 1.77-.201zm-15.113.188h9.563v2.166H9.506v9.646H6.789v-9.646H3.375z"/></svg>
+</g>
+<g id="spa_icon_vite">
+<svg x="150" y="352" width="22" height="22" viewBox="0 0 24 24"><path fill="#646CFF" d="M13.056 23.238a.57.57 0 0 1-1.02-.355v-5.202c0-.63-.512-1.143-1.144-1.143H5.148a.57.57 0 0 1-.464-.903l3.777-5.29c.54-.753 0-1.804-.93-1.804H.57a.574.574 0 0 1-.543-.746.6.6 0 0 1 .08-.157L5.008.78a.57.57 0 0 1 .467-.24h14.589a.57.57 0 0 1 .466.903l-3.778 5.29c-.54.755 0 1.806.93 1.806h5.745c.238 0 .424.138.513.322a.56.56 0 0 1-.063.603z"/></svg>
+</g>
+<g id="spa_icon_tailwindcss">
+<svg x="186" y="352" width="22" height="22" viewBox="0 0 24 24"><path fill="#06B6D4" d="M12.001,4.8c-3.2,0-5.2,1.6-6,4.8c1.2-1.6,2.6-2.2,4.2-1.8c0.913,0.228,1.565,0.89,2.288,1.624 C13.666,10.618,15.027,12,18.001,12c3.2,0,5.2-1.6,6-4.8c-1.2,1.6-2.6,2.2-4.2,1.8c-0.913-0.228-1.565-0.89-2.288-1.624 C16.337,6.182,14.976,4.8,12.001,4.8z M6.001,12c-3.2,0-5.2,1.6-6,4.8c1.2-1.6,2.6-2.2,4.2-1.8c0.913,0.228,1.565,0.89,2.288,1.624 c1.177,1.194,2.538,2.576,5.512,2.576c3.2,0,5.2-1.6,6-4.8c-1.2,1.6-2.6,2.2-4.2,1.8c-0.913-0.228-1.565-0.89-2.288-1.624 C10.337,13.382,8.976,12,6.001,12z"/></svg>
+</g>
+<g id="spa_icon_reactquery">
+<svg x="222" y="352" width="22" height="22" viewBox="0 0 24 24"><path fill="#FF4154" d="M6.9297 13.6875c.164-.0938.375-.0352.4687.1328l.0625.1055c.4805.8515.9805 1.6601 1.5 2.4258.6133.9023 1.3047 1.8164 2.0743 2.7421a.3455.3455 0 0 1-.0391.4844l-.0742.0664c-2.543 2.2227-4.1914 2.664-4.9532 1.332-.746-1.3046-.4765-3.6718.8086-7.1093a.3437.3437 0 0 1 .1524-.1797ZM17.75 16.3008c.1836-.0313.3594.086.3945.2695l.0196.1016c.6289 3.2851.1875 4.9297-1.3243 4.9297-1.4804 0-3.3593-1.4024-5.6484-4.2032a.3271.3271 0 0 1-.0742-.2226c0-.1875.1562-.3399.3437-.3399h.1211a32.9838 32.9838 0 0 0 2.8086-.0976c1.0703-.086 2.1914-.2305 3.3594-.4375zm.871-6.9766a.3528.3528 0 0 1 .4454-.211l.1016.0352c3.2617 1.1094 4.5039 2.332 3.7187 3.6641-.7656 1.3047-2.9922 2.254-6.6836 2.8477-.082.0117-.168-.004-.2383-.047-.168-.0976-.2265-.3085-.125-.4765l.0625-.1054c.504-.8438.957-1.6836 1.3672-2.5235.4766-.9883.9297-2.0508 1.3516-3.1836zM7.797 8.3398c.082-.0117.168.004.2383.047.168.0976.2265.3085.125.4765l-.0625.1054a34.0882 34.0882 0 0 0-1.3672 2.5235c-.4766.9883-.9297 2.0508-1.3516 3.1836a.3528.3528 0 0 1-.4453.211l-.1016-.0352c-3.2617-1.1094-4.5039-2.332-3.7187-3.6641.7656-1.3047 2.9922-2.254 6.6836-2.8477Zm5.2812-3.9843c2.543-2.2227 4.1914-2.664 4.9532-1.332.746 1.3046.4765 3.6718-.8086 7.1093a.3436.3436 0 0 1-.1524.1797c-.164.0938-.375.0352-.4687-.1328l-.0625-.1055c-.4805-.8515-.9805-1.6601-1.5-2.4258-.6133-.9023-1.3047-1.8164-2.0743-2.7421a.3455.3455 0 0 1 .0391-.4844Zm-5.793-2.082c1.4805 0 3.3633 1.4023 5.6485 4.203a.3488.3488 0 0 1 .0781.2188c-.0039.1914-.1562.3438-.3476.3438l-.1172-.004a34.5835 34.5835 0 0 0-2.8086.1016c-1.0742.086-2.1953.2305-3.3633.4375a.343.343 0 0 1-.3945-.2734l-.0196-.0977c-.629-3.2851-.1876-4.9297 1.3242-4.9297Zm2.8711 5.8124h3.6875a.638.638 0 0 1 .5508.3164l1.8477 3.2188a.6437.6437 0 0 1 0 .6289l-1.8477 3.2227a.638.638 0 0 1-.5507.3164h-3.6875c-.2266 0-.4375-.1211-.547-.3164L7.7579 12.25a.6437.6437 0 0 1 0-.629l1.8516-3.2187c.1093-.1953.3203-.3164.5468-.3164Zm3.2305.793a.638.638 0 0 1 .5508.3164l1.3906 2.4258a.6437.6437 0 0 1 0 .6289l-1.3906 2.4297a.638.638 0 0 1-.5508.3164h-2.7734c-.2266 0-.4375-.1211-.5469-.3164L8.672 12.25a.6437.6437 0 0 1 0-.629l1.3945-2.4257c.1094-.1953.3203-.3164.5469-.3164Zm-.4922.8672h-1.789c-.2266 0-.4336.1172-.547.3164l-.8983 1.5586a.6437.6437 0 0 0 0 .6289l.8984 1.5625a.6317.6317 0 0 0 .5469.3164h1.789a.6317.6317 0 0 0 .547-.3164l.8983-1.5625a.6437.6437 0 0 0 0-.629l-.8984-1.5585c-.1133-.1992-.3203-.3164-.5469-.3164Zm-.4765.8281c.2265 0 .4375.1211.5468.3164l.422.7305c.1132.1953.1132.4375 0 .6289l-.422.7344c-.1093.1953-.3203.3164-.5468.3164h-.836a.6317.6317 0 0 1-.5468-.3164l-.422-.7344c-.1132-.1914-.1132-.4336 0-.629l.422-.7304a.6317.6317 0 0 1 .5468-.3164zm-.418.8164a.548.548 0 0 0-.4727.2735c-.0976.168-.0976.375 0 .5468a.5444.5444 0 0 0 .4727.2696.5444.5444 0 0 0 .4727-.2696c.0976-.1718.0976-.3789 0-.5468A.548.548 0 0 0 12 11.3906Zm-4.4219.5469h.9805M18.9805 7.75c.3906-1.8945.4765-3.3438.2226-4.3984-.1484-.629-.4218-1.1368-.8398-1.5078-.4414-.3907-1-.582-1.625-.582-1.0352 0-2.1211.4726-3.2813 1.3671-.4726.3633-.9648.8047-1.4726 1.3164-.043-.0508-.086-.1015-.1367-.1445-1.4454-1.2852-2.6602-2.082-3.6993-2.3906-.6171-.1836-1.1953-.1993-1.7226-.0235-.5586.1875-1.004.5742-1.3164 1.1172-.5156.8945-.6524 2.0742-.461 3.5274.0782.5898.2149 1.2343.4024 1.9335a1.1187 1.1187 0 0 0-.2149.047C3.008 8.621 1.711 9.2694.9258 10.0155c-.4649.4414-.7695.9375-.8828 1.4805-.1133.5781 0 1.1562.3125 1.6992.5156.8945 1.4648 1.5977 2.8164 2.1563.543.2226 1.1562.4257 1.8437.6093a1.0227 1.0227 0 0 0-.0703.2266c-.3906 1.8906-.4765 3.3438-.2226 4.3945.1484.629.4257 1.1407.8398 1.5078.4414.3907 1 .582 1.625.582 1.0352 0 2.121-.4726 3.2813-1.3632.4765-.3711.9726-.8164 1.4882-1.336a1.2 1.2 0 0 0 .1953.2266c1.4454 1.2852 2.6602 2.082 3.6993 2.3906.6172.1836 1.1953.1993 1.7226.0235.5586-.1875 1.004-.5742 1.3164-1.1172.5157-.8945.6524-2.0742.461-3.5273-.082-.6133-.2227-1.2813-.4258-2.0118a1.2248 1.2248 0 0 0 .2383-.0468c1.828-.6094 3.125-1.2578 3.9101-2.004.4649-.4413.7696-.9374.8828-1.4804.1133-.5781 0-1.1563-.3125-1.6992-.5156-.8946-1.4648-1.5977-2.8164-2.1563-.5586-.2304-1.1953-.4414-1.9062-.625a.8647.8647 0 0 0 .0586-.1953z"/></svg>
+</g>
+<g id="spa_icon_zod">
+<svg x="258" y="352" width="22" height="22" viewBox="0 0 24 24"><path fill="#3E67B1" d="M2.584 3.582a2.247 2.247 0 0 1 2.112-1.479h14.617c.948 0 1.794.595 2.115 1.487l2.44 6.777a2.248 2.248 0 0 1-.624 2.443l-9.61 8.52a2.247 2.247 0 0 1-2.963.018L.776 12.773a2.248 2.248 0 0 1-.64-2.467Zm12.038 4.887-9.11 5.537 5.74 5.007c.456.399 1.139.396 1.593-.006l5.643-5.001H14.4l6.239-3.957c.488-.328.69-.947.491-1.5l-1.24-3.446a1.535 1.535 0 0 0-1.456-1.015H5.545a1.535 1.535 0 0 0-1.431 1.01l-1.228 3.37z"/></svg>
+</g>
+<g id="ui_overview">
+<rect x="96" y="400" width="204" height="58" rx="7" fill="#FDF2F8" stroke="#A50064" stroke-width="1.1"/>
+<text x="198.0" y="426.1" font-size="12" fill="#86004F" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Overview · Tổng quan</text>
+<text x="198.0" y="440.9" font-size="11" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">KPIs · Moni insight card</text>
+</g>
+<g id="ui_ledger">
+<rect x="96" y="474" width="204" height="58" rx="7" fill="#FDF2F8" stroke="#A50064" stroke-width="1.1"/>
+<text x="198.0" y="500.1" font-size="12" fill="#86004F" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Ledger · Sổ thu chi</text>
+<text x="198.0" y="514.9" font-size="11" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">charts · customers to re-engage</text>
+</g>
+<g id="ui_chat">
+<rect x="96" y="548" width="204" height="58" rx="7" fill="#FDF2F8" stroke="#A50064" stroke-width="1.1"/>
+<text x="198.0" y="574.1" font-size="12" fill="#86004F" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Chat with Moni</text>
+<text x="198.0" y="588.9" font-size="11" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">streamed answers · UI cards</text>
+</g>
+<g id="cta_note">
+<text x="96.0" y="629.2" font-size="11" fill="#6B7280" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-style="italic">Insight CTA opens chat</text>
+<text x="96.0" y="643.7" font-size="11" fill="#6B7280" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-style="italic">with an entryContext</text>
+<text x="96.0" y="658.3" font-size="11" fill="#6B7280" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-style="italic">hint (unverified)</text>
+</g>
+<g id="apids">
+<rect x="96" y="770" width="204" height="120" rx="10" fill="#FFFFFF" stroke="#A50064" stroke-width="1.6"/>
+<text x="198.0" y="799.9" font-size="10" fill="#86004F" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">DATA LAYER</text>
+<text x="198.0" y="818.2" font-size="15" fill="#111827" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">ApiDataSource</text>
+<text x="198.0" y="835.0" font-size="12" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">fetch + SSE stream reader</text>
+<text x="198.0" y="850.8" font-size="12" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">HttpOnly session cookie</text>
+<text x="198.0" y="866.7" font-size="12" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">Zod-validated DTOs</text>
+</g>
+<g id="z_cf">
+<rect x="380" y="110" width="1220" height="820" rx="14" fill="none" stroke="#F38020" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="394.0" y="136.2" font-size="12" fill="#9A3F06" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">CLOUDFLARE · WORKERS · STATIC ASSETS · D1</text>
+</g>
+<g id="cf_icon">
+<svg x="1556" y="118" width="30" height="30" viewBox="0 0 24 24"><path fill="#F38020" d="M16.5088 16.8447c.1475-.5068.0908-.9707-.1553-1.3154-.2246-.3164-.6045-.499-1.0615-.5205l-8.6592-.1123a.1559.1559 0 0 1-.1333-.0713c-.0283-.042-.0351-.0986-.021-.1553.0278-.084.1123-.1484.2036-.1562l8.7359-.1123c1.0351-.0489 2.1601-.8868 2.5537-1.9136l.499-1.3013c.0215-.0561.0293-.1128.0147-.168-.5625-2.5463-2.835-4.4453-5.5499-4.4453-2.5039 0-4.6284 1.6177-5.3876 3.8614-.4927-.3658-1.1187-.5625-1.794-.499-1.2026.119-2.1665 1.083-2.2861 2.2856-.0283.31-.0069.6128.0635.894C1.5683 13.171 0 14.7754 0 16.752c0 .1748.0142.3515.0352.5273.0141.083.0844.1475.1689.1475h15.9814c.0909 0 .1758-.0645.2032-.1553l.12-.4268zm2.7568-5.5634c-.0771 0-.1611 0-.2383.0112-.0566 0-.1054.0415-.127.0976l-.3378 1.1744c-.1475.5068-.0918.9707.1543 1.3164.2256.3164.6055.498 1.0625.5195l1.8437.1133c.0557 0 .1055.0263.1329.0703.0283.043.0351.1074.0214.1562-.0283.084-.1132.1485-.204.1553l-1.921.1123c-1.041.0488-2.1582.8867-2.5527 1.914l-.1406.3585c-.0283.0713.0215.1416.0986.1416h6.5977c.0771 0 .1474-.0489.169-.126.1122-.4082.1757-.837.1757-1.2803 0-2.6025-2.125-4.727-4.7344-4.727"/></svg>
+</g>
+<g id="assets">
+<rect x="410" y="148" width="240" height="66" rx="10" fill="#FFFFFF" stroke="#F38020" stroke-width="1.6"/>
+<text x="530.0" y="178.5" font-size="15" fill="#111827" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Workers Static Assets</text>
+<text x="530.0" y="195.2" font-size="12" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">frontend/dist · SPA fallback</text>
+</g>
+<g id="z_worker">
+<rect x="400" y="236" width="920" height="674" rx="14" fill="#FFFDFB" stroke="#F38020" stroke-width="1.2"/>
+<text x="414.0" y="262.2" font-size="12" fill="#9A3F06" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">WORKER  moni-ai-demo  ·  TypeScript modular monolith</text>
+</g>
+<g id="api">
+<rect x="420" y="290" width="190" height="600" rx="10" fill="#FFFFFF" stroke="#F38020" stroke-width="1.6"/>
+<text x="515.0" y="314.2" font-size="10" fill="#9A3F06" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">PUBLIC API LAYER</text>
+<text x="515.0" y="332.5" font-size="15" fill="#111827" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Router + guards</text>
+<text x="515.0" y="349.2" font-size="12" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">/api/*  ·  /health</text>
+</g>
+<g id="sec_session">
+<rect x="432" y="372" width="166" height="54" rx="7" fill="#FFF7ED" stroke="#F38020" stroke-width="1.1"/>
+<text x="515.0" y="396.1" font-size="12" fill="#9A3F06" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Signed session</text>
+<text x="515.0" y="410.9" font-size="11" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">HMAC-SHA256 · HttpOnly</text>
+</g>
+<g id="sec_origin">
+<rect x="432" y="436" width="166" height="54" rx="7" fill="#FFF7ED" stroke="#F38020" stroke-width="1.1"/>
+<text x="515.0" y="460.1" font-size="12" fill="#9A3F06" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Origin guard</text>
+<text x="515.0" y="474.9" font-size="11" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">same-origin POST only</text>
+</g>
+<g id="sec_rate">
+<rect x="432" y="500" width="166" height="54" rx="7" fill="#FFF7ED" stroke="#F38020" stroke-width="1.1"/>
+<text x="515.0" y="524.1" font-size="12" fill="#9A3F06" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Rate limits</text>
+<text x="515.0" y="538.9" font-size="11" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">IP · session · global</text>
+</g>
+<g id="sec_dto">
+<rect x="432" y="564" width="166" height="54" rx="7" fill="#F0FDF4" stroke="#15803D" stroke-width="1.1"/>
+<text x="515.0" y="588.1" font-size="12" fill="#166534" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Input validation</text>
+<text x="515.0" y="602.9" font-size="11" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">Zod request schemas</text>
+</g>
+<g id="routes">
+<text x="432.0" y="650.2" font-size="10" fill="#9A3F06" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">ROUTES</text>
+<text x="432.0" y="663.9" font-size="10.5" fill="#4B5563" text-anchor="start" font-family="Consolas, 'Cascadia Mono', monospace">/api/session</text>
+<text x="432.0" y="677.8" font-size="10.5" fill="#4B5563" text-anchor="start" font-family="Consolas, 'Cascadia Mono', monospace">/api/merchant/*</text>
+<text x="432.0" y="691.6" font-size="10.5" fill="#4B5563" text-anchor="start" font-family="Consolas, 'Cascadia Mono', monospace">/api/conversations/*</text>
+<text x="432.0" y="705.5" font-size="10.5" fill="#4B5563" text-anchor="start" font-family="Consolas, 'Cascadia Mono', monospace">/health</text>
+</g>
+<g id="z_det">
+<rect x="640" y="280" width="420" height="240" rx="14" fill="#FAFEFB" stroke="#15803D" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="654.0" y="306.2" font-size="12" fill="#166534" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">DETERMINISTIC PATH · NO LLM</text>
+<text x="654.0" y="321.1" font-size="11" fill="#6B7280" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">GET /api/merchant/overview · /ledger · /ledger/insight</text>
+</g>
+<g id="dash">
+<rect x="660" y="334" width="380" height="76" rx="10" fill="#FFFFFF" stroke="#15803D" stroke-width="1.6"/>
+<text x="850.0" y="361.6" font-size="15" fill="#111827" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Dashboard controllers</text>
+<text x="850.0" y="378.3" font-size="12" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">Overview · Ledger · Ledger insight</text>
+<text x="850.0" y="394.1" font-size="12" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">KPIs, charts, heatmap, customer block</text>
+</g>
+<g id="insight">
+<rect x="660" y="430" width="380" height="76" rx="10" fill="#FFFFFF" stroke="#15803D" stroke-width="1.6"/>
+<text x="850.0" y="457.6" font-size="15" fill="#111827" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Insight composer</text>
+<text x="850.0" y="474.3" font-size="12" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">template sentences from service results</text>
+<text x="850.0" y="490.1" font-size="12" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">CTA → chat with entryContext</text>
+</g>
+<g id="z_llm">
+<rect x="640" y="545" width="420" height="355" rx="14" fill="#FFFBFD" stroke="#A50064" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="654.0" y="571.2" font-size="12" fill="#86004F" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">LLM-DRIVEN PATH · CHAT</text>
+<text x="654.0" y="586.1" font-size="11" fill="#6B7280" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">POST /api/conversations/:id/messages/stream (SSE)</text>
+</g>
+<g id="agent">
+<rect x="660" y="600" width="380" height="285" rx="10" fill="#FFFFFF" stroke="#A50064" stroke-width="1.6"/>
+<text x="850.0" y="624.2" font-size="10" fill="#86004F" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">AI AGENT RUNTIME</text>
+<text x="850.0" y="642.5" font-size="15" fill="#111827" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Agent orchestrator</text>
+<text x="850.0" y="659.2" font-size="12" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">bounded tool loop · ≤ 5 model rounds · ≤ 8 tool calls</text>
+</g>
+<g id="ag_ctx">
+<rect x="676" y="676" width="172" height="54" rx="7" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.1"/>
+<text x="762.0" y="700.1" font-size="12" fill="#1E40AF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Context &amp; memory</text>
+<text x="762.0" y="714.9" font-size="11" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">scenario · assumptions</text>
+</g>
+<g id="ag_reg">
+<rect x="860" y="676" width="172" height="54" rx="7" fill="#F0FDF4" stroke="#15803D" stroke-width="1.1"/>
+<text x="946.0" y="700.1" font-size="12" fill="#166534" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Tool registry</text>
+<text x="946.0" y="714.9" font-size="11" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">strict JSON schemas</text>
+</g>
+<g id="ag_llm">
+<rect x="676" y="740" width="172" height="54" rx="7" fill="#FDF2F8" stroke="#A50064" stroke-width="1.1"/>
+<text x="762.0" y="764.1" font-size="12" fill="#86004F" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">LLM function calling</text>
+<text x="762.0" y="778.9" font-size="11" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">intent → tool selection</text>
+</g>
+<g id="ag_ground">
+<rect x="860" y="740" width="172" height="54" rx="7" fill="#F0FDF4" stroke="#15803D" stroke-width="1.1"/>
+<text x="946.0" y="764.1" font-size="12" fill="#166534" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Grounding validator</text>
+<text x="946.0" y="778.9" font-size="11" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">numbers ⇐ evidence only</text>
+</g>
+<g id="ag_assume">
+<rect x="676" y="804" width="172" height="54" rx="7" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.1"/>
+<text x="762.0" y="828.1" font-size="12" fill="#1E40AF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Assumption tracking</text>
+<text x="762.0" y="842.9" font-size="11" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">assumed → merchant input</text>
+</g>
+<g id="ag_commit">
+<rect x="860" y="804" width="172" height="54" rx="7" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.1"/>
+<text x="946.0" y="828.1" font-size="12" fill="#1E40AF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Atomic turn commit</text>
+<text x="946.0" y="842.9" font-size="11" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">one D1 batch · idempotent</text>
+</g>
+<g id="z_svc">
+<rect x="1090" y="280" width="210" height="460" rx="14" fill="#F0FDF4" stroke="#15803D" stroke-width="1.8"/>
+<text x="1104.0" y="306.2" font-size="12" fill="#166534" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">SHARED BUSINESS SERVICES</text>
+<text x="1104.0" y="321.1" font-size="11" fill="#6B7280" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">pure TypeScript · no LLM</text>
+</g>
+<g id="svc_kpi">
+<rect x="1104" y="338" width="182" height="78" rx="10" fill="#FFFFFF" stroke="#15803D" stroke-width="1.6"/>
+<text x="1195.0" y="367.8" font-size="13" fill="#111827" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Payment analytics</text>
+<text x="1195.0" y="382.4" font-size="10.5" fill="#166534" text-anchor="middle" font-family="Consolas, 'Cascadia Mono', monospace">getKpis()</text>
+<text x="1195.0" y="396.3" font-size="10.5" fill="#6B7280" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">tool: get_kpis</text>
+</g>
+<g id="svc_anom">
+<rect x="1104" y="426" width="182" height="78" rx="10" fill="#FFFFFF" stroke="#15803D" stroke-width="1.6"/>
+<text x="1195.0" y="455.8" font-size="13" fill="#111827" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Anomaly detection</text>
+<text x="1195.0" y="470.4" font-size="10.5" fill="#166534" text-anchor="middle" font-family="Consolas, 'Cascadia Mono', monospace">detectAnomaly()</text>
+<text x="1195.0" y="484.3" font-size="10.5" fill="#6B7280" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">tool: detect_anomaly</text>
+</g>
+<g id="svc_cust">
+<rect x="1104" y="514" width="182" height="78" rx="10" fill="#FFFFFF" stroke="#15803D" stroke-width="1.6"/>
+<text x="1195.0" y="543.8" font-size="13" fill="#111827" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Customer analytics</text>
+<text x="1195.0" y="558.4" font-size="10.5" fill="#166534" text-anchor="middle" font-family="Consolas, 'Cascadia Mono', monospace">getCustomersAtRisk()</text>
+<text x="1195.0" y="572.3" font-size="10.5" fill="#6B7280" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">tool: customers_at_risk</text>
+</g>
+<g id="svc_promo">
+<rect x="1104" y="602" width="182" height="78" rx="10" fill="#FFFFFF" stroke="#15803D" stroke-width="1.6"/>
+<text x="1195.0" y="631.8" font-size="13" fill="#111827" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Promotion simulation</text>
+<text x="1195.0" y="646.4" font-size="10.5" fill="#166534" text-anchor="middle" font-family="Consolas, 'Cascadia Mono', monospace">simulatePromotion()</text>
+<text x="1195.0" y="660.3" font-size="10.5" fill="#6B7280" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">tool: simulate_promo</text>
+</g>
+<g id="svc_reuse">
+<rect x="1104" y="702" width="182" height="26" rx="13.0" fill="#15803D" stroke="none" stroke-width="0"/>
+<text x="1195.0" y="718.8" font-size="10.5" fill="#FFFFFF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Reused by Dashboard + Agent</text>
+</g>
+<g id="repo">
+<rect x="1090" y="780" width="210" height="110" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.6"/>
+<text x="1195.0" y="812.9" font-size="10" fill="#1E40AF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">PERSISTENCE BOUNDARY</text>
+<text x="1195.0" y="831.2" font-size="15" fill="#111827" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Scoped repositories</text>
+<text x="1195.0" y="847.9" font-size="12" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">merchant · session · snapshot</text>
+<text x="1195.0" y="863.7" font-size="12" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">parameterized SQL</text>
+</g>
+<g id="d1">
+<path d="M1360,481 a110.0,11 0 0 1 220,0 v408 a110.0,11 0 0 1 -220,0 z" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6"/>
+<path d="M1360,481 a110.0,11 0 0 0 220,0" fill="none" stroke="#2563EB" stroke-width="1.6"/>
+<text x="1470.0" y="522.8" font-size="14.5" fill="#111827" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Cloudflare D1</text>
+<text x="1470.0" y="538.4" font-size="11" fill="#6B7280" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">moni-ai-production · SQLite</text>
+<text x="1470.0" y="547.8" font-size="6" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif"></text>
+<text x="1470.0" y="561.3" font-size="11.5" fill="#1E40AF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Facts &amp; dimensions</text>
+<text x="1470.0" y="575.5" font-size="10.5" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">dim_merchant · dim_customer</text>
+<text x="1470.0" y="589.3" font-size="10.5" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">fact_payment_transaction</text>
+<text x="1470.0" y="598.6" font-size="6" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif"></text>
+<text x="1470.0" y="612.1" font-size="11.5" fill="#1E40AF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Aggregates (built offline)</text>
+<text x="1470.0" y="626.3" font-size="10.5" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">agg_payment_hourly</text>
+<text x="1470.0" y="640.1" font-size="10.5" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">agg_customer_stats</text>
+<text x="1470.0" y="649.4" font-size="6" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif"></text>
+<text x="1470.0" y="662.9" font-size="11.5" fill="#1E40AF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Conversation memory</text>
+<text x="1470.0" y="677.1" font-size="10.5" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">ai_conversation · ai_message</text>
+<text x="1470.0" y="691.0" font-size="10.5" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">ai_assumption · ai_recommendation</text>
+<text x="1470.0" y="700.2" font-size="6" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif"></text>
+<text x="1470.0" y="713.8" font-size="11.5" fill="#1E40AF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Rate-limit counters</text>
+<text x="1470.0" y="727.9" font-size="10.5" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">api_usage</text>
+</g>
+<g id="openai">
+<rect x="690" y="962" width="320" height="84" rx="10" fill="#F3F4F6" stroke="#6B7280" stroke-width="1.6"/>
+<text x="850.0" y="981.9" font-size="10" fill="#374151" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">EXTERNAL DEPENDENCY</text>
+<text x="850.0" y="1000.2" font-size="15" fill="#111827" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">OpenAI Responses API</text>
+<text x="850.0" y="1016.9" font-size="12" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">gpt-6.1-terra · strict function calling</text>
+<text x="850.0" y="1032.7" font-size="12" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">JSON-schema final answer · store: false</text>
+</g>
+<g id="offline">
+<rect x="1650" y="540" width="240" height="270" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="1664.0" y="564.2" font-size="10" fill="#1E40AF" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">OFFLINE · PYTHON · ONE-OFF</text>
+<text x="1664.0" y="582.5" font-size="15" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Offline data pipeline</text>
+<text x="1664.0" y="598.2" font-size="11" fill="#4B5563" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">seed.py — deterministic synthetic</text>
+<text x="1664.0" y="612.7" font-size="11" fill="#4B5563" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">snapshot (fixed seed, 180 days)</text>
+<text x="1664.0" y="627.3" font-size="11" fill="#4B5563" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif"></text>
+<text x="1664.0" y="641.8" font-size="11" fill="#4B5563" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">→ seed.sql: facts + aggregates</text>
+<text x="1664.0" y="656.3" font-size="11" fill="#4B5563" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">→ expected_fixtures.json</text>
+<text x="1664.0" y="670.8" font-size="11" fill="#4B5563" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif"></text>
+<text x="1664.0" y="685.3" font-size="11" fill="#4B5563" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">reconcile.py — rebuilds aggregates</text>
+<text x="1664.0" y="699.9" font-size="11" fill="#4B5563" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">from facts, must match 100 %</text>
+<text x="1664.0" y="714.4" font-size="11" fill="#4B5563" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif"></text>
+<text x="1664.0" y="728.9" font-size="11" fill="#4B5563" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">migrations 0001 + 0002 first</text>
+</g>
+<g id="py_icon">
+<svg x="1852" y="552" width="24" height="24" viewBox="0 0 24 24"><path fill="#3776AB" d="M11.858 0c-.978.005-1.913.088-2.736.234C6.7.662 6.26 1.558 6.26 3.21v2.182h5.725v.727H4.111c-1.664 0-3.121 1-3.577 2.903-.526 2.181-.549 3.542 0 5.82.407 1.694 1.379 2.902 3.043 2.902h1.969v-2.616c0-1.89 1.635-3.557 3.576-3.557h5.72c1.591 0 2.862-1.31 2.862-2.91v-5.45c0-1.553-1.309-2.718-2.863-2.977A18 18 0 0 0 11.858 0M8.762 1.755c.591 0 1.074.491 1.074 1.095 0 .601-.483 1.087-1.074 1.087A1.08 1.08 0 0 1 7.688 2.85c0-.604.48-1.095 1.074-1.095m9.656 4.364v2.543c0 1.971-1.671 3.63-3.577 3.63H9.122c-1.566 0-2.862 1.34-2.862 2.91v5.452c0 1.551 1.349 2.464 2.862 2.91 1.813.532 3.55.628 5.72 0 1.44-.418 2.862-1.258 2.862-2.91V18.47h-5.719v-.727h8.582c1.664 0 2.284-1.16 2.862-2.903.598-1.793.573-3.518 0-5.819-.41-1.656-1.196-2.903-2.862-2.903zm-3.216 13.807a1.08 1.08 0 0 1 1.074 1.088c0 .604-.48 1.094-1.074 1.094-.592 0-1.075-.49-1.075-1.094 0-.601.483-1.088 1.075-1.088"/></svg>
+</g>
+<g id="principles">
+<rect x="1060" y="958" width="820" height="96" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.6"/>
+<text x="1076.0" y="985.8" font-size="10" fill="#6B7280" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">HOW TO READ</text>
+<text x="1076.0" y="1001.1" font-size="12" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">① Overview &amp; Ledger never call the LLM: controllers call the shared services directly.</text>
+<text x="1076.0" y="1016.9" font-size="12" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">② In chat the LLM only selects tools and writes wording; every number comes from a service result and is validated.</text>
+<text x="1076.0" y="1032.8" font-size="12" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">③ Every conversation is scoped to merchant + signed session; each turn is committed atomically to D1.</text>
+</g>
+<path id="e_user" d="M190.0,230.0 L190.0,270.0" fill="none" stroke="#A50064" stroke-width="1.6" marker-end="url(#mA50064)"/>
+<path id="e_assets" d="M410.0,181.0 L360.0,181.0 L360.0,300.0 L320.0,300.0" fill="none" stroke="#F38020" stroke-width="1.6" marker-end="url(#mF38020)"/>
+<rect x="325.3" y="215.9" width="69.4" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="360.0" y="229.0" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#F38020">SPA bundle</text>
+<path id="e_cta" d="M96.0,429.0 L80.0,429.0 L80.0,577.0 L96.0,577.0" fill="none" stroke="#A50064" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#mA50064)"/>
+<path id="e_ds" d="M250.0,606.0 L250.0,770.0" fill="none" stroke="#A50064" stroke-width="1.6" marker-end="url(#mA50064)"/>
+<rect x="215.3" y="714.9" width="69.4" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="250.0" y="728.0" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#A50064">DataSource</text>
+<path id="e_https" d="M300.0,830.0 L420.0,830.0" fill="none" stroke="#F38020" stroke-width="1.6" marker-end="url(#mF38020)"/>
+<rect x="313.4" y="808.9" width="93.2" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="360.0" y="822.0" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#F38020">HTTPS + cookie</text>
+<path id="e_api_dash" d="M610.0,372.0 L660.0,372.0" fill="none" stroke="#15803D" stroke-width="1.6" marker-end="url(#m15803D)"/>
+<path id="e_api_agent" d="M610.0,640.0 L660.0,640.0" fill="none" stroke="#A50064" stroke-width="1.6" marker-end="url(#mA50064)"/>
+<path id="e_dash_ins" d="M850.0,410.0 L850.0,430.0" fill="none" stroke="#15803D" stroke-width="1.6" marker-end="url(#m15803D)"/>
+<path id="e_dash_svc" d="M1040.0,372.0 L1090.0,372.0" fill="none" stroke="#15803D" stroke-width="2.6" marker-end="url(#m15803D)"/>
+<path id="e_agent_svc" d="M1040.0,701.0 L1090.0,701.0" fill="none" stroke="#15803D" stroke-width="2.6" marker-end="url(#m15803D)"/>
+<path id="e_svc_repo" d="M1195.0,740.0 L1195.0,780.0" fill="none" stroke="#2563EB" stroke-width="1.6" marker-end="url(#m2563EB)"/>
+<path id="e_agent_repo" d="M1040.0,835.0 L1090.0,835.0" fill="none" stroke="#2563EB" stroke-width="1.6" marker-end="url(#m2563EB)"/>
+<path id="e_repo_d1" d="M1300.0,835.0 L1360.0,835.0" fill="none" stroke="#2563EB" stroke-width="1.6" marker-end="url(#m2563EB)"/>
+<path id="e_rate" d="M598.0,290.0 L598.0,266.0 L1470.0,266.0 L1470.0,470.0" fill="none" stroke="#F38020" stroke-width="1.3" marker-end="url(#mF38020)"/>
+<rect x="1158.9" y="256.9" width="194.1" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="1256.0" y="270.0" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#F38020">rate-limit counters (api_usage)</text>
+<path id="e_llm" d="M850.0,885.0 L850.0,962.0" fill="none" stroke="#6B7280" stroke-width="1.6" marker-end="url(#m6B7280)" marker-start="url(#m6B7280)"/>
+<rect x="782.6" y="914.4" width="134.7" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="850.0" y="927.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#6B7280">HTTPS · Responses API</text>
+<path id="e_seed" d="M1650.0,680.0 L1580.0,680.0" fill="none" stroke="#2563EB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#m2563EB)"/>
+<rect x="1598.1" y="659.9" width="33.8" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="1615.0" y="673.0" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#2563EB">seed</text>
+<g id="lk_title">
+<text x="40.0" y="968.2" font-size="10" fill="#6B7280" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">CONNECTORS</text>
+</g>
+<path id="lk_solid" d="M40.0,990.0 L100.0,990.0" fill="none" stroke="#4B5563" stroke-width="1.6" marker-end="url(#m4B5563)"/>
+<g id="lk_solid_t">
+<text x="110.0" y="992.2" font-size="11" fill="#4B5563" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">runtime request / call</text>
+</g>
+<path id="lk_reuse" d="M40.0,1016.0 L100.0,1016.0" fill="none" stroke="#15803D" stroke-width="2.6" marker-end="url(#m15803D)"/>
+<g id="lk_reuse_t">
+<text x="110.0" y="1018.2" font-size="11" fill="#4B5563" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">call into the shared services</text>
+</g>
+<path id="lk_dash" d="M40.0,1042.0 L100.0,1042.0" fill="none" stroke="#4B5563" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#m4B5563)"/>
+<g id="lk_dash_t">
+<text x="110.0" y="1044.2" font-size="11" fill="#4B5563" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">one-off load or UI hint (not runtime data)</text>
+</g>
+<path id="lk_both" d="M360.0,990.0 L420.0,990.0" fill="none" stroke="#6B7280" stroke-width="1.6" marker-end="url(#m6B7280)" marker-start="url(#m6B7280)"/>
+<g id="lk_both_t">
+<text x="430.0" y="992.2" font-size="11" fill="#4B5563" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">request / response</text>
+</g>
+</svg>

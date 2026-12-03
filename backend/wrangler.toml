@@ -26,8 +26,8 @@ workers_dev = true
 
 [[env.demo.d1_databases]]
 binding = "DB"
-database_name = "moni-ai-demo"
-database_id = "REPLACE_WITH_REMOTE_D1_ID"
+database_name = "moni-ai-production"
+database_id = "ad131b20-5de5-4ec0-8fdf-4868b6107834"
 migrations_dir = "migrations"
 
 [env.demo.vars]

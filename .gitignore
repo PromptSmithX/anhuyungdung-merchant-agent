@@ -15,3 +15,4 @@ frontend/.shots/
 *.zip
 backend/reports/eval-*.md
 /Moni_AI_*.md
+__pycache__/

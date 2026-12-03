@@ -1,0 +1,249 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1130" viewBox="0 0 1600 1130" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<defs><filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#1A2340" flood-opacity="0.10"/></filter><filter id="sh2" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="9" flood-color="#A50064" flood-opacity="0.22"/></filter><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#E3E7EE"/></pattern><linearGradient id="momo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C2187A"/><stop offset="1" stop-color="#8A0054"/></linearGradient><marker id="ah1B1F2A" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1.5 10.5 6 1 10.5 3.4 6z" fill="#1B1F2A"/></marker><marker id="ah2E7D32" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1.5 10.5 6 1 10.5 3.4 6z" fill="#2E7D32"/></marker><marker id="ahD81B60" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1.5 10.5 6 1 10.5 3.4 6z" fill="#D81B60"/></marker></defs>
+<rect x="0.5" y="0.5" width="1599" height="1129" rx="18" fill="#FFFFFF" stroke="#E3E7EE"/>
+<rect x="0.5" y="0.5" width="1599" height="1129" rx="18" fill="url(#dots)"/>
+<rect x="40" y="135" width="1360" height="100" rx="16" fill="#EDE7F6" fill-opacity=".45" stroke="#5E35B1" stroke-opacity=".55" stroke-width="1.3"/>
+<path d="M56,135 H215 V235 H56 Q40,235 40,219 V151 Q40,135 56,135 Z" fill="#5E35B1" opacity=".92"/>
+<rect x="40" y="290" width="1360" height="112" rx="16" fill="#EDE7F6" fill-opacity=".45" stroke="#5E35B1" stroke-opacity=".55" stroke-width="1.3"/>
+<path d="M56,290 H215 V402 H56 Q40,402 40,386 V306 Q40,290 56,290 Z" fill="#5E35B1" opacity=".92"/>
+<rect x="40" y="457" width="1360" height="112" rx="16" fill="#FCE4EC" fill-opacity=".45" stroke="#D81B60" stroke-opacity=".55" stroke-width="1.3"/>
+<path d="M56,457 H215 V569 H56 Q40,569 40,553 V473 Q40,457 56,457 Z" fill="#D81B60" opacity=".92"/>
+<rect x="40" y="624" width="1360" height="112" rx="16" fill="#E8F5E9" fill-opacity=".45" stroke="#2E7D32" stroke-opacity=".55" stroke-width="1.3"/>
+<path d="M56,624 H215 V736 H56 Q40,736 40,720 V640 Q40,624 56,624 Z" fill="#2E7D32" opacity=".92"/>
+<rect x="40" y="791" width="1360" height="100" rx="16" fill="#FFF8E1" fill-opacity=".45" stroke="#E09A00" stroke-opacity=".55" stroke-width="1.3"/>
+<path d="M56,791 H215 V891 H56 Q40,891 40,875 V807 Q40,791 56,791 Z" fill="#E09A00" opacity=".92"/>
+<rect x="233" y="147" width="260" height="76" rx="14" fill="#FFFFFF" stroke="#5E35B1" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M233.8,178.8 V161.0 Q233.8,147.8 247.0,147.8 H479.0 Q492.2,147.8 492.2,161.0 V178.8 Z" fill="#EDE7F6"/>
+<path d="M233.8,179 H492.2" stroke="#5E35B1" stroke-opacity=".25"/>
+<rect x="505" y="147" width="260" height="76" rx="14" fill="#FFFFFF" stroke="#546E7A" stroke-width="1.6" filter="url(#sh)" stroke-dasharray="6 4"/>
+<path d="M505.8,178.8 V161.0 Q505.8,147.8 519.0,147.8 H751.0 Q764.2,147.8 764.2,161.0 V178.8 Z" fill="#ECEFF1"/>
+<path d="M505.8,179 H764.2" stroke="#546E7A" stroke-opacity=".25"/>
+<rect x="777" y="147" width="260" height="76" rx="14" fill="#FFFFFF" stroke="#1565C0" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M777.8,178.8 V161.0 Q777.8,147.8 791.0,147.8 H1022.9999999999998 Q1036.1999999999998,147.8 1036.1999999999998,161.0 V178.8 Z" fill="#E3F2FD"/>
+<path d="M777.8,179 H1036.2" stroke="#1565C0" stroke-opacity=".25"/>
+<rect x="233.0" y="302" width="154.14285714285714" height="88" rx="14" fill="#FFFFFF" stroke="#5E35B1" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M233.8,333.8 V316.0 Q233.8,302.8 247.0,302.8 H373.14285714285717 Q386.34285714285716,302.8 386.34285714285716,316.0 V333.8 Z" fill="#EDE7F6"/>
+<path d="M233.8,334 H386.3428571428571" stroke="#5E35B1" stroke-opacity=".25"/>
+<rect x="399.1428571428571" y="302" width="154.14285714285714" height="88" rx="14" fill="#FFFFFF" stroke="#5E35B1" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M399.9428571428571,333.8 V316.0 Q399.9428571428571,302.8 413.1428571428571,302.8 H539.2857142857142 Q552.4857142857143,302.8 552.4857142857143,316.0 V333.8 Z" fill="#EDE7F6"/>
+<path d="M399.9428571428571,334 H552.4857142857143" stroke="#5E35B1" stroke-opacity=".25"/>
+<rect x="565.2857142857142" y="302" width="154.14285714285714" height="88" rx="14" fill="#FFFFFF" stroke="#5E35B1" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M566.0857142857142,333.8 V316.0 Q566.0857142857142,302.8 579.2857142857142,302.8 H705.4285714285713 Q718.6285714285714,302.8 718.6285714285714,316.0 V333.8 Z" fill="#EDE7F6"/>
+<path d="M566.0857142857142,334 H718.6285714285714" stroke="#5E35B1" stroke-opacity=".25"/>
+<rect x="731.4285714285714" y="302" width="154.14285714285714" height="88" rx="14" fill="#FFFFFF" stroke="#5E35B1" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M732.2285714285714,333.8 V316.0 Q732.2285714285714,302.8 745.4285714285714,302.8 H871.5714285714284 Q884.7714285714285,302.8 884.7714285714285,316.0 V333.8 Z" fill="#EDE7F6"/>
+<path d="M732.2285714285714,334 H884.7714285714286" stroke="#5E35B1" stroke-opacity=".25"/>
+<rect x="897.5714285714286" y="302" width="154.14285714285714" height="88" rx="14" fill="#FFFFFF" stroke="#5E35B1" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M898.3714285714285,333.8 V316.0 Q898.3714285714285,302.8 911.5714285714286,302.8 H1037.7142857142856 Q1050.9142857142856,302.8 1050.9142857142856,316.0 V333.8 Z" fill="#EDE7F6"/>
+<path d="M898.3714285714285,334 H1050.9142857142858" stroke="#5E35B1" stroke-opacity=".25"/>
+<rect x="1063.7142857142858" y="302" width="154.14285714285714" height="88" rx="14" fill="#FFFFFF" stroke="#5E35B1" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M1064.5142857142857,333.8 V316.0 Q1064.5142857142857,302.8 1077.7142857142858,302.8 H1203.857142857143 Q1217.057142857143,302.8 1217.057142857143,316.0 V333.8 Z" fill="#EDE7F6"/>
+<path d="M1064.5142857142857,334 H1217.057142857143" stroke="#5E35B1" stroke-opacity=".25"/>
+<rect x="1229.857142857143" y="302" width="154.14285714285714" height="88" rx="14" fill="#FFFFFF" stroke="#5E35B1" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M1230.6571428571428,333.8 V316.0 Q1230.6571428571428,302.8 1243.857142857143,302.8 H1370.0 Q1383.2,302.8 1383.2,316.0 V333.8 Z" fill="#EDE7F6"/>
+<path d="M1230.6571428571428,334 H1383.2" stroke="#5E35B1" stroke-opacity=".25"/>
+<rect x="233.0" y="469" width="133.375" height="88" rx="14" fill="#FFFFFF" stroke="#D81B60" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M233.8,500.8 V483.0 Q233.8,469.8 247.0,469.8 H352.37500000000006 Q365.57500000000005,469.8 365.57500000000005,483.0 V500.8 Z" fill="#FCE4EC"/>
+<path d="M233.8,501 H365.575" stroke="#D81B60" stroke-opacity=".25"/>
+<rect x="378.375" y="469" width="133.375" height="88" rx="14" fill="#FFFFFF" stroke="#D81B60" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M379.175,500.8 V483.0 Q379.175,469.8 392.375,469.8 H497.75000000000006 Q510.95000000000005,469.8 510.95000000000005,483.0 V500.8 Z" fill="#FCE4EC"/>
+<path d="M379.175,501 H510.95" stroke="#D81B60" stroke-opacity=".25"/>
+<rect x="523.75" y="469" width="133.375" height="88" rx="14" fill="#FFFFFF" stroke="#D81B60" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M524.55,500.8 V483.0 Q524.55,469.8 537.75,469.8 H643.1249999999999 Q656.3249999999999,469.8 656.3249999999999,483.0 V500.8 Z" fill="#FCE4EC"/>
+<path d="M524.55,501 H656.325" stroke="#D81B60" stroke-opacity=".25"/>
+<rect x="669.125" y="469" width="133.375" height="88" rx="14" fill="#FFFFFF" stroke="#D81B60" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M669.925,500.8 V483.0 Q669.925,469.8 683.125,469.8 H788.4999999999999 Q801.6999999999999,469.8 801.6999999999999,483.0 V500.8 Z" fill="#FCE4EC"/>
+<path d="M669.925,501 H801.7" stroke="#D81B60" stroke-opacity=".25"/>
+<rect x="814.5" y="469" width="133.375" height="88" rx="14" fill="#FFFFFF" stroke="#D81B60" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M815.3,500.8 V483.0 Q815.3,469.8 828.5,469.8 H933.8749999999999 Q947.0749999999999,469.8 947.0749999999999,483.0 V500.8 Z" fill="#FCE4EC"/>
+<path d="M815.3,501 H947.075" stroke="#D81B60" stroke-opacity=".25"/>
+<rect x="959.875" y="469" width="133.375" height="88" rx="14" fill="#FFFFFF" stroke="#D81B60" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M960.675,500.8 V483.0 Q960.675,469.8 973.875,469.8 H1079.25 Q1092.45,469.8 1092.45,483.0 V500.8 Z" fill="#FCE4EC"/>
+<path d="M960.675,501 H1092.45" stroke="#D81B60" stroke-opacity=".25"/>
+<rect x="1105.25" y="469" width="133.375" height="88" rx="14" fill="#FFFFFF" stroke="#D81B60" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M1106.05,500.8 V483.0 Q1106.05,469.8 1119.25,469.8 H1224.625 Q1237.825,469.8 1237.825,483.0 V500.8 Z" fill="#FCE4EC"/>
+<path d="M1106.05,501 H1237.825" stroke="#D81B60" stroke-opacity=".25"/>
+<rect x="1250.625" y="469" width="133.375" height="88" rx="14" fill="#FFFFFF" stroke="#D81B60" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M1251.425,500.8 V483.0 Q1251.425,469.8 1264.625,469.8 H1370.0 Q1383.2,469.8 1383.2,483.0 V500.8 Z" fill="#FCE4EC"/>
+<path d="M1251.425,501 H1383.2" stroke="#D81B60" stroke-opacity=".25"/>
+<rect x="233.0" y="636" width="181.83333333333334" height="88" rx="14" fill="#FFFFFF" stroke="#2E7D32" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M233.8,667.8 V650.0 Q233.8,636.8 247.0,636.8 H400.83333333333337 Q414.03333333333336,636.8 414.03333333333336,650.0 V667.8 Z" fill="#E8F5E9"/>
+<path d="M233.8,668 H414.03333333333336" stroke="#2E7D32" stroke-opacity=".25"/>
+<rect x="426.83333333333337" y="636" width="181.83333333333334" height="88" rx="14" fill="#FFFFFF" stroke="#2E7D32" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M427.6333333333334,667.8 V650.0 Q427.6333333333334,636.8 440.83333333333337,636.8 H594.6666666666667 Q607.8666666666668,636.8 607.8666666666668,650.0 V667.8 Z" fill="#E8F5E9"/>
+<path d="M427.6333333333334,668 H607.8666666666668" stroke="#2E7D32" stroke-opacity=".25"/>
+<rect x="620.6666666666667" y="636" width="181.83333333333334" height="88" rx="14" fill="#FFFFFF" stroke="#2E7D32" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M621.4666666666667,667.8 V650.0 Q621.4666666666667,636.8 634.6666666666667,636.8 H788.5 Q801.7,636.8 801.7,650.0 V667.8 Z" fill="#E8F5E9"/>
+<path d="M621.4666666666667,668 H801.7000000000002" stroke="#2E7D32" stroke-opacity=".25"/>
+<rect x="814.5" y="636" width="181.83333333333334" height="88" rx="14" fill="#FFFFFF" stroke="#2E7D32" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M815.3,667.8 V650.0 Q815.3,636.8 828.5,636.8 H982.3333333333333 Q995.5333333333333,636.8 995.5333333333333,650.0 V667.8 Z" fill="#E8F5E9"/>
+<path d="M815.3,668 H995.5333333333334" stroke="#2E7D32" stroke-opacity=".25"/>
+<rect x="1008.3333333333334" y="636" width="181.83333333333334" height="88" rx="14" fill="#FFFFFF" stroke="#2E7D32" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M1009.1333333333333,667.8 V650.0 Q1009.1333333333333,636.8 1022.3333333333334,636.8 H1176.1666666666667 Q1189.3666666666668,636.8 1189.3666666666668,650.0 V667.8 Z" fill="#E8F5E9"/>
+<path d="M1009.1333333333333,668 H1189.3666666666668" stroke="#2E7D32" stroke-opacity=".25"/>
+<rect x="1202.1666666666667" y="636" width="181.83333333333334" height="88" rx="14" fill="#FFFFFF" stroke="#2E7D32" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M1202.9666666666667,667.8 V650.0 Q1202.9666666666667,636.8 1216.1666666666667,636.8 H1370.0 Q1383.2,636.8 1383.2,650.0 V667.8 Z" fill="#E8F5E9"/>
+<path d="M1202.9666666666667,668 H1383.2" stroke="#2E7D32" stroke-opacity=".25"/>
+<rect x="233.0" y="803" width="220.6" height="76" rx="14" fill="#FFFFFF" stroke="#E09A00" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M233.8,834.8 V817.0 Q233.8,803.8 247.0,803.8 H439.6 Q452.8,803.8 452.8,817.0 V834.8 Z" fill="#FFF8E1"/>
+<path d="M233.8,835 H452.8" stroke="#E09A00" stroke-opacity=".25"/>
+<rect x="465.6" y="803" width="220.6" height="76" rx="14" fill="#FFFFFF" stroke="#E09A00" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M466.40000000000003,834.8 V817.0 Q466.40000000000003,803.8 479.6,803.8 H672.2 Q685.4000000000001,803.8 685.4000000000001,817.0 V834.8 Z" fill="#FFF8E1"/>
+<path d="M466.40000000000003,835 H685.4000000000001" stroke="#E09A00" stroke-opacity=".25"/>
+<rect x="698.2" y="803" width="220.6" height="76" rx="14" fill="#FFFFFF" stroke="#E09A00" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M699.0,834.8 V817.0 Q699.0,803.8 712.2,803.8 H904.8 Q918.0,803.8 918.0,817.0 V834.8 Z" fill="#FFF8E1"/>
+<path d="M699.0,835 H918.0000000000001" stroke="#E09A00" stroke-opacity=".25"/>
+<rect x="930.8" y="803" width="220.6" height="76" rx="14" fill="#FFFFFF" stroke="#E09A00" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M931.5999999999999,834.8 V817.0 Q931.5999999999999,803.8 944.8,803.8 H1137.3999999999999 Q1150.6,803.8 1150.6,817.0 V834.8 Z" fill="#FFF8E1"/>
+<path d="M931.5999999999999,835 H1150.6" stroke="#E09A00" stroke-opacity=".25"/>
+<rect x="1163.4" y="803" width="220.6" height="76" rx="14" fill="#FFFFFF" stroke="#E09A00" stroke-width="1.6" filter="url(#sh)"/>
+<path d="M1164.2,834.8 V817.0 Q1164.2,803.8 1177.4,803.8 H1370.0 Q1383.2,803.8 1383.2,817.0 V834.8 Z" fill="#FFF8E1"/>
+<path d="M1164.2,835 H1383.2" stroke="#E09A00" stroke-opacity=".25"/>
+<path d="M127.5,237.0 L127.5,288.0" fill="none" stroke="#1B1F2A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah1B1F2A)"/>
+<path d="M127.5,404.0 L127.5,455.0" fill="none" stroke="#1B1F2A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah1B1F2A)"/>
+<path d="M127.5,571.0 L127.5,622.0" fill="none" stroke="#1B1F2A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah1B1F2A)"/>
+<path d="M127.5,738.0 L127.5,789.0" fill="none" stroke="#1B1F2A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah1B1F2A)"/>
+<path d="M1400.0,346.0 L1411.0,346.0 Q1422.0,346.0 1422.0,357.0 L1422.0,669.0 Q1422.0,680.0 1411.0,680.0 L1400.0,680.0" fill="none" stroke="#2E7D32" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#ah2E7D32)"/>
+<rect x="1455" y="455" width="120" height="120" rx="14" fill="#FFFFFF" stroke="#546E7A" stroke-width="1.6" filter="url(#sh)" stroke-dasharray="6 4"/>
+<path d="M1455.8,496.8 V469.0 Q1455.8,455.8 1469.0,455.8 H1561.0 Q1574.2,455.8 1574.2,469.0 V496.8 Z" fill="#ECEFF1"/>
+<path d="M1455.8,497 H1574.2" stroke="#546E7A" stroke-opacity=".25"/>
+<path d="M1400.0,513.0 L1455.0,513.0" fill="none" stroke="#D81B60" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ahD81B60)"/>
+<path d="M808.5,891.0 L808.5,935.0" fill="none" stroke="#1B1F2A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah1B1F2A)"/>
+<path d="M678.5,950 V1034 A130.0,13 0 0 0 938.5,1034 V950" fill="#FFF8E1" stroke="#E09A00" stroke-width="1.6" filter="url(#sh)"/>
+<ellipse cx="808.5" cy="950" rx="130.0" ry="13" fill="#FFFDF5" stroke="#E09A00" stroke-width="1.6"/>
+<rect x="40" y="38" width="6" height="64" rx="3" fill="url(#momo)"/>
+<text x="62.0" y="56.0" font-size="12" fill="#A50064" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" letter-spacing="1.6">C4 · LEVEL 3 · COMPONENT</text>
+<text x="62.0" y="86.0" font-size="28" fill="#1B1F2A" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">Bên trong API Worker (backend/src)</text>
+<text x="62.0" y="108.0" font-size="14.5" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Worker được chia thành những lớp nào và dữ liệu đi qua chúng ra sao?</text>
+<g transform="translate(56.0,163.0) scale(0.7500)"><path d="M2 6.5A2 2 0 0 1 4 4.5h5l2 2.5h9a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="#FFFFFF"/></g>
+<text x="82.0" y="178.0" font-size="14" fill="#FFFFFF" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">worker.ts</text>
+<text x="56.0" y="203.0" font-size="12" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" opacity="0.9">Entry</text>
+<text x="247.0" y="168.0" font-size="12.5" fill="#311B92" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">worker.ts</text>
+<text x="247.0" y="197.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">fetch handler</text>
+<text x="247.0" y="213.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">createAppDeps</text>
+<text x="519.0" y="168.0" font-size="12.5" fill="#263238" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">/dev/* harness</text>
+<text x="519.0" y="197.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">chỉ localhost</text>
+<text x="519.0" y="213.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">DEV_HARNESS=1</text>
+<text x="791.0" y="168.0" font-size="12.5" fill="#0D3C78" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">env.ASSETS</text>
+<text x="791.0" y="197.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">mọi path khác</text>
+<text x="791.0" y="213.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">→ SPA</text>
+<g transform="translate(56.0,324.0) scale(0.7500)"><path d="M2 6.5A2 2 0 0 1 4 4.5h5l2 2.5h9a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="#FFFFFF"/></g>
+<text x="82.0" y="339.0" font-size="14" fill="#FFFFFF" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">api/</text>
+<text x="56.0" y="364.0" font-size="12" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" opacity="0.9">HTTP layer</text>
+<text x="247.0" y="323.0" font-size="12.5" fill="#311B92" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">router.ts</text>
+<text x="247.0" y="352.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Origin check</text>
+<text x="247.0" y="368.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">auth · route</text>
+<text x="413.1" y="323.0" font-size="12.5" fill="#311B92" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">session.ts</text>
+<text x="413.1" y="352.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">cookie moni_sid</text>
+<text x="413.1" y="368.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">ký HMAC</text>
+<text x="579.3" y="323.0" font-size="12.5" fill="#311B92" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">rate-limit.ts</text>
+<text x="579.3" y="352.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">30 turn/h/session</text>
+<text x="579.3" y="368.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">1500 turn/ngày</text>
+<text x="745.4" y="323.0" font-size="12.5" fill="#311B92" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">dashboard-v2.ts</text>
+<text x="745.4" y="352.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">overview</text>
+<text x="745.4" y="368.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">ledger</text>
+<text x="911.6" y="323.0" font-size="12.5" fill="#311B92" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">insight.ts</text>
+<text x="911.6" y="352.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">ledger insight</text>
+<text x="911.6" y="368.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">template, no LLM</text>
+<text x="1077.7" y="323.0" font-size="12.5" fill="#311B92" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">chat.ts</text>
+<text x="1077.7" y="352.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">conversations</text>
+<text x="1077.7" y="368.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">messages · SSE</text>
+<text x="1243.9" y="323.0" font-size="12.5" fill="#311B92" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">dto.ts</text>
+<text x="1243.9" y="352.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">zod DTO</text>
+<text x="1243.9" y="368.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">PromoView</text>
+<g transform="translate(56.0,491.0) scale(0.7500)"><path d="M2 6.5A2 2 0 0 1 4 4.5h5l2 2.5h9a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="#FFFFFF"/></g>
+<text x="82.0" y="506.0" font-size="14" fill="#FFFFFF" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">agent/</text>
+<text x="56.0" y="531.0" font-size="12" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" opacity="0.9">Moni AI Agent</text>
+<text x="247.0" y="490.0" font-size="12.0" fill="#880E4F" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">orchestrator.ts</text>
+<text x="247.0" y="519.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">runAgentTurn</text>
+<text x="247.0" y="535.0" font-size="11.0" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">≤5 rounds·≤8 tools</text>
+<text x="392.4" y="490.0" font-size="10.5" fill="#880E4F" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">context-loader.ts</text>
+<text x="392.4" y="519.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">lịch sử</text>
+<text x="392.4" y="535.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">giả định cũ</text>
+<text x="537.8" y="490.0" font-size="12.5" fill="#880E4F" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">prompt.ts</text>
+<text x="537.8" y="519.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">SYSTEM_POLICY</text>
+<text x="537.8" y="535.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">tiếng Việt</text>
+<text x="683.1" y="490.0" font-size="12.0" fill="#880E4F" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">model-client.ts</text>
+<text x="683.1" y="519.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">OpenAI</text>
+<text x="683.1" y="535.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Responses</text>
+<text x="828.5" y="490.0" font-size="11.0" fill="#880E4F" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">tool-registry.ts</text>
+<text x="828.5" y="519.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">5 tools</text>
+<text x="828.5" y="535.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">zod args</text>
+<text x="973.9" y="490.0" font-size="12.5" fill="#880E4F" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">grounding.ts</text>
+<text x="973.9" y="519.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">validateAndGround</text>
+<text x="973.9" y="535.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">composeFallback</text>
+<text x="1119.2" y="490.0" font-size="12.5" fill="#880E4F" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">ui-cards.ts</text>
+<text x="1119.2" y="519.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">buildUiCards</text>
+<text x="1119.2" y="535.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">KPI·heatmap·promo</text>
+<text x="1264.6" y="490.0" font-size="10.0" fill="#880E4F" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">turn-persistence.ts</text>
+<text x="1264.6" y="519.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">commitVerified</text>
+<text x="1264.6" y="535.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Turn</text>
+<g transform="translate(56.0,658.0) scale(0.7500)"><path d="M2 6.5A2 2 0 0 1 4 4.5h5l2 2.5h9a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="#FFFFFF"/></g>
+<text x="82.0" y="673.0" font-size="14" fill="#FFFFFF" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">services/</text>
+<text x="56.0" y="698.0" font-size="12" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" opacity="0.9">Tính toán tất định</text>
+<text x="247.0" y="657.0" font-size="12.5" fill="#1B5E20" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">payment-analytics</text>
+<text x="247.0" y="686.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">KPI</text>
+<text x="247.0" y="702.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">doanh thu</text>
+<text x="440.8" y="657.0" font-size="12.5" fill="#1B5E20" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">customer-analytics</text>
+<text x="440.8" y="686.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">khách sắp rời</text>
+<text x="440.8" y="702.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">customers_at_risk</text>
+<text x="634.7" y="657.0" font-size="12.5" fill="#1B5E20" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">anomaly-detection</text>
+<text x="634.7" y="686.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">ngày / giờ</text>
+<text x="634.7" y="702.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">bất thường</text>
+<text x="828.5" y="657.0" font-size="12.5" fill="#1B5E20" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">promotion-simulation</text>
+<text x="828.5" y="686.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">happy_hour</text>
+<text x="828.5" y="702.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">targeted_retention</text>
+<text x="1022.3" y="657.0" font-size="12.5" fill="#1B5E20" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">slot-baseline</text>
+<text x="1022.3" y="686.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">baseline</text>
+<text x="1022.3" y="702.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">khung giờ</text>
+<text x="1216.2" y="657.0" font-size="12.5" fill="#1B5E20" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">domain/</text>
+<text x="1216.2" y="686.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">metrics · periods</text>
+<text x="1216.2" y="702.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">promo · heatmap</text>
+<g transform="translate(56.0,819.0) scale(0.7500)"><path d="M2 6.5A2 2 0 0 1 4 4.5h5l2 2.5h9a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="#FFFFFF"/></g>
+<text x="82.0" y="834.0" font-size="14" fill="#FFFFFF" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">repositories/</text>
+<text x="56.0" y="859.0" font-size="12" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" opacity="0.9">Truy cập D1</text>
+<text x="247.0" y="824.0" font-size="12.5" fill="#6D4C00" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">merchant.repo</text>
+<text x="247.0" y="853.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">dim_merchant</text>
+<text x="479.6" y="824.0" font-size="12.5" fill="#6D4C00" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">payment.repo</text>
+<text x="479.6" y="853.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">fact_payment_</text>
+<text x="479.6" y="869.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">transaction</text>
+<text x="712.2" y="824.0" font-size="12.5" fill="#6D4C00" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">hourly.repo</text>
+<text x="712.2" y="853.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">agg_payment_hourly</text>
+<text x="944.8" y="824.0" font-size="12.5" fill="#6D4C00" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">customer.repo</text>
+<text x="944.8" y="853.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">agg_customer_stats</text>
+<text x="1177.4" y="824.0" font-size="12.5" fill="#6D4C00" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace" font-weight="700">context.repo</text>
+<text x="1177.4" y="853.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">ai_* tables</text>
+<text x="1177.4" y="869.0" font-size="11.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">api_usage</text>
+<g transform="translate(1468.0,465.0) scale(0.9167)"><rect x="0.5" y="0.5" width="23" height="23" rx="6" fill="#10141A"/><g fill="none" stroke="#FFFFFF" stroke-width="1.5"><ellipse cx="12" cy="12" rx="7.2" ry="3.4"/><ellipse cx="12" cy="12" rx="7.2" ry="3.4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="7.2" ry="3.4" transform="rotate(120 12 12)"/></g></g>
+<text x="1499.0" y="482.0" font-size="13" fill="#263238" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">OpenAI</text>
+<text x="1469.0" y="518.0" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Responses</text>
+<text x="1469.0" y="536.5" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">API</text>
+<text x="1469.0" y="555.0" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">HTTPS</text>
+<text x="808.5" y="989.0" font-size="14.5" fill="#6D4C00" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="middle">Cloudflare D1</text>
+<text x="808.5" y="1008.0" font-size="12" fill="#6D5A2E" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">SQLite · 10 bảng</text>
+<rect x="40" y="1090" width="14" height="14" rx="4" fill="#EDE7F6" stroke="#5E35B1" stroke-width="1.6"/>
+<text x="60.0" y="1101.5" font-size="12" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Backend / API</text>
+<rect x="166.24" y="1090" width="14" height="14" rx="4" fill="#FCE4EC" stroke="#D81B60" stroke-width="1.6"/>
+<text x="186.2" y="1101.5" font-size="12" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">AI Agent</text>
+<rect x="260.08000000000004" y="1090" width="14" height="14" rx="4" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.6"/>
+<text x="280.1" y="1101.5" font-size="12" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Service tất định</text>
+<rect x="405.76000000000005" y="1090" width="14" height="14" rx="4" fill="#FFF8E1" stroke="#E09A00" stroke-width="1.6"/>
+<text x="425.8" y="1101.5" font-size="12" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Dữ liệu</text>
+<rect x="493.12000000000006" y="1090" width="14" height="14" rx="4" fill="#E3F2FD" stroke="#1565C0" stroke-width="1.6"/>
+<text x="513.1" y="1101.5" font-size="12" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Frontend</text>
+<rect x="586.96" y="1090" width="14" height="14" rx="4" fill="#ECEFF1" stroke="#546E7A" stroke-width="1.6" stroke-dasharray="3 2"/>
+<text x="607.0" y="1101.5" font-size="12" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Hệ thống ngoài</text>
+<text x="1560.0" y="1101.5" font-size="12" fill="#98A1AE" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" text-anchor="end">Moni AI · Architecture v1.0 · 2026-12-03</text>
+<rect x="212.8" y="251.5" width="129.4" height="22" rx="11" fill="#FFFFFF" stroke="#1B1F2A" stroke-opacity=".45"/>
+<text x="277.5" y="266.5" font-size="11.5" fill="#1B1F2A" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="600" text-anchor="middle">định tuyến /api/*</text>
+<rect x="196.4" y="418.5" width="162.2" height="22" rx="11" fill="#FFFFFF" stroke="#1B1F2A" stroke-opacity=".45"/>
+<text x="277.5" y="433.5" font-size="11.5" fill="#1B1F2A" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="600" text-anchor="middle">chat.ts → runAgentTurn</text>
+<rect x="235.7" y="585.5" width="83.6" height="22" rx="11" fill="#FFFFFF" stroke="#1B1F2A" stroke-opacity=".45"/>
+<text x="277.5" y="600.5" font-size="11.5" fill="#1B1F2A" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="600" text-anchor="middle">tool calls</text>
+<rect x="212.8" y="752.5" width="129.4" height="22" rx="11" fill="#FFFFFF" stroke="#1B1F2A" stroke-opacity=".45"/>
+<text x="277.5" y="767.5" font-size="11.5" fill="#1B1F2A" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="600" text-anchor="middle">đọc / ghi dữ liệu</text>
+<rect x="1354.0" y="599" width="136.0" height="22" rx="11" fill="#FFFFFF" stroke="#2E7D32" stroke-opacity=".45"/>
+<text x="1422.0" y="614.0" font-size="11.5" fill="#2E7D32" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle">dashboard / insight</text>
+<rect x="857.1" y="902" width="122.9" height="22" rx="11" fill="#FFFFFF" stroke="#1B1F2A" stroke-opacity=".45"/>
+<text x="918.5" y="917.0" font-size="11.5" fill="#1B1F2A" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="600" text-anchor="middle">SQL · D1 binding</text>
+</svg>

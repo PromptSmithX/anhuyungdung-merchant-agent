@@ -1,0 +1,607 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="2285" viewBox="0 0 1920 2285" role="img" aria-label="Moni AI — End-to-End Decision Refinement">
+<title>Moni AI — End-to-End Decision Refinement</title>
+<defs><marker id="m15803D" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#15803D"/></marker><marker id="m2563EB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#2563EB"/></marker><marker id="m6B7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#6B7280"/></marker><marker id="mA50064" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#A50064"/></marker><marker id="mF38020" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#F38020"/></marker></defs>
+<rect width="1920" height="2285" fill="#FFFFFF"/>
+<g id="title">
+<text x="40.0" y="48.5" font-size="26" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Moni AI — End-to-End Decision Refinement</text>
+<text x="40.0" y="69.6" font-size="13" fill="#6B7280" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">Verified multi-turn trace: tests/integration/hero.test.ts on the seeded D1 snapshot (snap-2026-11-30-v1) · same code path as production</text>
+</g>
+<g id="legend_ai">
+<rect x="1065" y="34" width="147" height="24" rx="12.0" fill="#FCE7F3" stroke="none" stroke-width="0"/>
+<text x="1138.5" y="49.8" font-size="10.5" fill="#86004F" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">AI &amp; user experience</text>
+</g>
+<g id="legend_infra">
+<rect x="1219" y="34" width="178" height="24" rx="12.0" fill="#FFEDD5" stroke="none" stroke-width="0"/>
+<text x="1308.0" y="49.8" font-size="10.5" fill="#9A3F06" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Cloudflare infrastructure</text>
+</g>
+<g id="legend_data">
+<rect x="1405" y="34" width="98" height="24" rx="12.0" fill="#DBEAFE" stroke="none" stroke-width="0"/>
+<text x="1454.0" y="49.8" font-size="10.5" fill="#1E40AF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Data storage</text>
+</g>
+<g id="legend_det">
+<rect x="1511" y="34" width="221" height="24" rx="12.0" fill="#DCFCE7" stroke="none" stroke-width="0"/>
+<text x="1621.5" y="49.8" font-size="10.5" fill="#166534" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Deterministic logic &amp; validation</text>
+</g>
+<g id="legend_ext">
+<rect x="1739" y="34" width="141" height="24" rx="12.0" fill="#E5E7EB" stroke="none" stroke-width="0"/>
+<text x="1809.5" y="49.8" font-size="10.5" fill="#374151" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">External dependency</text>
+</g>
+<g id="h_m">
+<rect x="50" y="108" width="180" height="62" rx="10" fill="#FDF2F8" stroke="#A50064" stroke-width="1.6"/>
+<text x="140.0" y="136.6" font-size="13.5" fill="#111827" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Merchant</text>
+<text x="140.0" y="151.9" font-size="11" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">shop owner</text>
+</g>
+<g id="h_spa">
+<rect x="250" y="108" width="180" height="62" rx="10" fill="#FDF2F8" stroke="#A50064" stroke-width="1.6"/>
+<text x="340.0" y="136.6" font-size="13.5" fill="#111827" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Moni web app</text>
+<text x="340.0" y="151.9" font-size="11" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">React SPA</text>
+</g>
+<g id="h_api">
+<rect x="450" y="108" width="180" height="62" rx="10" fill="#FFF7ED" stroke="#F38020" stroke-width="1.6"/>
+<text x="540.0" y="136.6" font-size="13.5" fill="#111827" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Worker API</text>
+<text x="540.0" y="151.9" font-size="11" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">ledger · chat · SSE</text>
+</g>
+<g id="h_orch">
+<rect x="650" y="108" width="180" height="62" rx="10" fill="#FDF2F8" stroke="#A50064" stroke-width="1.6"/>
+<text x="740.0" y="136.6" font-size="13.5" fill="#111827" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Agent orchestrator</text>
+<text x="740.0" y="151.9" font-size="11" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">grounding · commit</text>
+</g>
+<g id="h_llm">
+<rect x="850" y="108" width="180" height="62" rx="10" fill="#F3F4F6" stroke="#6B7280" stroke-width="1.6"/>
+<text x="940.0" y="136.6" font-size="13.5" fill="#111827" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">OpenAI (LLM)</text>
+<text x="940.0" y="151.9" font-size="11" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">Responses API · external</text>
+</g>
+<g id="h_svc">
+<rect x="1050" y="108" width="180" height="62" rx="10" fill="#F0FDF4" stroke="#15803D" stroke-width="1.6"/>
+<text x="1140.0" y="136.6" font-size="13.5" fill="#111827" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Tools → services</text>
+<text x="1140.0" y="151.9" font-size="11" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">deterministic TypeScript</text>
+</g>
+<g id="h_db">
+<rect x="1250" y="108" width="180" height="62" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6"/>
+<text x="1340.0" y="136.6" font-size="13.5" fill="#111827" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Cloudflare D1</text>
+<text x="1340.0" y="151.9" font-size="11" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">aggregates · memory</text>
+</g>
+<path id="life_m" d="M140.0,170.0 L140.0,2165.0" fill="none" stroke="#A50064" stroke-width="1.1" stroke-dasharray="6 4"/>
+<path id="life_spa" d="M340.0,170.0 L340.0,2165.0" fill="none" stroke="#A50064" stroke-width="1.1" stroke-dasharray="6 4"/>
+<path id="life_api" d="M540.0,170.0 L540.0,2165.0" fill="none" stroke="#F38020" stroke-width="1.1" stroke-dasharray="6 4"/>
+<path id="life_orch" d="M740.0,170.0 L740.0,2165.0" fill="none" stroke="#A50064" stroke-width="1.1" stroke-dasharray="6 4"/>
+<path id="life_llm" d="M940.0,170.0 L940.0,2165.0" fill="none" stroke="#6B7280" stroke-width="1.1" stroke-dasharray="6 4"/>
+<path id="life_svc" d="M1140.0,170.0 L1140.0,2165.0" fill="none" stroke="#15803D" stroke-width="1.1" stroke-dasharray="6 4"/>
+<path id="life_db" d="M1340.0,170.0 L1340.0,2165.0" fill="none" stroke="#2563EB" stroke-width="1.1" stroke-dasharray="6 4"/>
+<g id="p001">
+<rect x="30" y="190" width="1420" height="34" rx="6" fill="#F1F5F9" stroke="none" stroke-width="0"/>
+<text x="44.0" y="204.2" font-size="12.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">BEFORE CHAT · DETERMINISTIC INSIGHT</text>
+<text x="44.0" y="219.2" font-size="11" fill="#6B7280" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">dashboard path — no LLM involved</text>
+</g>
+<g id="b002">
+<circle cx="58.0" cy="253.0" r="13.0" fill="#A50064"/>
+<text x="58.0" y="257.3" font-size="12" fill="#FFFFFF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">1</text>
+</g>
+<g id="c003">
+<rect x="76" y="241" width="242.79999999999998" height="24" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="82.0" y="257.9" font-size="13.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Merchant opens an AI insight</text>
+</g>
+<path id="m004" d="M145.0,286.0 L340.0,286.0" fill="none" stroke="#A50064" stroke-width="1.4" marker-end="url(#mA50064)"/>
+<rect x="163.2" y="267.4" width="158.5" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="242.5" y="280.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111827">opens Sổ thu chi (Ledger)</text>
+<path id="m005" d="M345.0,313.0 L540.0,313.0" fill="none" stroke="#A50064" stroke-width="1.4" marker-end="url(#mA50064)"/>
+<rect x="366.2" y="294.4" width="152.6" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="442.5" y="307.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111827">GET /api/merchant/ledger</text>
+<path id="m006" d="M545.0,340.0 L1140.0,340.0" fill="none" stroke="#F38020" stroke-width="1.4" marker-end="url(#mF38020)"/>
+<rect x="712.8" y="321.4" width="259.5" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="842.5" y="334.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111827">getCustomersAtRisk() — direct call, no LLM</text>
+<path id="m007" d="M1145.0,367.0 L1340.0,367.0" fill="none" stroke="#15803D" stroke-width="1.4" marker-end="url(#m15803D)"/>
+<rect x="1169.2" y="348.4" width="146.6" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="1242.5" y="361.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111827">read agg_customer_stats</text>
+<path id="m008" d="M1135.0,394.0 L540.0,394.0" fill="none" stroke="#15803D" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#m15803D)"/>
+<rect x="755.3" y="375.4" width="164.4" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="837.5" y="388.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#4B5563">48 at risk of 444 eligible</text>
+<path id="m009" d="M535.0,421.0 L340.0,421.0" fill="none" stroke="#F38020" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#mF38020)"/>
+<rect x="352.3" y="402.4" width="170.4" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="437.5" y="415.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#4B5563">ledger DTO + customer block</text>
+<path id="m010" d="M335.0,448.0 L140.0,448.0" fill="none" stroke="#A50064" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#mA50064)"/>
+<rect x="131.5" y="429.4" width="212.0" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="237.5" y="442.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#4B5563">card “Khách cần quan tâm” 48 / 444</text>
+<g id="b011">
+<circle cx="58.0" cy="475.0" r="13.0" fill="#A50064"/>
+<text x="58.0" y="479.3" font-size="12" fill="#FFFFFF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">2</text>
+</g>
+<g id="c012">
+<rect x="76" y="463" width="291.4" height="24" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="82.0" y="479.9" font-size="13.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Merchant asks for further analysis</text>
+</g>
+<path id="m013" d="M145.0,508.0 L340.0,508.0" fill="none" stroke="#A50064" stroke-width="1.4" marker-end="url(#mA50064)"/>
+<rect x="83.1" y="489.4" width="318.9" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="242.5" y="502.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111827">“Hỏi Moni về nhóm khách này” → types “Thử giảm 10%.”</text>
+<path id="m014" d="M345.0,535.0 L540.0,535.0" fill="none" stroke="#A50064" stroke-width="1.4" marker-end="url(#mA50064)"/>
+<rect x="354.3" y="516.4" width="176.3" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="442.5" y="529.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111827">POST …/messages/stream (SSE)</text>
+<path id="m015" d="M545.0,562.0 L740.0,562.0" fill="none" stroke="#F38020" stroke-width="1.4" marker-end="url(#mF38020)"/>
+<rect x="503.9" y="543.4" width="277.3" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="642.5" y="556.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111827">runAgentTurn() · session scope · rate limit ✓</text>
+<g id="p016">
+<rect x="30" y="582" width="1420" height="34" rx="6" fill="#F1F5F9" stroke="none" stroke-width="0"/>
+<text x="44.0" y="596.2" font-size="12.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">TURN 1 · “Thử giảm 10%.”</text>
+<text x="44.0" y="611.2" font-size="11" fill="#6B7280" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">no cost information yet</text>
+</g>
+<path id="m017" d="M745.0,645.0 L1340.0,645.0" fill="none" stroke="#A50064" stroke-width="1.4" marker-end="url(#mA50064)"/>
+<rect x="942.5" y="626.4" width="200.1" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="1042.5" y="639.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111827">replay guard · load conversation</text>
+<path id="m018" d="M745.0,672.0 L940.0,672.0" fill="none" stroke="#6B7280" stroke-width="1.4" marker-end="url(#m6B7280)"/>
+<rect x="712.8" y="653.4" width="259.5" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="842.5" y="666.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111827">round 1: policy + context + 5 tool schemas</text>
+<g id="b019">
+<circle cx="58.0" cy="699.0" r="13.0" fill="#A50064"/>
+<text x="58.0" y="703.3" font-size="12" fill="#FFFFFF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">3</text>
+</g>
+<g id="c020">
+<rect x="76" y="687" width="396.7" height="24" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="82.0" y="703.9" font-size="13.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Agent identifies the relevant business evidence</text>
+</g>
+<path id="m021" d="M935.0,732.0 L740.0,732.0" fill="none" stroke="#6B7280" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#m6B7280)"/>
+<rect x="710.7" y="713.4" width="253.5" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="837.5" y="726.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#4B5563">function_call customers_at_risk(limit 10)</text>
+<path id="m022" d="M745.0,759.0 L1140.0,759.0" fill="none" stroke="#15803D" stroke-width="1.4" marker-end="url(#m15803D)"/>
+<rect x="827.6" y="740.4" width="229.8" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="942.5" y="753.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111827">validated args → getCustomersAtRisk()</text>
+<path id="m023" d="M1145.0,786.0 L1340.0,786.0" fill="none" stroke="#15803D" stroke-width="1.4" marker-end="url(#m15803D)"/>
+<rect x="1193.0" y="767.4" width="99.1" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="1242.5" y="780.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111827">read aggregates</text>
+<path id="m024" d="M1135.0,813.0 L740.0,813.0" fill="none" stroke="#15803D" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#m15803D)"/>
+<rect x="837.5" y="794.4" width="200.1" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="937.5" y="807.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#4B5563">ev_cohort: N = 48 · A = 50,259 đ</text>
+<g id="b025">
+<circle cx="58.0" cy="840.0" r="13.0" fill="#A50064"/>
+<text x="58.0" y="844.3" font-size="12" fill="#FFFFFF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">4</text>
+</g>
+<g id="c026">
+<rect x="76" y="828" width="234.7" height="24" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="82.0" y="844.9" font-size="13.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Agent simulates a promotion</text>
+</g>
+<path id="m027" d="M745.0,873.0 L940.0,873.0" fill="none" stroke="#6B7280" stroke-width="1.4" marker-end="url(#m6B7280)"/>
+<rect x="751.4" y="854.4" width="182.3" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="842.5" y="867.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111827">round 2: function_call_output</text>
+<path id="m028" d="M935.0,900.0 L740.0,900.0" fill="none" stroke="#6B7280" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#m6B7280)"/>
+<rect x="698.9" y="881.4" width="277.3" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="837.5" y="894.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#4B5563">simulate_promo(retention, ev_cohort, d = 0.1)</text>
+<path id="m029" d="M745.0,927.0 L1140.0,927.0" fill="none" stroke="#15803D" stroke-width="1.4" marker-end="url(#m15803D)"/>
+<rect x="881.1" y="908.4" width="122.9" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="942.5" y="921.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111827">simulatePromotion()</text>
+<g id="b030">
+<circle cx="58.0" cy="954.0" r="13.0" fill="#6B7280"/>
+<text x="58.0" y="958.3" font-size="12" fill="#FFFFFF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">5</text>
+</g>
+<g id="c031">
+<rect x="76" y="942" width="429.09999999999997" height="24" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="82.0" y="958.9" font-size="13.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">System identifies missing cost / margin information</text>
+</g>
+<g id="n032">
+<rect x="975.0" y="968" width="330" height="44" rx="7" fill="#F3F4F6" stroke="#6B7280" stroke-width="1.1"/>
+<text x="1140.0" y="986.9" font-size="11.5" fill="#374151" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">no margin supplied → “Moni tạm tính”</text>
+<text x="1140.0" y="1001.5" font-size="11" fill="#4B5563" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">m = 50 %, b = 20 %, r = 30 %, F = 0, H = 7 (assumed)</text>
+</g>
+<path id="m033" d="M1135.0,1029.0 L740.0,1029.0" fill="none" stroke="#15803D" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#m15803D)"/>
+<rect x="804.8" y="1010.4" width="265.4" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="937.5" y="1023.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#4B5563">S1: Δ = +48,248 đ · mMin 30 % · profitable*</text>
+<g id="b034">
+<circle cx="58.0" cy="1056.0" r="13.0" fill="#A50064"/>
+<text x="58.0" y="1060.3" font-size="12" fill="#FFFFFF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">6</text>
+</g>
+<g id="c035">
+<rect x="76" y="1044" width="364.3" height="24" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="82.0" y="1060.9" font-size="13.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">System returns a conditional recommendation</text>
+</g>
+<path id="m036" d="M745.0,1089.0 L940.0,1089.0" fill="none" stroke="#6B7280" stroke-width="1.4" marker-end="url(#m6B7280)"/>
+<rect x="816.7" y="1070.3" width="51.6" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="842.5" y="1083.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111827">round 3</text>
+<path id="m037" d="M935.0,1116.0 L740.0,1116.0" fill="none" stroke="#6B7280" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#m6B7280)"/>
+<rect x="701.8" y="1097.3" width="271.4" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="837.5" y="1110.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#4B5563">final JSON · status partial · scenarioRef S1</text>
+<g id="n038">
+<rect x="565.0" y="1124" width="350" height="30" rx="7" fill="#F0FDF4" stroke="#15803D" stroke-width="1.1"/>
+<text x="740.0" y="1143.1" font-size="11.5" fill="#166534" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">validateAndGround() ✓ refs · numbers · recompute</text>
+</g>
+<path id="m039" d="M745.0,1171.0 L1340.0,1171.0" fill="none" stroke="#2563EB" stroke-width="1.4" marker-end="url(#m2563EB)"/>
+<rect x="912.8" y="1152.3" width="259.5" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="1042.5" y="1165.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111827">one batch: 2 messages · S1 · 6 assumptions</text>
+<path id="m040" d="M735.0,1198.0 L340.0,1198.0" fill="none" stroke="#A50064" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#mA50064)"/>
+<rect x="452.3" y="1179.3" width="170.4" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="537.5" y="1192.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#4B5563">SSE step … checking … final</text>
+<path id="m041" d="M335.0,1225.0 L140.0,1225.0" fill="none" stroke="#A50064" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#mA50064)"/>
+<rect x="122.6" y="1206.3" width="229.8" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="237.5" y="1219.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#4B5563">promo card S1 + “Moni tạm tính” notes</text>
+<g id="p042">
+<rect x="30" y="1245" width="1420" height="34" rx="6" fill="#F1F5F9" stroke="none" stroke-width="0"/>
+<text x="44.0" y="1259.2" font-size="12.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">TURN 2 · “Giá vốn khoảng 70% giá bán.”</text>
+<text x="44.0" y="1274.2" font-size="11" fill="#6B7280" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">merchant supplies the real cost</text>
+</g>
+<g id="b043">
+<circle cx="58.0" cy="1308.0" r="13.0" fill="#A50064"/>
+<text x="58.0" y="1312.3" font-size="12" fill="#FFFFFF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">7</text>
+</g>
+<g id="c044">
+<rect x="76" y="1296" width="348.09999999999997" height="24" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="82.0" y="1312.9" font-size="13.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Merchant provides actual cost information</text>
+</g>
+<path id="m045" d="M145.0,1341.0 L340.0,1341.0" fill="none" stroke="#A50064" stroke-width="1.4" marker-end="url(#mA50064)"/>
+<rect x="151.4" y="1322.3" width="182.3" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="242.5" y="1335.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111827">“Giá vốn khoảng 70% giá bán.”</text>
+<path id="m046" d="M345.0,1368.0 L740.0,1368.0" fill="none" stroke="#A50064" stroke-width="1.4" marker-end="url(#mA50064)"/>
+<rect x="421.7" y="1349.3" width="241.7" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="542.5" y="1362.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111827">POST …/messages/stream → runAgentTurn()</text>
+<path id="m047" d="M745.0,1395.0 L1340.0,1395.0" fill="none" stroke="#A50064" stroke-width="1.4" marker-end="url(#mA50064)"/>
+<rect x="909.8" y="1376.3" width="265.4" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="1042.5" y="1389.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111827">load: active scenario S1 + open assumptions</text>
+<g id="b048">
+<circle cx="58.0" cy="1422.0" r="13.0" fill="#A50064"/>
+<text x="58.0" y="1426.3" font-size="12" fill="#FFFFFF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">8</text>
+</g>
+<g id="c049">
+<rect x="76" y="1410" width="250.89999999999998" height="24" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="82.0" y="1426.9" font-size="13.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Agent resolves the assumption</text>
+</g>
+<path id="m050" d="M745.0,1455.0 L940.0,1455.0" fill="none" stroke="#6B7280" stroke-width="1.4" marker-end="url(#m6B7280)"/>
+<rect x="715.7" y="1436.3" width="253.5" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="842.5" y="1449.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111827">context lists S1 params and their sources</text>
+<path id="m051" d="M935.0,1482.0 L740.0,1482.0" fill="none" stroke="#6B7280" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#m6B7280)"/>
+<rect x="692.9" y="1463.3" width="289.2" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="837.5" y="1476.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#4B5563">simulate_promo(scenario_ref S1, cost_ratio 0.7)</text>
+<path id="m052" d="M745.0,1509.0 L1140.0,1509.0" fill="none" stroke="#15803D" stroke-width="1.4" marker-end="url(#m15803D)"/>
+<rect x="818.7" y="1490.3" width="247.6" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="942.5" y="1503.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111827">resolveScenario(S1) · m = 1 − 0.7 = 30 %</text>
+<g id="b053">
+<circle cx="58.0" cy="1536.0" r="13.0" fill="#A50064"/>
+<text x="58.0" y="1540.3" font-size="12" fill="#FFFFFF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">9</text>
+</g>
+<g id="c054">
+<rect x="76" y="1524" width="275.2" height="24" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="82.0" y="1540.9" font-size="13.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">The simulation is executed again</text>
+</g>
+<g id="n055">
+<rect x="980.0" y="1550" width="320" height="30" rx="7" fill="#F0FDF4" stroke="#15803D" stroke-width="1.1"/>
+<text x="1140.0" y="1569.1" font-size="11.5" fill="#166534" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">same N, A, d, b, r, F, H · only m changes</text>
+</g>
+<path id="m056" d="M1135.0,1597.0 L740.0,1597.0" fill="none" stroke="#15803D" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#m15803D)"/>
+<rect x="831.5" y="1578.3" width="212.0" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="937.5" y="1591.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#4B5563">S2 (prev S1): Δ = 0 đ · break-even</text>
+<g id="b057">
+<circle cx="58.0" cy="1624.0" r="13.0" fill="#A50064"/>
+<text x="58.0" y="1628.3" font-size="12" fill="#FFFFFF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">10</text>
+</g>
+<g id="c058">
+<rect x="76" y="1612" width="461.5" height="24" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="82.0" y="1628.9" font-size="13.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">System validates and returns the updated recommendation</text>
+</g>
+<path id="m059" d="M745.0,1657.0 L940.0,1657.0" fill="none" stroke="#6B7280" stroke-width="1.4" marker-end="url(#m6B7280)"/>
+<rect x="816.7" y="1638.3" width="51.6" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="842.5" y="1651.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111827">round 2</text>
+<path id="m060" d="M935.0,1684.0 L740.0,1684.0" fill="none" stroke="#6B7280" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#m6B7280)"/>
+<rect x="752.3" y="1665.3" width="170.4" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="837.5" y="1678.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#4B5563">final JSON · scenarioRef S2</text>
+<g id="n061">
+<rect x="590.0" y="1692" width="300" height="30" rx="7" fill="#F0FDF4" stroke="#15803D" stroke-width="1.1"/>
+<text x="740.0" y="1711.1" font-size="11.5" fill="#166534" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">validateAndGround() ✓  S2 recomputed</text>
+</g>
+<path id="m062" d="M745.0,1739.0 L1340.0,1739.0" fill="none" stroke="#2563EB" stroke-width="1.4" marker-end="url(#m2563EB)"/>
+<rect x="924.6" y="1720.3" width="235.7" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="1042.5" y="1733.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111827">insert S2 · resolve S1.m → actual 0.30</text>
+<path id="m063" d="M735.0,1766.0 L340.0,1766.0" fill="none" stroke="#A50064" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#mA50064)"/>
+<rect x="505.8" y="1747.3" width="63.5" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="537.5" y="1760.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#4B5563">SSE final</text>
+<path id="m064" d="M335.0,1793.0 L140.0,1793.0" fill="none" stroke="#A50064" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#mA50064)"/>
+<rect x="98.8" y="1774.3" width="277.3" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="237.5" y="1787.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#4B5563">updated card: at 10 % off it only breaks even</text>
+<g id="p065">
+<rect x="30" y="1813" width="1420" height="34" rx="6" fill="#F1F5F9" stroke="none" stroke-width="0"/>
+<text x="44.0" y="1827.2" font-size="12.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">TURN 3 · “Nếu giảm 5% thì sao?”</text>
+<text x="44.0" y="1842.2" font-size="11" fill="#6B7280" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">further refinement through the same mechanism</text>
+</g>
+<path id="m066" d="M145.0,1876.0 L340.0,1876.0" fill="none" stroke="#A50064" stroke-width="1.4" marker-end="url(#mA50064)"/>
+<rect x="172.2" y="1857.3" width="140.7" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="242.5" y="1870.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111827">“Nếu giảm 5% thì sao?”</text>
+<path id="m067" d="M935.0,1903.0 L740.0,1903.0" fill="none" stroke="#6B7280" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#m6B7280)"/>
+<rect x="710.7" y="1884.3" width="253.5" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="837.5" y="1897.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#4B5563">simulate_promo(scenario_ref S2, d = 0.05)</text>
+<path id="m068" d="M1135.0,1930.0 L740.0,1930.0" fill="none" stroke="#15803D" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#m15803D)"/>
+<rect x="816.7" y="1911.3" width="241.7" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="937.5" y="1924.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#4B5563">S3 (prev S2): Δ = +36,186 đ · mMin 15 %</text>
+<path id="m069" d="M745.0,1957.0 L1340.0,1957.0" fill="none" stroke="#2563EB" stroke-width="1.4" marker-end="url(#m2563EB)"/>
+<rect x="930.6" y="1938.3" width="223.8" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="1042.5" y="1951.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111827">insert S3 — S1 and S2 rows untouched</text>
+<path id="m070" d="M335.0,1984.0 L140.0,1984.0" fill="none" stroke="#A50064" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#mA50064)"/>
+<rect x="134.5" y="1965.3" width="206.0" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="237.5" y="1978.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#4B5563">card S3: 5 % off stays profitable</text>
+<g id="b071">
+<circle cx="58.0" cy="2011.0" r="13.0" fill="#2563EB"/>
+<text x="58.0" y="2015.3" font-size="12" fill="#FFFFFF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">11</text>
+</g>
+<g id="c072">
+<rect x="76" y="1999" width="340.0" height="24" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="82.0" y="2015.9" font-size="13.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Historical recommendations are preserved</text>
+</g>
+<path id="m073" d="M345.0,2044.0 L540.0,2044.0" fill="none" stroke="#A50064" stroke-width="1.4" marker-end="url(#mA50064)"/>
+<rect x="366.2" y="2025.3" width="152.6" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="442.5" y="2038.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111827">GET …/messages (history)</text>
+<path id="m074" d="M545.0,2071.0 L1340.0,2071.0" fill="none" stroke="#F38020" stroke-width="1.4" marker-end="url(#mF38020)"/>
+<rect x="848.4" y="2052.3" width="188.2" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="942.5" y="2065.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111827">listHistory() — session-scoped</text>
+<path id="m075" d="M1335.0,2098.0 L540.0,2098.0" fill="none" stroke="#2563EB" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#m2563EB)"/>
+<rect x="801.8" y="2079.3" width="271.4" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="937.5" y="2092.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#4B5563">6 messages · 3 recommendations · assumptions</text>
+<path id="m076" d="M335.0,2125.0 L140.0,2125.0" fill="none" stroke="#A50064" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#mA50064)"/>
+<rect x="104.8" y="2106.3" width="265.4" height="18.3" rx="3" fill="#FFFFFF"/>
+<text x="237.5" y="2119.5" font-size="11" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" fill="#4B5563">S1 → S2 → S3 trail, each snapshot immutable</text>
+<g id="f_m">
+<rect x="80" y="2165" width="120" height="26" rx="6" fill="#FDF2F8" stroke="#A50064" stroke-width="1.6"/>
+<text x="140.0" y="2182.0" font-size="11" fill="#86004F" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Merchant</text>
+</g>
+<g id="f_spa">
+<rect x="280" y="2165" width="120" height="26" rx="6" fill="#FDF2F8" stroke="#A50064" stroke-width="1.6"/>
+<text x="340.0" y="2182.0" font-size="11" fill="#86004F" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Web app</text>
+</g>
+<g id="f_api">
+<rect x="480" y="2165" width="120" height="26" rx="6" fill="#FFF7ED" stroke="#F38020" stroke-width="1.6"/>
+<text x="540.0" y="2182.0" font-size="11" fill="#9A3F06" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Worker API</text>
+</g>
+<g id="f_orch">
+<rect x="680" y="2165" width="120" height="26" rx="6" fill="#FDF2F8" stroke="#A50064" stroke-width="1.6"/>
+<text x="740.0" y="2182.0" font-size="11" fill="#86004F" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Orchestrator</text>
+</g>
+<g id="f_llm">
+<rect x="880" y="2165" width="120" height="26" rx="6" fill="#F3F4F6" stroke="#6B7280" stroke-width="1.6"/>
+<text x="940.0" y="2182.0" font-size="11" fill="#374151" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">OpenAI</text>
+</g>
+<g id="f_svc">
+<rect x="1080" y="2165" width="120" height="26" rx="6" fill="#F0FDF4" stroke="#15803D" stroke-width="1.6"/>
+<text x="1140.0" y="2182.0" font-size="11" fill="#166534" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Services</text>
+</g>
+<g id="f_db">
+<rect x="1280" y="2165" width="120" height="26" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6"/>
+<text x="1340.0" y="2182.0" font-size="11" fill="#1E40AF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">D1</text>
+</g>
+<g id="p_legend">
+<rect x="1478" y="108" width="412" height="150" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.6"/>
+<text x="1492.0" y="132.2" font-size="10" fill="#6B7280" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">VALUE PROVENANCE</text>
+</g>
+<g id="p_tag_OBSERVED">
+<rect x="1492" y="140" width="92" height="22" rx="11.0" fill="#2563EB" stroke="none" stroke-width="0"/>
+<text x="1538.0" y="154.8" font-size="10.5" fill="#FFFFFF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">OBSERVED</text>
+</g>
+<g id="p_tag_OBSERVED_t">
+<text x="1594.0" y="155.2" font-size="12" fill="#4B5563" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">read from payment aggregates</text>
+</g>
+<g id="p_tag_MERCHANT">
+<rect x="1492" y="168" width="92" height="22" rx="11.0" fill="#A50064" stroke="none" stroke-width="0"/>
+<text x="1538.0" y="182.8" font-size="10.5" fill="#FFFFFF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">MERCHANT</text>
+</g>
+<g id="p_tag_MERCHANT_t">
+<text x="1594.0" y="183.2" font-size="12" fill="#4B5563" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">merchant-provided input</text>
+</g>
+<g id="p_tag_ASSUMED">
+<rect x="1492" y="196" width="92" height="22" rx="11.0" fill="#E5E7EB" stroke="none" stroke-width="0"/>
+<text x="1538.0" y="210.8" font-size="10.5" fill="#374151" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">ASSUMED</text>
+</g>
+<g id="p_tag_ASSUMED_t">
+<text x="1594.0" y="211.2" font-size="12" fill="#4B5563" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">“Moni tạm tính” default</text>
+</g>
+<g id="p_tag_DERIVED">
+<rect x="1492" y="224" width="92" height="22" rx="11.0" fill="#15803D" stroke="none" stroke-width="0"/>
+<text x="1538.0" y="238.8" font-size="10.5" fill="#FFFFFF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">DERIVED</text>
+</g>
+<g id="p_tag_DERIVED_t">
+<text x="1594.0" y="239.2" font-size="12" fill="#4B5563" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">computed by a service</text>
+</g>
+<g id="p_formula">
+<rect x="1478" y="276" width="412" height="92" rx="10" fill="#F0FDF4" stroke="#15803D" stroke-width="1.6"/>
+<text x="1492.0" y="308.8" font-size="10" fill="#166534" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">simulatePromotion() · targeted_retention</text>
+<text x="1492.0" y="326.1" font-size="14" fill="#111827" text-anchor="start" font-family="Consolas, 'Cascadia Mono', monospace" font-weight="700">Δ = A · ( N(r − b)·m − N·r·d ) − F</text>
+<text x="1492.0" y="342.0" font-size="11.5" fill="#4B5563" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">mMin = r·d / (r − b) (F = 0) · kMin = ⌈N·b·m / (m − d)⌉</text>
+</g>
+<g id="s1">
+<rect x="1478" y="592" width="412" height="294" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+</g>
+<g id="s1_h">
+<text x="1492.0" y="616.3" font-size="14" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Scenario S1</text>
+</g>
+<g id="s1_s">
+<text x="1876.0" y="616.2" font-size="11" fill="#6B7280" text-anchor="end" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">previous: none</text>
+</g>
+<g id="s1_r0">
+<text x="1492.0" y="646.8" font-size="12.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">N = 48 customers at risk</text>
+</g>
+<g id="s1_r0_p">
+<rect x="1782" y="632" width="94" height="21" rx="10.5" fill="#2563EB" stroke="none" stroke-width="0"/>
+<text x="1829.0" y="646.1" font-size="10" fill="#FFFFFF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">OBSERVED</text>
+</g>
+<g id="s1_r1">
+<text x="1492.0" y="672.8" font-size="12.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">A = 50,259 đ per payment</text>
+</g>
+<g id="s1_r1_p">
+<rect x="1782" y="658" width="94" height="21" rx="10.5" fill="#15803D" stroke="none" stroke-width="0"/>
+<text x="1829.0" y="672.1" font-size="10" fill="#FFFFFF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">DERIVED</text>
+</g>
+<g id="s1_r2">
+<text x="1492.0" y="698.8" font-size="12.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">d = 10 % discount</text>
+</g>
+<g id="s1_r2_p">
+<rect x="1782" y="684" width="94" height="21" rx="10.5" fill="#E5E7EB" stroke="none" stroke-width="0"/>
+<text x="1829.0" y="698.1" font-size="10" fill="#374151" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">ASSUMED*</text>
+</g>
+<g id="s1_r3">
+<text x="1492.0" y="724.8" font-size="12.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">m = 50 % gross margin</text>
+</g>
+<g id="s1_r3_p">
+<rect x="1782" y="710" width="94" height="21" rx="10.5" fill="#E5E7EB" stroke="none" stroke-width="0"/>
+<text x="1829.0" y="724.1" font-size="10" fill="#374151" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">ASSUMED</text>
+</g>
+<g id="s1_r4">
+<text x="1492.0" y="750.8" font-size="12.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">b = 20 % · r = 30 % return rate</text>
+</g>
+<g id="s1_r4_p">
+<rect x="1782" y="736" width="94" height="21" rx="10.5" fill="#E5E7EB" stroke="none" stroke-width="0"/>
+<text x="1829.0" y="750.1" font-size="10" fill="#374151" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">ASSUMED</text>
+</g>
+<g id="s1_r5">
+<text x="1492.0" y="776.8" font-size="12.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">F = 0 đ · H = 7 days</text>
+</g>
+<g id="s1_r5_p">
+<rect x="1782" y="762" width="94" height="21" rx="10.5" fill="#E5E7EB" stroke="none" stroke-width="0"/>
+<text x="1829.0" y="776.1" font-size="10" fill="#374151" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">ASSUMED</text>
+</g>
+<path id="s1_div" d="M1492.0,792.0 L1876.0,792.0" fill="none" stroke="#E2E8F0" stroke-width="1"/>
+<g id="s1_o0">
+<text x="1492.0" y="815.3" font-size="13" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Δ = +48,248 đ → profitable</text>
+</g>
+<g id="s1_o0_p">
+<rect x="1782" y="800" width="94" height="21" rx="10.5" fill="#15803D" stroke="none" stroke-width="0"/>
+<text x="1829.0" y="814.1" font-size="10" fill="#FFFFFF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">DERIVED</text>
+</g>
+<g id="s1_o1">
+<text x="1492.0" y="841.3" font-size="13" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">mMin = 30 % · kMin = 12</text>
+</g>
+<g id="s1_o1_p">
+<rect x="1782" y="826" width="94" height="21" rx="10.5" fill="#15803D" stroke="none" stroke-width="0"/>
+<text x="1829.0" y="840.1" font-size="10" fill="#FFFFFF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">DERIVED</text>
+</g>
+<g id="s1_fn">
+<text x="1492.0" y="864.7" font-size="10.5" fill="#6B7280" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-style="italic">* the trace passes d without merchant_provided_fields</text>
+</g>
+<g id="s1_cond">
+<rect x="1478" y="898" width="412" height="56" rx="10" fill="#F3F4F6" stroke="#6B7280" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="1492.0" y="922.6" font-size="11.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">Conditional: profit rests on the assumed 50 % margin;</text>
+<text x="1492.0" y="937.7" font-size="11.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">the card labels every default as “Moni tạm tính”.</text>
+</g>
+<g id="s2">
+<rect x="1478" y="1255" width="412" height="166" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+</g>
+<g id="s2_h">
+<text x="1492.0" y="1279.3" font-size="14" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Scenario S2</text>
+</g>
+<g id="s2_s">
+<text x="1876.0" y="1279.2" font-size="11" fill="#6B7280" text-anchor="end" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">previous: S1</text>
+</g>
+<g id="s2_r0">
+<text x="1492.0" y="1309.8" font-size="12.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">m = 30 % (= 1 − cost ratio 0.70)</text>
+</g>
+<g id="s2_r0_p">
+<rect x="1782" y="1295" width="94" height="21" rx="10.5" fill="#A50064" stroke="none" stroke-width="0"/>
+<text x="1829.0" y="1309.1" font-size="10" fill="#FFFFFF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">MERCHANT</text>
+</g>
+<g id="s2_r1">
+<text x="1492.0" y="1335.8" font-size="12.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">N, A, d, b, r, F, H carried from S1</text>
+</g>
+<path id="s2_div" d="M1492.0,1351.0 L1876.0,1351.0" fill="none" stroke="#E2E8F0" stroke-width="1"/>
+<g id="s2_o0">
+<text x="1492.0" y="1374.3" font-size="13" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Δ = 0 đ → break-even</text>
+</g>
+<g id="s2_o0_p">
+<rect x="1782" y="1359" width="94" height="21" rx="10.5" fill="#15803D" stroke="none" stroke-width="0"/>
+<text x="1829.0" y="1373.1" font-size="10" fill="#FFFFFF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">DERIVED</text>
+</g>
+<g id="s2_o1">
+<text x="1492.0" y="1400.3" font-size="13" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">mMin = 30 % = m · kMin = 15</text>
+</g>
+<g id="s2_o1_p">
+<rect x="1782" y="1385" width="94" height="21" rx="10.5" fill="#15803D" stroke="none" stroke-width="0"/>
+<text x="1829.0" y="1399.1" font-size="10" fill="#FFFFFF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">DERIVED</text>
+</g>
+<g id="s2_res">
+<rect x="1478" y="1433" width="412" height="60" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6"/>
+<text x="1492.0" y="1459.7" font-size="12" fill="#1E40AF" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">ai_assumption S1.m resolved</text>
+<text x="1492.0" y="1475.1" font-size="11.5" fill="#4B5563" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">actual 0.30 · resolved_by = turn-2 user message</text>
+</g>
+<g id="s3">
+<rect x="1478" y="1823" width="412" height="166" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+</g>
+<g id="s3_h">
+<text x="1492.0" y="1847.3" font-size="14" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Scenario S3</text>
+</g>
+<g id="s3_s">
+<text x="1876.0" y="1847.2" font-size="11" fill="#6B7280" text-anchor="end" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">previous: S2</text>
+</g>
+<g id="s3_r0">
+<text x="1492.0" y="1877.8" font-size="12.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">d = 5 % discount</text>
+</g>
+<g id="s3_r0_p">
+<rect x="1782" y="1863" width="94" height="21" rx="10.5" fill="#A50064" stroke="none" stroke-width="0"/>
+<text x="1829.0" y="1877.1" font-size="10" fill="#FFFFFF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">MERCHANT</text>
+</g>
+<g id="s3_r1">
+<text x="1492.0" y="1903.8" font-size="12.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">m = 30 % (from S2)</text>
+</g>
+<g id="s3_r1_p">
+<rect x="1782" y="1889" width="94" height="21" rx="10.5" fill="#A50064" stroke="none" stroke-width="0"/>
+<text x="1829.0" y="1903.1" font-size="10" fill="#FFFFFF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">MERCHANT</text>
+</g>
+<path id="s3_div" d="M1492.0,1919.0 L1876.0,1919.0" fill="none" stroke="#E2E8F0" stroke-width="1"/>
+<g id="s3_o0">
+<text x="1492.0" y="1942.3" font-size="13" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Δ = +36,186 đ → profitable</text>
+</g>
+<g id="s3_o0_p">
+<rect x="1782" y="1927" width="94" height="21" rx="10.5" fill="#15803D" stroke="none" stroke-width="0"/>
+<text x="1829.0" y="1941.1" font-size="10" fill="#FFFFFF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">DERIVED</text>
+</g>
+<g id="s3_o1">
+<text x="1492.0" y="1968.3" font-size="13" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">mMin = 15 % · kMin = 12</text>
+</g>
+<g id="s3_o1_p">
+<rect x="1782" y="1953" width="94" height="21" rx="10.5" fill="#15803D" stroke="none" stroke-width="0"/>
+<text x="1829.0" y="1967.1" font-size="10" fill="#FFFFFF" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">DERIVED</text>
+</g>
+<g id="hist">
+<rect x="1478" y="2005" width="412" height="160" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.6"/>
+<text x="1492.0" y="2029.2" font-size="10" fill="#1E40AF" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">D1 · ai_recommendation (immutable rows)</text>
+</g>
+<g id="hist_h_Scenario">
+<text x="1492.0" y="2050.2" font-size="11" fill="#6B7280" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Scenario</text>
+</g>
+<g id="hist_h_m">
+<text x="1582.0" y="2050.2" font-size="11" fill="#6B7280" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">m</text>
+</g>
+<g id="hist_h_d">
+<text x="1692.0" y="2050.2" font-size="11" fill="#6B7280" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">d</text>
+</g>
+<g id="hist_h_Δ">
+<text x="1752.0" y="2050.2" font-size="11" fill="#6B7280" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">Δ</text>
+</g>
+<g id="hist_0_0">
+<text x="1492.0" y="2077.8" font-size="12.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">S1</text>
+</g>
+<g id="hist_0_1">
+<text x="1582.0" y="2077.8" font-size="12.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">50 % assumed</text>
+</g>
+<g id="hist_0_2">
+<text x="1692.0" y="2077.8" font-size="12.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">10 %</text>
+</g>
+<g id="hist_0_3">
+<text x="1752.0" y="2077.8" font-size="12.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">+48,248 đ</text>
+</g>
+<g id="hist_1_0">
+<text x="1492.0" y="2107.8" font-size="12.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">S2 ← S1</text>
+</g>
+<g id="hist_1_1">
+<text x="1582.0" y="2107.8" font-size="12.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">30 % merchant</text>
+</g>
+<g id="hist_1_2">
+<text x="1692.0" y="2107.8" font-size="12.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">10 %</text>
+</g>
+<g id="hist_1_3">
+<text x="1752.0" y="2107.8" font-size="12.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">0 đ</text>
+</g>
+<g id="hist_2_0">
+<text x="1492.0" y="2137.8" font-size="12.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">S3 ← S2</text>
+</g>
+<g id="hist_2_1">
+<text x="1582.0" y="2137.8" font-size="12.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">30 % merchant</text>
+</g>
+<g id="hist_2_2">
+<text x="1692.0" y="2137.8" font-size="12.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">5 %</text>
+</g>
+<g id="hist_2_3">
+<text x="1752.0" y="2137.8" font-size="12.5" fill="#111827" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">+36,186 đ</text>
+</g>
+<g id="foot">
+<text x="40.0" y="2216.7" font-size="11.5" fill="#4B5563" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">Evidence: tests/integration/hero.test.ts runs runAgentTurn() three times against the seeded D1 (real repositories, services, grounding and persistence); the model's tool calls are scripted in that test.</text>
+<text x="40.0" y="2231.9" font-size="11.5" fill="#4B5563" text-anchor="start" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">Δ values recomputed with simulatePromotion() on the seeded cohort (N = 48, A = 50,258.69 đ). Steps 1–2 follow the Ledger CTA in PartnerLedgerScreen.tsx. The cost follow-up question is required by the system prompt in live runs.</text>
+</g>
+</svg>

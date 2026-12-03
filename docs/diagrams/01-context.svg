@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="700" viewBox="0 0 1600 700" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<defs><filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#1A2340" flood-opacity="0.10"/></filter><filter id="sh2" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="9" flood-color="#A50064" flood-opacity="0.22"/></filter><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#E3E7EE"/></pattern><linearGradient id="momo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C2187A"/><stop offset="1" stop-color="#8A0054"/></linearGradient><marker id="ah5B6B7A" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1.5 10.5 6 1 10.5 3.4 6z" fill="#5B6B7A"/></marker><marker id="ahA50064" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1.5 10.5 6 1 10.5 3.4 6z" fill="#A50064"/></marker></defs>
+<rect x="0.5" y="0.5" width="1599" height="699" rx="18" fill="#FFFFFF" stroke="#E3E7EE"/>
+<rect x="0.5" y="0.5" width="1599" height="699" rx="18" fill="url(#dots)"/>
+<rect x="400" y="185" width="700" height="370" rx="20" fill="#FCE4F1" fill-opacity=".38" stroke="#A50064" stroke-width="1.5" stroke-dasharray="7 5"/>
+<rect x="420" y="170" width="150.3" height="30" rx="15" fill="#FFFFFF" stroke="#A50064" stroke-width="1.5"/>
+<g transform="translate(431.0,177.0) scale(0.6667)"><rect x="6" y="1.5" width="12" height="21" rx="3" fill="none" stroke="#A50064" stroke-width="1.8"/><rect x="10" y="18.5" width="4" height="1.4" rx=".7" fill="#A50064"/></g>
+<text x="458.0" y="190.0" font-size="13" fill="#5A0037" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">Ứng dụng MoMo</text>
+<circle cx="175" cy="294" r="44" fill="#FCE4F1" stroke="#A50064" stroke-width="1.6" filter="url(#sh)"/>
+<rect x="470" y="245" width="560" height="250" rx="14" fill="url(#momo)" filter="url(#sh2)"/>
+<path d="M470,287 V259 Q470,245 484,245 H1016 Q1030,245 1030,259 V287 Z" fill="#000000" opacity="0.12"/>
+<rect x="1260" y="285" width="280" height="170" rx="14" fill="#FFFFFF" stroke="#546E7A" stroke-width="1.6" filter="url(#sh)" stroke-dasharray="6 4"/>
+<path d="M1260.8,326.8 V299.0 Q1260.8,285.8 1274.0,285.8 H1525.9999999999998 Q1539.1999999999998,285.8 1539.1999999999998,299.0 V326.8 Z" fill="#ECEFF1"/>
+<path d="M1260.8,327 H1539.2" stroke="#546E7A" stroke-opacity=".25"/>
+<path d="M222.0,330.0 L470.0,330.0" fill="none" stroke="#A50064" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ahA50064)"/>
+<path d="M1030.0,335.0 L1260.0,335.0" fill="none" stroke="#5B6B7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah5B6B7A)"/>
+<path d="M1260.0,415.0 L1030.0,415.0" fill="none" stroke="#5B6B7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#ah5B6B7A)"/>
+<rect x="400" y="585" width="303.9" height="38" rx="19" fill="#FFFFFF" stroke="#2E7D32" stroke-width="1.4" filter="url(#sh)"/>
+<rect x="719.94" y="585" width="311.4" height="38" rx="19" fill="#FFFFFF" stroke="#D81B60" stroke-width="1.4" filter="url(#sh)"/>
+<rect x="1047.29" y="585" width="296.5" height="38" rx="19" fill="#FFFFFF" stroke="#546E7A" stroke-width="1.4" filter="url(#sh)"/>
+<rect x="40" y="38" width="6" height="64" rx="3" fill="url(#momo)"/>
+<text x="62.0" y="56.0" font-size="12" fill="#A50064" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" letter-spacing="1.6">C4 · LEVEL 1 · SYSTEM CONTEXT</text>
+<text x="62.0" y="86.0" font-size="28" fill="#1B1F2A" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">Moni AI trong bức tranh tổng thể</text>
+<text x="62.0" y="108.0" font-size="14.5" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Ai dùng hệ thống, và hệ thống nói chuyện với ai ở bên ngoài?</text>
+<g transform="translate(153.0,270.0) scale(1.8333)"><circle cx="12" cy="7.5" r="4.5" fill="#A50064"/><path d="M3.5 22a8.5 8.5 0 0 1 17 0z" fill="#A50064"/></g>
+<text x="175.0" y="362.0" font-size="15" fill="#5A0037" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="middle">Chủ shop</text>
+<text x="175.0" y="382.0" font-size="12.5" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Hộ kinh doanh nhỏ</text>
+<text x="175.0" y="400.0" font-size="12.5" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">dùng MoMo Đối tác</text>
+<g transform="translate(483.0,255.0) scale(0.9167)"><path d="M12 1.5 14.2 9.8 22.5 12 14.2 14.2 12 22.5 9.8 14.2 1.5 12 9.8 9.8z" fill="#FFFFFF"/><path d="M19.5 2 20.3 4.2 22.5 5 20.3 5.8 19.5 8 18.7 5.8 16.5 5 18.7 4.2z" fill="#FFFFFF" opacity=".6"/></g>
+<text x="514.0" y="272.0" font-size="22" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">Moni AI</text>
+<text x="484.0" y="308.0" font-size="12.5" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="600">Mini-app Đối tác + Trợ lý AI cho chủ shop</text>
+<rect x="482" y="441" width="128.9" height="20" rx="10" fill="#FFFFFF" stroke="#A50064" stroke-opacity=".35"/>
+<text x="546.4" y="455.0" font-size="11" fill="#A50064" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="600" text-anchor="middle">Dashboard doanh thu</text>
+<rect x="616.86" y="441" width="75.4" height="20" rx="10" fill="#FFFFFF" stroke="#A50064" stroke-opacity=".35"/>
+<text x="654.6" y="455.0" font-size="11" fill="#A50064" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="600" text-anchor="middle">Sổ thu chi</text>
+<rect x="698.26" y="441" width="164.5" height="20" rx="10" fill="#FFFFFF" stroke="#A50064" stroke-opacity=".35"/>
+<text x="780.5" y="455.0" font-size="11" fill="#A50064" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="600" text-anchor="middle">Chat phân tích tiếng Việt</text>
+<rect x="868.76" y="441" width="128.9" height="20" rx="10" fill="#FFFFFF" stroke="#A50064" stroke-opacity=".35"/>
+<text x="933.2" y="455.0" font-size="11" fill="#A50064" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="600" text-anchor="middle">Mô phỏng khuyến mãi</text>
+<rect x="482" y="465" width="152.6" height="20" rx="10" fill="#FFFFFF" stroke="#A50064" stroke-opacity=".35"/>
+<text x="558.3" y="479.0" font-size="11" fill="#A50064" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="600" text-anchor="middle">Số liệu được kiểm chứng</text>
+<text x="484.0" y="340.0" font-size="14" fill="#FFE3F2" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Biến dữ liệu thanh toán thành câu trả lời dễ hiểu và</text>
+<text x="484.0" y="362.0" font-size="14" fill="#FFE3F2" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">gợi ý hành động: nên khuyến mãi giờ nào, khách nào</text>
+<text x="484.0" y="384.0" font-size="14" fill="#FFE3F2" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">sắp rời bỏ, doanh thu tuần này ra sao.</text>
+<g transform="translate(1273.0,295.0) scale(0.9167)"><rect x="0.5" y="0.5" width="23" height="23" rx="6" fill="#10141A"/><g fill="none" stroke="#FFFFFF" stroke-width="1.5"><ellipse cx="12" cy="12" rx="7.2" ry="3.4"/><ellipse cx="12" cy="12" rx="7.2" ry="3.4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="7.2" ry="3.4" transform="rotate(120 12 12)"/></g></g>
+<text x="1304.0" y="312.0" font-size="15" fill="#263238" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">OpenAI</text>
+<text x="1274.0" y="348.0" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Responses API</text>
+<text x="1274.0" y="366.5" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Hiểu câu hỏi · chọn tool</text>
+<text x="1274.0" y="385.0" font-size="12.5" fill="#4A5563" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Diễn giải kết quả</text>
+<g transform="translate(414.0,595.0) scale(0.7500)"><rect x="3" y="12" width="4" height="9" rx="1.2" fill="#2E7D32"/><rect x="10" y="7" width="4" height="14" rx="1.2" fill="#2E7D32"/><rect x="17" y="3" width="4" height="18" rx="1.2" fill="#2E7D32"/></g>
+<text x="440.0" y="609.0" font-size="13" fill="#1B5E20" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="600">1 merchant demo · 180 ngày dữ liệu</text>
+<g transform="translate(733.9,595.0) scale(0.7500)"><path d="M12 2 20 5v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z" fill="#D81B60"/><path d="m8 12 3 3 5-6" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="759.9" y="609.0" font-size="13" fill="#880E4F" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="600">LLM chỉ diễn giải, không tự tính số</text>
+<g transform="translate(1061.3,595.0) scale(0.7500)"><rect x="0.5" y="0.5" width="23" height="23" rx="6" fill="#10141A"/><g fill="none" stroke="#FFFFFF" stroke-width="1.5"><ellipse cx="12" cy="12" rx="7.2" ry="3.4"/><ellipse cx="12" cy="12" rx="7.2" ry="3.4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="7.2" ry="3.4" transform="rotate(120 12 12)"/></g></g>
+<text x="1087.3" y="609.0" font-size="13" fill="#263238" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="600">OpenAI là hệ thống ngoài duy nhất</text>
+<rect x="40" y="660" width="14" height="14" rx="4" fill="#FCE4F1" stroke="#A50064" stroke-width="1.6"/>
+<text x="60.0" y="671.5" font-size="12" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Hệ thống Moni AI</text>
+<rect x="185.68" y="660" width="14" height="14" rx="4" fill="#ECEFF1" stroke="#546E7A" stroke-width="1.6" stroke-dasharray="3 2"/>
+<text x="205.7" y="671.5" font-size="12" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Hệ thống ngoài</text>
+<text x="1560.0" y="671.5" font-size="12" fill="#98A1AE" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" text-anchor="end">Moni AI · Architecture v1.0 · 2026-12-03</text>
+<rect x="284.2" y="319.0" width="123.6" height="22" rx="11" fill="#FFFFFF" stroke="#A50064" stroke-opacity=".45"/>
+<text x="346.0" y="334.0" font-size="11.5" fill="#A50064" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle">Hỏi · xem báo cáo</text>
+<rect x="1067.7" y="324.0" width="154.6" height="22" rx="11" fill="#FFFFFF" stroke="#5B6B7A" stroke-opacity=".45"/>
+<text x="1145.0" y="339.0" font-size="11.5" fill="#37474F" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle">Prompt + tools · HTTPS</text>
+<rect x="1061.5" y="404.0" width="167.0" height="22" rx="11" fill="#FFFFFF" stroke="#5B6B7A" stroke-opacity=".45"/>
+<text x="1145.0" y="419.0" font-size="11.5" fill="#37474F" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle">Tool calls · moni_answer</text>
+</svg>

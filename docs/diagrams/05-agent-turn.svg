@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1544" viewBox="0 0 1600 1544" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<defs><filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#1A2340" flood-opacity="0.10"/></filter><filter id="sh2" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="9" flood-color="#A50064" flood-opacity="0.22"/></filter><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#E3E7EE"/></pattern><linearGradient id="momo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C2187A"/><stop offset="1" stop-color="#8A0054"/></linearGradient><marker id="ah5B6B7A" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1.5 10.5 6 1 10.5 3.4 6z" fill="#5B6B7A"/></marker><marker id="ah5E35B1" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1.5 10.5 6 1 10.5 3.4 6z" fill="#5E35B1"/></marker><marker id="ahD81B60" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1.5 10.5 6 1 10.5 3.4 6z" fill="#D81B60"/></marker></defs>
+<rect x="0.5" y="0.5" width="1599" height="1543" rx="18" fill="#FFFFFF" stroke="#E3E7EE"/>
+<rect x="0.5" y="0.5" width="1599" height="1543" rx="18" fill="url(#dots)"/>
+<path d="M148.57142857142856,208 V1474" stroke="#A50064" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="4 5"/>
+<path d="M365.71428571428567,208 V1474" stroke="#1565C0" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="4 5"/>
+<path d="M582.8571428571429,208 V1474" stroke="#5E35B1" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="4 5"/>
+<path d="M800.0,208 V1474" stroke="#D81B60" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="4 5"/>
+<path d="M1017.1428571428571,208 V1474" stroke="#546E7A" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="4 5"/>
+<path d="M1234.2857142857144,208 V1474" stroke="#2E7D32" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="4 5"/>
+<path d="M1451.4285714285716,208 V1474" stroke="#E09A00" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="4 5"/>
+<rect x="305.71428571428567" y="612" width="1235.7142857142858" height="332" rx="14" fill="#FCE4EC" fill-opacity=".55" stroke="#D81B60" stroke-width="1.3" stroke-dasharray="7 5"/>
+<rect x="319.71428571428567" y="601" width="297.3" height="22" rx="11" fill="#D81B60"/>
+<text x="330.7" y="616.0" font-size="11.5" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" letter-spacing=".4">LOOP  ·  ≤ 5 lượt model  ·  ≤ 8 tool calls</text>
+<rect x="642.8571428571429" y="1072" width="681.4285714285716" height="156" rx="14" fill="#E8F5E9" fill-opacity=".55" stroke="#2E7D32" stroke-width="1.3" stroke-dasharray="7 5"/>
+<rect x="656.8571428571429" y="1061" width="297.3" height="22" rx="11" fill="#2E7D32"/>
+<text x="667.9" y="1076.0" font-size="11.5" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" letter-spacing=".4">GROUNDING  ·  kiểm chứng trước khi trả lời</text>
+<rect x="60.571428571428555" y="140" width="176" height="52" rx="14" fill="#FFFFFF" stroke="#A50064" stroke-width="1.6" filter="url(#sh)"/>
+<rect x="61.571428571428555" y="141" width="8" height="50" rx="4" fill="#A50064"/>
+<rect x="277.71428571428567" y="140" width="176" height="52" rx="14" fill="#FFFFFF" stroke="#1565C0" stroke-width="1.6" filter="url(#sh)"/>
+<rect x="278.71428571428567" y="141" width="8" height="50" rx="4" fill="#1565C0"/>
+<rect x="494.8571428571429" y="140" width="176" height="52" rx="14" fill="#FFFFFF" stroke="#5E35B1" stroke-width="1.6" filter="url(#sh)"/>
+<rect x="495.8571428571429" y="141" width="8" height="50" rx="4" fill="#5E35B1"/>
+<rect x="712.0" y="140" width="176" height="52" rx="14" fill="#FFFFFF" stroke="#D81B60" stroke-width="1.6" filter="url(#sh)"/>
+<rect x="713.0" y="141" width="8" height="50" rx="4" fill="#D81B60"/>
+<rect x="929.1428571428571" y="140" width="176" height="52" rx="14" fill="#FFFFFF" stroke="#546E7A" stroke-width="1.6" filter="url(#sh)" stroke-dasharray="6 4"/>
+<rect x="930.1428571428571" y="141" width="8" height="50" rx="4" fill="#546E7A"/>
+<rect x="1146.2857142857144" y="140" width="176" height="52" rx="14" fill="#FFFFFF" stroke="#2E7D32" stroke-width="1.6" filter="url(#sh)"/>
+<rect x="1147.2857142857144" y="141" width="8" height="50" rx="4" fill="#2E7D32"/>
+<rect x="1363.4285714285716" y="140" width="176" height="52" rx="14" fill="#FFFFFF" stroke="#E09A00" stroke-width="1.6" filter="url(#sh)"/>
+<rect x="1364.4285714285716" y="141" width="8" height="50" rx="4" fill="#E09A00"/>
+<path d="M161.6,274.0 L362.7,274.0" fill="none" stroke="#5B6B7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah5B6B7A)"/>
+<path d="M378.7,318.0 L579.9,318.0" fill="none" stroke="#5B6B7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah5B6B7A)"/>
+<rect x="600.8571428571429" y="347" width="228.5" height="28" rx="9" fill="#FFFFFF" stroke="#5E35B1" stroke-width="1.3"/>
+<path d="M585.9,356.0 L600.9,356.0" fill="none" stroke="#5E35B1" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M595.9,406.0 L1448.4,406.0" fill="none" stroke="#5B6B7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah5B6B7A)"/>
+<path d="M569.9,450.0 L368.7,450.0" fill="none" stroke="#5B6B7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#ah5B6B7A)"/>
+<path d="M595.9,494.0 L797.0,494.0" fill="none" stroke="#5B6B7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah5B6B7A)"/>
+<path d="M813.0,538.0 L1448.4,538.0" fill="none" stroke="#5B6B7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah5B6B7A)"/>
+<rect x="818.0" y="567" width="208.2" height="28" rx="9" fill="#FFFFFF" stroke="#D81B60" stroke-width="1.3"/>
+<path d="M803.0,576.0 L818.0,576.0" fill="none" stroke="#D81B60" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M813.0,656.0 L1014.1,656.0" fill="none" stroke="#D81B60" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ahD81B60)"/>
+<path d="M1004.1,700.0 L803.0,700.0" fill="none" stroke="#D81B60" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#ahD81B60)"/>
+<path d="M813.0,744.0 L1231.3,744.0" fill="none" stroke="#5B6B7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah5B6B7A)"/>
+<path d="M1247.3,788.0 L1448.4,788.0" fill="none" stroke="#5B6B7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah5B6B7A)"/>
+<path d="M1438.4,832.0 L1237.3,832.0" fill="none" stroke="#5B6B7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#ah5B6B7A)"/>
+<path d="M1221.3,876.0 L803.0,876.0" fill="none" stroke="#5B6B7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#ah5B6B7A)"/>
+<path d="M787.0,920.0 L368.7,920.0" fill="none" stroke="#5B6B7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#ah5B6B7A)"/>
+<path d="M813.0,998.0 L1014.1,998.0" fill="none" stroke="#D81B60" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ahD81B60)"/>
+<path d="M1004.1,1042.0 L803.0,1042.0" fill="none" stroke="#D81B60" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#ahD81B60)"/>
+<rect x="818.0" y="1101" width="309.5" height="28" rx="9" fill="#FFFFFF" stroke="#D81B60" stroke-width="1.3"/>
+<path d="M803.0,1110.0 L818.0,1110.0" fill="none" stroke="#D81B60" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="818.0" y="1145" width="181.2" height="28" rx="9" fill="#FFFFFF" stroke="#D81B60" stroke-width="1.3"/>
+<path d="M803.0,1154.0 L818.0,1154.0" fill="none" stroke="#D81B60" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="818.0" y="1189" width="201.5" height="28" rx="9" fill="#FFFFFF" stroke="#D81B60" stroke-width="1.3"/>
+<path d="M803.0,1198.0 L818.0,1198.0" fill="none" stroke="#D81B60" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M813.0,1282.0 L1448.4,1282.0" fill="none" stroke="#5B6B7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah5B6B7A)"/>
+<path d="M787.0,1326.0 L585.9,1326.0" fill="none" stroke="#5B6B7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#ah5B6B7A)"/>
+<path d="M569.9,1370.0 L368.7,1370.0" fill="none" stroke="#5B6B7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#ah5B6B7A)"/>
+<path d="M352.7,1414.0 L151.6,1414.0" fill="none" stroke="#5B6B7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#ah5B6B7A)"/>
+<rect x="40" y="38" width="6" height="64" rx="3" fill="url(#momo)"/>
+<text x="62.0" y="56.0" font-size="12" fill="#A50064" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" letter-spacing="1.6">DYNAMIC · MỘT LƯỢT CHAT</text>
+<text x="62.0" y="86.0" font-size="28" fill="#1B1F2A" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">Moni trả lời một câu hỏi như thế nào</text>
+<text x="62.0" y="108.0" font-size="14.5" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Ví dụ: “Nên chạy khuyến mãi giờ nào?” — từ lúc gõ phím tới lúc hiện thẻ gợi ý.</text>
+<g transform="translate(82.6,154.0) scale(1.0000)"><circle cx="12" cy="7.5" r="4.5" fill="#A50064"/><path d="M3.5 22a8.5 8.5 0 0 1 17 0z" fill="#A50064"/></g>
+<text x="116.6" y="172.0" font-size="14.5" fill="#5A0037" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">Chủ shop</text>
+<g transform="translate(299.7,154.0) scale(1.0000)"><circle cx="12" cy="12" r="2.2" fill="#149ECA"/><g fill="none" stroke="#149ECA" stroke-width="1.3"><ellipse cx="12" cy="12" rx="10.5" ry="4.1"/><ellipse cx="12" cy="12" rx="10.5" ry="4.1" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10.5" ry="4.1" transform="rotate(120 12 12)"/></g></g>
+<text x="333.7" y="172.0" font-size="14.5" fill="#0D3C78" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">SPA · chat</text>
+<g transform="translate(516.9,154.0) scale(1.0000)"><path d="M5.6 18.5h13.2a4 4 0 0 0 .5-8 6.3 6.3 0 0 0-12.1-1.4A4.8 4.8 0 0 0 5.6 18.5z" fill="#F38020"/><path d="M16.2 18.5h4.3a2.7 2.7 0 0 0-.4-5.3 3.6 3.6 0 0 0-3.4 2.4z" fill="#FBAD41"/></g>
+<text x="550.9" y="172.0" font-size="14.5" fill="#311B92" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">API Worker</text>
+<g transform="translate(734.0,154.0) scale(1.0000)"><path d="M12 1.5 14.2 9.8 22.5 12 14.2 14.2 12 22.5 9.8 14.2 1.5 12 9.8 9.8z" fill="#D81B60"/><path d="M19.5 2 20.3 4.2 22.5 5 20.3 5.8 19.5 8 18.7 5.8 16.5 5 18.7 4.2z" fill="#D81B60" opacity=".6"/></g>
+<text x="768.0" y="172.0" font-size="14.5" fill="#880E4F" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">Orchestrator</text>
+<g transform="translate(951.1,154.0) scale(1.0000)"><rect x="0.5" y="0.5" width="23" height="23" rx="6" fill="#10141A"/><g fill="none" stroke="#FFFFFF" stroke-width="1.5"><ellipse cx="12" cy="12" rx="7.2" ry="3.4"/><ellipse cx="12" cy="12" rx="7.2" ry="3.4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="7.2" ry="3.4" transform="rotate(120 12 12)"/></g></g>
+<text x="985.1" y="172.0" font-size="14.5" fill="#263238" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">OpenAI</text>
+<g transform="translate(1168.3,154.0) scale(1.0000)"><rect x="3" y="12" width="4" height="9" rx="1.2" fill="#2E7D32"/><rect x="10" y="7" width="4" height="14" rx="1.2" fill="#2E7D32"/><rect x="17" y="3" width="4" height="18" rx="1.2" fill="#2E7D32"/></g>
+<text x="1202.3" y="172.0" font-size="14.5" fill="#1B5E20" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">Services</text>
+<g transform="translate(1385.4,154.0) scale(1.0000)"><ellipse cx="12" cy="5" rx="8.5" ry="3" fill="none" stroke="#E09A00" stroke-width="1.8"/><path d="M3.5 5v14c0 1.7 3.8 3 8.5 3s8.5-1.3 8.5-3V5" fill="none" stroke="#E09A00" stroke-width="1.8"/><path d="M3.5 12c0 1.7 3.8 3 8.5 3s8.5-1.3 8.5-3" fill="none" stroke="#E09A00" stroke-width="1.8"/></g>
+<text x="1419.4" y="172.0" font-size="14.5" fill="#6D4C00" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700">D1</text>
+<text x="613.9" y="366.0" font-size="12.5" fill="#311B92" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="600">Origin check · cookie moni_sid</text>
+<text x="831.0" y="586.0" font-size="12.5" fill="#880E4F" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="600">SYSTEM_POLICY + tool schema</text>
+<text x="831.0" y="1120.0" font-size="12.5" fill="#880E4F" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="600">validateAndGround() — đối chiếu mọi con số</text>
+<text x="831.0" y="1164.0" font-size="12.5" fill="#880E4F" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="600">✓ khớp → buildUiCards()</text>
+<text x="831.0" y="1208.0" font-size="12.5" fill="#880E4F" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="600">✗ lệch → composeFallback()</text>
+<rect x="40" y="1504" width="14" height="14" rx="4" fill="#FCE4F1" stroke="#A50064" stroke-width="1.6"/>
+<text x="60.0" y="1515.5" font-size="12" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Hệ thống Moni AI</text>
+<rect x="185.68" y="1504" width="14" height="14" rx="4" fill="#E3F2FD" stroke="#1565C0" stroke-width="1.6"/>
+<text x="205.7" y="1515.5" font-size="12" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Frontend</text>
+<rect x="279.52" y="1504" width="14" height="14" rx="4" fill="#EDE7F6" stroke="#5E35B1" stroke-width="1.6"/>
+<text x="299.5" y="1515.5" font-size="12" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Backend / API</text>
+<rect x="405.76" y="1504" width="14" height="14" rx="4" fill="#FCE4EC" stroke="#D81B60" stroke-width="1.6"/>
+<text x="425.8" y="1515.5" font-size="12" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">AI Agent</text>
+<rect x="499.6" y="1504" width="14" height="14" rx="4" fill="#ECEFF1" stroke="#546E7A" stroke-width="1.6" stroke-dasharray="3 2"/>
+<text x="519.6" y="1515.5" font-size="12" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Hệ thống ngoài</text>
+<rect x="632.32" y="1504" width="14" height="14" rx="4" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.6"/>
+<text x="652.3" y="1515.5" font-size="12" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Service tất định</text>
+<rect x="778.0" y="1504" width="14" height="14" rx="4" fill="#FFF8E1" stroke="#E09A00" stroke-width="1.6"/>
+<text x="798.0" y="1515.5" font-size="12" fill="#5B6573" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Dữ liệu</text>
+<text x="1560.0" y="1515.5" font-size="12" fill="#98A1AE" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" text-anchor="end">Moni AI · Architecture v1.0 · 2026-12-03</text>
+<text x="257.1" y="265.0" font-size="12.5" fill="#2C3440" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Nhập câu hỏi</text>
+<circle cx="148.57142857142856" cy="274" r="11" fill="#A50064" stroke="#FFFFFF" stroke-width="2"/>
+<text x="148.6" y="278.0" font-size="11" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="middle">1</text>
+<text x="474.3" y="309.0" font-size="12.5" fill="#2C3440" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">POST …/messages/stream</text>
+<circle cx="365.71428571428567" cy="318" r="11" fill="#1565C0" stroke="#FFFFFF" stroke-width="2"/>
+<text x="365.7" y="322.0" font-size="11" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="middle">2</text>
+<circle cx="582.8571428571429" cy="362" r="11" fill="#5E35B1" stroke="#FFFFFF" stroke-width="2"/>
+<text x="582.9" y="366.0" font-size="11" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="middle">3</text>
+<text x="1017.1" y="397.0" font-size="12.5" fill="#2C3440" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Rate-limit · api_usage</text>
+<circle cx="582.8571428571429" cy="406" r="11" fill="#5E35B1" stroke="#FFFFFF" stroke-width="2"/>
+<text x="582.9" y="410.0" font-size="11" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="middle">4</text>
+<text x="474.3" y="441.0" font-size="12.5" fill="#2C3440" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">SSE · turn_started</text>
+<circle cx="582.8571428571429" cy="450" r="11" fill="#5E35B1" stroke="#FFFFFF" stroke-width="2"/>
+<text x="582.9" y="454.0" font-size="11" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="middle">5</text>
+<text x="691.4" y="485.0" font-size="12.5" fill="#2C3440" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">runAgentTurn()</text>
+<circle cx="582.8571428571429" cy="494" r="11" fill="#5E35B1" stroke="#FFFFFF" stroke-width="2"/>
+<text x="582.9" y="498.0" font-size="11" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="middle">6</text>
+<text x="1125.7" y="529.0" font-size="12.5" fill="#2C3440" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Load context · lịch sử, giả định</text>
+<circle cx="800.0" cy="538" r="11" fill="#D81B60" stroke="#FFFFFF" stroke-width="2"/>
+<text x="800.0" y="542.0" font-size="11" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="middle">7</text>
+<circle cx="800.0" cy="582" r="11" fill="#D81B60" stroke="#FFFFFF" stroke-width="2"/>
+<text x="800.0" y="586.0" font-size="11" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="middle">8</text>
+<text x="818.0" y="647.0" font-size="12.5" fill="#2C3440" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Responses API · tools · store:false</text>
+<circle cx="800.0" cy="656" r="11" fill="#D81B60" stroke="#FFFFFF" stroke-width="2"/>
+<text x="800.0" y="660.0" font-size="11" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="middle">9</text>
+<text x="908.6" y="691.0" font-size="12.5" fill="#2C3440" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">tool_calls (song song)</text>
+<circle cx="1017.1428571428571" cy="700" r="11" fill="#546E7A" stroke="#FFFFFF" stroke-width="2"/>
+<text x="1017.1" y="704.0" font-size="11" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="middle">10</text>
+<text x="1017.1" y="735.0" font-size="12.5" fill="#2C3440" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">simulate_promo · get_kpis · …</text>
+<circle cx="800.0" cy="744" r="11" fill="#D81B60" stroke="#FFFFFF" stroke-width="2"/>
+<text x="800.0" y="748.0" font-size="11" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="middle">11</text>
+<text x="1342.9" y="779.0" font-size="12.5" fill="#2C3440" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">SQL aggregate</text>
+<circle cx="1234.2857142857144" cy="788" r="11" fill="#2E7D32" stroke="#FFFFFF" stroke-width="2"/>
+<text x="1234.3" y="792.0" font-size="11" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="middle">12</text>
+<text x="1342.9" y="823.0" font-size="12.5" fill="#2C3440" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">rows</text>
+<circle cx="1451.4285714285716" cy="832" r="11" fill="#E09A00" stroke="#FFFFFF" stroke-width="2"/>
+<text x="1451.4" y="836.0" font-size="11" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="middle">13</text>
+<text x="1017.1" y="867.0" font-size="12.5" fill="#2C3440" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Evidence · số liệu tất định</text>
+<circle cx="1234.2857142857144" cy="876" r="11" fill="#2E7D32" stroke="#FFFFFF" stroke-width="2"/>
+<text x="1234.3" y="880.0" font-size="11" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="middle">14</text>
+<text x="582.9" y="911.0" font-size="12.5" fill="#2C3440" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">SSE · step (tiến trình)</text>
+<circle cx="800.0" cy="920" r="11" fill="#D81B60" stroke="#FFFFFF" stroke-width="2"/>
+<text x="800.0" y="924.0" font-size="11" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="middle">15</text>
+<text x="818.0" y="989.0" font-size="12.5" fill="#2C3440" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Câu trả lời cuối · JSON schema moni_answer</text>
+<circle cx="800.0" cy="998" r="11" fill="#D81B60" stroke="#FFFFFF" stroke-width="2"/>
+<text x="800.0" y="1002.0" font-size="11" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="middle">16</text>
+<text x="908.6" y="1033.0" font-size="12.5" fill="#2C3440" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Answer + giải thích</text>
+<circle cx="1017.1428571428571" cy="1042" r="11" fill="#546E7A" stroke="#FFFFFF" stroke-width="2"/>
+<text x="1017.1" y="1046.0" font-size="11" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="middle">17</text>
+<circle cx="800.0" cy="1116" r="11" fill="#D81B60" stroke="#FFFFFF" stroke-width="2"/>
+<text x="800.0" y="1120.0" font-size="11" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="middle">18</text>
+<circle cx="800.0" cy="1160" r="11" fill="#D81B60" stroke="#FFFFFF" stroke-width="2"/>
+<text x="800.0" y="1164.0" font-size="11" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="middle">19</text>
+<circle cx="800.0" cy="1204" r="11" fill="#D81B60" stroke="#FFFFFF" stroke-width="2"/>
+<text x="800.0" y="1208.0" font-size="11" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="middle">20</text>
+<text x="1125.7" y="1273.0" font-size="12.5" fill="#2C3440" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">commitVerifiedTurn()</text>
+<circle cx="800.0" cy="1282" r="11" fill="#D81B60" stroke="#FFFFFF" stroke-width="2"/>
+<text x="800.0" y="1286.0" font-size="11" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="middle">21</text>
+<text x="691.4" y="1317.0" font-size="12.5" fill="#2C3440" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" text-anchor="middle" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">TurnResult</text>
+<circle cx="800.0" cy="1326" r="11" fill="#D81B60" stroke="#FFFFFF" stroke-width="2"/>
+<text x="800.0" y="1330.0" font-size="11" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="middle">22</text>
+<text x="383.7" y="1361.0" font-size="12.5" fill="#2C3440" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">SSE · final (answer + cards)</text>
+<circle cx="582.8571428571429" cy="1370" r="11" fill="#5E35B1" stroke="#FFFFFF" stroke-width="2"/>
+<text x="582.9" y="1374.0" font-size="11" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="middle">23</text>
+<text x="166.6" y="1405.0" font-size="12.5" fill="#2C3440" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="500" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Hiển thị câu trả lời &amp; thẻ KM</text>
+<circle cx="365.71428571428567" cy="1414" r="11" fill="#1565C0" stroke="#FFFFFF" stroke-width="2"/>
+<text x="365.7" y="1418.0" font-size="11" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="middle">24</text>
+</svg>
