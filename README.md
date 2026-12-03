@@ -345,11 +345,9 @@ Live AI evaluation (`pnpm eval:live`, cần `OPENAI_API_KEY` và `DEV_HARNESS=1`
 
 ## 11. Team & Acknowledgements
 
-<!-- TODO (nhóm): điền tên thành viên và xác nhận lại phân công thực tế trước khi nộp. -->
-
 | Thành viên | Vai trò |
 | --- | --- |
-| *(cập nhật)* | Business Analysis, Product Design, nghiệp vụ và UAT |
-| *(cập nhật)* | AI Engineering, Data, Backend và Deployment |
+| Lưu Bảo Anh | Business Analysis, Product Design, nghiệp vụ và UAT |
+| Hoàng Trung Hải | AI Engineering, Data, Backend và Deployment |
 
 **AI & assets disclosure:** Sản phẩm sử dụng OpenAI Responses API cho AI Agent. Các công cụ AI hỗ trợ phát triển, thiết kế và tài liệu cần được nhóm liệt kê theo mức sử dụng thực tế. Logo công nghệ trong sơ đồ kiến trúc thuộc về chủ sở hữu tương ứng. Giao diện và nhận diện MoMo được dùng trong bối cảnh bản demo cuộc thi; đây không phải tuyên bố tích hợp với hệ thống MoMo production. Dữ liệu hoàn toàn mô phỏng, không sử dụng thông tin cá nhân thật.
